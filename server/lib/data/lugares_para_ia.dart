@@ -60,8 +60,10 @@ const _dias = [
   'domingo',
 ];
 
-String _curto(String texto) =>
-    texto.length <= 200 ? texto : '${texto.substring(0, 200)}…';
+/// Conta por `runes` para não partir um emoji ao meio.
+String _curto(String texto) => texto.runes.length <= 200
+    ? texto
+    : '${String.fromCharCodes(texto.runes.take(200))}…';
 
 DateTime _mover(DateTime d, int fuso) => d.toUtc().add(Duration(minutes: fuso));
 
