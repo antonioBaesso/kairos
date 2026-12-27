@@ -107,6 +107,39 @@ void main() {
       expect(pedidos.last.body, contains('AJUSTAR'));
     });
 
+    test('resposta fora do formato ganha uma segunda chance', () async {
+      final ruim = json({
+        'error': {
+          'code': 'json_validate_failed',
+          'message': 'Falhou',
+          'failed_generation': 'troca o jantar',
+        },
+      }, 400);
+      final respostas = [
+        ruim,
+        escolha({...entendido, 'transporte': 'nao_disse'}),
+      ];
+      final r = await groq(() => respostas.removeAt(0)).entender(pedido());
+      expect((r as Ok<Entendido?>).valor!.transporte, isNull);
+      expect(pedidos, hasLength(2));
+
+      expect(await groq(() => ruim).entender(pedido()), isA<Erro<Object?>>());
+      expect(pedidos, hasLength(4));
+      expect(log.last, 'Groq: status 400 json_validate_failed');
+      expect(log.join(), isNot(contains('jantar')));
+    });
+
+    test('defeito no nosso formato diz qual; o resto não vai ao log', () async {
+      for (final (mensagem, esperado) in [
+        ('invalid JSON schema for x', 'invalid JSON schema for x'),
+        ('você disse: troca o jantar', 'invalid_request_error'),
+      ]) {
+        final erro = {'type': 'invalid_request_error', 'message': mensagem};
+        await groq(() => json({'error': erro}, 400)).entender(pedido());
+        expect(log.last, 'Groq: status 400 $esperado');
+      }
+    });
+
     test('cota esgotada não é falha; o resto é, sem vazar nada', () async {
       final cota = await groq(() => json({}, 429)).entender(pedido());
       expect((cota as Ok<Entendido?>).valor, isNull);

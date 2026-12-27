@@ -21,4 +21,4 @@ No roteiro, monte de 1 a 4 "etapas", na ordem do dia:
 
 Em "aprendido", anote só gostos duradouros que a pessoa afirmou agora sobre si mesma e que não estão em "gostos". Cada um em até 6 palavras, como "gosta de sushi". Não deduza nada e não anote planos de um dia só. "sensivel" é true para orientação sexual, identidade de gênero, religião, saúde, política ou origem étnica.
 
-Em "transporte", ponha o que a pessoa disse agora: "publico", "carro" ou "a_pe". Se não disse, null.
+Em "transporte", ponha o que a pessoa disse agora: "publico", "carro" ou "a_pe". Se não disse, "nao_disse".

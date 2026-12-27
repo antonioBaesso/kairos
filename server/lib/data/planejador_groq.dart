@@ -106,7 +106,7 @@ final class PlanejadorGroq implements Planejador {
     T Function(Object? json) ler,
   ) async {
     try {
-      final r = await pedirForaComPrazo(
+      Future<http.Response> enviar() => pedirForaComPrazo(
         _cliente,
         'POST',
         _endereco,
@@ -119,7 +119,7 @@ final class PlanejadorGroq implements Planejador {
             {'role': 'user', 'content': jsonEncode(dados)},
           ],
           // Conta também o raciocínio, e a cota gratuita é por minuto
-          'max_completion_tokens': 2000,
+          'max_completion_tokens': 3000,
           'reasoning_effort': 'low',
           'response_format': {
             'type': 'json_schema',
@@ -127,11 +127,19 @@ final class PlanejadorGroq implements Planejador {
           },
         },
       );
+      var r = await enviar();
+      // A resposta saiu fora do formato: costuma dar certo na segunda vez
+      if (r.statusCode == 400 && _erro(r) == 'json_validate_failed') {
+        registrar('Groq: resposta inválida, nova tentativa');
+        r = await enviar();
+      }
       if (r.statusCode == 429) {
         registrar('Groq: cota esgotada');
         return const Ok(null);
       }
-      if (r.statusCode != 200) return _falhou('status ${r.statusCode}');
+      if (r.statusCode != 200) {
+        return _falhou(['status ${r.statusCode}', ?_erro(r)].join(' '));
+      }
       if (jsonDecode(utf8.decode(r.bodyBytes)) case {
         'choices': [
           {
@@ -149,6 +157,28 @@ final class PlanejadorGroq implements Planejador {
     }
   }
 
+  /// O código do erro ou, se o defeito é do nosso formato, qual é. O resto da
+  /// mensagem pode repetir o que a pessoa escreveu e fica fora do log.
+  static String? _erro(http.Response r) {
+    try {
+      if (jsonDecode(utf8.decode(r.bodyBytes)) case {
+        'error': final Map<String, Object?> erro,
+      }) {
+        final mensagem = textoExterno(erro['message'], maximo: 200) ?? '';
+        if (mensagem.toLowerCase().startsWith('invalid json schema')) {
+          return mensagem;
+        }
+        final codigo = erro['code'] ?? erro['type'];
+        if (codigo is String && RegExp(r'^[a-z_]{1,40}$').hasMatch(codigo)) {
+          return codigo;
+        }
+      }
+    } on FormatException {
+      return null;
+    }
+    return null;
+  }
+
   static Entendido _lerEntendido(Object? json, Momento agora) {
     if (json case {
       'acao': final String acao,
@@ -157,7 +187,7 @@ final class PlanejadorGroq implements Planejador {
       'dia': final String dia,
       'etapas': final List<Object?> etapas,
       'aprendido': final List<Object?> aprendido,
-      'transporte': final String? transporte,
+      'transporte': final String transporte,
     }) {
       return Entendido(
         acao:
@@ -312,8 +342,9 @@ final _formatoDoPedido = _objeto({
     }),
   ),
   'transporte': {
-    'type': ['string', 'null'],
-    'enum': [for (final t in Transporte.values) t.codigo, null],
+    'type': 'string',
+    // Nulo dentro de `enum` não consta do que o modo estrito aceita
+    'enum': [for (final t in Transporte.values) t.codigo, 'nao_disse'],
   },
 });
 
