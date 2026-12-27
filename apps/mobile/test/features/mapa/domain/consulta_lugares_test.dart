@@ -44,6 +44,7 @@ void main() {
     ('restaurantes', ['Casa Manjericão']),
     ('festa', ['Subsolo']),
     ('ponto turístico', ['Mirante da Vila']),
+    ('turismo', ['Mirante da Vila']),
     ('bar do patio', ['Bar do Pátio']),
     ('bar aurora', <String>[]),
     ('padaria', <String>[]),

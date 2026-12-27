@@ -92,6 +92,18 @@ void main() {
     leitor.dispose();
   });
 
+  testWidgets('não fala do texto novo antes de buscar por ele', (tester) async {
+    await abrirApp(tester);
+    await buscar(tester, 'padaria');
+    await tester.enterText(campo, 'bar');
+    await tester.pump(const Duration(milliseconds: 299));
+    expect(find.textContaining('com "bar"'), findsNothing);
+    expect(find.text('Nenhum lugar encontrado com "padaria".'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pumpAndSettle();
+    expect(naLista('Bar do Pátio'), findsOneWidget);
+  });
+
   testWidgets('sem os lugares, não afirma que não há nenhum', (tester) async {
     final lugares = LugaresFalsos()
       ..resposta = const Erro(FalhaLugares('Sem conexão com a internet.'));

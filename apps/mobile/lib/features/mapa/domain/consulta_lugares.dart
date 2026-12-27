@@ -7,7 +7,11 @@ import 'ponto_interesse.dart';
 ///
 /// Todas as palavras precisam combinar com o nome ou com a categoria.
 final class ConsultaLugares {
-  const ConsultaLugares._(this._palavras, {required this.soAbertos});
+  const ConsultaLugares._(
+    this.texto,
+    this._palavras, {
+    required this.soAbertos,
+  });
 
   /// Nulo quando [texto] não pede nada.
   static ConsultaLugares? ler(String texto) {
@@ -23,9 +27,11 @@ final class ConsultaLugares {
           p,
     ];
     if (uteis.isEmpty && !soAbertos) return null;
-    return ConsultaLugares._(uteis, soAbertos: soAbertos);
+    return ConsultaLugares._(texto.trim(), uteis, soAbertos: soAbertos);
   }
 
+  /// Como a pessoa escreveu.
+  final String texto;
   final List<String> _palavras;
   final bool soAbertos;
 
@@ -51,6 +57,7 @@ final class ConsultaLugares {
       'turistico',
       'turisticos',
       'passeio',
+      'turismo',
     ],
   };
 }

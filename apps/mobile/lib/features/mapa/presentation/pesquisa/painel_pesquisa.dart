@@ -51,6 +51,8 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
     final encontrados = ref.watch(encontradosProvider);
+    // O do campo pode já ser outro, ainda não buscado
+    final buscado = ref.watch(pesquisaProvider)?.texto ?? '';
     final tela = MediaQuery.sizeOf(context).height;
     final teclado = MediaQuery.viewInsetsOf(context).bottom;
     final escala = MediaQuery.textScalerOf(context).scale(1);
@@ -87,7 +89,7 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
                       ),
                       child: _Resultados(
                         encontrados,
-                        busca: _campo.text,
+                        busca: buscado,
                         aoLimpar: _sair,
                       ),
                     )
@@ -173,7 +175,7 @@ class _Resultados extends StatelessWidget {
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
     final titulo = switch (lugares.length) {
-      0 => 'Nenhum lugar encontrado com "${busca.trim()}".',
+      0 => 'Nenhum lugar encontrado com "$busca".',
       1 => '1 resultado',
       final n => '$n resultados',
     };
