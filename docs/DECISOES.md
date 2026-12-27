@@ -106,3 +106,5 @@
 | 2026-12-27 | roteiro | A folha de escolhas gera um pedido por escrito, que a conversa entende do mesmo jeito quando digitado | Um caminho só para os dois, e "tentar de novo" continua valendo |
 | 2026-12-27 | roteiro | Só entra lugar aberto durante toda a visita; sem horário informado, só na hora comum do tipo, com o aviso para conferir | A maioria dos lugares não informa horário, e o app não pode afirmar que está aberto |
 | 2026-12-27 | roteiro | Tempo de visita fixo por tipo, vezes o ritmo; caminhada pela linha reta com 30% a mais, a 75 m por minuto | Não há fonte gratuita para isso; a tela diz que os tempos são estimados |
+| 2026-12-27 | bolhas | Na falta de espaço, lugar com foto disputa a vaga como se estivesse quatro vezes mais perto; tamanho, direção e ordem seguem a distância real. Amplia o item 4 da spec | Pedido do dono do projeto: a maioria dos vizinhos não tem foto, e o mapa ficava só com ícones |
+| 2026-12-27 | fotos | Vizinhos do mesmo tipo, a menos de 150 m e com a mesma foto, viram um lugar só | O OpenStreetMap tem o MASP duas vezes, como museu e como prédio, e as duas bolhas apareciam lado a lado |

@@ -27,6 +27,7 @@ PontoInteresse _lugar(
   double metros,
   double graus, [
   Horario? horario,
+  bool comFoto = false,
 ]) {
   final rad = graus * pi / 180;
   final dLat = metros * cos(rad) / 111195;
@@ -37,6 +38,7 @@ PontoInteresse _lugar(
     categoria: Categoria.bar,
     local: Coordenada(_centro.lat + dLat, _centro.lng + dLng),
     horario: horario,
+    foto: comFoto ? Uri.parse('demo:bar') : null,
   );
 }
 
@@ -115,6 +117,41 @@ void main() {
     expect(tamanho(900, _sempre), greaterThan(tamanho(100, _nunca)));
     expect(tamanho(5000, _nunca), 56);
     expect(tamanho(5000, _sempre), 56);
+  });
+
+  group('foto', () {
+    // Doze lugares lado a lado: não cabem todos
+    List<PontoInteresse> vizinhos({required bool longeTemFoto}) => [
+      for (var i = 0; i < 12; i++) _lugar('p$i', 300 + i * 10, i * 30),
+      _lugar('foto', 1000, 45, null, longeTemFoto),
+    ];
+
+    test('ganha a vaga de quem está um pouco mais perto', () {
+      bool virouBolha(bool comFoto) =>
+          _calcular(vizinhos(longeTemFoto: comFoto)).bolhas
+              .any((b) => b.lugar.id == 'foto');
+      expect(virouBolha(false), isFalse);
+      expect(virouBolha(true), isTrue);
+    });
+
+    test('não tira do mapa quem está bem mais perto', () {
+      final l = _calcular([
+        _lugar('aqui', 50, 0),
+        for (var i = 0; i < 20; i++) _lugar('f$i', 2500, i * 18, null, true),
+      ]);
+      expect(l.grupo, isNotNull);
+      expect(l.bolhas.first.lugar.id, 'aqui');
+    });
+
+    test('na mesma direção, quem está mais longe continua atrás', () {
+      final l = _calcular([
+        _lugar('perto', 500, 0),
+        _lugar('foto', 700, 0, null, true),
+      ]);
+      expect(l.bolhas.map((b) => b.lugar.id), ['perto', 'foto']);
+      _ordemNaReta(l.bolhas.first, l.bolhas.last, _tela, 'mesma reta');
+      _semSobreposicao(l);
+    });
   });
 
   test('com espaço, a bolha fica no lugar exato do mapa', () {
@@ -279,6 +316,7 @@ void main() {
             sorteio.nextDouble() * 4000,
             sorteio.nextDouble() * 360,
             [null, _sempre, _nunca][i % 3],
+            i % 5 == 0,
           ),
       ];
       final q = quadros[caso % quadros.length];
