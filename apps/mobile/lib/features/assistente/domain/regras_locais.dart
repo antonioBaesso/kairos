@@ -5,6 +5,7 @@ import 'package:kairos/features/mapa/domain/agenda.dart';
 import 'package:kairos/features/mapa/domain/consulta_lugares.dart';
 import 'package:kairos/features/mapa/domain/horario.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
+import 'package:kairos/features/mapa/domain/quando.dart';
 
 import 'assistente.dart';
 
@@ -13,6 +14,9 @@ final class RegrasLocais implements Assistente {
   const RegrasLocais();
 
   static const _maximo = 3;
+
+  /// Até quando o que ainda vai começar vem antes do que já está aberto.
+  static const _logo = Duration(hours: 2);
 
   @override
   Future<Result<Resposta>> responder(String mensagem, Contexto c) async =>
@@ -31,7 +35,7 @@ final class RegrasLocais implements Assistente {
         [
           for (final l in c.lugares)
             if (categorias.isEmpty || categorias.contains(l.categoria))
-              if (_avaliar(l, momento, quando)
+              if (_avaliar(l, momento, quando, c.agora)
                   case final (int, String) avaliacao)
                 (
                   lugar: l,
@@ -68,7 +72,12 @@ final class RegrasLocais implements Assistente {
   }
 
   /// Quanto maior a nota, melhor. Nulo para o que está fechado.
-  static (int, String)? _avaliar(PontoInteresse l, DateTime em, String quando) {
+  static (int, String)? _avaliar(
+    PontoInteresse l,
+    DateTime em,
+    String quando,
+    DateTime agora,
+  ) {
     final situacao = l.horario?.situacaoEm(em);
     if (situacao is Fechado) return null;
     return switch (OQueFazer.em(l, em)) {
@@ -77,8 +86,9 @@ final class RegrasLocais implements Assistente {
         '"${programacao.titulo}" acontece $quando.',
       ),
       EmBreve(:final programacao) => (
-        2,
-        '"${programacao.titulo}" começa em breve.',
+        programacao.inicio.difference(em) <= _logo ? 2 : 1,
+        '"${programacao.titulo}" começa '
+            '${quandoComeca(programacao.inicio, agora, l.horario?.fusoMinutos)}.',
       ),
       SemProgramacao() =>
         situacao is Aberto

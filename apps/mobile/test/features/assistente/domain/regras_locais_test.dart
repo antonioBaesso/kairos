@@ -68,9 +68,54 @@ void main() {
     expect(nomes(r), ['agora', 'em breve', 'aberto']);
     expect(r.sugestoes.map((s) => s.motivo), [
       '"Jazz" acontece agora.',
-      '"Filme" começa em breve.',
+      '"Filme" começa hoje às 16:00.',
       'Está aberto agora.',
     ]);
+  });
+
+  test('programação distante diz a hora e não passa na frente', () {
+    final cinema = lugar(
+      'Cine',
+      norte: 0.002,
+      horario: aberto(9, 23, tarde),
+      programacao: [
+        Programacao(
+          titulo: 'Sessão',
+          descricao: '',
+          inicio: DateTime(2026, 12, 27, 21),
+          fim: DateTime(2026, 12, 27, 23),
+        ),
+      ],
+    );
+    final mirante = lugar('Mirante', horario: aberto(9, 22, tarde));
+    final agora = sugerir('O que fazer agora?', [cinema, mirante]);
+    expect(nomes(agora), ['Mirante', 'Cine']);
+    expect(agora.sugestoes.last.motivo, '"Sessão" começa hoje às 21:00.');
+
+    // De manhã, sobre a noite: vem antes, e a hora continua certa
+    final manha = DateTime(2026, 12, 27, 9);
+    final noite = sugerir('O que fazer hoje à noite?', [
+      mirante,
+      cinema,
+    ], manha);
+    expect(nomes(noite), ['Cine', 'Mirante']);
+    expect(noite.sugestoes.first.motivo, '"Sessão" começa hoje às 21:00.');
+
+    // Às 22h, o de amanhã não parece ser hoje
+    final amanha = sugerir('', [
+      lugar(
+        'Teatro',
+        programacao: [
+          Programacao(
+            titulo: 'Peça',
+            descricao: '',
+            inicio: DateTime(2026, 12, 28, 20),
+            fim: DateTime(2026, 12, 28, 22),
+          ),
+        ],
+      ),
+    ], DateTime(2026, 12, 27, 22));
+    expect(amanha.sugestoes.single.motivo, '"Peça" começa amanhã às 20:00.');
   });
 
   test('com a mesma nota, o mais perto vem primeiro', () {
