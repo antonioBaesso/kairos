@@ -101,7 +101,6 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
                     rotulo: 'Buscar lugares',
                     aoDigitar: _pesquisa.digitar,
                     aoConfirmar: _pesquisa.buscar,
-                    aoLimpar: _pesquisa.limpar,
                   ),
                 ],
               ),

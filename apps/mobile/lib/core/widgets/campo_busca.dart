@@ -11,7 +11,6 @@ class CampoBusca extends StatelessWidget {
     required this.aoDigitar,
     this.foco,
     this.aoConfirmar,
-    this.aoLimpar,
     super.key,
   });
 
@@ -20,9 +19,6 @@ class CampoBusca extends StatelessWidget {
   final ValueChanged<String> aoDigitar;
   final FocusNode? foco;
   final ValueChanged<String>? aoConfirmar;
-
-  /// Sem isto, limpar equivale a apagar o texto.
-  final VoidCallback? aoLimpar;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +52,7 @@ class CampoBusca extends StatelessWidget {
                   icon: const Icon(Icons.close),
                   onPressed: () {
                     controle.clear();
-                    aoLimpar == null ? aoDigitar('') : aoLimpar!();
+                    aoDigitar('');
                   },
                 ),
           enabledBorder: borda(cores.acao.withValues(alpha: 0.4)),

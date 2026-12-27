@@ -10,20 +10,21 @@ import '../domain/ponto_interesse.dart';
 import 'local_atual.dart';
 import 'lugares_no_mapa.dart';
 
-/// A busca em uso. Nula sem busca.
-final pesquisaProvider = NotifierProvider<Pesquisa, ConsultaLugares?>(
-  Pesquisa.new,
-);
+/// A busca em uso. Nula sem busca. Acaba quando a barra sai da tela.
+final pesquisaProvider =
+    NotifierProvider.autoDispose<Pesquisa, ConsultaLugares?>(Pesquisa.new);
 
 /// Lugares que combinam com a busca, do mais perto ao mais longe. Nulo sem
-/// busca. Recalculado quando a busca, os lugares ou a hora mudam, e por isso
+/// busca ou sem lugares carregados, quando não dá para dizer que não há nenhum.
+///
+/// Recalculado quando a busca, os lugares ou a hora mudam, e por isso
 /// nunca mostra o resultado de uma busca anterior.
-final encontradosProvider = Provider<List<PontoInteresse>?>((ref) {
+final encontradosProvider = Provider.autoDispose<List<PontoInteresse>?>((ref) {
   final consulta = ref.watch(pesquisaProvider);
   if (consulta == null) return null;
   final centro = ref.watch(_centroProvider);
   final lugares = ref.watch(_lugaresProvider);
-  if (centro == null) return const [];
+  if (centro == null || lugares == null) return null;
   final agora = ref.watch(agoraProvider);
   return lugares
       .where((l) => consulta.aceita(l, agora))
@@ -32,12 +33,9 @@ final encontradosProvider = Provider<List<PontoInteresse>?>((ref) {
 
 final destaqueProvider = Provider<Destaque?>((ref) {
   final centro = ref.watch(_centroProvider);
-  if (centro == null) return null;
-  return destaqueEm(
-    ref.watch(_lugaresProvider),
-    centro,
-    ref.watch(agoraProvider),
-  );
+  final lugares = ref.watch(_lugaresProvider);
+  if (centro == null || lugares == null) return null;
+  return destaqueEm(lugares, centro, ref.watch(agoraProvider));
 });
 
 final _centroProvider = Provider(
@@ -47,10 +45,10 @@ final _centroProvider = Provider(
   },
 );
 
-final _lugaresProvider = Provider<List<PontoInteresse>>(
+final _lugaresProvider = Provider<List<PontoInteresse>?>(
   (ref) => switch (ref.watch(lugaresNoMapaProvider)) {
     LugaresProntos(:final dados) => dados.lugares,
-    _ => const [],
+    _ => null,
   },
 );
 

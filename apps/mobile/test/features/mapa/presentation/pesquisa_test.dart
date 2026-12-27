@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/medidas.dart';
+import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
 import 'package:kairos/features/mapa/presentation/bolhas/bolha_lugar.dart';
 import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
 import 'package:kairos/features/mapa/presentation/pesquisa/cartao_destaque.dart';
@@ -88,6 +90,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(bolhas, findsWidgets);
     leitor.dispose();
+  });
+
+  testWidgets('sem os lugares, não afirma que não há nenhum', (tester) async {
+    final lugares = LugaresFalsos()
+      ..resposta = const Erro(FalhaLugares('Sem conexão com a internet.'));
+    await abrirApp(tester, lugares: lugares);
+    await buscar(tester, 'bar');
+    expect(find.textContaining('Nenhum lugar'), findsNothing);
+    expect(find.text('Sem conexão com a internet.'), findsOneWidget);
+
+    // Voltou a conexão: a busca que já estava escrita vale
+    lugares.resposta = LugaresFalsos(await exemplos()).resposta;
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(naLista('Bar do Pátio'), findsOneWidget);
   });
 
   testWidgets('a barra sobe com o teclado e o mapa fica no lugar', (
