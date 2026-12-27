@@ -5,6 +5,7 @@ import 'package:kairos/features/mapa/presentation/painel/lista_lugares.dart';
 import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
 import 'package:kairos/features/mapa/presentation/pesquisa/painel_pesquisa.dart';
 import 'package:kairos/features/mapa/presentation/bolhas/bolha_lugar.dart';
+import 'package:kairos/features/viagens/domain/viagem.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'abrir_app.dart';
@@ -13,8 +14,8 @@ import 'falsos.dart';
 /// O caminho principal do app, igual no emulador e nos testes comuns.
 ///
 /// A localização e as imagens do mapa são falsas: o resultado não depende da
-/// internet nem do aparelho.
-Future<void> percorrerApp(WidgetTester tester) async {
+/// internet nem do aparelho. Devolve a viagem que ficou guardada.
+Future<Viagem> percorrerApp(WidgetTester tester) async {
   Future<void> tocar(Finder alvo) async {
     await tester.ensureVisible(alvo);
     await tester.pumpAndSettle();
@@ -87,9 +88,7 @@ Future<void> percorrerApp(WidgetTester tester) async {
     await tocar(find.text('OK'));
   }
   await tocar(find.text('Salvar viagem'));
-  final viagem = viagens.guardadas.single;
-  expect(viagem.nome, 'Verão no Rio');
-  expect(viagem.lugares.single.ponto.nome, 'Bar da Enseada');
+  expect(viagens.guardadas, hasLength(1));
   await tocar(find.byTooltip('Fechar').last);
   expect(find.text('Guardado em viagem'), findsOneWidget);
   await fecharPainel('Bar da Enseada');
@@ -109,4 +108,5 @@ Future<void> percorrerApp(WidgetTester tester) async {
   // Voltar para onde estou
   await tocar(find.text('Voltar para onde estou'));
   expect(find.text('Perto de você'), findsOneWidget);
+  return viagens.guardadas.single;
 }
