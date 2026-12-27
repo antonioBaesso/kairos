@@ -106,6 +106,11 @@ class _MapaBaseState extends ConsumerState<MapaBase> {
               initialZoom: _zoomInicial,
               minZoom: 11,
               maxZoom: 18,
+              onMapReady: () => _controle.move(
+                _centro,
+                _zoomInicial,
+                offset: _desvio(widget.margens),
+              ),
               backgroundColor: cores.mapaPapel,
               interactionOptions: const InteractionOptions(
                 // Sem girar: o norte fica sempre para cima, como nas bolhas

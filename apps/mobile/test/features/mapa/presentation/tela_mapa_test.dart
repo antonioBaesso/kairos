@@ -8,12 +8,25 @@ import 'package:kairos/features/mapa/application/busca_cidades.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/localizacao.dart';
+import 'package:kairos/features/mapa/presentation/pesquisa/painel_pesquisa.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../apoio/abrir_app.dart';
 import '../../../apoio/falsos.dart';
 
 void main() {
+  testWidgets('deitada, a pessoa fica no meio do que a pesquisa não cobre', (
+    tester,
+  ) async {
+    usarTela(tester, const Size(844, 390));
+    await abrirApp(tester);
+    final painel = tester.getRect(find.byType(PainelPesquisa));
+    expect(
+      tester.getCenter(find.text('Você')).dx,
+      closeTo((painel.right + 844) / 2, 1),
+    );
+  });
+
   testWidgets('mapa em tela cheia, pessoa no centro e crédito visível', (
     tester,
   ) async {
