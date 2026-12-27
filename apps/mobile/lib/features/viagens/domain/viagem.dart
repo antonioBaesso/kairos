@@ -72,6 +72,18 @@ final class Viagem {
 
   bool tem(PontoInteresse lugar) => lugares.any((l) => l.ponto.id == lugar.id);
 
+  /// Até onde um lugar ainda é "no destino".
+  static const _metrosDoDestino = 50000;
+
+  /// Onde o mapa fica para mostrar [lugar]: em volta dele, porque só os
+  /// arredores do centro são carregados, e ele pode ficar longe do destino.
+  Cidade centroPara(LugarGuardado lugar) {
+    final p = lugar.ponto;
+    return destino.centro.distanciaAte(p.local) < _metrosDoDestino
+        ? Cidade(destino.nome, destino.regiao, p.local)
+        : Cidade(p.nome, 'lugar guardado', p.local);
+  }
+
   Viagem comLugar(LugarGuardado lugar) =>
       tem(lugar.ponto) ? this : comLugares([...lugares, _semHora(lugar)]);
 

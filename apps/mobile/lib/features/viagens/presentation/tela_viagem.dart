@@ -18,10 +18,10 @@ import '../domain/viagem.dart';
 import 'tela_viagens.dart';
 import 'textos_viagem.dart';
 
-/// Leva o mapa ao destino e, se houver [lugar], abre o painel dele.
+/// Leva o mapa a [centro] e, se houver [lugar], abre o painel dele.
 typedef VerNoMapa = void Function(
   BuildContext context,
-  Cidade destino, [
+  Cidade centro, [
   LugarGuardado? lugar,
 ]);
 
@@ -169,8 +169,11 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
                 guardado.ponto.categoria.nome,
                 ?guardado.ponto.endereco,
               ].join('\n'),
-              aoTocar: () =>
-                  widget.verNoMapa(context, viagem.destino, guardado),
+              aoTocar: () => widget.verNoMapa(
+                context,
+                viagem.centroPara(guardado),
+                guardado,
+              ),
               fim: IconButton(
                 tooltip: 'Tirar ${guardado.ponto.nome} da viagem',
                 icon: const Icon(Icons.delete_outline),

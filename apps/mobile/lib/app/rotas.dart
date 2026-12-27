@@ -37,8 +37,8 @@ final rotasProvider = Provider<GoRouter>((ref) {
         path: Caminhos.viagem(':id'),
         builder: (context, state) => TelaViagem(
           state.pathParameters['id']!,
-          verNoMapa: (context, destino, [lugar]) =>
-              _verNoMapa(ref, context, destino, lugar),
+          verNoMapa: (context, centro, [lugar]) =>
+              _verNoMapa(ref, context, centro, lugar),
         ),
       ),
       GoRoute(
@@ -65,26 +65,14 @@ final rotasProvider = Provider<GoRouter>((ref) {
   return rotas;
 });
 
-/// O mapa só carrega os arredores do centro: para o lugar vir com horário e
-/// programação, o centro é ele, que pode ficar longe do destino.
-Cidade _emVoltaDe(LugarGuardado lugar, Cidade destino) {
-  final (:ponto, ficticio: _) = lugar;
-  final noDestino = destino.centro.distanciaAte(ponto.local) < 50000;
-  return noDestino
-      ? Cidade(destino.nome, destino.regiao, ponto.local)
-      : Cidade(ponto.nome, 'lugar guardado', ponto.local);
-}
-
 Future<void> _verNoMapa(
   Ref ref,
   BuildContext context,
-  Cidade destino,
+  Cidade centro,
   LugarGuardado? lugar,
 ) async {
   final navegador = Navigator.of(context, rootNavigator: true);
-  ref
-      .read(localAtualProvider.notifier)
-      .escolherCidade(lugar == null ? destino : _emVoltaDe(lugar, destino));
+  ref.read(localAtualProvider.notifier).escolherCidade(centro);
   context.go(Caminhos.mapa);
   if (lugar == null) return;
   // O painel precisa abrir sobre o mapa, depois de as outras telas saírem

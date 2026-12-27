@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/cidade.dart';
+import 'package:kairos/features/mapa/domain/coordenada.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/viagens/domain/viagem.dart';
 
 import '../../../apoio/viagens.dart';
@@ -47,5 +49,22 @@ void main() {
     expect(v.lugares.single.ponto.horario, isNull);
     expect(v.tem(enseada), isTrue);
     expect(v.semLugar(enseada), criarViagem('v'));
+  });
+
+  test('o mapa fica em volta do lugar, com o nome do destino se for perto', () {
+    final viagem = criarViagem('v');
+    expect(
+      viagem.centroPara(enseadaGuardada),
+      Cidade('Rio de Janeiro', 'RJ', enseada.local),
+    );
+    const longe = PontoInteresse(
+      id: 'longe',
+      nome: 'Bar da Serra',
+      categoria: Categoria.bar,
+      local: Coordenada(-23.5614, -46.6559),
+    );
+    final centro = viagem.centroPara((ponto: longe, ficticio: false));
+    expect(centro.centro, longe.local);
+    expect(centro.nome, 'Bar da Serra');
   });
 }
