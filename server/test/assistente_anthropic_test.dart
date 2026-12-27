@@ -104,6 +104,28 @@ void main() {
     expect(log, isEmpty);
   });
 
+  test('nome enorme é cortado sem partir um emoji', () async {
+    late String corpo;
+    final longo = Ponto(
+      id: 'l',
+      nome: '${'a' * 199}🎉${'b' * 50}',
+      categoria: Categoria.bar,
+      local: const Coordenada(-23.56, -46.65),
+    );
+    await criar((p) async {
+      corpo = p.body;
+      return resposta();
+    }).responder(
+      Pergunta(
+        mensagem: 'oi',
+        momento: pergunta.momento,
+        lugares: [(ponto: longo, metros: 1)],
+      ),
+    );
+    expect(corpo, contains('a🎉…'));
+    expect(corpo, isNot(contains('b' * 50)));
+  });
+
   test('texto de lugar vai como dado, longe das instruções', () async {
     late Map<String, Object?> corpo;
     await criar((p) async {
