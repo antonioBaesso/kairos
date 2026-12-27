@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod/riverpod.dart';
 
 /// Fonte da hora atual. Entra por injeção para que os testes controlem o tempo.
 abstract interface class Relogio {
