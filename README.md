@@ -11,7 +11,7 @@ A living map of the places around you, and an assistant that turns a few words i
 ![Tests](https://img.shields.io/badge/automated_tests-605-2D6B98)
 ![Architecture](https://img.shields.io/badge/Clean_Architecture-enforced_by_script-262C37)
 
-[Leia em português](README.pt-BR.md)
+**[LinkedIn](https://www.linkedin.com/in/antonio-lorival-baesso/)** · [Leia em português](README.pt-BR.md)
 
 <img src="docs/media/kairos.gif" width="300" alt="Screen recording: floating bubbles on the map, a place opening, and the AI planning dinner and a bar from one sentence">
 
@@ -170,6 +170,8 @@ Photos in the images above, from Wikimedia Commons: [Theatro Municipal](https://
 
 <div align="center">
 
-**Hiring, or curious about how it was made?** Find me on GitHub: [@antonioBaesso](https://github.com/antonioBaesso)
+**Hiring, or curious about how it was made?** Let's talk.
+
+[LinkedIn](https://www.linkedin.com/in/antonio-lorival-baesso/) · [GitHub](https://github.com/antonioBaesso)
 
 </div>

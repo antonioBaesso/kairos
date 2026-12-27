@@ -6,7 +6,7 @@
 
 Um mapa vivo dos lugares ao seu redor e um assistente que transforma poucas palavras em um roteiro que funciona de verdade.
 
-[Read in English](README.md)
+**[LinkedIn](https://www.linkedin.com/in/antonio-lorival-baesso/)** · [Read in English](README.md)
 
 <img src="docs/media/kairos.gif" width="300" alt="Gravação da tela: bolhas flutuando no mapa, um lugar aberto e a IA montando jantar e bar a partir de uma frase">
 
@@ -85,6 +85,8 @@ O código está sob a [licença MIT](LICENSE). Os créditos dos dados, das fotos
 
 <div align="center">
 
-**Quer contratar, ou saber como foi feito?** Fale comigo pelo GitHub: [@antonioBaesso](https://github.com/antonioBaesso)
+**Quer contratar, ou saber como foi feito?** Vamos conversar.
+
+[LinkedIn](https://www.linkedin.com/in/antonio-lorival-baesso/) · [GitHub](https://github.com/antonioBaesso)
 
 </div>
