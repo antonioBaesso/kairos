@@ -1,10 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/tema/medidas.dart';
+import 'package:kairos/core/widgets/medida.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/local_atual.dart';
+import '../application/lugares_no_mapa.dart';
+import '../domain/cidade.dart';
+import '../domain/coordenada.dart';
+import 'bolhas/camada_bolhas.dart';
 import 'widgets/cabecalho_mapa.dart';
 import 'widgets/mapa_base.dart';
+import 'widgets/recado_lugares.dart';
 import 'widgets/sem_localizacao.dart';
 
 /// Tela inicial: o mapa em volta da pessoa ou da cidade escolhida.
@@ -37,24 +44,9 @@ class _TelaMapaState extends ConsumerState<TelaMapa> {
     final estado = ref.watch(localAtualProvider);
     return Scaffold(
       body: switch (estado) {
-        LocalPronto(:final centro, :final cidade) => Stack(
-          children: [
-            Positioned.fill(
-              child: MapaBase(
-                centro: centro,
-                rotuloCentro: cidade?.nome ?? 'Você',
-                margemInferior: MediaQuery.paddingOf(context).bottom,
-              ),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              child: CabecalhoMapa(
-                local: cidade?.nomeCompleto ?? 'Perto de você',
-              ),
-            ),
-          ],
+        LocalPronto(:final centro, :final cidade) => _Mapa(
+          centro: centro,
+          cidade: cidade,
         ),
         LocalProcurando() => _ComCabecalho(
           local: 'Procurando sua localização…',
@@ -87,6 +79,67 @@ class _TelaMapaState extends ConsumerState<TelaMapa> {
           child: SemLocalizacao(falha: falha),
         ),
       },
+    );
+  }
+}
+
+class _Mapa extends ConsumerStatefulWidget {
+  const _Mapa({required this.centro, required this.cidade});
+
+  final Coordenada centro;
+  final Cidade? cidade;
+
+  @override
+  ConsumerState<_Mapa> createState() => _MapaState();
+}
+
+class _MapaState extends ConsumerState<_Mapa> {
+  double _alturaCabecalho = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final lugares = ref.watch(lugaresNoMapaProvider);
+    final margens = EdgeInsets.only(
+      top: _alturaCabecalho,
+      bottom: MediaQuery.paddingOf(context).bottom,
+    );
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: MapaBase(
+            centro: widget.centro,
+            rotuloCentro: widget.cidade?.nome ?? 'Você',
+            margens: margens,
+            camadas: [
+              if (lugares is LugaresProntos)
+                CamadaBolhas(
+                  lugares: lugares.dados.lugares,
+                  centro: widget.centro,
+                  agora: ref.watch(relogioProvider).agora(),
+                  // O crédito do mapa fica embaixo das bolhas
+                  margens: margens + const EdgeInsets.only(bottom: 32),
+                ),
+            ],
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          child: Medida(
+            aoMudar: (altura) => setState(() => _alturaCabecalho = altura),
+            child: CabecalhoMapa(
+              local: widget.cidade?.nomeCompleto ?? 'Perto de você',
+            ),
+          ),
+        ),
+        Positioned(
+          left: Espacos.md,
+          right: Espacos.md,
+          bottom: margens.bottom + Espacos.xl + Espacos.md,
+          child: const Center(child: RecadoLugares()),
+        ),
+      ],
     );
   }
 }

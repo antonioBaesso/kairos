@@ -20,15 +20,19 @@ class MapaBase extends ConsumerStatefulWidget {
   const MapaBase({
     required this.centro,
     required this.rotuloCentro,
-    this.margemInferior = 0,
+    this.margens = EdgeInsets.zero,
+    this.camadas = const [],
     super.key,
   });
 
   final Coordenada centro;
   final String rotuloCentro;
 
-  /// Altura coberta embaixo, para o crédito do mapa continuar visível.
-  final double margemInferior;
+  /// Partes cobertas por outros elementos; o crédito do mapa fica fora delas.
+  final EdgeInsets margens;
+
+  /// Desenhadas sobre o mapa, abaixo do crédito.
+  final List<Widget> camadas;
 
   @override
   ConsumerState<MapaBase> createState() => _MapaBaseState();
@@ -90,12 +94,13 @@ class _MapaBaseState extends ConsumerState<MapaBase> {
                   ),
                 ],
               ),
+              ...widget.camadas,
             ],
           ),
         ),
         Positioned(
           left: Espacos.xs,
-          bottom: widget.margemInferior + Espacos.xs,
+          bottom: widget.margens.bottom + Espacos.xs,
           right: Espacos.xs,
           child: const Align(
             alignment: Alignment.centerLeft,

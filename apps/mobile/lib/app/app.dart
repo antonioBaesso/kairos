@@ -1,13 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:http/http.dart' as http;
 import 'package:kairos/core/configuracao.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/widgets/aviso.dart';
 import 'package:kairos/features/mapa/application/busca_cidades.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
+import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
 import 'package:kairos/features/mapa/data/cidades_embutidas.dart';
 import 'package:kairos/features/mapa/data/localizacao_aparelho.dart';
+import 'package:kairos/features/mapa/data/lugares_demonstracao.dart';
+import 'package:kairos/features/mapa/data/lugares_servidor.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'rotas.dart';
@@ -15,24 +19,34 @@ import 'tema/tema.dart';
 
 const _idioma = Locale('pt', 'BR');
 
-List<Override> _aparelhoReal() => [
+List<Override> _aparelhoReal(Configuracao configuracao) => [
   servicoLocalizacaoProvider.overrideWith(
     (ref) => LocalizacaoAparelho(ref.watch(relogioProvider)),
   ),
+  if (configuracao.demo)
+    repositorioLugaresProvider.overrideWith(
+      (ref) => LugaresDemonstracao(ref.watch(relogioProvider)),
+    )
+  else if (configuracao.apiUrl case final api?)
+    repositorioLugaresProvider.overrideWith((ref) {
+      final cliente = http.Client();
+      ref.onDispose(cliente.close);
+      return LugaresServidor(cliente, api);
+    }),
 ];
 
 /// Monta o app com as dependências, ou explica o que falta na configuração.
 ///
-/// [aparelho] liga os contratos ao aparelho de verdade; os testes passam outros.
+/// [aparelho] liga os contratos ao aparelho e à rede; os testes passam outros.
 Widget raizDoApp(
   Result<Configuracao> configuracao, {
-  List<Override> Function() aparelho = _aparelhoReal,
+  List<Override> Function(Configuracao) aparelho = _aparelhoReal,
 }) => switch (configuracao) {
   Ok(:final valor) => ProviderScope(
     overrides: [
       configuracaoProvider.overrideWithValue(valor),
       repositorioCidadesProvider.overrideWithValue(const CidadesEmbutidas()),
-      ...aparelho(),
+      ...aparelho(valor),
     ],
     child: const KairosApp(),
   ),

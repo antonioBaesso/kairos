@@ -2,7 +2,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/app/app.dart';
 import 'package:kairos/core/configuracao.dart';
+import 'package:kairos/core/relogio.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
+import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
+import 'package:kairos/features/mapa/data/lugares_demonstracao.dart';
 import 'package:kairos/features/mapa/presentation/widgets/mapa_base.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,7 +17,15 @@ Future<void> abrirApp(
   bool demo = true,
   LocalizacaoFalsa? localizacao,
   ImagensFalsas? imagens,
+  LugaresFalsos? lugares,
+  DateTime? agora,
+  bool movimento = false,
 }) async {
+  // As bolhas balançam sem parar; parado é o padrão para os testes terminarem
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      FakeAccessibilityFeatures(disableAnimations: !movimento);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  final relogio = RelogioParado(agora ?? noiteDeDomingo);
   await tester.pumpWidget(
     raizDoApp(
       Configuracao.validar(
@@ -22,9 +33,13 @@ Future<void> abrirApp(
         apiUrl: 'https://api.exemplo.com',
         tileUrl: Configuracao.tileUrlPadrao,
       ),
-      aparelho: () => [
+      aparelho: (_) => [
         servicoLocalizacaoProvider.overrideWithValue(
           localizacao ?? LocalizacaoFalsa(),
+        ),
+        relogioProvider.overrideWithValue(relogio),
+        repositorioLugaresProvider.overrideWithValue(
+          lugares ?? (demo ? LugaresDemonstracao(relogio) : LugaresFalsos()),
         ),
         imagensDoMapaProvider.overrideWithValue(imagens ?? ImagensFalsas()),
       ],
