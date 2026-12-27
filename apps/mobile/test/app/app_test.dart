@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/app/app.dart';
@@ -80,6 +81,14 @@ void main() {
     await _abrir(tester);
 
     expect(tester.takeException(), isNull);
+    for (final texto in find.byType(RichText).evaluate()) {
+      final paragrafo = texto.renderObject! as RenderParagraph;
+      expect(
+        paragrafo.didExceedMaxLines,
+        isFalse,
+        reason: 'cortado: ${paragrafo.text.toPlainText()}',
+      );
+    }
     expect(find.text('Demonstração'), findsOneWidget);
   });
 }

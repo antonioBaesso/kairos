@@ -11,9 +11,13 @@ class TelaMapa extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'Kairos',
-          style: Theme.of(context).textTheme.headlineMedium,
+        // Com texto grande em tela estreita, encolhe em vez de cortar
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            'Kairos',
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
         ),
         actions: const [
           Padding(
