@@ -39,11 +39,17 @@ final class PontosAoVivo {
       return respostaErro(503, 'muitas transmissões abertas');
     }
     final PontosEncontrados iniciais;
-    switch (await buscarPontos(consulta.area, consulta.categorias)) {
-      case Ok(:final valor):
-        iniciais = valor;
-      case Erro(:final falha):
-        return respostaFalha(falha);
+    // Quem ainda espera a primeira busca também ocupa uma vaga
+    _abertas++;
+    try {
+      switch (await buscarPontos(consulta.area, consulta.categorias)) {
+        case Ok(:final valor):
+          iniciais = valor;
+        case Erro(:final falha):
+          return respostaFalha(falha);
+      }
+    } finally {
+      _abertas--;
     }
     return Response.ok(
       _eventos(consulta, iniciais).map(utf8.encode),

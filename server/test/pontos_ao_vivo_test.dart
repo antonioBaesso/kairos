@@ -177,6 +177,27 @@ void main() {
     });
   });
 
+  test('pedidos ao mesmo tempo não passam do máximo', () {
+    fakeAsync((async) {
+      final h = api(
+        RelogioDoTeste(async, inicio),
+        _FonteLenta()..lenta = true,
+        transmissoes: 2,
+      );
+      final status = <int>[];
+      for (var i = 0; i < 5; i++) {
+        unawaited(
+          Future.sync(() => h(pedido())).then((r) {
+            status.add(r.statusCode);
+            r.read().listen((_) {});
+          }),
+        );
+      }
+      async.elapse(const Duration(seconds: 5));
+      expect(status, [503, 503, 503, 200, 200]);
+    });
+  });
+
   test('fechar durante uma consulta também para tudo', () {
     fakeAsync((async) {
       final fonte = _FonteLenta();
