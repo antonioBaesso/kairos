@@ -8,10 +8,10 @@ Um mapa vivo dos lugares ao seu redor e um assistente que transforma poucas pala
 
 [Read in English](README.md)
 
-<img src="docs/media/kairos.gif" width="300" alt="Gravação da tela: bolhas flutuando no mapa, um lugar aberto, uma busca por cinemas e um roteiro sendo montado">
+<img src="docs/media/kairos.gif" width="300" alt="Gravação da tela: bolhas flutuando no mapa, um lugar aberto e a IA montando jantar e bar a partir de uma frase">
 
 <sub>Gravado em um emulador Android no centro de São Paulo, com lugares reais. Sem montagem.<br>
-Nesta gravação, o roteiro vem do modo básico do app, que usa regras no lugar da IA.</sub>
+O roteiro vem da IA de verdade, no servidor hospedado. Só a espera pela resposta, de uns 15 segundos, foi cortada.</sub>
 
 </div>
 

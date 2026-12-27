@@ -13,10 +13,10 @@ A living map of the places around you, and an assistant that turns a few words i
 
 [Leia em português](README.pt-BR.md)
 
-<img src="docs/media/kairos.gif" width="300" alt="Screen recording: floating bubbles on the map, a place opening, a search for cinemas and an itinerary being planned">
+<img src="docs/media/kairos.gif" width="300" alt="Screen recording: floating bubbles on the map, a place opening, and the AI planning dinner and a bar from one sentence">
 
 <sub>Recorded on an Android emulator in downtown São Paulo, with real places. No mock-ups.<br>
-In this recording the itinerary comes from the app's basic mode, which uses rules instead of AI.</sub>
+The itinerary comes from the live AI, running on the hosted server. Only the wait for the answer, about 15 seconds, was cut.</sub>
 
 </div>
 
