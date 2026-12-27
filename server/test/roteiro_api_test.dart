@@ -94,10 +94,10 @@ void main() {
       return (jsonDecode(await r.readAsString()) as Map)['modo'];
     }
 
-    expect(await modo(), 'roteiro');
+    expect(await modo(), 'conversa');
     expect(await modo(), 'basico');
     relogio.hora = relogio.hora.add(const Duration(days: 1));
-    expect(await modo(), 'roteiro');
+    expect(await modo(), 'conversa');
   });
 
   test('sem chave, modo básico', () async {
