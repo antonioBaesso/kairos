@@ -119,3 +119,7 @@
 | 2026-12-27 | chatbot | Transitous e TomTom recebem a posição arredondada a cerca de 100 m; a Groq não a recebe | O trajeto não precisa da porta de casa |
 | 2026-12-27 | chatbot | Avaliações só por um link para o Google Maps | Não há fonte aberta, e o Google restringe guardar as dele |
 | 2026-12-27 | chatbot | `scripts/check_commits.py` não reconhece chaves da Groq (`gsk` + `_`); um teste do servidor procura por elas | O executor não pode mudar `scripts/`; fica o pedido |
+| 2026-12-27 | hospedagem | Servidor no plano gratuito do Render, descrito em `render.yaml` | Escolha de quem dirige o projeto; usa o `Dockerfile` que já existia e as chaves ficam no painel |
+| 2026-12-27 | hospedagem | O IP da pessoa vem de um cabeçalho só quando `CABECALHO_IP` diz qual | Atrás do Render todos teriam o mesmo IP; sem intermediário, qualquer um forjaria o cabeçalho |
+| 2026-12-27 | hospedagem | Até 20 pedidos de roteiro por IP em 24 h; depois, modo básico | A cota gratuita da Groq é uma só para todos |
+| 2026-12-27 | hospedagem | O app espera 75 s pela primeira resposta e avisa depois de 8 s | O servidor gratuito dorme e leva cerca de um minuto para acordar |

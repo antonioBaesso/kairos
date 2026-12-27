@@ -73,6 +73,7 @@ do app.
 | `TICKETMASTER_API_KEY` | não há eventos | [developer.ticketmaster.com](https://developer.ticketmaster.com/) |
 | `FOTOS_DOS_SITES` | ligada: lugar sem foto livre usa a do site oficial; `false` desliga | não precisa de chave |
 | `PORT` | 8080 | |
+| `CABECALHO_IP` | os limites usam o IP da conexão | só atrás de um intermediário: o cabeçalho em que ele informa o IP da pessoa |
 | `DEMO` | usa fontes reais; `true` troca por lugares fictícios | |
 
 `.env.example` lista todas. O servidor não lê arquivos: copie o exemplo, preencha e entregue ao Docker com
@@ -83,6 +84,13 @@ O chatbot usa o Transitous para ônibus e metrô, sem chave. Ele só aceita proj
 As fotos vêm do Wikimedia Commons, também sem chave, e o app as baixa direto de lá.
 O OpenStreetMap funciona sem chave, por um servidor público com limite de uso. Para muita gente ao mesmo tempo, será
 preciso um servidor Overpass próprio.
+
+### Servidor no Render, de graça
+
+O `render.yaml` descreve o serviço. No [painel do Render](https://dashboard.render.com/), escolha **New > Blueprint**,
+ligue este repositório e cole as chaves quando ele pedir. O endereço `https` que ele criar é o `API_URL` do app.
+
+O plano gratuito dorme depois de 15 minutos sem uso e leva cerca de um minuto para acordar; o app avisa enquanto espera.
 
 ## 4. APK do Android
 
