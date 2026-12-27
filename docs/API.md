@@ -1,6 +1,7 @@
 # API do servidor
 
-Respostas em JSON (UTF-8). Erros têm sempre o formato `{"erro": "mensagem"}`.
+Respostas em JSON (UTF-8). Erros têm o formato `{"erro": "mensagem"}`.
+A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400 em texto puro.
 
 | Status | Quando |
 |---|---|
@@ -26,6 +27,7 @@ Respostas em JSON (UTF-8). Erros têm sempre o formato `{"erro": "mensagem"}`.
 ```json
 {
   "atualizadoEm": "2026-12-27T23:30:00.000Z",
+  "demonstracao": true,
   "atribuicoes": [],
   "pontos": [
     {
@@ -58,6 +60,7 @@ Respostas em JSON (UTF-8). Erros têm sempre o formato `{"erro": "mensagem"}`.
 - `foto` é um endereço web ou `demo:<nome>`, uma imagem de exemplo que já vem no app.
 - `horario.dia` vai de 1 (segunda) a 7 (domingo), na hora local do lugar. Se `fecha` não for maior que `abre`, o
   período termina no dia seguinte.
+- `demonstracao` verdadeiro indica lugares fictícios: o app precisa mostrar o selo "Demonstração".
 - `atribuicoes` traz os créditos que o app precisa mostrar.
 - `atualizadoEm`, `inicio` e `fim` estão em UTC.
 

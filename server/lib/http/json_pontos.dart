@@ -3,6 +3,7 @@ import '../domain/ponto.dart';
 
 Map<String, Object?> pontosParaJson(PontosEncontrados r) => {
   'atualizadoEm': r.atualizadoEm.toIso8601String(),
+  'demonstracao': r.demonstracao,
   'atribuicoes': r.atribuicoes,
   'pontos': [for (final p in r.pontos) pontoParaJson(p)],
 };

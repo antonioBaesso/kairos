@@ -19,6 +19,8 @@ class RelogioFalso implements Relogio {
 
 class FonteQuebrada implements FontePontos {
   @override
+  bool get demonstracao => false;
+  @override
   String? get atribuicao => null;
   @override
   Future<Result<List<Ponto>>> buscar(Area area) =>
@@ -27,10 +29,12 @@ class FonteQuebrada implements FontePontos {
 
 class FonteForaDoAr implements FontePontos {
   @override
+  bool get demonstracao => false;
+  @override
   String? get atribuicao => null;
   @override
   Future<Result<List<Ponto>>> buscar(Area area) async =>
-      const Erro(FonteIndisponivel());
+      const Erro(FonteIndisponivel('fonte fora do ar'));
 }
 
 const paulista = 'lat=-23.5614&lng=-46.6559';
@@ -76,6 +80,7 @@ void main() {
 
     expect(r.statusCode, 200);
     expect(r.headers['content-type'], contains('application/json'));
+    expect(corpo['demonstracao'], isTrue);
     expect(corpo['atualizadoEm'], '2026-12-27T23:30:00.000Z');
     expect(pontosDe(corpo).map((p) => p['nome']), [
       'Bar do Pátio',
@@ -155,7 +160,7 @@ void main() {
       '/v1/pontos?$paulista',
     );
     expect(r.statusCode, 503);
-    expect(corpo['erro'], contains('indisponíveis'));
+    expect(corpo['erro'], 'fonte fora do ar');
   });
 
   test('429 acima do limite, liberado na janela seguinte', () async {

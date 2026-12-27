@@ -13,6 +13,9 @@ final class FonteDemonstracao implements FontePontos {
   static const _fuso = -180;
 
   @override
+  bool get demonstracao => true;
+
+  @override
   String? get atribuicao => null;
 
   @override

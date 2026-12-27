@@ -28,7 +28,5 @@ final class PedidoInvalido extends Falha {
 }
 
 final class FonteIndisponivel extends Falha {
-  const FonteIndisponivel([
-    super.mensagem = 'os lugares estão indisponíveis; tente de novo',
-  ]);
+  const FonteIndisponivel(super.mensagem);
 }

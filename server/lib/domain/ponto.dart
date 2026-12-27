@@ -55,7 +55,7 @@ final class Ponto {
   final Coordenada local;
   final String? endereco;
 
-  /// Referência da imagem na fonte; o significado está em docs/API.md.
+  /// Endereço web ou `demo:<nome>`, imagem de exemplo que o app já traz.
   final String? foto;
 
   /// Nulo quando a fonte não informa.

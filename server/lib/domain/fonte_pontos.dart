@@ -11,6 +11,9 @@ final class Area {
 
 /// Origem de lugares: demonstração, OpenStreetMap, eventos.
 abstract interface class FontePontos {
+  /// Verdadeiro quando os lugares são fictícios e o app precisa avisar.
+  bool get demonstracao;
+
   /// Crédito que o app precisa mostrar. Nulo quando a fonte não exige.
   String? get atribuicao;
 

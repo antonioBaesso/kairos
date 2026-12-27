@@ -8,11 +8,13 @@ final class PontosEncontrados {
     required this.pontos,
     required this.atualizadoEm,
     required this.atribuicoes,
+    required this.demonstracao,
   });
 
   final List<Ponto> pontos;
   final DateTime atualizadoEm;
   final List<String> atribuicoes;
+  final bool demonstracao;
 }
 
 final class BuscarPontos {
@@ -44,6 +46,7 @@ final class BuscarPontos {
         pontos: [for (final e in proximos) e.ponto],
         atualizadoEm: relogio.agora().toUtc(),
         atribuicoes: [?fonte.atribuicao],
+        demonstracao: fonte.demonstracao,
       ),
     );
   }
