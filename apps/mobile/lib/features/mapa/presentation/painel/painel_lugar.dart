@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
+import 'package:kairos/core/widgets/folha.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:kairos/core/widgets/selo_demonstracao.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +18,6 @@ import '../bolhas/aparencia_categoria.dart';
 import '../textos.dart';
 import '../widgets/foto_lugar.dart';
 import 'cartao_programacao.dart';
-import 'folha.dart';
 
 Future<void> abrirPainel(BuildContext context, PontoInteresse lugar) =>
     abrirFolha(context, nome: lugar.nome, child: PainelLugar(lugar));
