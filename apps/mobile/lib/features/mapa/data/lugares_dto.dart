@@ -1,0 +1,97 @@
+import '../domain/coordenada.dart';
+import '../domain/horario.dart';
+import '../domain/lugares_proximos.dart';
+import '../domain/ponto_interesse.dart';
+
+/// Lê a resposta de `/v1/pontos`, descrita em `docs/API.md`.
+/// Lança [FormatException] se ela não seguir o contrato.
+LugaresProximos lerLugares(Object? json) {
+  if (json case {
+    'atualizadoEm': final String atualizadoEm,
+    'demonstracao': final bool demonstracao,
+    'atribuicoes': final List<Object?> atribuicoes,
+    'pontos': final List<Object?> pontos,
+  }) {
+    return LugaresProximos(
+      lugares: pontos.map(_lugar).toList(),
+      atualizadoEm: DateTime.parse(atualizadoEm).toUtc(),
+      demonstracao: demonstracao,
+      atribuicoes: atribuicoes.whereType<String>().toList(),
+    );
+  }
+  throw const FormatException('resposta fora do contrato');
+}
+
+PontoInteresse _lugar(Object? json) {
+  if (json case {
+    'id': final String id,
+    'nome': final String nome,
+    'categoria': final String categoria,
+    'lat': final num lat,
+    'lng': final num lng,
+    'endereco': final String? endereco,
+    'foto': final String? foto,
+    'horario': final Object? horario,
+    'programacao': final List<Object?> programacao,
+  }) {
+    return PontoInteresse(
+      id: id,
+      nome: nome,
+      categoria:
+          Categoria.values.asNameMap()[categoria] ??
+          (throw FormatException('categoria desconhecida', categoria)),
+      local: Coordenada(lat.toDouble(), lng.toDouble()),
+      endereco: endereco,
+      foto: foto == null ? null : Uri.parse(foto),
+      horario: horario == null ? null : _horario(horario),
+      programacao: programacao.map(_programacao).toList(),
+    );
+  }
+  throw const FormatException('lugar fora do contrato');
+}
+
+Horario _horario(Object json) {
+  if (json case {
+    'fusoMinutos': final int fuso,
+    'periodos': final List<Object?> periodos,
+  }) {
+    return Horario(
+      fusoMinutos: fuso,
+      periodos: [
+        for (final p in periodos)
+          if (p case {
+            'dia': final int dia,
+            'abre': final String abre,
+            'fecha': final String fecha,
+          })
+            Periodo(dia: dia, abre: _minutos(abre), fecha: _minutos(fecha))
+          else
+            throw const FormatException('período fora do contrato'),
+      ],
+    );
+  }
+  throw const FormatException('horário fora do contrato');
+}
+
+Programacao _programacao(Object? json) {
+  if (json case {
+    'titulo': final String titulo,
+    'descricao': final String descricao,
+    'inicio': final String inicio,
+    'fim': final String fim,
+  }) {
+    return Programacao(
+      titulo: titulo,
+      descricao: descricao,
+      inicio: DateTime.parse(inicio).toUtc(),
+      fim: DateTime.parse(fim).toUtc(),
+    );
+  }
+  throw const FormatException('programação fora do contrato');
+}
+
+int _minutos(String hora) {
+  final partes = RegExp(r'^(\d{2}):(\d{2})$').firstMatch(hora);
+  if (partes == null) throw FormatException('hora inválida', hora);
+  return int.parse(partes[1]!) * 60 + int.parse(partes[2]!);
+}

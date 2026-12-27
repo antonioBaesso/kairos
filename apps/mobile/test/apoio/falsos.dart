@@ -4,11 +4,47 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/localizacao.dart';
+import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 
 const ondeEstou = Coordenada(-23.5614, -46.6559);
+
+/// Domingo, 27/12/2026, 20h30 em São Paulo.
+final noiteDeDomingo = DateTime.utc(2026, 12, 27, 23, 30);
+
+final class RelogioParado implements Relogio {
+  RelogioParado(this.hora);
+
+  DateTime hora;
+
+  @override
+  DateTime agora() => hora;
+}
+
+final class LugaresFalsos implements RepositorioLugares {
+  LugaresFalsos([List<PontoInteresse> lugares = const []])
+    : resposta = Ok(
+        LugaresProximos(lugares: lugares, atualizadoEm: noiteDeDomingo),
+      );
+
+  Result<LugaresProximos> resposta;
+
+  /// Quando existe, a resposta só chega depois de completado.
+  Completer<void>? espera;
+  final pedidos = <Coordenada>[];
+
+  @override
+  Future<Result<LugaresProximos>> buscar(Coordenada centro) async {
+    pedidos.add(centro);
+    final agora = resposta;
+    await espera?.future;
+    return agora;
+  }
+}
 
 final class LocalizacaoFalsa implements ServicoLocalizacao {
   LocalizacaoFalsa({
