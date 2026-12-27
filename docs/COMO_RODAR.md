@@ -74,6 +74,7 @@ do app.
 `.env.example` lista todas. O servidor não lê arquivos: copie o exemplo, preencha e entregue ao Docker com
 `docker run --env-file <arquivo> …`, ou exporte as variáveis antes do `dart run`.
 
+As fotos vêm do Wikimedia Commons, também sem chave, e o app as baixa direto de lá.
 O OpenStreetMap funciona sem chave, por um servidor público com limite de uso. Para muita gente ao mesmo tempo, será
 preciso um servidor Overpass próprio.
 

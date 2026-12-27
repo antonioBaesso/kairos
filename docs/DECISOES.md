@@ -88,3 +88,7 @@
 | 2026-12-27 | T01 | `DEMO` diferente de `true` ou `false`, porta impossível, `API_URL` com `?` ou `#` e marcador desconhecido em `TILE_URL` abrem a tela que diz o que corrigir | Antes eram aceitos, e o app ignorava o valor ou falhava depois |
 | 2026-12-27 | T01 | A leitura de `--dart-define` é testada em outro processo Dart (`test/apoio/ler_ambiente.dart`) | Os valores são fixados na compilação; assim o teste roda no `verify.sh` sem mudar o harness |
 | 2026-12-27 | T01 | As cores do Material saem todas do design; mensagem de erro usa a cor do texto | O design não define cor de erro, e o Material gerava um vermelho próprio |
+| 2026-12-27 | fotos | Os lugares continuam vindo do OpenStreetMap, e não do Google Maps | O Google só permite mostrar os lugares dele sobre um mapa do Google, cobra acima da cota e proíbe guardar nomes, horários e fotos; escolha do dono do projeto |
+| 2026-12-27 | fotos | Fotos do Wikimedia Commons para os lugares que o OpenStreetMap liga ao Wikidata ou a um arquivo; muda a decisão da T11 | São livres e trazem autor e licença, que o painel mostra com o link da página |
+| 2026-12-27 | fotos | Foto sem licença ou, fora do domínio público, sem autor não é usada; lugar sem foto fica com a cor e o ícone | Sem esses dados não dá para dar o crédito, e outra foto passaria por real |
+| 2026-12-27 | fotos | O endereço em `image` do OpenStreetMap é ignorado | Aponta para sites de terceiros, sem licença informada |

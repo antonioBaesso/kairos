@@ -34,8 +34,9 @@ Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`,
 
 ## Feito com ressalva
 
-- **Item 2.** Só os lugares de demonstração têm foto. **Nenhum lugar real tem:** os do OpenStreetMap e do Ticketmaster
-  aparecem com a cor e o ícone da categoria.
+- **Item 2.** Os lugares reais só têm foto quando o OpenStreetMap aponta uma no Wikimedia Commons. São quase sempre
+  pontos turísticos e cinemas: no teste de 27/12/2026, 27 de 153 lugares em São Paulo e 12 de 130 no Rio. **Bares,
+  restaurantes e baladas, e os locais do Ticketmaster, aparecem com a cor e o ícone da categoria.**
 - **Item 9.** Se o OpenStreetMap sair do ar, o servidor usa a lista das últimas 24 horas. A hora na tela é a da última
   consulta ao servidor, não a da lista.
 - **Item 11.** A busca de cidade usa uma lista de 57 cidades que vem no app, não qualquer cidade do mundo.
