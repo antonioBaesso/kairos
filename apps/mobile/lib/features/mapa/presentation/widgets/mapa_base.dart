@@ -187,7 +187,7 @@ class _CreditoMapa extends StatelessWidget {
       decoration: ShapeDecoration(
         color: cores.superficie.withValues(alpha: 0.85),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Espacos.sm),
+          borderRadius: BorderRadius.circular(Cantos.etiqueta),
         ),
       ),
       child: Padding(

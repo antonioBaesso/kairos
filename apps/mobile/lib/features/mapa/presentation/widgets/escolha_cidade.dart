@@ -75,6 +75,7 @@ class _EscolhaCidadeState extends ConsumerState<EscolhaCidade> {
               Padding(
                 padding: const EdgeInsets.only(top: Espacos.lg),
                 child: Semantics(
+                  container: true,
                   liveRegion: true,
                   child: Text(
                     'Nenhuma cidade encontrada com "$texto".',

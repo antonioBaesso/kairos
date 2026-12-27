@@ -10,6 +10,7 @@ abstract final class Espacos {
 abstract final class Cantos {
   static const double painel = 24;
   static const double campo = 16;
+  static const double etiqueta = 12;
 }
 
 /// Menor lado de qualquer área que recebe toque.

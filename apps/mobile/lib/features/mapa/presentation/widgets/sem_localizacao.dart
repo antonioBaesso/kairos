@@ -71,12 +71,14 @@ class SemLocalizacao extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
+            container: true,
             header: true,
             child: Text('Escolha uma cidade', style: textos.titleLarge),
           ),
           if (falha case final falha?) ...[
             const SizedBox(height: Espacos.xs),
             Semantics(
+              container: true,
               liveRegion: true,
               child: Text(
                 falha.mensagem,

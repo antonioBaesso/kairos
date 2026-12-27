@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kairos/features/mapa/application/busca_cidades.dart';
+import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/domain/localizacao.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -144,6 +147,22 @@ void main() {
     );
   });
 
+  testWidgets('trocar o ponto leva o mapa aberto para lá', (tester) async {
+    await abrirApp(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(FlutterMap)),
+    );
+    final rio = container
+        .read(repositorioCidadesProvider)
+        .buscar('rio de janeiro')
+        .single;
+    container.read(localAtualProvider.notifier).escolherCidade(rio);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(camera(tester).center.latitude, closeTo(rio.centro.lat, 1e-6));
+    expect(find.text('Rio de Janeiro, RJ'), findsOneWidget);
+  });
+
   testWidgets('enquanto procura, dá para escolher uma cidade', (tester) async {
     final servico = LocalizacaoFalsa()..espera = Completer<void>();
     await abrirApp(tester, localizacao: servico);
@@ -171,7 +190,11 @@ void main() {
       tester.getSemantics(
         find.text('A localização do aparelho está desligada.'),
       ),
-      isSemantics(isLiveRegion: true),
+      isSemantics(
+        label: 'A localização do aparelho está desligada.',
+        isLiveRegion: true,
+        isHeader: false,
+      ),
     );
     leitor.dispose();
   });

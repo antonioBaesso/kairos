@@ -8,6 +8,11 @@ import 'package:kairos/core/result.dart';
 import '../domain/coordenada.dart';
 import '../domain/localizacao.dart';
 
+const _negada = FalhaLocalizacao(
+  MotivoSemLocalizacao.negada,
+  'Sem a permissão, não dá para mostrar o que está perto de você.',
+);
+
 final class LocalizacaoAparelho implements ServicoLocalizacao {
   const LocalizacaoAparelho(this._relogio);
 
@@ -57,12 +62,7 @@ final class LocalizacaoAparelho implements ServicoLocalizacao {
         ),
       );
     } on PermissionDeniedException {
-      return const Erro(
-        FalhaLocalizacao(
-          MotivoSemLocalizacao.negada,
-          'Sem a permissão, não dá para mostrar o que está perto de você.',
-        ),
-      );
+      return const Erro(_negada);
     } on TimeoutException {
       return _ultimaPosicao();
     } on PositionUpdateException {
@@ -72,9 +72,14 @@ final class LocalizacaoAparelho implements ServicoLocalizacao {
 
   /// Sem sinal agora: serve a última posição, se for recente.
   Future<Result<Coordenada>> _ultimaPosicao() async {
-    final ultima = await Geolocator.getLastKnownPosition(
-      forceAndroidLocationManager: _semGoogle,
-    );
+    final Position? ultima;
+    try {
+      ultima = await Geolocator.getLastKnownPosition(
+        forceAndroidLocationManager: _semGoogle,
+      );
+    } on PermissionDeniedException {
+      return const Erro(_negada);
+    }
     if (ultima != null &&
         _relogio.agora().difference(ultima.timestamp) <= _validade) {
       return Ok(Coordenada(ultima.latitude, ultima.longitude));

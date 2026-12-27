@@ -33,6 +33,7 @@ final class _Plataforma extends GeolocatorPlatform {
   LocationPermission permissao = LocationPermission.whileInUse;
   Object? erro;
   Position? ultima;
+  Object? erroNaUltima;
   LocationSettings? ajustes;
 
   @override
@@ -54,7 +55,7 @@ final class _Plataforma extends GeolocatorPlatform {
   @override
   Future<Position?> getLastKnownPosition({
     bool forceLocationManager = false,
-  }) async => ultima;
+  }) async => erroNaUltima == null ? ultima : throw erroNaUltima!;
 }
 
 void main() {
@@ -120,6 +121,13 @@ void main() {
         ..permissao = LocationPermission.denied;
       expect(await servico.pedirPermissao(), PermissaoLocalizacao.naoConcedida);
     }
+  });
+
+  test('permissão retirada durante a procura', () async {
+    plataforma
+      ..erro = TimeoutException('')
+      ..erroNaUltima = const PermissionDeniedException('');
+    expect(await motivo(), MotivoSemLocalizacao.negada);
   });
 
   test('sem sinal, só vale a última posição se for recente', () async {
