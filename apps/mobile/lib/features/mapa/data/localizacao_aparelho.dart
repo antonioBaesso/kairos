@@ -1,0 +1,89 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:kairos/core/relogio.dart';
+import 'package:kairos/core/result.dart';
+
+import '../domain/coordenada.dart';
+import '../domain/localizacao.dart';
+
+final class LocalizacaoAparelho implements ServicoLocalizacao {
+  const LocalizacaoAparelho(this._relogio);
+
+  final Relogio _relogio;
+
+  static const _espera = Duration(seconds: 12);
+
+  /// Até quando a última posição conhecida ainda vale como a atual.
+  static const _validade = Duration(minutes: 10);
+
+  /// Direto no sistema: o serviço do Google mostraria outro diálogo depois da
+  /// permissão, e recusá-lo pareceria GPS desligado.
+  static bool get _semGoogle => defaultTargetPlatform == TargetPlatform.android;
+
+  @override
+  Future<bool> gpsLigado() => Geolocator.isLocationServiceEnabled();
+
+  @override
+  Future<PermissaoLocalizacao> permissao() async =>
+      _traduzir(await Geolocator.checkPermission());
+
+  @override
+  Future<PermissaoLocalizacao> pedirPermissao() async =>
+      _traduzir(await Geolocator.requestPermission());
+
+  @override
+  Future<Result<Coordenada>> posicaoAtual() async {
+    try {
+      final p = await Geolocator.getCurrentPosition(
+        locationSettings: _semGoogle
+            ? AndroidSettings(forceLocationManager: true, timeLimit: _espera)
+            : const LocationSettings(timeLimit: _espera),
+      );
+      return Ok(Coordenada(p.latitude, p.longitude));
+    } on LocationServiceDisabledException {
+      return const Erro(
+        FalhaLocalizacao(
+          MotivoSemLocalizacao.gpsDesligado,
+          'A localização do aparelho está desligada.',
+        ),
+      );
+    } on PermissionDeniedException {
+      return const Erro(
+        FalhaLocalizacao(
+          MotivoSemLocalizacao.negada,
+          'Sem a permissão, não dá para mostrar o que está perto de você.',
+        ),
+      );
+    } on TimeoutException {
+      final ultima = await Geolocator.getLastKnownPosition(
+        forceAndroidLocationManager: _semGoogle,
+      );
+      if (ultima != null &&
+          _relogio.agora().difference(ultima.timestamp) <= _validade) {
+        return Ok(Coordenada(ultima.latitude, ultima.longitude));
+      }
+      return const Erro(
+        FalhaLocalizacao(
+          MotivoSemLocalizacao.semSinal,
+          'Não conseguimos encontrar sua localização agora.',
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<void> abrirAjustesDoApp() => Geolocator.openAppSettings();
+
+  @override
+  Future<void> abrirAjustesDeLocalizacao() => Geolocator.openLocationSettings();
+
+  static PermissaoLocalizacao _traduzir(LocationPermission p) => switch (p) {
+    LocationPermission.always ||
+    LocationPermission.whileInUse => PermissaoLocalizacao.concedida,
+    LocationPermission.deniedForever => PermissaoLocalizacao.negadaParaSempre,
+    LocationPermission.denied ||
+    LocationPermission.unableToDetermine => PermissaoLocalizacao.naoConcedida,
+  };
+}

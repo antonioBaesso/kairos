@@ -1,0 +1,112 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:kairos/core/relogio.dart';
+import 'package:kairos/core/result.dart';
+import 'package:kairos/features/mapa/data/localizacao_aparelho.dart';
+import 'package:kairos/features/mapa/domain/coordenada.dart';
+import 'package:kairos/features/mapa/domain/localizacao.dart';
+
+final _agora = DateTime.utc(2026, 12, 27, 12);
+
+final class _RelogioParado implements Relogio {
+  @override
+  DateTime agora() => _agora;
+}
+
+Position _posicao(DateTime hora) => Position(
+  latitude: -23.5,
+  longitude: -46.6,
+  timestamp: hora,
+  accuracy: 5,
+  altitude: 0,
+  altitudeAccuracy: 0,
+  heading: 0,
+  headingAccuracy: 0,
+  speed: 0,
+  speedAccuracy: 0,
+);
+
+final class _Plataforma extends GeolocatorPlatform {
+  LocationPermission permissao = LocationPermission.whileInUse;
+  Object? erro;
+  Position? ultima;
+  LocationSettings? ajustes;
+
+  @override
+  Future<LocationPermission> checkPermission() async => permissao;
+
+  @override
+  Future<Position> getCurrentPosition({
+    LocationSettings? locationSettings,
+  }) async {
+    ajustes = locationSettings;
+    if (erro case final erro?) throw erro;
+    return _posicao(_agora);
+  }
+
+  @override
+  Future<Position?> getLastKnownPosition({
+    bool forceLocationManager = false,
+  }) async => ultima;
+}
+
+void main() {
+  late _Plataforma plataforma;
+  final servico = LocalizacaoAparelho(_RelogioParado());
+
+  setUp(() {
+    final anterior = GeolocatorPlatform.instance;
+    GeolocatorPlatform.instance = plataforma = _Plataforma();
+    addTearDown(() => GeolocatorPlatform.instance = anterior);
+  });
+
+  Future<MotivoSemLocalizacao> motivo() async =>
+      switch (await servico.posicaoAtual()) {
+        Erro(falha: FalhaLocalizacao(:final motivo)) => motivo,
+        final outro => fail('esperava falha de localização, veio $outro'),
+      };
+
+  test('traduz as permissões do sistema', () async {
+    for (final (sistema, esperada) in [
+      (LocationPermission.whileInUse, PermissaoLocalizacao.concedida),
+      (LocationPermission.always, PermissaoLocalizacao.concedida),
+      (LocationPermission.denied, PermissaoLocalizacao.naoConcedida),
+      (LocationPermission.deniedForever, PermissaoLocalizacao.negadaParaSempre),
+    ]) {
+      plataforma.permissao = sistema;
+      expect(await servico.permissao(), esperada);
+    }
+  });
+
+  test('no Android não usa o serviço que abre outro diálogo', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    final r = await servico.posicaoAtual();
+    expect((r as Ok<Coordenada>).valor, const Coordenada(-23.5, -46.6));
+    final ajustes = plataforma.ajustes! as AndroidSettings;
+    expect(ajustes.forceLocationManager, isTrue);
+    expect(ajustes.timeLimit, isNotNull);
+  });
+
+  test('erros do sistema viram motivos', () async {
+    plataforma.erro = const LocationServiceDisabledException();
+    expect(await motivo(), MotivoSemLocalizacao.gpsDesligado);
+    plataforma.erro = const PermissionDeniedException('');
+    expect(await motivo(), MotivoSemLocalizacao.negada);
+    plataforma.erro = TimeoutException('');
+    expect(await motivo(), MotivoSemLocalizacao.semSinal);
+  });
+
+  test('sem sinal, só vale a última posição se for recente', () async {
+    plataforma.erro = TimeoutException('');
+    plataforma.ultima = _posicao(_agora.subtract(const Duration(minutes: 9)));
+    expect(await servico.posicaoAtual(), isA<Ok<Coordenada>>());
+
+    plataforma.ultima = _posicao(_agora.subtract(const Duration(minutes: 11)));
+    expect(await motivo(), MotivoSemLocalizacao.semSinal);
+  });
+}
