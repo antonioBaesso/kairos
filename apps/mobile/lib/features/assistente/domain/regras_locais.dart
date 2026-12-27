@@ -51,15 +51,51 @@ final class RegrasLocais implements Assistente {
     final procurado = categorias.isEmpty
         ? 'lugar'
         : categorias.map((c) => c.nome.toLowerCase()).join(' ou ');
+    if (opcoes.isEmpty) {
+      final fechados = _proximosAAbrir(c, categorias, momento);
+      return Resposta(
+        basica: true,
+        texto:
+            'Não encontrei $procurado aberto $quando por aqui.'
+            '${fechados.isEmpty ? '' : ' Veja quando abre:'}',
+        sugestoes: fechados,
+      );
+    }
     return Resposta(
       basica: true,
-      texto: opcoes.isEmpty
-          ? 'Não encontrei $procurado aberto $quando por aqui.'
-          : 'Pelo horário e pela distância, veja estas opções:',
+      texto: 'Pelo horário e pela distância, veja estas opções:',
       sugestoes: [
         for (final o in opcoes.take(_maximo)) Sugestao(o.lugar, o.motivo),
       ],
     );
+  }
+
+  static List<Sugestao> _proximosAAbrir(
+    Contexto c,
+    Set<Categoria> categorias,
+    DateTime em,
+  ) {
+    final fechados =
+        [
+          for (final l in c.lugares)
+            if (categorias.isEmpty || categorias.contains(l.categoria))
+              if (l.horario?.situacaoEm(em) case Fechado(:final abreEm?))
+                (lugar: l, abreEm: abreEm),
+        ].sorted((a, b) {
+          final porHora = a.abreEm.compareTo(b.abreEm);
+          return porHora != 0
+              ? porHora
+              : c.centro
+                    .distanciaAte(a.lugar.local)
+                    .compareTo(c.centro.distanciaAte(b.lugar.local));
+        });
+    return [
+      for (final (:lugar, :abreEm) in fechados.take(_maximo))
+        Sugestao(
+          lugar,
+          'Abre ${quandoComeca(abreEm, c.agora, lugar.fusoMinutos)}.',
+        ),
+    ];
   }
 
   /// Quem pergunta de dia sobre a noite quer saber como estará às 20h.

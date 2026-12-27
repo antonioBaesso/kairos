@@ -136,6 +136,22 @@ void main() {
     expect(r.texto, 'Não encontrei restaurante aberto agora por aqui.');
   });
 
+  test('se está tudo fechado, diz quando abre, do mais cedo ao mais tarde', () {
+    final manha = DateTime(2026, 12, 27, 8);
+    const cinema = Categoria.cinema;
+    final r = sugerir('Tem cinema por perto?', [
+      lugar('às 16', categoria: cinema, horario: aberto(16, 23, manha)),
+      lugar('às 14', categoria: cinema, horario: aberto(14, 23, manha)),
+      lugar('bar', horario: aberto(9, 23, manha)),
+    ], manha);
+    expect(
+      r.texto,
+      'Não encontrei cinema aberto agora por aqui. Veja quando abre:',
+    );
+    expect(nomes(r), ['às 14', 'às 16']);
+    expect(r.sugestoes.first.motivo, 'Abre hoje às 14:00.');
+  });
+
   test('de tarde, perguntar da noite considera as 20h', () {
     final lugares = [
       lugar('noturno', horario: aberto(19, 23, tarde)),
