@@ -38,9 +38,9 @@ void main() {
   });
 
   test('sem ninguém para responder, desiste e diz os motivos', () async {
-    expect(await consultar([null, 504, 504, 504]), isNull);
-    expect(pedidos, hasLength(4));
-    expect(log, hasLength(4));
+    expect(await consultar([null, ...List.filled(6, 504)]), isNull);
+    expect(pedidos, hasLength(7));
+    expect(log, hasLength(7));
     expect(log.first, contains('sem conexão'));
   });
 }

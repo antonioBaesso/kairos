@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:http/http.dart' as http;
 
 import '../core/log.dart';
@@ -14,19 +16,21 @@ typedef _Tentativa = ({String servidor, Duration pausa, Duration prazo});
 const _principal = 'overpass-api.de';
 const _reserva = 'overpass.private.coffee';
 
-const List<_Tentativa> _tentativas = [
-  (servidor: _principal, pausa: Duration.zero, prazo: Duration(seconds: 12)),
-  (servidor: _reserva, pausa: Duration.zero, prazo: Duration(seconds: 20)),
+/// Os segundos de espera antes de cada pedido à reserva.
+const _insistencias = [0, 1, 2, 2, 3, 3];
+
+final List<_Tentativa> _tentativas = [
   (
-    servidor: _reserva,
-    pausa: Duration(seconds: 1),
-    prazo: Duration(seconds: 20),
+    servidor: _principal,
+    pausa: Duration.zero,
+    prazo: const Duration(seconds: 12),
   ),
-  (
-    servidor: _reserva,
-    pausa: Duration(seconds: 3),
-    prazo: Duration(seconds: 20),
-  ),
+  for (final segundos in _insistencias)
+    (
+      servidor: _reserva,
+      pausa: Duration(seconds: segundos),
+      prazo: const Duration(seconds: 20),
+    ),
 ];
 
 /// Faz a [consulta] ao OpenStreetMap. Nulo quando nenhum servidor respondeu;
@@ -37,7 +41,10 @@ Future<http.Response?> consultarOverpass(
   required Registrar registrar,
   Pausa pausar = Future<void>.delayed,
 }) async {
+  var vencidos = 0;
   for (final (:servidor, :pausa, :prazo) in _tentativas) {
+    // Quem demora não é como quem recusa na hora: insistir só prolonga
+    if (vencidos == 2) break;
     if (pausa > Duration.zero) await pausar(pausa);
     try {
       final r = await pedirForaComPrazo(
@@ -50,6 +57,7 @@ Future<http.Response?> consultarOverpass(
       if (r.statusCode == 200) return r;
       registrar('OpenStreetMap: $servidor status ${r.statusCode}');
     } on Exception catch (e) {
+      if (e is TimeoutException) vencidos++;
       registrar('OpenStreetMap: $servidor ${motivoDaFalha(e)}');
     }
   }
