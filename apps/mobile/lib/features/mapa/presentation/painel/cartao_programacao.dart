@@ -17,10 +17,10 @@ class CartaoProgramacao extends StatelessWidget {
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
     final textos = Theme.of(context).textTheme;
-    final fuso = lugar.horario?.fusoMinutos;
+    final fuso = lugar.fusoMinutos;
     final (quando, programacao) = switch (OQueFazer.em(lugar, agora)) {
-      Acontecendo(programacao: final p) => (
-        'Agora, até ${ateQuando(p.fim, agora, fuso)}',
+      Acontecendo(programacao: final p, :final ate) => (
+        'Agora, até ${ateQuando(ate, agora, fuso)}',
         p,
       ),
       EmBreve(programacao: final p) => (
@@ -58,11 +58,15 @@ class CartaoProgramacao extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: Espacos.xs),
-            Text(
-              programacao.descricao,
-              style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
-            ),
+            if (programacao.descricao.isNotEmpty) ...[
+              const SizedBox(height: Espacos.xs),
+              Text(
+                programacao.descricao,
+                style: textos.bodyMedium?.copyWith(
+                  color: cores.textoSecundario,
+                ),
+              ),
+            ],
           ],
         ],
       ),

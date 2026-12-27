@@ -11,7 +11,9 @@ sealed class OQueFazer {
   factory OQueFazer.em(PontoInteresse lugar, DateTime agora) {
     final emOrdem = lugar.programacao.sortedBy((p) => p.inicio);
     final atual = emOrdem.firstWhereOrNull((p) => p.aconteceEm(agora));
-    if (atual != null) return Acontecendo(atual);
+    if (atual case Programacao(:final fim?)) {
+      return Acontecendo(atual, ate: fim);
+    }
     final limite = agora.add(const Duration(hours: 24));
     final proxima = emOrdem.firstWhereOrNull(
       (p) => p.inicio.isAfter(agora) && p.inicio.isBefore(limite),
@@ -21,9 +23,10 @@ sealed class OQueFazer {
 }
 
 final class Acontecendo extends OQueFazer {
-  const Acontecendo(this.programacao);
+  const Acontecendo(this.programacao, {required this.ate});
 
   final Programacao programacao;
+  final DateTime ate;
 }
 
 final class EmBreve extends OQueFazer {

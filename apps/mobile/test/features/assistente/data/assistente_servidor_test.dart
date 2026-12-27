@@ -70,13 +70,13 @@ void main() {
     expect(resposta.sugestoes.single.motivo, 'Jazz no pátio até as 22:00.');
   });
 
-  test('manda só os 100 mais próximos', () async {
+  test('manda só os 200 mais próximos', () async {
     late List<Object?> ids;
     await perguntar((p) async {
       ids = (jsonDecode(p.body) as Map)['ids'] as List<Object?>;
       return json({'modo': 'basico'});
-    }, lugares: [for (var i = 150; i > 0; i--) lugar('$i', i / 10000)]);
-    expect(ids, hasLength(100));
+    }, lugares: [for (var i = 250; i > 0; i--) lugar('$i', i / 10000)]);
+    expect(ids, hasLength(200));
     expect(ids.first, '1');
   });
 

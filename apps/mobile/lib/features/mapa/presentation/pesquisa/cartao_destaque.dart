@@ -21,12 +21,12 @@ class CartaoDestaque extends ConsumerWidget {
     if (destaque == null) return const SizedBox.shrink();
     final (:lugar, :oQueFazer) = destaque;
     final agora = ref.watch(agoraProvider);
-    final fuso = lugar.horario?.fusoMinutos;
+    final fuso = lugar.fusoMinutos;
     final (selo, titulo, quando) = switch (oQueFazer) {
-      Acontecendo(programacao: final p) => (
+      Acontecendo(programacao: final p, :final ate) => (
         'Agora',
         p.titulo,
-        'até ${ateQuando(p.fim, agora, fuso)}',
+        'até ${ateQuando(ate, agora, fuso)}',
       ),
       EmBreve(programacao: final p) => (
         'Em breve',

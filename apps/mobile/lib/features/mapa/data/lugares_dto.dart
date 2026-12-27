@@ -13,7 +13,7 @@ LugaresProximos lerLugares(Object? json) {
     'pontos': final List<Object?> pontos,
   }) {
     return LugaresProximos(
-      lugares: pontos.map(_lugar).toList(),
+      lugares: _lugares(pontos),
       atualizadoEm: DateTime.parse(atualizadoEm).toUtc(),
       demonstracao: demonstracao,
       atribuicoes: atribuicoes.whereType<String>().toList(),
@@ -30,12 +30,28 @@ LugaresMudaram lerMudanca(Object? json) {
     'removidos': final List<Object?> removidos,
   }) {
     return LugaresMudaram(
-      alterados: alterados.map(_lugar).toList(),
+      alterados: _lugares(alterados),
       removidos: removidos.whereType<String>().toSet(),
       atualizadoEm: DateTime.parse(atualizadoEm).toUtc(),
     );
   }
   throw const FormatException('mudança fora do contrato');
+}
+
+/// Um lugar com defeito não derruba os outros. Se todos tiverem, o defeito é
+/// da resposta.
+List<PontoInteresse> _lugares(List<Object?> json) {
+  final lidos = <PontoInteresse>[];
+  FormatException? erro;
+  for (final item in json) {
+    try {
+      lidos.add(_lugar(item));
+    } on FormatException catch (e) {
+      erro = e;
+    }
+  }
+  if (lidos.isEmpty && erro != null) throw erro;
+  return lidos;
 }
 
 PontoInteresse _lugar(Object? json) {
@@ -62,6 +78,10 @@ PontoInteresse _lugar(Object? json) {
       endereco: endereco,
       foto: foto == null ? null : Uri.parse(foto),
       horario: horario == null ? null : _horario(horario),
+      fusoMinutos: switch (json) {
+        {'fusoMinutos': final int fuso} => fuso,
+        _ => null,
+      },
       programacao: programacao.map(_programacao).toList(),
     );
   }
@@ -96,13 +116,13 @@ Programacao _programacao(Object? json) {
     'titulo': final String titulo,
     'descricao': final String descricao,
     'inicio': final String inicio,
-    'fim': final String fim,
+    'fim': final String? fim,
   }) {
     return Programacao(
       titulo: titulo,
       descricao: descricao,
       inicio: DateTime.parse(inicio).toUtc(),
-      fim: DateTime.parse(fim).toUtc(),
+      fim: fim == null ? null : DateTime.parse(fim).toUtc(),
     );
   }
   throw const FormatException('programação fora do contrato');

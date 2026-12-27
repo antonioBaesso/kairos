@@ -248,7 +248,8 @@ class _Creditos extends StatelessWidget {
           vertical: Espacos.xxs,
         ),
         child: Text(
-          ['© colaboradores do OpenStreetMap', ...fontes].join(' · '),
+          // O mapa e os lugares podem ter o mesmo crédito
+          {'© colaboradores do OpenStreetMap', ...fontes}.join(' · '),
           style: Theme.of(context).textTheme.labelSmall
               ?.copyWith(color: cores.textoSecundario),
         ),

@@ -72,6 +72,30 @@ void main() {
     expect(await falha((_) => json(corpo)), contains('inesperado'));
   });
 
+  test('um lugar com defeito não esconde os outros', () async {
+    final corpo = jsonDecode(_exemplo) as Map<String, dynamic>;
+    final bom = (corpo['pontos'] as List).single as Map<String, dynamic>;
+    corpo['pontos'] = [
+      {...bom, 'categoria': 'desconhecida'},
+      bom,
+      'lixo',
+    ];
+    final r = await buscar((_) => json(jsonEncode(corpo)));
+    expect((r as Ok<LugaresProximos>).valor.lugares.single.id, bom['id']);
+  });
+
+  test('lê o fuso sem horário e a programação sem fim', () async {
+    final corpo = jsonDecode(_exemplo) as Map<String, dynamic>;
+    final bar = (corpo['pontos'] as List).single as Map<String, dynamic>;
+    bar['horario'] = null;
+    bar['fusoMinutos'] = -240;
+    ((bar['programacao'] as List).single as Map)['fim'] = null;
+    final r = await buscar((_) => json(jsonEncode(corpo)));
+    final lido = (r as Ok<LugaresProximos>).valor.lugares.single;
+    expect(lido.fusoMinutos, -240);
+    expect(lido.programacao.single.fim, isNull);
+  });
+
   test('monta o endereço, com ou sem caminho na API', () async {
     for (final (api, caminho) in [
       ('https://api.exemplo.com', '/v1/pontos'),

@@ -35,6 +35,17 @@ void main() {
     );
   });
 
+  test('sem hora de término, só vale até começar', () {
+    Programacao semFim(int horas) => Programacao(
+      titulo: 'show',
+      descricao: '',
+      inicio: _agora.add(Duration(hours: horas)),
+    );
+    expect(_oQueFazer([semFim(1)]), 'em breve: show');
+    expect(_oQueFazer([semFim(0)]), 'nada');
+    expect(_oQueFazer([semFim(-1), _evento('filme', 2, 3)]), 'em breve: filme');
+  });
+
   test('sem nada agora, vale o próximo a começar', () {
     expect(
       _oQueFazer([_evento('b', 5, 6), _evento('a', 2, 3), _evento('c', -3, 0)]),

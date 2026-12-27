@@ -19,6 +19,35 @@ import '../../../apoio/abrir_app.dart';
 import '../../../apoio/falsos.dart';
 
 void main() {
+  testWidgets('evento de fora: hora do lugar, sem inventar fim ou descrição', (
+    tester,
+  ) async {
+    final teatro = PontoInteresse(
+      id: 't',
+      nome: 'Teatro de Manaus',
+      categoria: Categoria.turismo,
+      local: Coordenada(ondeEstou.lat + 0.005, ondeEstou.lng),
+      fusoMinutos: -240,
+      programacao: [
+        Programacao(
+          titulo: 'Ópera',
+          descricao: '',
+          inicio: noiteDeDomingo.add(const Duration(hours: 2)),
+        ),
+      ],
+    );
+    await abrirApp(tester, lugares: LugaresFalsos([teatro]));
+    await tester.tap(find.text('Teatro de Manaus'));
+    await tester.pumpAndSettle();
+    final hora = noiteDeDomingo.toUtc().subtract(const Duration(hours: 2)).hour;
+    expect(find.text('Começa hoje às $hora:30'), findsOneWidget);
+    expect(find.text('Horário não informado'), findsWidgets);
+    expect(
+      find.descendant(of: find.byType(PainelLugar), matching: find.text('')),
+      findsNothing,
+    );
+  });
+
   final painel = find.byType(PainelLugar);
   Finder noPainel(String texto) =>
       find.descendant(of: painel, matching: find.textContaining(texto));

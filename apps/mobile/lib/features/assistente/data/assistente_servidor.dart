@@ -20,7 +20,7 @@ final class AssistenteServidor implements Assistente {
 
   /// O servidor desiste antes, em 25 s, e diz por quê.
   static const _espera = Duration(seconds: 35);
-  static const _maximoDeIds = 100;
+  static const _maximoDeIds = 200;
 
   @override
   Future<Result<Resposta>> responder(String mensagem, Contexto c) async {

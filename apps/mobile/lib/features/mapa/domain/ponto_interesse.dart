@@ -21,16 +21,23 @@ final class Programacao {
     required this.titulo,
     required this.descricao,
     required this.inicio,
-    required this.fim,
+    this.fim,
   });
 
   final String titulo;
+
+  /// Pode ser vazia.
   final String descricao;
   final DateTime inicio;
-  final DateTime fim;
 
-  bool aconteceEm(DateTime agora) =>
-      !agora.isBefore(inicio) && agora.isBefore(fim);
+  /// Nulo quando a fonte não informa.
+  final DateTime? fim;
+
+  /// Sem saber quando termina, não dá para dizer que ainda acontece.
+  bool aconteceEm(DateTime agora) => switch (fim) {
+    null => false,
+    final fim => !agora.isBefore(inicio) && agora.isBefore(fim),
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -53,6 +60,7 @@ final class PontoInteresse {
     this.endereco,
     this.foto,
     this.horario,
+    this._fusoMinutos,
     this.programacao = const [],
   });
 
@@ -65,7 +73,11 @@ final class PontoInteresse {
   final String? endereco;
   final Uri? foto;
   final Horario? horario;
+  final int? _fusoMinutos;
   final List<Programacao> programacao;
+
+  /// Diferença para UTC no lugar, em minutos. Nulo quando não é conhecida.
+  int? get fusoMinutos => _fusoMinutos ?? horario?.fusoMinutos;
 
   @override
   bool operator ==(Object other) =>
@@ -77,6 +89,7 @@ final class PontoInteresse {
       other.endereco == endereco &&
       other.foto == foto &&
       other.horario == horario &&
+      other.fusoMinutos == fusoMinutos &&
       const ListEquality<Programacao>().equals(other.programacao, programacao);
 
   @override
@@ -88,6 +101,7 @@ final class PontoInteresse {
     endereco,
     foto,
     horario,
+    fusoMinutos,
     Object.hashAll(programacao),
   );
 }

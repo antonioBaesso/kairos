@@ -62,13 +62,19 @@ void main() {
           lugares: [_lugar('Bar', 900)],
           atualizadoEm: noiteDeDomingo,
           demonstracao: true,
-          atribuicoes: const ['Agenda da Cidade'],
+          atribuicoes: const [
+            '© colaboradores do OpenStreetMap',
+            'Agenda da Cidade',
+          ],
         ),
       );
     await abrirApp(tester, demo: false, lugares: lugares);
     expect(find.text('Demonstração'), findsOneWidget);
-    expect(find.textContaining('Agenda da Cidade'), findsOneWidget);
-    expect(find.textContaining('OpenStreetMap'), findsOneWidget);
+    // O crédito do mapa e o dos lugares são o mesmo, e aparece uma vez
+    expect(
+      find.text('© colaboradores do OpenStreetMap · Agenda da Cidade'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('película e ícone; sem foto, cor e ícone grande', (tester) async {

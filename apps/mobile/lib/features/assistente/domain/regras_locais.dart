@@ -88,7 +88,7 @@ final class RegrasLocais implements Assistente {
       EmBreve(:final programacao) => (
         programacao.inicio.difference(em) <= _logo ? 2 : 1,
         '"${programacao.titulo}" começa '
-            '${quandoComeca(programacao.inicio, agora, l.horario?.fusoMinutos)}.',
+            '${quandoComeca(programacao.inicio, agora, l.fusoMinutos)}.',
       ),
       SemProgramacao() =>
         situacao is Aberto
