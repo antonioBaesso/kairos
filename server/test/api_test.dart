@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:server/application/buscar_pontos.dart';
 import 'package:server/core/relogio.dart';
@@ -15,6 +16,16 @@ class RelogioFalso implements Relogio {
   DateTime hora;
   @override
   DateTime agora() => hora;
+}
+
+class Conexao implements HttpConnectionInfo {
+  Conexao(String ip) : remoteAddress = InternetAddress(ip);
+  @override
+  final InternetAddress remoteAddress;
+  @override
+  int get remotePort => 50000;
+  @override
+  int get localPort => 8080;
 }
 
 class FonteQuebrada implements FontePontos {
@@ -55,9 +66,16 @@ void main() {
 
   Future<(Response, Map<String, dynamic>)> pedir(
     Handler h,
-    String caminho,
-  ) async {
-    final r = await h(Request('GET', Uri.parse('http://teste$caminho')));
+    String caminho, {
+    String ip = '203.0.113.1',
+  }) async {
+    final r = await h(
+      Request(
+        'GET',
+        Uri.parse('http://teste$caminho'),
+        context: {'shelf.io.connection_info': Conexao(ip)},
+      ),
+    );
     return (r, jsonDecode(await r.readAsString()) as Map<String, dynamic>);
   }
 
@@ -177,6 +195,16 @@ void main() {
 
     relogio.hora = relogio.hora.add(const Duration(seconds: 40));
     expect((await pedir(h, '/v1/pontos?$paulista')).$1.statusCode, 200);
+  });
+
+  test('o limite é por IP: um cliente não bloqueia os outros', () async {
+    final h = api(limite: 1);
+    Future<int> status(String ip) async =>
+        (await pedir(h, '/v1/pontos?$paulista', ip: ip)).$1.statusCode;
+
+    expect(await status('203.0.113.1'), 200);
+    expect(await status('203.0.113.1'), 429);
+    expect(await status('203.0.113.2'), 200);
   });
 
   test('coordenadas não aparecem no log, nem quando há erro', () async {
