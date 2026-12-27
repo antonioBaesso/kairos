@@ -19,6 +19,7 @@ class TelaExplorar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cores = CoresApp.of(context);
     final textos = Theme.of(context).textTheme;
+    final digitando = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Pagina(
       titulo: 'Explorar outro lugar',
       child: EscolhaCidade(
@@ -26,30 +27,38 @@ class TelaExplorar extends ConsumerWidget {
           ref.read(localAtualProvider.notifier).escolherCidade(cidade);
           context.go(Caminhos.mapa);
         },
-        topo: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: MediaQuery.withClampedTextScaling(
-                maxScaleFactor: 1.5,
-                child: Text('Pra onde vamos?', style: textos.headlineMedium),
+        topo: digitando
+            ? null
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    container: true,
+                    header: true,
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.5,
+                      child: Text(
+                        'Pra onde vamos?',
+                        style: textos.headlineMedium,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: Espacos.xs),
+                  Text(
+                    'Veja o que tem em outra cidade ou monte uma viagem.',
+                    style: textos.bodyMedium?.copyWith(
+                      color: cores.textoSecundario,
+                    ),
+                  ),
+                  const SizedBox(height: Espacos.md),
+                  LinhaToque(
+                    icone: Icones.aviao,
+                    titulo: 'Minhas viagens',
+                    detalhe: 'Crie viagens e guarde lugares nelas',
+                    aoTocar: () => context.push(Caminhos.viagens),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: Espacos.xs),
-            Text(
-              'Veja o que tem em outra cidade ou monte uma viagem.',
-              style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
-            ),
-            const SizedBox(height: Espacos.md),
-            LinhaToque(
-              icone: Icones.aviao,
-              titulo: 'Minhas viagens',
-              detalhe: 'Crie viagens e guarde lugares nelas',
-              aoTocar: () => context.push(Caminhos.viagens),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/campo_busca.dart';
 import 'package:kairos/core/widgets/icone.dart';
+import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/busca_cidades.dart';
 import '../../domain/cidade.dart';
 
-/// Busca e lista de cidades. [topo] rola junto com a lista.
+/// Busca e lista de cidades. [topo], se houver, rola junto com a lista.
 class EscolhaCidade extends ConsumerStatefulWidget {
   const EscolhaCidade({
     required this.topo,
@@ -16,7 +16,7 @@ class EscolhaCidade extends ConsumerStatefulWidget {
     super.key,
   });
 
-  final Widget topo;
+  final Widget? topo;
   final ValueChanged<Cidade> aoEscolher;
 
   @override
@@ -42,13 +42,25 @@ class _EscolhaCidadeState extends ConsumerState<EscolhaCidade> {
       itemCount: cidades.length + 1,
       separatorBuilder: (_, _) => const SizedBox(height: Espacos.xs),
       itemBuilder: (context, i) {
-        if (i > 0) return _ItemCidade(cidades[i - 1], widget.aoEscolher);
+        if (i > 0) {
+          final cidade = cidades[i - 1];
+          return LinhaToque(
+            icone: Icones.pin,
+            titulo: cidade.nome,
+            detalhe: cidade.regiao,
+            aoTocar: () => widget.aoEscolher(cidade),
+          );
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            widget.topo,
-            const SizedBox(height: Espacos.lg),
+            if (widget.topo case final topo?) ...[
+              topo,
+              const SizedBox(height: Espacos.lg),
+            ],
             CampoBusca(
+              // Continua o mesmo, e com o teclado, quando [topo] sai
+              key: const ValueKey('campo'),
               controle: _campo,
               rotulo: 'Buscar cidade',
               aoDigitar: ref.read(buscaCidadesProvider.notifier).buscar,
@@ -68,35 +80,6 @@ class _EscolhaCidadeState extends ConsumerState<EscolhaCidade> {
           ],
         );
       },
-    );
-  }
-}
-
-class _ItemCidade extends StatelessWidget {
-  const _ItemCidade(this.cidade, this.aoEscolher);
-
-  final Cidade cidade;
-  final ValueChanged<Cidade> aoEscolher;
-
-  @override
-  Widget build(BuildContext context) {
-    final cores = CoresApp.of(context);
-    final textos = Theme.of(context).textTheme;
-    return Material(
-      color: cores.superficie,
-      borderRadius: BorderRadius.circular(Cantos.campo),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        minTileHeight: alvoDeToque,
-        leading: Icone(Icones.pin, cor: cores.acao),
-        title: Text(cidade.nome, style: textos.titleMedium),
-        subtitle: Text(
-          cidade.regiao,
-          style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
-        ),
-        trailing: Icone(Icones.seta, cor: cores.acao, tamanho: 16),
-        onTap: () => aoEscolher(cidade),
-      ),
     );
   }
 }

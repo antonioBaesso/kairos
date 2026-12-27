@@ -129,7 +129,7 @@ class _Explorar extends StatelessWidget {
       tamanho: Tamanhos.iconePequeno,
     );
     final estilo = TextButton.styleFrom(
-      backgroundColor: cores.painelCartao,
+      backgroundColor: cores.superficieDestaque,
       foregroundColor: cores.acao,
       minimumSize: const Size.square(alvoDeToque),
       shape: const StadiumBorder(),

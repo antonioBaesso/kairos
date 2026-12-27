@@ -69,4 +69,32 @@ void main() {
       expect(voltar, findsNothing);
     });
   }
+
+  for (final (tela, teclado, texto) in const [
+    (Size(844, 390), 200.0, 1.0),
+    (Size(844, 390), 200.0, 2.0),
+    (Size(320, 568), 260.0, 2.0),
+  ]) {
+    testWidgets('$tela a ${texto}x: com o teclado, o resultado aparece', (
+      tester,
+    ) async {
+      usarTela(tester, tela, texto: texto);
+      await abrirApp(tester);
+      await tocar(tester, find.byTooltip('Explorar outro lugar'));
+      final campo = find.byType(TextField);
+      await tocar(tester, campo);
+      tester.view.viewInsets = FakeViewPadding(bottom: teclado);
+      await tester.pumpAndSettle();
+      await tester.enterText(campo, 'rio');
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isTrue);
+      expect(find.text('Rio de Janeiro').hitTestable(), findsOneWidget);
+      await tester.enterText(campo, 'xyz');
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Nenhuma cidade encontrada').hitTestable(),
+        findsOneWidget,
+      );
+    });
+  }
 }
