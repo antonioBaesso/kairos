@@ -1,0 +1,56 @@
+import 'package:kairos/core/texto.dart';
+
+import 'horario.dart';
+import 'ponto_interesse.dart';
+
+/// O que a pessoa procura: "bar aberto agora", "cinema", "pátio".
+///
+/// Todas as palavras precisam combinar com o nome ou com a categoria.
+final class ConsultaLugares {
+  const ConsultaLugares._(this._palavras, {required this.soAbertos});
+
+  /// Nulo quando [texto] não pede nada.
+  static ConsultaLugares? ler(String texto) {
+    final palavras = simplificar(texto)
+        .split(RegExp('[^a-z0-9]+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    final soAbertos = palavras.any(_abertos.contains);
+    final uteis = [
+      for (final p in palavras)
+        if (!_ligacoes.contains(p) &&
+            !(soAbertos && (_abertos.contains(p) || p == 'agora')))
+          p,
+    ];
+    if (uteis.isEmpty && !soAbertos) return null;
+    return ConsultaLugares._(uteis, soAbertos: soAbertos);
+  }
+
+  final List<String> _palavras;
+  final bool soAbertos;
+
+  bool aceita(PontoInteresse lugar, DateTime agora) {
+    if (soAbertos && lugar.horario?.situacaoEm(agora) is! Aberto) return false;
+    final nome = simplificar(lugar.nome);
+    final sinonimos = _sinonimos[lugar.categoria]!;
+    return _palavras.every(
+      (p) => nome.contains(p) || sinonimos.any((s) => s.startsWith(p)),
+    );
+  }
+
+  static const _abertos = {'aberto', 'aberta', 'abertos', 'abertas'};
+  static const _ligacoes = {'a', 'o', 'de', 'do', 'da', 'e', 'em', 'no', 'na'};
+  static const _sinonimos = {
+    Categoria.balada: ['balada', 'baladas', 'festa', 'festas', 'dancar'],
+    Categoria.bar: ['bar', 'bares', 'beber', 'drinques'],
+    Categoria.restaurante: ['restaurante', 'restaurantes', 'comer', 'comida'],
+    Categoria.cinema: ['cinema', 'cinemas', 'filme', 'filmes'],
+    Categoria.turismo: [
+      'ponto',
+      'pontos',
+      'turistico',
+      'turisticos',
+      'passeio',
+    ],
+  };
+}
