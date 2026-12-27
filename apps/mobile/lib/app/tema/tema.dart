@@ -1,0 +1,69 @@
+import 'package:kairos/core/tema/cores_app.dart';
+import 'package:kairos/core/tema/medidas.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'cores.dart';
+
+final temaClaro = _montar(coresClaras, Brightness.light);
+final temaEscuro = _montar(coresEscuras, Brightness.dark);
+
+ThemeData _montar(CoresApp cores, Brightness brilho) {
+  final esquema =
+      ColorScheme.fromSeed(seedColor: cores.acao, brightness: brilho).copyWith(
+        primary: cores.acao,
+        onPrimary: cores.sobreAcao,
+        surface: cores.superficie,
+        onSurface: cores.texto,
+        onSurfaceVariant: cores.textoSecundario,
+      );
+  final base = ThemeData(
+    colorScheme: esquema,
+    fontFamily: 'Inter',
+    scaffoldBackgroundColor: cores.fundo,
+    extensions: [cores],
+  );
+  final textos = base.textTheme.apply(
+    bodyColor: cores.texto,
+    displayColor: cores.texto,
+  );
+  return base.copyWith(
+    textTheme: textos.copyWith(
+      headlineMedium: textos.headlineMedium?.copyWith(
+        fontSize: 32,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 0,
+      ),
+      titleLarge: textos.titleLarge?.copyWith(
+        fontSize: 19,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0,
+      ),
+      bodyMedium: textos.bodyMedium?.copyWith(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0,
+        height: 1.42,
+      ),
+      labelSmall: textos.labelSmall?.copyWith(
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0,
+      ),
+    ),
+    appBarTheme: AppBarThemeData(
+      backgroundColor: cores.fundo,
+      foregroundColor: cores.texto,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(alvoDeToque, alvoDeToque),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Cantos.campo),
+        ),
+      ),
+    ),
+  );
+}

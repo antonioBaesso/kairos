@@ -1,0 +1,66 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Cores que as telas podem usar. Os valores de cada tema ficam em `app/tema/`.
+@immutable
+final class CoresApp extends ThemeExtension<CoresApp> {
+  const CoresApp({
+    required this.fundo,
+    required this.superficie,
+    required this.superficieDestaque,
+    required this.texto,
+    required this.textoSecundario,
+    required this.acao,
+    required this.sobreAcao,
+    required this.selo,
+    required this.sobreSelo,
+    required this.balada,
+    required this.bar,
+    required this.restaurante,
+    required this.cinema,
+    required this.turismo,
+  });
+
+  final Color fundo;
+  final Color superficie;
+  final Color superficieDestaque;
+  final Color texto;
+  final Color textoSecundario;
+  final Color acao;
+  final Color sobreAcao;
+  final Color selo;
+  final Color sobreSelo;
+  final Color balada;
+  final Color bar;
+  final Color restaurante;
+  final Color cinema;
+  final Color turismo;
+
+  static CoresApp of(BuildContext context) =>
+      Theme.of(context).extension<CoresApp>()!;
+
+  /// As cores são definidas por tema; não há troca de valores isolados.
+  @override
+  CoresApp copyWith() => this;
+
+  @override
+  CoresApp lerp(covariant CoresApp? other, double t) {
+    if (other == null) return this;
+    Color entre(Color a, Color b) => Color.lerp(a, b, t)!;
+    return CoresApp(
+      fundo: entre(fundo, other.fundo),
+      superficie: entre(superficie, other.superficie),
+      superficieDestaque: entre(superficieDestaque, other.superficieDestaque),
+      texto: entre(texto, other.texto),
+      textoSecundario: entre(textoSecundario, other.textoSecundario),
+      acao: entre(acao, other.acao),
+      sobreAcao: entre(sobreAcao, other.sobreAcao),
+      selo: entre(selo, other.selo),
+      sobreSelo: entre(sobreSelo, other.sobreSelo),
+      balada: entre(balada, other.balada),
+      bar: entre(bar, other.bar),
+      restaurante: entre(restaurante, other.restaurante),
+      cinema: entre(cinema, other.cinema),
+      turismo: entre(turismo, other.turismo),
+    );
+  }
+}
