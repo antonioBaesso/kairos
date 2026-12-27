@@ -170,6 +170,8 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                 ),
                 if (lugar.site case final site?)
                   Surgir(ordem: 4, child: LinhaSite(site)),
+                // Um lugar fictício não existe lá
+                if (!ficticio) LinhaAvaliacoes(lugar),
                 if (fonte != null)
                   Text(
                     'Atualizado às ${horaEscrita(fonte.atualizadoEm)}',

@@ -42,7 +42,7 @@ final class AssistenteServidor implements Assistente {
           'ids': [for (final l in maisPerto) l.id],
         },
       );
-      if (r.statusCode != 200) return Erro(_falhaDoStatus(r.statusCode));
+      if (r.statusCode != 200) return Erro(falhaDoStatus(r.statusCode));
       return Ok(_ler(jsonDecode(utf8.decode(r.bodyBytes)), mensagem, c));
     } on TimeoutException {
       return const Erro(FalhaAssistente('A resposta demorou demais.'));
@@ -80,13 +80,13 @@ final class AssistenteServidor implements Assistente {
         throw const FormatException('assistente');
     }
   }
-
-  static FalhaAssistente _falhaDoStatus(int status) => FalhaAssistente(
-    status == 429
-        ? 'Muitas perguntas seguidas. Espere um pouco.'
-        : 'O assistente não conseguiu responder agora.',
-  );
 }
+
+FalhaAssistente falhaDoStatus(int status) => FalhaAssistente(
+  status == 429
+      ? 'Muitas perguntas seguidas. Espere um pouco.'
+      : 'O assistente não conseguiu responder agora.',
+);
 
 /// "2026-12-27T20:30:00-03:00", na hora do aparelho.
 String horaComFuso(DateTime hora) {

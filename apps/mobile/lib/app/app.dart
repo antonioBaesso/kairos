@@ -7,7 +7,11 @@ import 'package:kairos/core/result.dart';
 import 'package:kairos/core/visibilidade.dart';
 import 'package:kairos/core/widgets/aviso.dart';
 import 'package:kairos/features/assistente/application/conversa.dart';
+import 'package:kairos/features/assistente/application/memoria.dart';
 import 'package:kairos/features/assistente/data/assistente_servidor.dart';
+import 'package:kairos/features/assistente/data/memoria_no_aparelho.dart';
+import 'package:kairos/features/assistente/data/planejador_servidor.dart';
+import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
 import 'package:kairos/features/assistente/presentation/botao_assistente.dart';
 import 'package:kairos/features/assistente/presentation/falas.dart';
@@ -24,6 +28,7 @@ import 'package:kairos/features/mapa/data/cidades_embutidas.dart';
 import 'package:kairos/features/mapa/data/fotos.dart';
 import 'package:kairos/features/mapa/data/localizacao_aparelho.dart';
 import 'package:kairos/features/mapa/data/lugares_demonstracao.dart';
+import 'package:kairos/features/mapa/data/lugares_dto.dart';
 import 'package:kairos/features/mapa/data/lugares_servidor.dart';
 import 'package:kairos/features/mapa/data/navegador_aparelho.dart';
 import 'package:kairos/features/mapa/presentation/botao_flutuante.dart';
@@ -55,17 +60,24 @@ List<Override> _aparelhoReal(Configuracao configuracao) => [
   repositorioPreferenciasProvider.overrideWith(
     (ref) => PreferenciasNoAparelho(SharedPreferencesAsync()),
   ),
+  repositorioMemoriaProvider.overrideWith(
+    (ref) => MemoriaNoAparelho(SharedPreferencesAsync()),
+  ),
   if (configuracao.demo) ...[
     repositorioLugaresProvider.overrideWith(
       (ref) => LugaresDemonstracao(ref.watch(relogioProvider)),
     ),
     assistenteProvider.overrideWithValue(const RegrasLocais()),
+    planejadorProvider.overrideWithValue(const SemPlanejador()),
   ] else if (configuracao.apiUrl case final api?) ...[
     repositorioLugaresProvider.overrideWith(
       (ref) => LugaresServidor(_cliente(ref), api),
     ),
     assistenteProvider.overrideWith(
       (ref) => AssistenteServidor(_cliente(ref), api),
+    ),
+    planejadorProvider.overrideWith(
+      (ref) => PlanejadorServidor(_cliente(ref), api, lerLugar),
     ),
   ],
 ];
@@ -108,6 +120,9 @@ Widget raizDoApp(
       noMapaProvider.overrideWith(_noMapa),
       filtroLugaresProvider.overrideWith(
         (ref) => ref.watch(preferenciasProvider),
+      ),
+      adultosLigadosProvider.overrideWith(
+        (ref) => ref.watch(preferenciasProvider).adultos,
       ),
       itemDoLugarProvider.overrideWithValue(ItemLugar.new),
       ...aparelho(valor),

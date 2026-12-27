@@ -113,3 +113,9 @@
 | 2026-12-27 | configurações | Adulto é casa de strip, casa de swing, cinema com idade mínima de 18 anos ou nome explícito; motéis e prostíbulos não entram nem com a opção ligada | Idade mínima sozinha marcaria bares comuns. Sem marcação no OpenStreetMap, resta o nome, que pode errar |
 | 2026-12-27 | configurações | Lugar adulto aparece sem foto | A imagem do site ou do Commons pode ser explícita |
 | 2026-12-27 | configurações | Sem "lugares sem foto", eles somem do mapa, do destaque, do assistente e do roteiro, mas a pesquisa ainda os encontra | A opção é sobre o que o app sugere; quem pesquisa já sabe o que quer |
+| 2026-12-27 | chatbot | Modelo aberto na Groq, e não o Gemini gratuito | O Google usa as conversas do plano gratuito e pede para não enviar dado pessoal; a memória da pessoa é dado pessoal |
+| 2026-12-27 | chatbot | O modelo entende e escolhe; busca, horários, trajetos e conferência ficam no código | O modelo inventaria lugar e hora; assim cada pedido gasta só 2 idas à cota |
+| 2026-12-27 | chatbot | Memória só no aparelho; dado sensível (orientação sexual, religião, saúde, política) só é guardado com o sim da pessoa | LGPD; o código confere por palavras o que o modelo não marcar |
+| 2026-12-27 | chatbot | Transitous e TomTom recebem a posição arredondada a cerca de 100 m; a Groq não a recebe | O trajeto não precisa da porta de casa |
+| 2026-12-27 | chatbot | Avaliações só por um link para o Google Maps | Não há fonte aberta, e o Google restringe guardar as dele |
+| 2026-12-27 | chatbot | `scripts/check_commits.py` não reconhece chaves da Groq (`gsk` + `_`); um teste do servidor procura por elas | O executor não pode mudar `scripts/`; fica o pedido |

@@ -6,7 +6,9 @@ import 'package:kairos/core/aleatorio.dart';
 import 'package:kairos/core/configuracao.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/features/assistente/application/conversa.dart';
+import 'package:kairos/features/assistente/application/memoria.dart';
 import 'package:kairos/features/assistente/domain/assistente.dart';
+import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
@@ -25,6 +27,7 @@ import 'package:kairos/features/viagens/domain/viagem.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'assistente.dart';
 import 'falsos.dart';
 import 'preferencias.dart';
 
@@ -43,6 +46,8 @@ Future<void> abrirApp(
   RepositorioViagens? viagens,
   PreferenciasFalsas? preferencias,
   Assistente assistente = const RegrasLocais(),
+  Planejador planejador = const SemPlanejador(),
+  MemoriaFalsa? memoria,
   bool movimento = false,
 }) async {
   // O tamanho padrão dos testes não é o de um celular
@@ -80,6 +85,8 @@ Future<void> abrirApp(
           viagens ?? ViagensFalsas(),
         ),
         assistenteProvider.overrideWithValue(assistente),
+        planejadorProvider.overrideWithValue(planejador),
+        repositorioMemoriaProvider.overrideWithValue(memoria ?? MemoriaFalsa()),
         imagensDoMapaProvider.overrideWithValue(imagens ?? ImagensFalsas()),
       ],
     ),

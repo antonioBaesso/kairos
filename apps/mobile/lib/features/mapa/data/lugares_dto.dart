@@ -45,7 +45,7 @@ List<PontoInteresse> _lugares(List<Object?> json) {
   FormatException? erro;
   for (final item in json) {
     try {
-      lidos.add(_lugar(item));
+      lidos.add(lerLugar(item));
     } on FormatException catch (e) {
       erro = e;
     }
@@ -54,7 +54,8 @@ List<PontoInteresse> _lugares(List<Object?> json) {
   return lidos;
 }
 
-PontoInteresse _lugar(Object? json) {
+/// Lança [FormatException] se o lugar não seguir o contrato.
+PontoInteresse lerLugar(Object? json) {
   if (json
       case {
         'id': final String id,

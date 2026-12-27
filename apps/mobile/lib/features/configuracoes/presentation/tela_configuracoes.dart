@@ -1,7 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kairos/core/caminhos.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
+import 'package:kairos/core/widgets/icone.dart';
+import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:kairos/core/widgets/pagina.dart';
 import 'package:kairos/core/widgets/recado_erro.dart';
 import 'package:material_ui/material_ui.dart';
@@ -93,6 +97,13 @@ class _TelaConfiguracoesState extends ConsumerState<TelaConfiguracoes> {
             aoMudar: _mudarAdultos,
           ),
           RecadoErro(_erro),
+          const SizedBox(height: Espacos.xs),
+          LinhaToque(
+            icone: Icones.brilho,
+            titulo: 'Memória do assistente',
+            detalhe: 'Veja e apague o que ele lembra de você',
+            aoTocar: () => context.push(Caminhos.memoria),
+          ),
         ],
       ),
     );

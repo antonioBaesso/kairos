@@ -55,6 +55,27 @@ void main() {
     expect(find.textContaining('abrir a página'), findsOneWidget);
   });
 
+  testWidgets('leva às avaliações do lugar, se ele existe de verdade', (
+    tester,
+  ) async {
+    final navegador = NavegadorFalso();
+    await abrirApp(
+      tester,
+      lugares: LugaresFalsos([_museu()]),
+      navegador: navegador,
+    );
+    await tester.tap(find.text('Museu'));
+    await tester.pumpAndSettle();
+    final link = find.text('Ver avaliações no Google Maps');
+    await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    final pagina = navegador.pedidos.single;
+    expect(pagina.host, 'www.google.com');
+    expect(pagina.queryParameters['query'], startsWith('Museu, -23.'));
+  });
+
   testWidgets('foto sem autor diz isso; sem crédito, não há linha', (
     tester,
   ) async {

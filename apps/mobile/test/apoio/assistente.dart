@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/assistente/domain/assistente.dart';
+import 'package:kairos/features/assistente/domain/plano.dart';
 
 final class AssistenteFalso implements Assistente {
   Result<Resposta> resposta = const Ok(
@@ -19,5 +20,33 @@ final class AssistenteFalso implements Assistente {
     contexto = c;
     await espera?.future;
     return resposta;
+  }
+}
+
+final class PlanejadorFalso implements Planejador {
+  Result<Plano?> resposta = const Ok(null);
+  final pedidos = <PedidoDePlano>[];
+
+  @override
+  Future<Result<Plano?>> planejar(PedidoDePlano pedido) async {
+    pedidos.add(pedido);
+    return resposta;
+  }
+}
+
+final class MemoriaFalsa implements RepositorioMemoria {
+  MemoriaFalsa([this.guardada = const Memoria()]);
+
+  Memoria guardada;
+  bool falhar = false;
+
+  @override
+  Future<Memoria> ler() async => guardada;
+
+  @override
+  Future<Result<void>> gravar(Memoria memoria) async {
+    if (falhar) return const Erro(FalhaMemoria());
+    guardada = memoria;
+    return const Ok(null);
   }
 }

@@ -74,6 +74,31 @@ class LinhaSite extends StatelessWidget {
   }
 }
 
+/// Leva às avaliações do Google, que o app não pode copiar.
+class LinhaAvaliacoes extends StatelessWidget {
+  const LinhaAvaliacoes(this.lugar, {super.key});
+
+  final PontoInteresse lugar;
+
+  @override
+  Widget build(BuildContext context) => _Link(
+    pagina: Uri.https('www.google.com', '/maps/search/', {
+      'api': '1',
+      'query': [
+        lugar.nome,
+        lugar.endereco ?? '${lugar.local.lat},${lugar.local.lng}',
+      ].join(', '),
+    }),
+    child: Text(
+      'Ver avaliações no Google Maps',
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        color: CoresApp.of(context).acao,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+}
+
 class _Link extends ConsumerWidget {
   const _Link({required this.pagina, required this.child});
 

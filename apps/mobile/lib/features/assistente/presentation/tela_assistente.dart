@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../application/conversa.dart';
 import 'campo_pergunta.dart';
 import 'escolhas_roteiro.dart';
+import 'fala_plano.dart';
 import 'fala_roteiro.dart';
 import 'falas.dart';
 
@@ -73,6 +74,10 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
           FalaDaPessoa(:final texto) => BalaoDaPessoa(texto),
           FalaDoAssistente(:final resposta) => BalaoDaResposta(resposta),
           FalaDoRoteiro(:final paradas) => BalaoDoRoteiro(paradas),
+          FalaDoPlano(:final plano) => BalaoDoPlano(
+            plano,
+            aoEscolher: i == falas.length - 1 ? conversa.perguntar : null,
+          ),
           FalaComFalha(:final falha) => BalaoDaFalha(
             falha.mensagem,
             aoTentar: i == falas.length - 1 ? conversa.tentarDeNovo : null,
@@ -169,6 +174,17 @@ class _Apresentacao extends ConsumerWidget {
               }}, só com lugares que estão no mapa.',
               style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
             ),
+            if (!mapa.demonstracao) ...[
+              const SizedBox(height: Espacos.xs),
+              Text(
+                'O que você escrever e o que o assistente lembra de você vão '
+                'para a Groq, a empresa da inteligência artificial, nos '
+                'Estados Unidos. Sua localização não vai para ela.',
+                style: textos.bodyMedium?.copyWith(
+                  color: cores.textoSecundario,
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -182,6 +198,7 @@ class _Exemplos extends StatelessWidget {
   final ValueChanged<String> aoEscolher;
 
   static const _perguntas = [
+    'Hoje quero fazer algo diferente',
     'O que fazer hoje à noite?',
     'Tem cinema por perto?',
     'Onde comer agora?',
