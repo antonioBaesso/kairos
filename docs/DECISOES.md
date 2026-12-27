@@ -84,3 +84,4 @@
 | 2026-12-27 | T12 | O percurso usa localização, imagens do mapa e viagens falsas, no emulador e nos testes comuns | Não depende de internet nem mexe nos dados do aparelho |
 | 2026-12-27 | T12 | O APK de `--release` usa a assinatura de desenvolvimento | Publicar nas lojas está fora desta versão |
 | 2026-12-27 | T12 | Lugares do Ticketmaster também aparecem sem foto | Sem chave não deu para conferir as imagens nem as regras de uso delas |
+| 2026-12-27 | T12 | Problema no harness: em `verify.sh full`, o percurso no emulador substitui o `app-debug.apk` da demonstração pelo do teste | O percurso roda depois do APK; trocar a ordem dos dois passos em `scripts/verify.sh` resolve |

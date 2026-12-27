@@ -107,7 +107,8 @@ O GitHub Actions também compila o iOS, sem assinatura, nos PRs para `main`.
 ./scripts/verify.sh full     # o acima, cobertura, APK e servidor no ar
 ```
 
-Com um emulador Android aberto, o `full` também percorre o app na tela. Para rodar só o percurso:
+Com um emulador Android aberto, o `full` também percorre o app na tela. Nesse caso, o `app-debug.apk` que sobra é o do
+teste, que não passa da abertura: para usar o app, gere o APK como na seção 4. Para rodar só o percurso:
 
 ```bash
 cd apps/mobile && flutter test integration_test
