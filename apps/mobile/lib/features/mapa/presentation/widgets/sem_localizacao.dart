@@ -71,16 +71,28 @@ class SemLocalizacao extends ConsumerWidget {
       topo: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Escolha uma cidade', style: textos.headlineMedium),
+          Semantics(
+            header: true,
+            child: Text('Escolha uma cidade', style: textos.titleLarge),
+          ),
           if (falha case final falha?) ...[
             const SizedBox(height: Espacos.xs),
-            Text(
-              falha.mensagem,
-              style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                falha.mensagem,
+                style: textos.bodyMedium?.copyWith(
+                  color: cores.textoSecundario,
+                ),
+              ),
             ),
           ],
           const SizedBox(height: Espacos.xs),
-          TextButton(onPressed: acao, child: Text(rotulo)),
+          TextButton(
+            onPressed: acao,
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            child: Text(rotulo),
+          ),
         ],
       ),
     );

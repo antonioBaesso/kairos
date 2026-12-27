@@ -9,10 +9,6 @@ final servicoLocalizacaoProvider = Provider<ServicoLocalizacao>(
   (ref) => throw StateError('servicoLocalizacaoProvider precisa ser injetado'),
 );
 
-final repositorioCidadesProvider = Provider<RepositorioCidades>(
-  (ref) => throw StateError('repositorioCidadesProvider precisa ser injetado'),
-);
-
 final localAtualProvider = NotifierProvider<LocalAtual, EstadoLocal>(
   LocalAtual.new,
 );

@@ -4,6 +4,7 @@ import 'package:kairos/core/configuracao.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/widgets/aviso.dart';
+import 'package:kairos/features/mapa/application/busca_cidades.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/data/cidades_embutidas.dart';
 import 'package:kairos/features/mapa/data/localizacao_aparelho.dart';
@@ -14,13 +15,14 @@ import 'tema/tema.dart';
 
 const _idioma = Locale('pt', 'BR');
 
-/// Monta o app com as dependências, ou explica o que falta na configuração.
 List<Override> _aparelhoReal() => [
   servicoLocalizacaoProvider.overrideWith(
     (ref) => LocalizacaoAparelho(ref.watch(relogioProvider)),
   ),
 ];
 
+/// Monta o app com as dependências, ou explica o que falta na configuração.
+///
 /// [aparelho] liga os contratos ao aparelho de verdade; os testes passam outros.
 Widget raizDoApp(
   Result<Configuracao> configuracao, {

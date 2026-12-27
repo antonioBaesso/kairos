@@ -35,7 +35,10 @@ class CabecalhoMapa extends StatelessWidget {
                   runSpacing: Espacos.xxs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text('Kairos', style: textos.headlineMedium),
+                    Semantics(
+                      header: true,
+                      child: Text('Kairos', style: textos.headlineMedium),
+                    ),
                     const SeloDemonstracao(),
                   ],
                 ),

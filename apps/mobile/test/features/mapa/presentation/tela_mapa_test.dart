@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/features/mapa/domain/localizacao.dart';
@@ -118,6 +119,51 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Você'), findsOneWidget);
+  });
+
+  testWidgets('a busca continua escrita depois de rolar a lista', (
+    tester,
+  ) async {
+    await abrirApp(tester, localizacao: LocalizacaoFalsa(ligado: false));
+    await tester.enterText(find.byType(TextField), 'a');
+    await tester.pump();
+    final lista = find.byType(ListView);
+    await tester.fling(lista, const Offset(0, -2000), 4000);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byType(TextField), findsNothing);
+
+    for (var i = 0; i < 8; i++) {
+      await tester.drag(lista, const Offset(0, 600));
+      await tester.pump();
+    }
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text,
+      'a',
+    );
+  });
+
+  testWidgets('leitor de tela: campo com nome e falha anunciada', (
+    tester,
+  ) async {
+    final leitor = tester.ensureSemantics();
+    await abrirApp(tester, localizacao: LocalizacaoFalsa(ligado: false));
+    await tester.enterText(find.byType(TextField), 'rio');
+    await tester.pump();
+    expect(
+      tester.getSemantics(find.byType(EditableText)),
+      isA<SemanticsNode>().having(
+        (n) => n.label,
+        'label',
+        contains('Buscar cidade'),
+      ),
+    );
+    expect(
+      tester.getSemantics(
+        find.text('A localização do aparelho está desligada.'),
+      ),
+      isSemantics(isLiveRegion: true),
+    );
+    leitor.dispose();
   });
 
   testWidgets('busca de cidade sem resultado avisa', (tester) async {

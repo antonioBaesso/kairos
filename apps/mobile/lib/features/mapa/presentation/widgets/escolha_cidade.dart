@@ -4,7 +4,7 @@ import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../application/local_atual.dart';
+import '../../application/busca_cidades.dart';
 import '../../domain/cidade.dart';
 
 /// Busca e lista de cidades. [topo] rola junto com a lista.
@@ -23,7 +23,14 @@ class EscolhaCidade extends ConsumerStatefulWidget {
 }
 
 class _EscolhaCidadeState extends ConsumerState<EscolhaCidade> {
-  String _texto = '';
+  // Guardado aqui porque o campo rola com a lista e pode ser descartado
+  final _campo = TextEditingController();
+
+  @override
+  void dispose() {
+    _campo.dispose();
+    super.dispose();
+  }
 
   OutlineInputBorder _borda(Color cor, [double largura = 1]) =>
       OutlineInputBorder(
@@ -34,7 +41,7 @@ class _EscolhaCidadeState extends ConsumerState<EscolhaCidade> {
   @override
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
-    final cidades = ref.watch(repositorioCidadesProvider).buscar(_texto);
+    final (:texto, :cidades) = ref.watch(buscaCidadesProvider);
     return ListView.separated(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.all(Espacos.md),
@@ -48,11 +55,12 @@ class _EscolhaCidadeState extends ConsumerState<EscolhaCidade> {
             widget.topo,
             const SizedBox(height: Espacos.lg),
             TextField(
-              onChanged: (v) => setState(() => _texto = v),
+              controller: _campo,
+              onChanged: ref.read(buscaCidadesProvider.notifier).buscar,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Buscar cidade',
-                hintMaxLines: 2,
+                label: const Text('Buscar cidade'),
+                floatingLabelBehavior: FloatingLabelBehavior.auto,
                 filled: true,
                 fillColor: cores.superficie,
                 prefixIcon: Padding(
@@ -66,9 +74,12 @@ class _EscolhaCidadeState extends ConsumerState<EscolhaCidade> {
             if (cidades.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: Espacos.lg),
-                child: Text(
-                  'Nenhuma cidade encontrada com "$_texto".',
-                  style: Theme.of(context).textTheme.bodyMedium,
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    'Nenhuma cidade encontrada com "$texto".',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 ),
               ),
           ],
