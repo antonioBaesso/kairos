@@ -1,17 +1,31 @@
-# kairos
+# rolê.
 
-A new Flutter project.
+Aplicativo mobile para descobrir bares, restaurantes, cinemas e baladas por perto, feito em Flutter para Android e iOS a partir de um design no Figma.
 
-## Getting Started
+> **Status:** em desenvolvimento. O design está pronto e a base do projeto foi criada; as telas ainda serão implementadas.
 
-This project is a starting point for a Flutter application.
+## Telas planejadas
 
-A few resources to get you started if this is your first Flutter project:
+- **Mapa:** lugares próximos e o destaque do momento
+- **Detalhe do lugar:** distância, horário, programação e endereço
+- **Busca:** por nome ou categoria
+- **Planejar viagem:** explorar outra cidade
+- **Chat Rolê:** sugestões a partir de perguntas prontas
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Tecnologias
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Flutter 3.50 e Dart 3.14
+- Figma
+
+## Como rodar
+
+Com o [Flutter](https://docs.flutter.dev/get-started/install) instalado e um emulador ou aparelho conectado:
+
+```bash
+git clone https://github.com/antonioBaesso/kairos.git
+cd kairos
+flutter pub get
+flutter run
+```
+
+Para compilar para iOS é preciso macOS com Xcode.
