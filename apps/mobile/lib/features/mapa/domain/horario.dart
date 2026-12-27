@@ -45,6 +45,20 @@ final class Horario {
     return const Fechado();
   }
 
+  /// O período que começou ontem e ainda não terminou, na data do lugar.
+  Periodo? desdeOntem(DateTime agora) {
+    final local = agora.toUtc().add(Duration(minutes: fusoMinutos));
+    final ontem = local.weekday == DateTime.monday
+        ? DateTime.sunday
+        : local.weekday - 1;
+    return periodos.firstWhereOrNull(
+      (p) =>
+          p.dia == ontem &&
+          p.fecha <= p.abre &&
+          local.hour * 60 + local.minute < p.fecha,
+    );
+  }
+
   /// Períodos que começam hoje, na data do lugar.
   List<Periodo> deHoje(DateTime agora) {
     final dia = agora.toUtc().add(Duration(minutes: fusoMinutos)).weekday;

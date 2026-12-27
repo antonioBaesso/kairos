@@ -20,7 +20,7 @@ class CartaoProgramacao extends StatelessWidget {
     final fuso = lugar.horario?.fusoMinutos;
     final (quando, programacao) = switch (OQueFazer.em(lugar, agora)) {
       Acontecendo(programacao: final p) => (
-        'Agora, até ${horaEscrita(p.fim, fuso)}',
+        'Agora, até ${ateQuando(p.fim, agora, fuso)}',
         p,
       ),
       EmBreve(programacao: final p) => (
@@ -33,7 +33,7 @@ class CartaoProgramacao extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(Espacos.md),
       decoration: BoxDecoration(
-        color: cores.superficieDestaque,
+        color: cores.painelCartao,
         borderRadius: BorderRadius.circular(Cantos.painel),
       ),
       child: Column(
@@ -43,7 +43,7 @@ class CartaoProgramacao extends StatelessWidget {
             header: true,
             child: Text(
               'O que fazer agora',
-              style: textos.labelSmall?.copyWith(color: cores.textoSecundario),
+              style: textos.labelSmall?.copyWith(color: cores.acao),
             ),
           ),
           const SizedBox(height: Espacos.xxs),
@@ -59,7 +59,10 @@ class CartaoProgramacao extends StatelessWidget {
               ),
             ),
             const SizedBox(height: Espacos.xs),
-            Text(programacao.descricao, style: textos.bodyMedium),
+            Text(
+              programacao.descricao,
+              style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
+            ),
           ],
         ],
       ),

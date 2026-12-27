@@ -27,11 +27,29 @@ void main() {
     expect(s(_horario([(7, 22, 2)])), 'Fechado, abre hoje às 22:00');
     expect(s(_horario([(1, 9, 12)])), 'Fechado, abre amanhã às 9:00');
     expect(s(_horario([(5, 9, 12)])), 'Fechado, abre sexta às 9:00');
+    // 24 horas de domingo a terça: o prazo diz o dia
+    expect(
+      s(
+        _horario([
+          for (final d in [7, 1, 2]) (d, 0, 0),
+        ]),
+      ),
+      'Aberto até quarta às 0:00',
+    );
     expect(s(_horario([])), 'Fechado');
     expect(
       s(_horario([for (var d = 1; d <= 7; d++) (d, 0, 0)])),
       'Aberto 24 horas',
     );
+  });
+
+  test('fim distante mostra o dia ou a data', () {
+    String ate(Duration d) =>
+        ateQuando(noiteDeDomingo.add(d), noiteDeDomingo, -180);
+    expect(ate(const Duration(hours: 5)), '1:30');
+    expect(ate(const Duration(hours: 24)), 'amanhã às 20:30');
+    expect(ate(const Duration(days: 6)), 'sábado às 20:30');
+    expect(ate(const Duration(days: 20)), '16/01 às 20:30');
   });
 
   test('horário de hoje segue o dia do lugar', () {
@@ -42,6 +60,8 @@ void main() {
     );
     expect(h(_horario([(1, 8, 9)])), 'Hoje não abre');
     expect(h(_horario([(7, 0, 24)])), '24 horas');
+    // Abriu sábado às 23h30 e vai até domingo às 23h
+    expect(h(_horario([(6, 23.5, 23)])), 'desde ontem, 23:30 às 23:00');
     // Em Tóquio já é segunda
     expect(
       h(
