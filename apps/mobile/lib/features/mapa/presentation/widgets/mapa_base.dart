@@ -49,6 +49,9 @@ class MapaBase extends ConsumerStatefulWidget {
 
 class _MapaBaseState extends ConsumerState<MapaBase> {
   static const _zoomInicial = 14.5;
+
+  /// Metros a partir dos quais o centro novo é outro lugar, não um passo.
+  static const _outroLugar = 2000.0;
   final _controle = MapController();
 
   LatLng get _centro => LatLng(widget.centro.lat, widget.centro.lng);
@@ -56,7 +59,18 @@ class _MapaBaseState extends ConsumerState<MapaBase> {
   @override
   void didUpdateWidget(MapaBase anterior) {
     super.didUpdateWidget(anterior);
-    if (anterior.centro != widget.centro) _controle.move(_centro, _zoomInicial);
+    if (anterior.centro == widget.centro) return;
+    final camera = _controle.camera;
+    final antes = LatLng(anterior.centro.lat, anterior.centro.lng);
+    if (anterior.centro.distanciaAte(widget.centro) > _outroLugar) {
+      _controle.move(_centro, _zoomInicial);
+    } else if ((camera.latLngToScreenOffset(antes) -
+                camera.nonRotatedSize.center(Offset.zero))
+            .distance <
+        1) {
+      // Segue quem anda, a menos que a pessoa tenha arrastado o mapa
+      _controle.move(_centro, camera.zoom);
+    }
   }
 
   @override

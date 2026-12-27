@@ -20,6 +20,9 @@ final class LocalizacaoAparelho implements ServicoLocalizacao {
 
   static const _espera = Duration(seconds: 12);
 
+  /// Metros entre uma posição e a próxima.
+  static const _passo = 20;
+
   /// Até quando a última posição conhecida ainda vale como a atual.
   static const _validade = Duration(minutes: 10);
 
@@ -69,6 +72,20 @@ final class LocalizacaoAparelho implements ServicoLocalizacao {
       return _ultimaPosicao();
     }
   }
+
+  @override
+  Stream<Coordenada> acompanhar() =>
+      Geolocator.getPositionStream(
+            locationSettings: _semGoogle
+                ? AndroidSettings(
+                    forceLocationManager: true,
+                    distanceFilter: _passo,
+                  )
+                : const LocationSettings(distanceFilter: _passo),
+          )
+          .map((p) => Coordenada(p.latitude, p.longitude))
+          // GPS desligado ou permissão retirada: fica a última posição
+          .handleError((_) {}, test: (e) => e is Exception);
 
   /// Sem sinal agora: serve a última posição, se for recente.
   Future<Result<Coordenada>> _ultimaPosicao() async {

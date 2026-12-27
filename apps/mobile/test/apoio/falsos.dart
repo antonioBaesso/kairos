@@ -100,6 +100,12 @@ final class LocalizacaoFalsa implements ServicoLocalizacao {
     return posicao;
   }
 
+  /// Posições enquanto a pessoa anda.
+  final passos = StreamController<Coordenada>.broadcast();
+
+  @override
+  Stream<Coordenada> acompanhar() => passos.stream;
+
   @override
   Future<void> abrirAjustesDoApp() async => chamadas.add('ajustes do app');
 

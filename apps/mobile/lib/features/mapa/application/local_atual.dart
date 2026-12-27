@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:kairos/core/result.dart';
+import 'package:kairos/core/visibilidade.dart';
 import 'package:riverpod/riverpod.dart';
 
 import '../domain/cidade.dart';
@@ -58,9 +61,15 @@ final class LocalAtual extends Notifier<EstadoLocal> {
   /// Muda a cada pedido, para descartar resposta que chegou tarde.
   int _pedido = 0;
   bool _foiAosAjustes = false;
+  StreamSubscription<Coordenada>? _passos;
 
   @override
   EstadoLocal build() {
+    ref
+      ..listen(appVisivelProvider, (_, visivel) {
+        visivel ? _seguir() : _pararDeSeguir();
+      })
+      ..onDispose(_pararDeSeguir);
     // O estado inicial precisa existir antes de a procura mudá-lo
     Future.microtask(irParaOndeEstou);
     return const LocalProcurando();
@@ -114,11 +123,13 @@ final class LocalAtual extends Notifier<EstadoLocal> {
 
   void preferirCidade() {
     _pedido++;
+    _pararDeSeguir();
     state = const LocalEscolherCidade(null);
   }
 
   void escolherCidade(Cidade cidade) {
     _pedido++;
+    _pararDeSeguir();
     state = LocalPronto(cidade.centro, cidade: cidade);
   }
 
@@ -128,10 +139,32 @@ final class LocalAtual extends Notifier<EstadoLocal> {
   ) async {
     final pedido = ++_pedido;
     final servico = ref.read(servicoLocalizacaoProvider);
+    _pararDeSeguir();
     state = const LocalProcurando();
     final novo = await _descobrir(servico, obterPermissao);
-    if (ref.mounted && pedido == _pedido) state = novo;
+    if (!ref.mounted || pedido != _pedido) return;
+    state = novo;
+    _seguir();
   }
+
+  /// Acompanha a pessoa enquanto o mapa mostra onde ela está.
+  void _seguir() {
+    _pararDeSeguir();
+    if (!_ondeEstou || !ref.read(appVisivelProvider)) return;
+    _passos = ref.read(servicoLocalizacaoProvider).acompanhar().listen((onde) {
+      if (_ondeEstou) state = LocalPronto(onde);
+    });
+  }
+
+  void _pararDeSeguir() {
+    _passos?.cancel();
+    _passos = null;
+  }
+
+  bool get _ondeEstou => switch (state) {
+    LocalPronto(:final cidade) => cidade == null,
+    _ => false,
+  };
 
   Future<EstadoLocal> _descobrir(
     ServicoLocalizacao servico,

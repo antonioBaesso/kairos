@@ -52,6 +52,14 @@ final class _Plataforma extends GeolocatorPlatform {
     return _posicao(_agora);
   }
 
+  StreamController<Position> passos = StreamController();
+
+  @override
+  Stream<Position> getPositionStream({LocationSettings? locationSettings}) {
+    ajustes = locationSettings;
+    return passos.stream;
+  }
+
   @override
   Future<Position?> getLastKnownPosition({
     bool forceLocationManager = false,
@@ -84,6 +92,22 @@ void main() {
       plataforma.permissao = sistema;
       expect(await servico.permissao(), esperada);
     }
+  });
+
+  test('acompanha quem anda; perder o sinal não vira erro', () async {
+    final recebidas = <Coordenada>[];
+    final escuta = servico.acompanhar().listen(recebidas.add);
+    plataforma.passos.add(_posicao(_agora));
+    await pumpEventQueue();
+    plataforma.passos.addError(const LocationServiceDisabledException());
+    plataforma.passos.add(_posicao(_agora));
+    await pumpEventQueue();
+    expect(recebidas, hasLength(2));
+    expect(recebidas.first, const Coordenada(-23.5, -46.6));
+    expect(plataforma.ajustes!.distanceFilter, 20);
+
+    await escuta.cancel();
+    expect(plataforma.passos.hasListener, isFalse);
   });
 
   test('no Android não usa o serviço que abre outro diálogo', () async {

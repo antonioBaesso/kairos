@@ -29,6 +29,9 @@ abstract interface class ServicoLocalizacao {
   /// Mostra o pedido do sistema.
   Future<PermissaoLocalizacao> pedirPermissao();
   Future<Result<Coordenada>> posicaoAtual();
+
+  /// Cada posição nova enquanto a pessoa anda. Termina se o sinal acabar.
+  Stream<Coordenada> acompanhar();
   Future<void> abrirAjustesDoApp();
   Future<void> abrirAjustesDeLocalizacao();
 }
