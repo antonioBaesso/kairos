@@ -20,7 +20,7 @@ class LinhaCreditoFoto extends StatelessWidget {
       [
         'Foto: ${credito.autor ?? 'autor não informado'}',
         credito.licenca,
-        'Wikimedia Commons',
+        if (credito.pagina.host.endsWith('.wikimedia.org')) 'Wikimedia Commons',
       ].join(' · '),
       style: Theme.of(context).textTheme.labelSmall
           ?.copyWith(color: CoresApp.of(context).textoSecundario),

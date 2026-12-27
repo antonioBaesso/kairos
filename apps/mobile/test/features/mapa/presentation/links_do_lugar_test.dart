@@ -71,6 +71,26 @@ void main() {
     expect(find.text('Site'), findsNothing);
   });
 
+  testWidgets('foto do site oficial é creditada ao site', (tester) async {
+    const licenca = 'Site oficial';
+    final lugar = PontoInteresse(
+      id: 'm',
+      nome: 'Museu',
+      categoria: Categoria.turismo,
+      local: Coordenada(ondeEstou.lat + 0.005, ondeEstou.lng),
+      foto: Uri.parse('demo:praia'),
+      creditoFoto: CreditoFoto(
+        autor: 'museu.org.br',
+        licenca: licenca,
+        pagina: _site,
+      ),
+    );
+    await abrirApp(tester, lugares: LugaresFalsos([lugar]));
+    await tester.tap(find.text('Museu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Foto: museu.org.br · $licenca'), findsOneWidget);
+  });
+
   testWidgets('o site do lugar aparece no painel e abre no navegador', (
     tester,
   ) async {
