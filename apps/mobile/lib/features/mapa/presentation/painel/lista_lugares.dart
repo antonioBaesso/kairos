@@ -16,27 +16,17 @@ import 'painel_lugar.dart';
 Future<void> abrirLista(BuildContext context, List<PontoInteresse> lugares) =>
     abrirFolha(
       context,
-      ListView(
+      nome: 'Mais lugares por aqui',
+      mostrarNome: true,
+      child: ListView(
         shrinkWrap: true,
-        padding: const EdgeInsets.all(Espacos.md),
-        children: [
-          Padding(
-            // Deixa livre o botão de fechar
-            padding: const EdgeInsets.only(
-              top: Espacos.md,
-              right: alvoDeToque + Espacos.md,
-            ),
-            child: Semantics(
-              header: true,
-              child: Text(
-                'Mais lugares por aqui',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-          ),
-          const SizedBox(height: Espacos.lg),
-          for (final l in lugares) ItemLugar(l),
-        ],
+        padding: const EdgeInsets.fromLTRB(
+          Espacos.md,
+          Espacos.xs,
+          Espacos.md,
+          Espacos.md,
+        ),
+        children: [for (final l in lugares) ItemLugar(l)],
       ),
     );
 
@@ -55,36 +45,48 @@ class ItemLugar extends ConsumerWidget {
       _ => null,
     };
     final agora = ref.watch(relogioProvider).agora();
+    final metros = centro?.distanciaAte(lugar.local);
+    void abrir() => abrirPainel(context, lugar);
     return Padding(
       padding: const EdgeInsets.only(bottom: Espacos.xs),
-      child: Material(
-        color: cores.superficie,
-        borderRadius: BorderRadius.circular(Cantos.campo),
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: Espacos.xs,
-            vertical: Espacos.xxs,
-          ),
-          leading: ClipRRect(
-            borderRadius: BorderRadius.circular(Cantos.etiqueta),
-            child: SizedBox.square(
-              dimension: 50,
-              child: FotoLugar(lugar, tamanhoIcone: 22),
+      child: Semantics(
+        container: true,
+        button: true,
+        onTap: abrir,
+        label: lugarFalado(lugar, metros, agora),
+        excludeSemantics: true,
+        child: Material(
+          color: cores.painelItem,
+          borderRadius: BorderRadius.circular(Cantos.campo),
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: Espacos.xs,
+              vertical: Espacos.xxs,
             ),
+            leading: ClipRRect(
+              borderRadius: BorderRadius.circular(Cantos.etiqueta),
+              child: SizedBox.square(
+                dimension: Tamanhos.miniatura,
+                child: FotoLugar(lugar, tamanhoIcone: Tamanhos.iconeMedio),
+              ),
+            ),
+            title: Text(lugar.nome, style: textos.titleMedium),
+            subtitle: Text(
+              [
+                lugar.categoria.nome,
+                if (metros != null) distanciaCurta(metros),
+                situacaoEscrita(lugar.horario, agora),
+              ].join(' · '),
+              style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
+            ),
+            trailing: Icone(
+              Icones.seta,
+              cor: cores.acao,
+              tamanho: Tamanhos.iconePequeno,
+            ),
+            onTap: abrir,
           ),
-          title: Text(lugar.nome, style: textos.titleMedium),
-          subtitle: Text(
-            [
-              lugar.categoria.nome,
-              if (centro != null)
-                distanciaCurta(centro.distanciaAte(lugar.local)),
-              situacaoEscrita(lugar.horario, agora),
-            ].join(' · '),
-            style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
-          ),
-          trailing: Icone(Icones.seta, cor: cores.acao, tamanho: 16),
-          onTap: () => abrirPainel(context, lugar),
         ),
       ),
     );

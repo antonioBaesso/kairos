@@ -280,6 +280,12 @@ void main() {
     }
   });
 
+  testWidgets('tela deitada pequena a 200%: o cabeçalho cabe', (tester) async {
+    usarTela(tester, const Size(568, 320), texto: 2);
+    await abrirApp(tester);
+    esperarTextoInteiro(tester);
+  });
+
   testWidgets('texto acima de 200%, como no iOS, não estoura a bolha', (
     tester,
   ) async {

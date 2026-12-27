@@ -19,7 +19,7 @@ import 'cartao_programacao.dart';
 import 'folha.dart';
 
 Future<void> abrirPainel(BuildContext context, PontoInteresse lugar) =>
-    abrirFolha(context, PainelLugar(lugar));
+    abrirFolha(context, nome: lugar.nome, child: PainelLugar(lugar));
 
 /// Tudo o que se sabe do lugar. Acompanha as atualizações enquanto está aberto.
 class PainelLugar extends ConsumerWidget {
@@ -42,6 +42,7 @@ class PainelLugar extends ConsumerWidget {
       LocalPronto(:final centro) => centro,
       _ => null,
     };
+    final metros = centro?.distanciaAte(lugar.local);
     final agora = ref.watch(relogioProvider).agora();
     final horario = lugar.horario;
     final secundario = textos.bodyMedium?.copyWith(
@@ -60,32 +61,52 @@ class PainelLugar extends ConsumerWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(Cantos.foto),
                   child: SizedBox(
-                    height: 212,
+                    height: Tamanhos.alturaFoto,
                     width: double.infinity,
-                    child: FotoLugar(lugar, tamanhoIcone: 64),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        FotoLugar(lugar, tamanhoIcone: Tamanhos.iconeGrande),
+                        Align(
+                          alignment: Alignment.bottomLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.all(Espacos.sm),
+                            child: _Categoria(lugar.categoria),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: Espacos.md),
-                Wrap(
-                  spacing: Espacos.xs,
-                  runSpacing: Espacos.xs,
-                  children: [
-                    _Categoria(lugar.categoria),
-                    SeloDemonstracao(
-                      dadosFicticios: dados?.demonstracao ?? false,
-                    ),
-                  ],
-                ),
+                SeloDemonstracao(dadosFicticios: dados?.demonstracao ?? false),
                 const SizedBox(height: Espacos.xs),
                 Semantics(
                   header: true,
-                  child: Text(lugar.nome, style: textos.headlineMedium),
+                  // Já é grande; crescendo mais, partiria palavras ao meio
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.5,
+                    child: Text(lugar.nome, style: textos.headlineMedium),
+                  ),
                 ),
-                if (centro != null) ...[
+                if (metros != null) ...[
                   const SizedBox(height: Espacos.xxs),
-                  Text(
-                    'A ${distanciaCurta(centro.distanciaAte(lugar.local))}',
-                    style: secundario,
+                  Row(
+                    children: [
+                      Icone(
+                        Icones.pin,
+                        cor: cores.acao,
+                        tamanho: Tamanhos.iconePequeno,
+                      ),
+                      const SizedBox(width: Espacos.xxs),
+                      Expanded(
+                        child: Text(
+                          'A ${distanciaCurta(metros)}',
+                          semanticsLabel: distanciaFalada(metros),
+                          style: secundario,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
                 const SizedBox(height: Espacos.md),
@@ -129,7 +150,7 @@ class _Categoria extends StatelessWidget {
     final cores = CoresApp.of(context);
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: categoria.cor(cores),
+        color: cores.painelItem,
         shape: const StadiumBorder(),
       ),
       child: Padding(
@@ -140,13 +161,17 @@ class _Categoria extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icone(categoria.icone, cor: cores.sobreCategoria, tamanho: 14),
+            Icone(
+              categoria.icone,
+              cor: cores.acao,
+              tamanho: Tamanhos.iconePequeno,
+            ),
             const SizedBox(width: Espacos.xxs),
             Flexible(
               child: Text(
                 categoria.nome,
                 style: Theme.of(context).textTheme.labelSmall
-                    ?.copyWith(color: cores.sobreCategoria),
+                    ?.copyWith(color: cores.texto),
               ),
             ),
           ],
@@ -166,22 +191,32 @@ class _Situacao extends StatelessWidget {
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
     final aberto = horario?.situacaoEm(agora) is Aberto;
+    final cor = aberto ? cores.sobreSelo : cores.acao;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: aberto ? cores.selo : cores.superficieDestaque,
-        borderRadius: BorderRadius.circular(Cantos.campo),
+      decoration: ShapeDecoration(
+        color: aberto ? cores.selo : cores.painelCartao,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(Cantos.painel)),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: Espacos.sm,
           vertical: Espacos.xs,
         ),
-        child: Text(
-          situacaoEscrita(horario, agora),
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: aberto ? cores.sobreSelo : cores.texto,
-            fontWeight: FontWeight.w700,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icone(Icones.relogio, cor: cor, tamanho: Tamanhos.iconePequeno),
+            const SizedBox(width: Espacos.xs),
+            Flexible(
+              child: Text(
+                situacaoEscrita(horario, agora),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: cor, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
         ),
       ),
     );

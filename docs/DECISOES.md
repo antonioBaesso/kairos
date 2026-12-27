@@ -31,3 +31,5 @@
 | 2026-12-27 | T06 | "O que fazer agora" mostra também o que começa nas próximas 24 horas, sempre com "Começa…" e a hora | É programação informada pela fonte; ajuda quem planeja a noite sem fingir que já está acontecendo |
 | 2026-12-27 | T06 | "Como chegar" tenta o app de mapas do aparelho e, se não houver, o Google Maps no navegador | Funciona sem chave e sem prender a pessoa a um app |
 | 2026-12-27 | T06 | Tocar em "+N" abre a lista dos lugares que não couberam | Sem isso eles seriam inalcançáveis em telas pequenas |
+| 2026-12-27 | T06 | O detalhe do lugar é uma folha que sobe, não a tela cheia do Figma; "5 min a pé" não entra | docs/DESIGN.md pede que o painel suba; o tempo a pé seria estimativa, e a spec só aceita fatos |
+| 2026-12-27 | T06 | No escuro, os cartões dentro do painel usam a cor de fundo | O painel já usa a cor de superfície; com a mesma cor eles sumiriam |

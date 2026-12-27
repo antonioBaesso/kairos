@@ -20,6 +20,7 @@ void main() {
     expect(temaEscuro.brightness, Brightness.dark);
     expect(escuro.fundo, const Color(0xFF101820));
     expect(escuro.superficie, const Color(0xFF1B2733));
+    expect(escuro.painel, const Color(0xFF1B2733));
     expect(escuro.texto, const Color(0xFFF4F1EA));
     expect(escuro.textoSecundario, const Color(0xFFA9B4BE));
     expect(escuro.acao, const Color(0xFFFFB547));
@@ -66,6 +67,11 @@ void main() {
         (c.texto, c.superficieDestaque),
         (c.textoSecundario, c.fundo),
         (c.textoSecundario, c.superficie),
+        (c.textoSecundario, c.painel),
+        (c.textoSecundario, c.painelCartao),
+        (c.textoSecundario, c.painelItem),
+        (c.acao, c.painelCartao),
+        (c.acao, c.painelItem),
         (c.sobreAcao, c.acao),
         (c.sobreSelo, c.selo),
       ]) {

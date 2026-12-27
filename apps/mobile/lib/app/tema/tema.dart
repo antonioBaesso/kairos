@@ -38,6 +38,15 @@ ThemeData _montar(CoresApp cores, Brightness brilho) {
         fontWeight: FontWeight.w700,
         letterSpacing: 0,
       ),
+      titleMedium: textos.titleMedium?.copyWith(
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0,
+      ),
+      labelLarge: textos.labelLarge?.copyWith(
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0,
+      ),
       bodyMedium: textos.bodyMedium?.copyWith(
         fontSize: 14,
         fontWeight: FontWeight.w500,
@@ -58,7 +67,7 @@ ThemeData _montar(CoresApp cores, Brightness brilho) {
       centerTitle: false,
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: cores.fundo,
+      backgroundColor: cores.painel,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(Cantos.painel),

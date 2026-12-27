@@ -66,7 +66,7 @@ class CabecalhoMapa extends StatelessWidget {
           child: deitada
               ? Row(
                   children: [
-                    marca,
+                    Flexible(child: marca),
                     const SizedBox(width: Espacos.md),
                     Expanded(child: ondeEsta),
                   ],

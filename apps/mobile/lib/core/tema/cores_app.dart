@@ -7,6 +7,9 @@ final class CoresApp extends ThemeExtension<CoresApp> {
     required this.fundo,
     required this.superficie,
     required this.superficieDestaque,
+    required this.painel,
+    required this.painelCartao,
+    required this.painelItem,
     required this.texto,
     required this.textoSecundario,
     required this.acao,
@@ -27,6 +30,11 @@ final class CoresApp extends ThemeExtension<CoresApp> {
   final Color fundo;
   final Color superficie;
   final Color superficieDestaque;
+
+  /// Folha que sobe sobre o mapa, e o que fica em cima dela.
+  final Color painel;
+  final Color painelCartao;
+  final Color painelItem;
   final Color texto;
   final Color textoSecundario;
   final Color acao;
@@ -64,6 +72,9 @@ final class CoresApp extends ThemeExtension<CoresApp> {
       fundo: entre(fundo, other.fundo),
       superficie: entre(superficie, other.superficie),
       superficieDestaque: entre(superficieDestaque, other.superficieDestaque),
+      painel: entre(painel, other.painel),
+      painelCartao: entre(painelCartao, other.painelCartao),
+      painelItem: entre(painelItem, other.painelItem),
       texto: entre(texto, other.texto),
       textoSecundario: entre(textoSecundario, other.textoSecundario),
       acao: entre(acao, other.acao),

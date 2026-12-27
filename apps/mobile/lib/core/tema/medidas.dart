@@ -14,5 +14,14 @@ abstract final class Cantos {
   static const double foto = 24;
 }
 
+/// Lados de ícones e fotos fora do mapa.
+abstract final class Tamanhos {
+  static const double iconePequeno = 14;
+  static const double iconeMedio = 22;
+  static const double iconeGrande = 64;
+  static const double miniatura = 50;
+  static const double alturaFoto = 212;
+}
+
 /// Menor lado de qualquer área que recebe toque.
 const double alvoDeToque = 48;

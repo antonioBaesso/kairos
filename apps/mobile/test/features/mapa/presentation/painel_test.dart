@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/semantics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/widgets/encolhe_ao_tocar.dart';
+import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/domain/rotas_externas.dart';
@@ -73,6 +77,20 @@ void main() {
     expect(fundo().computeLuminance(), lessThan(claro.computeLuminance() / 4));
   });
 
+  testWidgets('com a lista aberta, a troca de tema muda fundo e título', (
+    tester,
+  ) async {
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    usarTela(tester, const Size(320, 568));
+    await abrirApp(tester);
+    await tester.tap(find.textContaining(RegExp(r'^\+\d+$')));
+    await tester.pumpAndSettle();
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    await tester.pumpAndSettle();
+    final titulo = tester.widget<Text>(find.text('Mais lugares por aqui'));
+    expect(titulo.style!.color!.computeLuminance(), greaterThan(0.8));
+  });
+
   testWidgets('sem dados, diz o que não foi informado', (tester) async {
     await abrirApp(
       tester,
@@ -102,6 +120,30 @@ void main() {
     expect(noPainel('Agora, até'), findsNothing);
   });
 
+  testWidgets('aberto, o painel acompanha os dados novos do lugar', (
+    tester,
+  ) async {
+    PontoInteresse lugar(String endereco) => PontoInteresse(
+      id: 'x',
+      nome: 'Lugar X',
+      categoria: Categoria.bar,
+      local: Coordenada(ondeEstou.lat + 0.005, ondeEstou.lng),
+      endereco: endereco,
+    );
+    final lugares = LugaresFalsos([lugar('Rua Velha')]);
+    await abrirApp(tester, lugares: lugares);
+    await tester.tap(find.text('Lugar X'));
+    await tester.pumpAndSettle();
+    expect(noPainel('Rua Velha'), findsOneWidget);
+
+    lugares.resposta = LugaresFalsos([lugar('Rua Nova')]).resposta;
+    ProviderScope.containerOf(tester.element(painel))
+        .read(lugaresNoMapaProvider.notifier)
+        .tentarDeNovo();
+    await tester.pumpAndSettle();
+    expect(noPainel('Rua Nova'), findsOneWidget);
+  });
+
   testWidgets('"Como chegar" abre o app de mapas; a falha vira mensagem', (
     tester,
   ) async {
@@ -116,9 +158,15 @@ void main() {
     expect(mapas.pedidos, ['demo-bar-do-patio']);
     expect(find.text(mensagem), findsNothing);
 
-    mapas.resposta = const Erro(FalhaRota());
+    // Toque duplo: um pedido só
+    mapas
+      ..resposta = const Erro(FalhaRota())
+      ..espera = Completer<void>();
     await tester.tap(find.text('Como chegar'));
+    await tester.tap(find.text('Como chegar'));
+    mapas.espera!.complete();
     await tester.pumpAndSettle();
+    expect(mapas.pedidos, hasLength(2));
     expect(find.text(mensagem), findsOneWidget);
 
     mapas.resposta = const Ok(null);
@@ -130,6 +178,7 @@ void main() {
   testWidgets('tocar no grupo lista os lugares, e cada um abre o painel', (
     tester,
   ) async {
+    final leitor = tester.ensureSemantics();
     usarTela(tester, const Size(360, 640));
     final lugares = [
       for (var i = 0; i < 12; i++)
@@ -145,11 +194,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mais lugares por aqui'), findsOneWidget);
 
-    final item = find.byType(ItemLugar).first;
+    expect(
+      tester.getSemantics(
+        find.bySemanticsLabel(RegExp('^Lugar .*, bar, a 4[0-9]0 metros')).first,
+      ),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    // Com a lista rolada, o botão de fechar não cobre os itens
+    await tester.drag(find.byType(ItemLugar).last, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    final fechar = tester.getRect(find.byTooltip('Fechar'));
+    expect(
+      fechar.bottom,
+      lessThanOrEqualTo(tester.getRect(find.byType(ListView)).top),
+    );
+
+    final item = find.byType(ItemLugar).hitTestable().first;
     final nome = tester.widget<ItemLugar>(item).lugar.nome;
     await tester.tap(item);
     await tester.pumpAndSettle();
     expect(noPainel(nome), findsOneWidget);
+    leitor.dispose();
   });
 
   testWidgets('a bolha encolhe enquanto o dedo está nela', (tester) async {
