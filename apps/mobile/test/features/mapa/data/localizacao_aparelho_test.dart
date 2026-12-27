@@ -39,6 +39,10 @@ final class _Plataforma extends GeolocatorPlatform {
   Future<LocationPermission> checkPermission() async => permissao;
 
   @override
+  Future<LocationPermission> requestPermission() async =>
+      erro == null ? permissao : throw erro!;
+
+  @override
   Future<Position> getCurrentPosition({
     LocationSettings? locationSettings,
   }) async {
@@ -97,8 +101,25 @@ void main() {
     expect(await motivo(), MotivoSemLocalizacao.gpsDesligado);
     plataforma.erro = const PermissionDeniedException('');
     expect(await motivo(), MotivoSemLocalizacao.negada);
-    plataforma.erro = TimeoutException('');
-    expect(await motivo(), MotivoSemLocalizacao.semSinal);
+    for (final semSinal in [
+      TimeoutException(''),
+      const PositionUpdateException('kCLErrorDomain'),
+    ]) {
+      plataforma.erro = semSinal;
+      expect(await motivo(), MotivoSemLocalizacao.semSinal);
+    }
+  });
+
+  test('pedido repetido ou sem tela usa a permissão que já existe', () async {
+    for (final erro in [
+      const PermissionRequestInProgressException(''),
+      const ActivityMissingException(''),
+    ]) {
+      plataforma
+        ..erro = erro
+        ..permissao = LocationPermission.denied;
+      expect(await servico.pedirPermissao(), PermissaoLocalizacao.naoConcedida);
+    }
   });
 
   test('sem sinal, só vale a última posição se for recente', () async {

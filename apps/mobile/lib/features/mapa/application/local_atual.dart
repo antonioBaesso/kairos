@@ -44,9 +44,20 @@ final class LocalPronto extends EstadoLocal {
   final Cidade? cidade;
 }
 
+const _gpsDesligado = FalhaLocalizacao(
+  MotivoSemLocalizacao.gpsDesligado,
+  'A localização do aparelho está desligada.',
+);
+
+const _negadaParaSempre = FalhaLocalizacao(
+  MotivoSemLocalizacao.negadaParaSempre,
+  'A permissão de localização está bloqueada nos ajustes do aparelho.',
+);
+
 final class LocalAtual extends Notifier<EstadoLocal> {
   /// Muda a cada pedido, para descartar resposta que chegou tarde.
   int _pedido = 0;
+  bool _foiAosAjustes = false;
 
   @override
   EstadoLocal build() {
@@ -63,17 +74,41 @@ final class LocalAtual extends Notifier<EstadoLocal> {
     return permissao == PermissaoLocalizacao.naoConcedida ? null : permissao;
   });
 
-  /// Confere, sem avisos na tela, se a pessoa resolveu o problema nos ajustes.
+  /// Leva aos ajustes que resolvem o problema atual.
+  Future<void> abrirAjustes() async {
+    final estado = state;
+    final motivo = estado is LocalEscolherCidade ? estado.falha?.motivo : null;
+    final servico = ref.read(servicoLocalizacaoProvider);
+    if (motivo == MotivoSemLocalizacao.gpsDesligado) {
+      await servico.abrirAjustesDeLocalizacao();
+    } else if (motivo == MotivoSemLocalizacao.negadaParaSempre) {
+      _foiAosAjustes = true;
+      await servico.abrirAjustesDoApp();
+    }
+  }
+
+  /// Ao voltar ao app, confere se o que impedia a localização mudou.
   Future<void> conferirAjustes() async {
     final estado = state;
-    if (estado is! LocalEscolherCidade || estado.falha == null) return;
+    final motivo = estado is LocalEscolherCidade ? estado.falha?.motivo : null;
+    if (motivo == null) return;
     final servico = ref.read(servicoLocalizacaoProvider);
     final pedido = _pedido;
-    if (await servico.gpsLigado() &&
-        await servico.permissao() == PermissaoLocalizacao.concedida &&
-        ref.mounted &&
-        pedido == _pedido) {
+    final ligado = await servico.gpsLigado();
+    final permissao = await servico.permissao();
+    if (!ref.mounted || pedido != _pedido) return;
+
+    if (!ligado) {
+      state = const LocalEscolherCidade(_gpsDesligado);
+    } else if (permissao == PermissaoLocalizacao.concedida) {
       await irParaOndeEstou();
+    } else if (permissao == PermissaoLocalizacao.negadaParaSempre) {
+      state = const LocalEscolherCidade(_negadaParaSempre);
+    } else if (motivo == MotivoSemLocalizacao.gpsDesligado ||
+        // O Android só informa o bloqueio na resposta a um pedido
+        (motivo == MotivoSemLocalizacao.negadaParaSempre && _foiAosAjustes)) {
+      _foiAosAjustes = false;
+      state = const LocalExplicarPermissao();
     }
   }
 
@@ -103,12 +138,7 @@ final class LocalAtual extends Notifier<EstadoLocal> {
     Future<PermissaoLocalizacao?> Function(ServicoLocalizacao) obterPermissao,
   ) async {
     if (!await servico.gpsLigado()) {
-      return const LocalEscolherCidade(
-        FalhaLocalizacao(
-          MotivoSemLocalizacao.gpsDesligado,
-          'A localização do aparelho está desligada.',
-        ),
-      );
+      return const LocalEscolherCidade(_gpsDesligado);
     }
     switch (await obterPermissao(servico)) {
       case null:
@@ -121,13 +151,7 @@ final class LocalAtual extends Notifier<EstadoLocal> {
       case PermissaoLocalizacao.naoConcedida:
         return const LocalExplicarPermissao();
       case PermissaoLocalizacao.negadaParaSempre:
-        return const LocalEscolherCidade(
-          FalhaLocalizacao(
-            MotivoSemLocalizacao.negadaParaSempre,
-            'A permissão de localização está bloqueada nos ajustes do '
-            'aparelho.',
-          ),
-        );
+        return const LocalEscolherCidade(_negadaParaSempre);
       case PermissaoLocalizacao.concedida:
         return switch (await servico.posicaoAtual()) {
           Ok(:final valor) => LocalPronto(valor),

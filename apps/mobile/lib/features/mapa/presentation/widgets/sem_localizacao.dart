@@ -49,15 +49,14 @@ class SemLocalizacao extends ConsumerWidget {
     final cores = CoresApp.of(context);
     final textos = Theme.of(context).textTheme;
     final local = ref.read(localAtualProvider.notifier);
-    final servico = ref.read(servicoLocalizacaoProvider);
     final (rotulo, acao) = switch (falha?.motivo) {
       MotivoSemLocalizacao.negadaParaSempre => (
         'Abrir ajustes do app',
-        servico.abrirAjustesDoApp,
+        local.abrirAjustes,
       ),
       MotivoSemLocalizacao.gpsDesligado => (
         'Ligar a localização',
-        servico.abrirAjustesDeLocalizacao,
+        local.abrirAjustes,
       ),
       MotivoSemLocalizacao.semSinal => (
         'Tentar de novo',

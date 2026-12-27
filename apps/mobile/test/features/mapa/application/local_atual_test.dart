@@ -91,6 +91,58 @@ void main() {
     expect(estado(), isA<LocalPronto>());
   });
 
+  test('ligar o GPS sem ter dado a permissão leva à explicação', () async {
+    final servico = LocalizacaoFalsa(
+      ligado: false,
+      atual: PermissaoLocalizacao.naoConcedida,
+    );
+    await iniciar(servico);
+    servico.ligado = true;
+    await local().conferirAjustes();
+    expect(estado(), isA<LocalExplicarPermissao>());
+    expect(servico.chamadas, isEmpty);
+  });
+
+  test('desbloquear a permissão nos ajustes permite pedir de novo', () async {
+    final servico = LocalizacaoFalsa(
+      atual: PermissaoLocalizacao.negadaParaSempre,
+    );
+    await iniciar(servico);
+    // O Android só diz "bloqueada" depois de um pedido
+    servico.atual = PermissaoLocalizacao.naoConcedida;
+    await local().conferirAjustes();
+    expect(motivo(), MotivoSemLocalizacao.negadaParaSempre);
+
+    await local().abrirAjustes();
+    await local().conferirAjustes();
+    expect(estado(), isA<LocalExplicarPermissao>());
+  });
+
+  test('voltar ao app não insiste com quem acabou de negar', () async {
+    final servico = LocalizacaoFalsa(
+      atual: PermissaoLocalizacao.naoConcedida,
+      resposta: PermissaoLocalizacao.naoConcedida,
+    );
+    await iniciar(servico);
+    await local().permitir();
+    await local().conferirAjustes();
+    expect(motivo(), MotivoSemLocalizacao.negada);
+    expect(servico.chamadas, ['pedido']);
+  });
+
+  test('o motivo acompanha o que mudou fora do app', () async {
+    final servico = LocalizacaoFalsa(
+      atual: PermissaoLocalizacao.negadaParaSempre,
+    );
+    await iniciar(servico);
+    servico.ligado = false;
+    await local().conferirAjustes();
+    expect(motivo(), MotivoSemLocalizacao.gpsDesligado);
+    servico.ligado = true;
+    await local().conferirAjustes();
+    expect(motivo(), MotivoSemLocalizacao.negadaParaSempre);
+  });
+
   test('voltar ao app não troca a cidade escolhida', () async {
     final servico = LocalizacaoFalsa(ligado: false);
     await iniciar(servico);

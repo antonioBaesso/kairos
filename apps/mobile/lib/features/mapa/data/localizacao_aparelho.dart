@@ -30,8 +30,15 @@ final class LocalizacaoAparelho implements ServicoLocalizacao {
       _traduzir(await Geolocator.checkPermission());
 
   @override
-  Future<PermissaoLocalizacao> pedirPermissao() async =>
-      _traduzir(await Geolocator.requestPermission());
+  Future<PermissaoLocalizacao> pedirPermissao() async {
+    try {
+      return _traduzir(await Geolocator.requestPermission());
+    } on PermissionRequestInProgressException {
+      return permissao();
+    } on ActivityMissingException {
+      return permissao();
+    }
+  }
 
   @override
   Future<Result<Coordenada>> posicaoAtual() async {
@@ -57,20 +64,27 @@ final class LocalizacaoAparelho implements ServicoLocalizacao {
         ),
       );
     } on TimeoutException {
-      final ultima = await Geolocator.getLastKnownPosition(
-        forceAndroidLocationManager: _semGoogle,
-      );
-      if (ultima != null &&
-          _relogio.agora().difference(ultima.timestamp) <= _validade) {
-        return Ok(Coordenada(ultima.latitude, ultima.longitude));
-      }
-      return const Erro(
-        FalhaLocalizacao(
-          MotivoSemLocalizacao.semSinal,
-          'Não conseguimos encontrar sua localização agora.',
-        ),
-      );
+      return _ultimaPosicao();
+    } on PositionUpdateException {
+      return _ultimaPosicao();
     }
+  }
+
+  /// Sem sinal agora: serve a última posição, se for recente.
+  Future<Result<Coordenada>> _ultimaPosicao() async {
+    final ultima = await Geolocator.getLastKnownPosition(
+      forceAndroidLocationManager: _semGoogle,
+    );
+    if (ultima != null &&
+        _relogio.agora().difference(ultima.timestamp) <= _validade) {
+      return Ok(Coordenada(ultima.latitude, ultima.longitude));
+    }
+    return const Erro(
+      FalhaLocalizacao(
+        MotivoSemLocalizacao.semSinal,
+        'Não conseguimos encontrar sua localização agora.',
+      ),
+    );
   }
 
   @override
