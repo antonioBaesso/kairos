@@ -121,6 +121,21 @@ void main() {
     expect(d, [...d]..sort());
   });
 
+  test('olhando para outro ponto, o grupo segue a distância da pessoa', () {
+    final lugares = [
+      for (var i = 0; i < 20; i++) _lugar('p$i', 200 + i * 100, 0),
+    ];
+    final grupo = calcularLayout(
+      lugares,
+      centro: _centro,
+      partida: _lugar('longe', 2500, 0).local,
+      quadro: _tela,
+    ).grupo!;
+    final d = [for (final p in grupo.lugares) _centro.distanciaAte(p.local)];
+    expect(d.length, greaterThan(2));
+    expect(d, [...d]..sort());
+  });
+
   test('se nem o grupo cabe, a bolha entra nele, na ordem de distância', () {
     const estreita = QuadroMapa(
       largura: 150,

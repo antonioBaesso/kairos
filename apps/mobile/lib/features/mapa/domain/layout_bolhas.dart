@@ -75,7 +75,7 @@ final class Bolha {
   int get hashCode => Object.hash(lugar, distancia, diametro, posicao);
 }
 
-/// Lugares que não couberam, do mais perto ao mais longe.
+/// Lugares que não couberam, do mais perto ao mais longe da pessoa.
 final class GrupoBolhas {
   const GrupoBolhas({required this.lugares, required this.posicao});
 
@@ -127,10 +127,7 @@ LayoutBolhas calcularLayout(
 }) {
   final origem = partida ?? centro;
   final ordenados = [for (final l in lugares) (l, origem.distanciaAte(l.local))]
-    ..sort((a, b) {
-      final porDistancia = a.$2.compareTo(b.$2);
-      return porDistancia != 0 ? porDistancia : a.$1.id.compareTo(b.$1.id);
-    });
+    ..sort(_maisPerto);
 
   final bolhas = <Bolha>[];
   final sobras = <PontoInteresse>[];
@@ -165,15 +162,23 @@ LayoutBolhas calcularLayout(
     sobras.add(bolhas.removeLast().lugar);
     posicaoGrupo = _vagaDoGrupo(quadro, bolhas);
   }
-  final naOrdem = {for (final (i, o) in ordenados.indexed) o.$1.id: i};
-  sobras.sort((a, b) => naOrdem[a.id]!.compareTo(naOrdem[b.id]!));
+  // Na lista, as distâncias escritas são até a pessoa, e a ordem as segue
+  final porDistancia = [
+    for (final l in sobras) (l, centro.distanciaAte(l.local)),
+  ]..sort(_maisPerto);
   return LayoutBolhas(
     bolhas: bolhas,
     grupo: GrupoBolhas(
-      lugares: sobras,
+      lugares: [for (final (l, _) in porDistancia) l],
       posicao: posicaoGrupo ?? Point(quadro.largura / 2, quadro.altura / 2),
     ),
   );
+}
+
+/// No empate decide o id, e não a ordem de chegada.
+int _maisPerto((PontoInteresse, double) a, (PontoInteresse, double) b) {
+  final porDistancia = a.$2.compareTo(b.$2);
+  return porDistancia != 0 ? porDistancia : a.$1.id.compareTo(b.$1.id);
 }
 
 /// Diâmetro reservado para o marcador "Você".
