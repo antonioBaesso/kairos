@@ -28,9 +28,9 @@ Future<void> main() async {
     cliente,
     relogio,
     registrarNaSaida,
-    sites: Platform.environment['FOTOS_DOS_SITES'] == 'false'
-        ? null
-        : criarClientePublico(),
+    sites: Platform.environment['FOTOS_DOS_SITES'] == 'true'
+        ? criarClientePublico()
+        : null,
   );
   final buscarPontos = BuscarPontos(fonte: fonte, relogio: relogio);
   final assistente = criarAssistente(

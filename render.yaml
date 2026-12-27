@@ -16,5 +16,6 @@ services:
       # O Render fica atrás da Cloudflare, que escreve aqui o IP da pessoa
       - key: CABECALHO_IP
         value: CF-Connecting-IP
+      # As fotos dos sites oficiais não têm licença livre
       - key: FOTOS_DOS_SITES
-        value: "true"
+        value: "false"
