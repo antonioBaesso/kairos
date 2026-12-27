@@ -90,7 +90,6 @@ class _FormularioState extends ConsumerState<_Formulario> {
       destino: _destino,
       inicio: _inicio,
       fim: _fim,
-      lugares: atual?.lugares ?? const [],
     );
     switch (viagem) {
       case Erro(:final falha):

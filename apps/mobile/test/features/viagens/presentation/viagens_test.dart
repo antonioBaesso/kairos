@@ -67,7 +67,7 @@ void main() {
     tester,
   ) async {
     final aparelho = ViagensFalsas([
-      criarViagem('v', nome: 'Férias', lugares: [enseada]),
+      criarViagem('v', nome: 'Férias', lugares: [enseadaGuardada]),
     ]);
     await abrirApp(tester, viagens: aparelho);
     await abrirViagens(tester);
@@ -96,7 +96,7 @@ void main() {
     await tester.pumpAndSettle();
     await tocar(tester, find.text('Guardar em viagem'));
     await tocar(tester, find.text('Férias'));
-    expect(aparelho.guardadas.single.lugares.single.nome, 'Bar do Pátio');
+    expect(aparelho.guardadas.single.lugares.single.ponto.nome, 'Bar do Pátio');
     await tester.tap(find.byTooltip('Fechar').last);
     await tester.pumpAndSettle();
     expect(find.text('Guardado em viagem'), findsOneWidget);
@@ -118,6 +118,44 @@ void main() {
     expect(find.textContaining('Nenhum lugar ainda'), findsOneWidget);
   });
 
+  testWidgets('lugar de exemplo continua marcado fora da demonstração', (
+    tester,
+  ) async {
+    final selo = find.text('Demonstração');
+    await abrirApp(
+      tester,
+      demo: false,
+      viagens: ViagensFalsas([
+        criarViagem('v', nome: 'Férias', lugares: [enseadaGuardada]),
+        criarViagem(
+          'w',
+          nome: 'Trabalho',
+          lugares: [(ponto: enseada, ficticio: false)],
+        ),
+      ]),
+    );
+    await abrirViagens(tester);
+    await tocar(tester, find.text('Trabalho'));
+    expect(find.text('Bar da Enseada'), findsOneWidget);
+    expect(selo, findsNothing);
+    await tocar(tester, find.byTooltip('Voltar'));
+    await tocar(tester, find.text('Férias'));
+    expect(selo, findsOneWidget);
+    await tocar(tester, find.text('Bar da Enseada'));
+    expect(find.byType(PainelLugar), findsOneWidget);
+    expect(selo, findsOneWidget);
+  });
+
+  testWidgets('guarda junto se o lugar é de demonstração', (tester) async {
+    final aparelho = ViagensFalsas([criarViagem('v', nome: 'Férias')]);
+    await abrirApp(tester, viagens: aparelho);
+    await tester.tap(find.text('Bar do Pátio'));
+    await tester.pumpAndSettle();
+    await tocar(tester, find.text('Guardar em viagem'));
+    await tocar(tester, find.text('Férias'));
+    expect(aparelho.guardadas.single.lugares.single.ficticio, isTrue);
+  });
+
   testWidgets('sem viagens, dá para criar a partir do lugar', (tester) async {
     final aparelho = ViagensFalsas();
     await abrirApp(tester, viagens: aparelho);
@@ -132,7 +170,7 @@ void main() {
     await escolherDia(tester, 'Ida', 28);
     await escolherDia(tester, 'Volta', 29);
     await tocar(tester, find.text('Salvar viagem'));
-    expect(aparelho.guardadas.single.lugares.single.nome, 'Bar do Pátio');
+    expect(aparelho.guardadas.single.lugares.single.ponto.nome, 'Bar do Pátio');
     expect(find.text('Guardar em viagem'), findsWidgets);
   });
 
@@ -156,7 +194,7 @@ void main() {
     await abrirApp(
       tester,
       viagens: ViagensFalsas([
-        criarViagem('v', nome: 'Férias', lugares: [enseada]),
+        criarViagem('v', nome: 'Férias', lugares: [enseadaGuardada]),
       ]),
     );
     await tocar(tester, explorar);

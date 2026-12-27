@@ -20,15 +20,25 @@ import '../widgets/foto_lugar.dart';
 import 'acao_extra.dart';
 import 'cartao_programacao.dart';
 
-Future<void> abrirPainel(BuildContext context, PontoInteresse lugar) =>
-    abrirFolha(context, nome: lugar.nome, child: PainelLugar(lugar));
+Future<void> abrirPainel(
+  BuildContext context,
+  PontoInteresse lugar, {
+  bool ficticio = false,
+}) => abrirFolha(
+  context,
+  nome: lugar.nome,
+  child: PainelLugar(lugar, ficticio: ficticio),
+);
 
 /// Tudo o que se sabe do lugar. Acompanha as atualizações enquanto está aberto.
 class PainelLugar extends ConsumerStatefulWidget {
-  const PainelLugar(this.inicial, {super.key});
+  const PainelLugar(this.inicial, {this.ficticio = false, super.key});
 
   /// Como o lugar estava ao abrir.
   final PontoInteresse inicial;
+
+  /// Se [inicial] é de demonstração. Vale até a fonte falar dele.
+  final bool ficticio;
 
   @override
   ConsumerState<PainelLugar> createState() => _PainelLugarState();
@@ -56,6 +66,7 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
     }
     final lugar = _lugar;
     final fonte = _fonte;
+    final ficticio = fonte?.demonstracao ?? widget.ficticio;
     final centro = switch (ref.watch(localAtualProvider)) {
       LocalPronto(:final centro) => centro,
       _ => null,
@@ -97,7 +108,7 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                   ),
                 ),
                 const SizedBox(height: Espacos.md),
-                SeloDemonstracao(dadosFicticios: fonte?.demonstracao ?? false),
+                SeloDemonstracao(dadosFicticios: ficticio),
                 const SizedBox(height: Espacos.xs),
                 Semantics(
                   header: true,
@@ -152,7 +163,7 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
             ),
           ),
         ),
-        _BotaoComoChegar(lugar),
+        _BotaoComoChegar(lugar, ficticio: ficticio),
       ],
     );
   }
@@ -286,9 +297,10 @@ class _Linha extends StatelessWidget {
 }
 
 class _BotaoComoChegar extends ConsumerWidget {
-  const _BotaoComoChegar(this.lugar);
+  const _BotaoComoChegar(this.lugar, {required this.ficticio});
 
   final PontoInteresse lugar;
+  final bool ficticio;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -324,7 +336,7 @@ class _BotaoComoChegar extends ConsumerWidget {
               child: const Text('Como chegar'),
             ),
           ),
-          ?ref.watch(acaoExtraProvider)?.call(lugar),
+          ?ref.watch(acaoExtraProvider)?.call(lugar, ficticio: ficticio),
         ],
       ),
     );

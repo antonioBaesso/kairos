@@ -57,15 +57,19 @@ final class MinhasViagens extends Notifier<EstadoViagens> {
   String novoId() =>
       '${ref.read(relogioProvider).agora().microsecondsSinceEpoch}';
 
-  /// Cria a viagem ou troca a que tem o mesmo id, mantendo os lugares.
+  /// Cria a viagem ou troca a que tem o mesmo id, mantendo os lugares dela.
   Future<Result<void>> salvar(Viagem viagem) => _mudar((atuais) {
-    return [...atuais.where((v) => v.id != viagem.id), viagem];
+    final antes = atuais.firstWhereOrNull((v) => v.id == viagem.id);
+    return [
+      ...atuais.where((v) => v.id != viagem.id),
+      antes == null ? viagem : viagem.comLugares(antes.lugares),
+    ];
   });
 
   Future<Result<void>> apagar(String id) =>
       _mudar((atuais) => [...atuais.where((v) => v.id != id)]);
 
-  Future<Result<void>> guardarLugar(String id, PontoInteresse lugar) =>
+  Future<Result<void>> guardarLugar(String id, LugarGuardado lugar) =>
       _trocar(id, (v) => v.comLugar(lugar));
 
   Future<Result<void>> tirarLugar(String id, PontoInteresse lugar) =>

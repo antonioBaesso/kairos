@@ -64,7 +64,7 @@ Map<String, Object?> _escreverViagem(Viagem v) => {
   'inicio': _escreverDia(v.inicio),
   'fim': _escreverDia(v.fim),
   'lugares': [
-    for (final l in v.lugares)
+    for (final (ponto: l, :ficticio) in v.lugares)
       {
         'id': l.id,
         'nome': l.nome,
@@ -72,6 +72,7 @@ Map<String, Object?> _escreverViagem(Viagem v) => {
         ..._escreverLocal(l.local),
         'endereco': l.endereco,
         'foto': l.foto?.toString(),
+        'ficticio': ficticio,
       },
   ],
 };
@@ -114,7 +115,7 @@ Viagem _lerViagem(Object? json) {
   throw const FormatException('viagem');
 }
 
-PontoInteresse _lerLugar(Object? json) {
+LugarGuardado _lerLugar(Object? json) {
   if (json case {
     'id': final String id,
     'nome': final String nome,
@@ -123,8 +124,9 @@ PontoInteresse _lerLugar(Object? json) {
     'lng': final num lng,
     'endereco': final String? endereco,
     'foto': final String? foto,
+    'ficticio': final bool ficticio,
   }) {
-    return PontoInteresse(
+    final ponto = PontoInteresse(
       id: id,
       nome: nome,
       categoria:
@@ -134,6 +136,7 @@ PontoInteresse _lerLugar(Object? json) {
       endereco: endereco,
       foto: foto == null ? null : Uri.parse(foto),
     );
+    return (ponto: ponto, ficticio: ficticio);
   }
   throw const FormatException('lugar');
 }

@@ -4,10 +4,10 @@ import 'package:kairos/core/caminhos.dart';
 import 'package:kairos/core/widgets/aviso.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/domain/cidade.dart';
-import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
 import 'package:kairos/features/mapa/presentation/tela_explorar.dart';
 import 'package:kairos/features/mapa/presentation/tela_mapa.dart';
+import 'package:kairos/features/viagens/domain/viagem.dart';
 import 'package:kairos/features/viagens/presentation/formulario_viagem.dart';
 import 'package:kairos/features/viagens/presentation/tela_viagem.dart';
 import 'package:kairos/features/viagens/presentation/tela_viagens.dart';
@@ -69,7 +69,7 @@ Future<void> _verNoMapa(
   Ref ref,
   BuildContext context,
   Cidade destino,
-  PontoInteresse? lugar,
+  LugarGuardado? lugar,
 ) async {
   final navegador = Navigator.of(context, rootNavigator: true);
   ref.read(localAtualProvider.notifier).escolherCidade(destino);
@@ -77,5 +77,6 @@ Future<void> _verNoMapa(
   if (lugar == null) return;
   // O painel precisa abrir sobre o mapa, depois de as outras telas saírem
   await WidgetsBinding.instance.endOfFrame;
-  if (navegador.mounted) await abrirPainel(navegador.context, lugar);
+  if (!navegador.mounted) return;
+  await abrirPainel(navegador.context, lugar.ponto, ficticio: lugar.ficticio);
 }

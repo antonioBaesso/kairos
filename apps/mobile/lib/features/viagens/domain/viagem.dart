@@ -15,6 +15,10 @@ int compararDias(Dia a, Dia b) => _numero(a).compareTo(_numero(b));
 
 int _numero(Dia d) => d.ano * 10000 + d.mes * 100 + d.dia;
 
+/// Lugar que a pessoa guardou. [ficticio] vai junto porque a viagem pode ser
+/// aberta depois, com outra fonte de lugares.
+typedef LugarGuardado = ({PontoInteresse ponto, bool ficticio});
+
 final class Viagem {
   const Viagem._({
     required this.id,
@@ -32,7 +36,7 @@ final class Viagem {
     required Cidade? destino,
     required Dia? inicio,
     required Dia? fim,
-    List<PontoInteresse> lugares = const [],
+    List<LugarGuardado> lugares = const [],
   }) {
     final limpo = nome.trim();
     if (limpo.isEmpty) return const Erro(FalhaViagem('Dê um nome à viagem.'));
@@ -64,19 +68,19 @@ final class Viagem {
   final Dia fim;
 
   /// Só o que não muda de um dia para o outro: sem horário nem programação.
-  final List<PontoInteresse> lugares;
+  final List<LugarGuardado> lugares;
 
-  bool tem(PontoInteresse lugar) => lugares.any((l) => l.id == lugar.id);
+  bool tem(PontoInteresse lugar) => lugares.any((l) => l.ponto.id == lugar.id);
 
-  Viagem comLugar(PontoInteresse lugar) =>
-      tem(lugar) ? this : _comLugares([...lugares, _semHora(lugar)]);
+  Viagem comLugar(LugarGuardado lugar) =>
+      tem(lugar.ponto) ? this : comLugares([...lugares, _semHora(lugar)]);
 
-  Viagem semLugar(PontoInteresse lugar) => _comLugares([
+  Viagem semLugar(PontoInteresse lugar) => comLugares([
     for (final l in lugares)
-      if (l.id != lugar.id) l,
+      if (l.ponto.id != lugar.id) l,
   ]);
 
-  Viagem _comLugares(List<PontoInteresse> novos) => Viagem._(
+  Viagem comLugares(List<LugarGuardado> novos) => Viagem._(
     id: id,
     nome: nome,
     destino: destino,
@@ -86,14 +90,20 @@ final class Viagem {
   );
 
   /// O horário guardado envelheceria; o mapa mostra o atual.
-  static PontoInteresse _semHora(PontoInteresse l) => PontoInteresse(
-    id: l.id,
-    nome: l.nome,
-    categoria: l.categoria,
-    local: l.local,
-    endereco: l.endereco,
-    foto: l.foto,
-  );
+  static LugarGuardado _semHora(LugarGuardado lugar) {
+    final l = lugar.ponto;
+    return (
+      ponto: PontoInteresse(
+        id: l.id,
+        nome: l.nome,
+        categoria: l.categoria,
+        local: l.local,
+        endereco: l.endereco,
+        foto: l.foto,
+      ),
+      ficticio: lugar.ficticio,
+    );
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -103,7 +113,7 @@ final class Viagem {
       other.destino == destino &&
       other.inicio == inicio &&
       other.fim == fim &&
-      const ListEquality<PontoInteresse>().equals(other.lugares, lugares);
+      const ListEquality<LugarGuardado>().equals(other.lugares, lugares);
 
   @override
   int get hashCode =>

@@ -9,8 +9,8 @@ import 'package:kairos/core/widgets/aviso.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:kairos/core/widgets/pagina.dart';
+import 'package:kairos/core/widgets/selo_demonstracao.dart';
 import 'package:kairos/features/mapa/domain/cidade.dart';
-import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/minhas_viagens.dart';
@@ -22,7 +22,7 @@ import 'textos_viagem.dart';
 typedef VerNoMapa = void Function(
   BuildContext context,
   Cidade destino, [
-  PontoInteresse? lugar,
+  LugarGuardado? lugar,
 ]);
 
 class TelaViagem extends StatelessWidget {
@@ -147,9 +147,19 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
             ),
           ),
         const SizedBox(height: Espacos.lg),
-        Semantics(
-          header: true,
-          child: Text('Lugares guardados', style: textos.titleLarge),
+        Wrap(
+          spacing: Espacos.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Semantics(
+              header: true,
+              child: Text('Lugares guardados', style: textos.titleLarge),
+            ),
+            if (viagem.lugares.isNotEmpty)
+              SeloDemonstracao(
+                dadosFicticios: viagem.lugares.any((l) => l.ficticio),
+              ),
+          ],
         ),
         const SizedBox(height: Espacos.xs),
         if (viagem.lugares.isEmpty)
@@ -158,19 +168,24 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
             '"Guardar em viagem".',
             style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
           ),
-        for (final lugar in viagem.lugares)
+        for (final guardado in viagem.lugares)
           Padding(
             padding: const EdgeInsets.only(bottom: Espacos.xs),
             child: LinhaToque(
               icone: Icones.pin,
-              titulo: lugar.nome,
-              detalhe: [lugar.categoria.nome, ?lugar.endereco].join('\n'),
-              aoTocar: () => widget.verNoMapa(context, viagem.destino, lugar),
+              titulo: guardado.ponto.nome,
+              detalhe: [
+                guardado.ponto.categoria.nome,
+                ?guardado.ponto.endereco,
+              ].join('\n'),
+              aoTocar: () =>
+                  widget.verNoMapa(context, viagem.destino, guardado),
               fim: IconButton(
-                tooltip: 'Tirar ${lugar.nome} da viagem',
+                tooltip: 'Tirar ${guardado.ponto.nome} da viagem',
                 icon: const Icon(Icons.delete_outline),
-                onPressed: () async =>
-                    _mostrar(await _viagens.tirarLugar(viagem.id, lugar)),
+                onPressed: () async => _mostrar(
+                  await _viagens.tirarLugar(viagem.id, guardado.ponto),
+                ),
               ),
             ),
           ),

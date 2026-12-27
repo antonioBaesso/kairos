@@ -33,7 +33,7 @@ void main() {
     usar(InMemorySharedPreferencesAsync.empty());
     expect((await abrir().ler() as Ok<List<Viagem>>).valor, isEmpty);
     final viagens = [
-      criarViagem('1', nome: 'Verão "2027" 🌞', lugares: [enseada]),
+      criarViagem('1', nome: 'Verão "2027" 🌞', lugares: [enseadaGuardada]),
       criarViagem('2'),
     ];
     expect(await abrir().gravar(viagens), isA<Ok<void>>());

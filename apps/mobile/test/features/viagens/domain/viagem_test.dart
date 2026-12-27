@@ -39,10 +39,12 @@ void main() {
   });
 
   test('guarda cada lugar uma vez, sem o horário, que envelheceria', () {
-    final v = criarViagem('v').comLugar(enseada).comLugar(enseada);
+    final v = criarViagem('v')
+        .comLugar(enseadaGuardada)
+        .comLugar(enseadaGuardada);
     expect(v.lugares, hasLength(1));
-    expect(v.lugares.single.endereco, enseada.endereco);
-    expect(v.lugares.single.horario, isNull);
+    expect(v.lugares.single.ponto.endereco, enseada.endereco);
+    expect(v.lugares.single.ponto.horario, isNull);
     expect(v.tem(enseada), isTrue);
     expect(v.semLugar(enseada), criarViagem('v'));
   });

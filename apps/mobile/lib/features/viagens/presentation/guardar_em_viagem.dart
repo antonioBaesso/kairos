@@ -13,9 +13,10 @@ import 'textos_viagem.dart';
 
 /// Botão do painel do lugar.
 class BotaoGuardarEmViagem extends ConsumerWidget {
-  const BotaoGuardarEmViagem(this.lugar, {super.key});
+  const BotaoGuardarEmViagem(this.lugar, {required this.ficticio, super.key});
 
   final PontoInteresse lugar;
+  final bool ficticio;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,7 +31,7 @@ class BotaoGuardarEmViagem extends ConsumerWidget {
         context,
         nome: 'Guardar em viagem',
         mostrarNome: true,
-        child: _Viagens(lugar),
+        child: _Viagens((ponto: lugar, ficticio: ficticio)),
       ),
     );
   }
@@ -39,7 +40,7 @@ class BotaoGuardarEmViagem extends ConsumerWidget {
 class _Viagens extends ConsumerStatefulWidget {
   const _Viagens(this.lugar);
 
-  final PontoInteresse lugar;
+  final LugarGuardado lugar;
 
   @override
   ConsumerState<_Viagens> createState() => _ViagensState();
@@ -53,7 +54,7 @@ class _ViagensState extends ConsumerState<_Viagens> {
   Future<void> _marcar(String id, bool guardar) async {
     final resultado = guardar
         ? await _viagens.guardarLugar(id, widget.lugar)
-        : await _viagens.tirarLugar(id, widget.lugar);
+        : await _viagens.tirarLugar(id, widget.lugar.ponto);
     if (!mounted) return;
     setState(
       () => _erro = switch (resultado) {
@@ -95,7 +96,7 @@ class _ViagensState extends ConsumerState<_Viagens> {
             Text('Você ainda não criou viagens.', style: textos.bodyMedium),
           ],
           ViagensProntas(:final viagens) => [
-            for (final v in viagens) _Opcao(v, widget.lugar, _marcar),
+            for (final v in viagens) _Opcao(v, widget.lugar.ponto, _marcar),
           ],
         },
         if (_erro case final erro?)

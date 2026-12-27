@@ -46,10 +46,20 @@ void main() {
     expect(aparelho.guardadas, lista());
   });
 
+  test('editar não perde os lugares, nem um guardado há pouco', () async {
+    aparelho.guardadas = [criarViagem('a')];
+    await abrir();
+    final guardou = viagens().guardarLugar('a', enseadaGuardada);
+    await viagens().salvar(criarViagem('a', nome: 'Outro nome'));
+    await guardou;
+    expect(lista().single.nome, 'Outro nome');
+    expect(lista().single.tem(enseada), isTrue);
+  });
+
   test('guarda e tira lugares só da viagem pedida', () async {
     aparelho.guardadas = [criarViagem('a'), criarViagem('b')];
     await abrir();
-    await viagens().guardarLugar('b', enseada);
+    await viagens().guardarLugar('b', enseadaGuardada);
     expect([for (final v in lista()) v.tem(enseada)], [false, true]);
     await viagens().tirarLugar('b', enseada);
     expect([for (final v in lista()) v.tem(enseada)], [false, false]);

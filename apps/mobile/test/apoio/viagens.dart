@@ -17,12 +17,14 @@ final enseada = PontoInteresse(
   horario: const Horario(fusoMinutos: -180, periodos: []),
 );
 
+final LugarGuardado enseadaGuardada = (ponto: enseada, ficticio: true);
+
 Viagem criarViagem(
   String id, {
   String? nome,
   Dia inicio = (ano: 2027, mes: 1, dia: 10),
   Dia fim = (ano: 2027, mes: 1, dia: 15),
-  List<PontoInteresse> lugares = const [],
+  List<LugarGuardado> lugares = const [],
 }) => (Viagem.criar(
   id: id,
   nome: nome ?? id,
