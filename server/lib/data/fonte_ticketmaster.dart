@@ -30,7 +30,9 @@ final class FonteTicketmaster implements FontePontos {
   final Registrar registrar;
 
   static const _prazo = Duration(seconds: 10);
-  static const _dias = 7;
+
+  /// Até onde o app mostra a programação de um lugar.
+  static const _antecedencia = Duration(hours: 24);
 
   @override
   bool get demonstracao => false;
@@ -50,7 +52,7 @@ final class FonteTicketmaster implements FontePontos {
         'radius': '${(area.raioMetros / 1000).ceil()}',
         'unit': 'km',
         'startDateTime': _instante(agora),
-        'endDateTime': _instante(agora.add(const Duration(days: _dias))),
+        'endDateTime': _instante(agora.add(_antecedencia)),
         'sort': 'date,asc',
         'size': '100',
         'locale': '*',

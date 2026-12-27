@@ -79,3 +79,4 @@
 | 2026-12-27 | T11 | Lugares do OpenStreetMap aparecem sem foto | A licença de cada foto precisaria de crédito próprio |
 | 2026-12-27 | T11 | O servidor usa fontes reais; `DEMO=true` no ambiente dele liga os lugares fictícios | Dado fictício só quando pedido |
 | 2026-12-27 | T11 | Fernando de Noronha tem o fuso escrito no código | O pacote de fusos devolve o de Conacri, na África, para a ilha |
+| 2026-12-27 | T11 | Os eventos vão só até 24 horas à frente | É até onde o painel mostra programação; mais longe, o lugar apareceria sem ela |

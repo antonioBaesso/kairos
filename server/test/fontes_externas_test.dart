@@ -149,7 +149,7 @@ void main() {
         'radius': '4',
         'unit': 'km',
         'startDateTime': '2026-12-27T15:00:00Z',
-        'endDateTime': '2027-01-03T15:00:00Z',
+        'endDateTime': '2026-12-28T15:00:00Z',
         'sort': 'date,asc',
         'size': '100',
         'locale': '*',

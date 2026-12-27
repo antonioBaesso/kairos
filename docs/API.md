@@ -70,7 +70,7 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
 - `demonstracao` verdadeiro indica lugares fictícios: o app precisa mostrar o selo "Demonstração".
 - `atribuicoes` traz os créditos que o app precisa mostrar, um por fonte ligada.
 - Os lugares vêm do OpenStreetMap e ficam até 1 hora em memória (24 horas, se ele sair do ar). Com
-  `TICKETMASTER_API_KEY`, os eventos dos próximos 7 dias entram no lugar em que acontecem. A falha de uma fonte não
+  `TICKETMASTER_API_KEY`, os eventos das próximas 24 horas entram no lugar em que acontecem. A falha de uma fonte não
   esconde a outra. A situação de cada lugar é sempre calculada na hora da resposta.
 - `atualizadoEm`, `inicio` e `fim` estão em UTC.
 
