@@ -225,6 +225,7 @@ final class PlanejadorGroq implements Planejador {
         'lgbt': final bool lgbt,
         'chegada': final String chegada,
         'minutos': final int minutos,
+        'manter': final String manter,
       }) {
         final hora = RegExp(r'^(\d\d?):(\d\d)$').firstMatch(chegada);
         final conhecido = TipoEtapa.values.asNameMap()[tipo];
@@ -244,6 +245,7 @@ final class PlanejadorGroq implements Planejador {
             minutos: minutos.clamp(30, 300),
             palavras: palavras.whereType<String>().toList(),
             lgbt: lgbt,
+            manter: textoExterno(manter),
           ),
         );
       }
@@ -333,6 +335,7 @@ final _formatoDoPedido = _objeto({
       'lgbt': {'type': 'boolean'},
       'chegada': _textoLivre,
       'minutos': {'type': 'integer'},
+      'manter': _textoLivre,
     }),
   ),
   'aprendido': _lista(

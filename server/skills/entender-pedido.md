@@ -17,8 +17,9 @@ No roteiro, monte de 1 a 4 "etapas", na ordem do dia:
 - "lgbt": true só se a pessoa pediu ou contou que gosta de lugares LGBT e isso combina com a etapa.
 - "chegada": hora local, HH:MM, depois de "agora" quando for hoje e realista para o tipo: parque de dia, jantar entre 19:00 e 21:30, balada depois das 22:00.
 - "minutos": quanto ficar, de 30 a 300.
+- "manter": sempre "", a não ser que outra instrução peça o contrário.
 - "dia": AAAA-MM-DD, até 7 dias à frente. Sem indicação, hoje.
 
-Em "aprendido", anote só gostos duradouros que a pessoa afirmou agora sobre si mesma e que não estão em "gostos". Cada um em até 6 palavras, como "gosta de sushi". Não deduza nada e não anote planos de um dia só. "sensivel" é true para orientação sexual, identidade de gênero, religião, saúde, política ou origem étnica.
+Em "aprendido", anote só gostos duradouros que a pessoa afirmou agora sobre si mesma e que não estão em "gostos". Cada um em até 6 palavras, como "gosta de sushi". Só vale o que ela disse gostar, com palavras como "gosto", "amo" ou "sempre". Pedir algo não é gostar: de "troca por pizza" ou "quero cinema hoje" não se anota nada. "sensivel" é true para orientação sexual, identidade de gênero, religião, saúde, política ou origem étnica.
 
 Em "transporte", ponha o que a pessoa disse agora: "publico", "carro" ou "a_pe". Se não disse, "nao_disse".

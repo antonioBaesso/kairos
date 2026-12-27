@@ -62,6 +62,7 @@ void main() {
           'lgbt': false,
           'chegada': '20:00',
           'minutos': 90,
+          'manter': '',
         },
         {
           'tipo': 'balada',
@@ -69,6 +70,7 @@ void main() {
           'lgbt': true,
           'chegada': '00:30',
           'minutos': 999,
+          'manter': 'Aloka',
         },
       ],
       'aprendido': [
@@ -92,6 +94,7 @@ void main() {
         DateTime.utc(2026, 12, 28, 3, 30),
       ]);
       expect(lido.etapas.last.minutos, 300);
+      expect(lido.etapas.map((e) => e.manter), [null, 'Aloka']);
       expect(lido.transporte, Transporte.aPe);
       expect(lido.aprendidos.single.texto, 'gosta de sushi');
     });
@@ -177,6 +180,23 @@ void main() {
       expect(consulta, contains('j(a|á|â|ã)p'));
       expect(consulta, isNot(contains('"];out;')));
       expect('out '.allMatches(consulta), hasLength(1));
+    });
+
+    test('procura pelo nome o lugar que continua no roteiro', () {
+      final consulta = consultaDasEtapas(casa, [
+        Etapa(
+          tipo: TipoEtapa.bar,
+          chegada: hora,
+          minutos: 60,
+          manter: "Bar d'Hotel",
+        ),
+      ]);
+      final nome = RegExp(
+        RegExp(r'\["name"~"(.+?)",i\]').firstMatch(consulta)![1]!,
+        caseSensitive: false,
+      );
+      expect(nome.hasMatch("Bar d'Hotel"), isTrue);
+      expect(nome.hasMatch('Outro bar'), isFalse);
     });
 
     test('quem combina vem antes, mesmo mais longe', () async {

@@ -11,11 +11,21 @@ List<Candidato> antesDeEscolher(
   Etapa etapa, {
   required bool adultos,
   int maximo = 8,
-}) => candidatos
-    .where((c) => adultos || !c.ponto.adulto)
-    .where((c) => c.ponto.horario?.abertoEm(etapa.chegada) ?? true)
-    .take(maximo)
-    .toList();
+}) {
+  final servem = candidatos
+      .where((c) => adultos || !c.ponto.adulto)
+      .where((c) => c.ponto.horario?.abertoEm(etapa.chegada) ?? true);
+  final mantido = lugarMantido(servem, etapa);
+  return [?mantido, ...servem.where((c) => c != mantido)].take(maximo).toList();
+}
+
+/// O lugar do roteiro anterior que a pessoa não pediu para trocar.
+Candidato? lugarMantido(Iterable<Candidato> candidatos, Etapa etapa) {
+  final nome = simplificar(etapa.manter ?? '');
+  return nome.isEmpty
+      ? null
+      : candidatos.where((c) => simplificar(c.ponto.nome) == nome).firstOrNull;
+}
 
 /// Depois da escolha: o escolhido primeiro e, atrás dele, os reservas. Um id
 /// inventado, repetido ou de outra etapa é ignorado.

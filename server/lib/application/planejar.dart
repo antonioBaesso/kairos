@@ -34,13 +34,17 @@ final class Planejar {
         entendido = valor;
     }
     final aprendidos = antesDeGuardar(entendido.aprendidos, pedido.gostos);
+    // O que o app já sabia não é novidade
+    final aprendeuTransporte = entendido.transporte == pedido.transporte
+        ? null
+        : entendido.transporte;
     Plano falar(Acao acao, String texto, [List<String> opcoes = const []]) =>
         Plano(
           acao: acao,
           texto: texto,
           opcoes: opcoes,
           aprendidos: aprendidos,
-          transporte: entendido.transporte,
+          transporte: aprendeuTransporte,
         );
     if (entendido.acao != Acao.roteiro || entendido.etapas.isEmpty) {
       return Ok(falar(entendido.acao, entendido.texto, entendido.opcoes));
@@ -103,7 +107,7 @@ final class Planejar {
           saindo: true,
         ),
         aprendidos: aprendidos,
-        transporte: entendido.transporte,
+        transporte: aprendeuTransporte,
       ),
     );
   }
@@ -119,7 +123,11 @@ final class Planejar {
     final usados = <String>{};
     for (final (i, etapa) in etapas.indexed) {
       final escolha = escolhas.where((e) => e.etapa == i).firstOrNull;
-      final opcoes = depoisDeEscolher(candidatos[i], escolha?.id, usados);
+      final opcoes = depoisDeEscolher(
+        candidatos[i],
+        lugarMantido(candidatos[i], etapa)?.ponto.id ?? escolha?.id,
+        usados,
+      );
       for (final c in opcoes.take(_tentativasPorEtapa)) {
         final anterior = paradas.lastOrNull;
         final trajeto = await _chegar(
@@ -143,7 +151,9 @@ final class Planejar {
             saida: trajeto.chegada.add(Duration(minutes: etapa.minutos)),
             motivo: c.ponto.id == escolha?.id
                 ? escolha!.motivo
-                : 'Uma opção aberta nesse horário.',
+                : c == lugarMantido([c], etapa)
+                ? 'Continua do roteiro anterior.'
+                : 'Uma opção para esse horário.',
             trajeto: trajeto,
           ),
         );

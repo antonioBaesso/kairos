@@ -110,8 +110,9 @@ final class BuscaOpenStreetMap implements BuscaDeEtapas {
         ),
         metros: centro.distanciaAte(local).round(),
         combina:
+            simplificar(nome) == simplificar(etapa.manter ?? '') ||
             (palavras.isEmpty || palavras.any(onde.contains)) &&
-            (!etapa.lgbt || lgbt),
+                (!etapa.lgbt || lgbt),
         detalhe: [?cozinha, if (lgbt) 'LGBT'].join(', '),
       );
     }
@@ -235,11 +236,19 @@ String consultaDasEtapas(Coordenada centro, List<Etapa> etapas) {
         ..add(em(_raio, '["name"~"$palavras",i]'))
         ..add(em(_raio, '["cuisine"~"$palavras",i]'));
     }
+    final nome = simplificar(e.manter ?? '').replaceAll(_foraDeNome, '');
+    if (nome.length >= 3 && nome.length <= 120) {
+      // O que era pontuação virou espaço
+      final padrao = _comAcentos(nome).replaceAll(' ', '.{1,4}');
+      partes.add(em(_raio, '["name"~"$padrao",i]'));
+    }
     if (e.lgbt) partes.add(em(_raio, '["lgbtq"~"^(${_lgbt.join('|')})\$"]'));
   }
   return '[out:json][timeout:20][maxsize:67108864];(${partes.join()}'
       ');out tags center qt 3000;';
 }
+
+final _foraDeNome = RegExp('[^a-z0-9 ]');
 
 String _comAcentos(String palavra) => palavra.replaceAllMapped(
   RegExp('[aeiouc]'),

@@ -67,6 +67,7 @@ final class Etapa {
     required this.minutos,
     this.palavras = const [],
     this.lgbt = false,
+    this.manter,
   });
 
   final TipoEtapa tipo;
@@ -74,6 +75,9 @@ final class Etapa {
   final int minutos;
   final List<String> palavras;
   final bool lgbt;
+
+  /// Nome do lugar do roteiro anterior que continua nesta etapa.
+  final String? manter;
 }
 
 enum Acao { roteiro, pergunta, conversa }

@@ -225,6 +225,32 @@ void main() {
     expect(longe.texto, contains('Não achei'));
   });
 
+  test('no ajuste, o lugar que a pessoa não trocou continua', () async {
+    modelo
+      ..entendido = Entendido(
+        acao: Acao.roteiro,
+        transporte: Transporte.carro,
+        etapas: [
+          Etapa(
+            tipo: TipoEtapa.bar,
+            chegada: as(20),
+            minutos: 60,
+            manter: 'Boutique do Samba',
+          ),
+        ],
+      )
+      ..montagem = (
+        texto: '',
+        escolhas: [(etapa: 0, id: 'a', motivo: 'Outro bar.')],
+      );
+    busca.devolve = [
+      [for (var i = 0; i < 9; i++) lugar('$i'), lugar('Boutique do Samba')],
+    ];
+    final plano = (await planejar())!;
+    expect(plano.paradas.single.ponto.nome, 'Boutique do Samba');
+    expect(plano.transporte, isNull, reason: 'o app já sabia');
+  });
+
   test('sem cota, fica para o modo básico', () async {
     expect(await planejar(), isNull);
     modelo
