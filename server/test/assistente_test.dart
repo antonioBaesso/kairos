@@ -170,7 +170,7 @@ void main() {
     ),
     (
       'ids demais',
-      {...pedidoCerto, 'ids': List.generate(101, (i) => '$i')},
+      {...pedidoCerto, 'ids': List.generate(201, (i) => '$i')},
       'ids',
     ),
     ('corpo enorme', 'x' * 40000, 'grande'),

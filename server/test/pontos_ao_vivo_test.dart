@@ -36,7 +36,7 @@ final class FonteEditavel implements FontePontos {
   bool get demonstracao => false;
 
   @override
-  String? get atribuicao => null;
+  List<String> get atribuicoes => const [];
 
   @override
   Future<Result<List<Ponto>>> buscar(Area area) async {
@@ -340,7 +340,7 @@ final class _FonteLenta implements FontePontos {
   bool get demonstracao => false;
 
   @override
-  String? get atribuicao => null;
+  List<String> get atribuicoes => const [];
 
   @override
   Future<Result<List<Ponto>>> buscar(Area area) => lenta

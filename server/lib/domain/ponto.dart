@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 
+import '../core/texto.dart';
 import 'coordenada.dart';
 
 enum Categoria { balada, bar, restaurante, cinema, turismo }
@@ -62,13 +63,20 @@ final class Programacao {
     required this.titulo,
     required this.descricao,
     required this.inicio,
-    required this.fim,
+    this.fim,
   });
 
   final String titulo;
+
+  /// Pode ser vazia.
   final String descricao;
   final DateTime inicio;
-  final DateTime fim;
+
+  /// Nulo quando a fonte não informa.
+  final DateTime? fim;
+
+  /// Sem saber quando termina, só dá para falar dela até começar.
+  bool aindaValeEm(DateTime agora) => (fim ?? inicio).isAfter(agora);
 
   @override
   bool operator ==(Object other) =>
@@ -91,6 +99,7 @@ final class Ponto {
     this.endereco,
     this.foto,
     this.horario,
+    this.fusoMinutos,
     this.programacao = const [],
   });
 
@@ -105,10 +114,18 @@ final class Ponto {
 
   /// Nulo quando a fonte não informa.
   final Horario? horario;
+
+  /// Diferença para UTC no lugar, em minutos. Nulo quando não é conhecida.
+  final int? fusoMinutos;
   final List<Programacao> programacao;
 
   /// O mesmo lugar, sem a programação que já terminou.
-  Ponto aPartirDe(DateTime agora) => Ponto(
+  Ponto aPartirDe(DateTime agora) => comProgramacao([
+    for (final p in programacao)
+      if (p.aindaValeEm(agora)) p,
+  ]);
+
+  Ponto comProgramacao(List<Programacao> programacao) => Ponto(
     id: id,
     nome: nome,
     categoria: categoria,
@@ -116,11 +133,14 @@ final class Ponto {
     endereco: endereco,
     foto: foto,
     horario: horario,
-    programacao: [
-      for (final p in programacao)
-        if (p.fim.isAfter(agora)) p,
-    ],
+    fusoMinutos: fusoMinutos,
+    programacao: programacao,
   );
+
+  /// O nome é igual, a menos de acentos e pontuação, e fica a uma quadra.
+  bool mesmoLugarQue(Ponto outro) =>
+      local.distanciaAte(outro.local) < 150 &&
+      simplificar(nome) == simplificar(outro.nome);
 
   @override
   bool operator ==(Object other) =>
@@ -132,6 +152,7 @@ final class Ponto {
       other.endereco == endereco &&
       other.foto == foto &&
       other.horario == horario &&
+      other.fusoMinutos == fusoMinutos &&
       const ListEquality<Programacao>().equals(other.programacao, programacao);
 
   @override
@@ -143,6 +164,7 @@ final class Ponto {
     endereco,
     foto,
     horario,
+    fusoMinutos,
     Object.hashAll(programacao),
   );
 }

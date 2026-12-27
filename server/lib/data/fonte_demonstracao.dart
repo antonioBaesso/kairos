@@ -16,7 +16,7 @@ final class FonteDemonstracao implements FontePontos {
   bool get demonstracao => true;
 
   @override
-  String? get atribuicao => null;
+  List<String> get atribuicoes => const [];
 
   @override
   Future<Result<List<Ponto>>> buscar(Area area) async =>

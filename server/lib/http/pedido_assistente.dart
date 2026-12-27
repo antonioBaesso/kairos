@@ -23,7 +23,7 @@ final class PedidoAssistente {
   final Set<String> ids;
 
   static const tamanhoDaMensagem = 500;
-  static const quantidadeDeIds = 100;
+  static const quantidadeDeIds = 200;
   static const _bytes = 32 * 1024;
 
   static Future<Result<PedidoAssistente>> ler(Request pedido) async {

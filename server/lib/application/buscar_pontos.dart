@@ -35,12 +35,20 @@ final class PontosEncontrados {
 }
 
 final class BuscarPontos {
-  const BuscarPontos({required this.fonte, required this.relogio});
+  const BuscarPontos({
+    required this.fonte,
+    required this.relogio,
+    this.maximoPorCategoria = 40,
+  });
 
   final FontePontos fonte;
   final Relogio relogio;
 
-  /// Lugares dentro da área, do mais perto ao mais longe.
+  /// Num centro há mais de mil lugares. O limite é por categoria para que os
+  /// restaurantes não escondam o único cinema.
+  final int maximoPorCategoria;
+
+  /// Os lugares da área mais próximos do centro, do mais perto ao mais longe.
   Future<Result<PontosEncontrados>> call(
     Area area,
     Set<Categoria> categorias,
@@ -58,6 +66,10 @@ final class BuscarPontos {
           (ponto: p, distancia: area.centro.distanciaAte(p.local)),
     ]..removeWhere((e) => e.distancia > area.raioMetros);
     proximos.sort((a, b) => a.distancia.compareTo(b.distancia));
+    final vagas = {for (final c in categorias) c: maximoPorCategoria};
+    proximos.retainWhere(
+      (e) => (vagas[e.ponto.categoria] = vagas[e.ponto.categoria]! - 1) >= 0,
+    );
     final agora = relogio.agora().toUtc();
     return Ok(
       PontosEncontrados(
@@ -69,7 +81,7 @@ final class BuscarPontos {
             ),
         ],
         atualizadoEm: agora,
-        atribuicoes: [?fonte.atribuicao],
+        atribuicoes: fonte.atribuicoes,
         demonstracao: fonte.demonstracao,
       ),
     );

@@ -34,7 +34,7 @@ class FonteQuebrada implements FontePontos {
   @override
   bool get demonstracao => false;
   @override
-  String? get atribuicao => null;
+  List<String> get atribuicoes => const [];
   @override
   Future<Result<List<Ponto>>> buscar(Area area) =>
       throw StateError('falhou em -23.5614,-46.6559');
@@ -44,7 +44,7 @@ class FonteForaDoAr implements FontePontos {
   @override
   bool get demonstracao => false;
   @override
-  String? get atribuicao => null;
+  List<String> get atribuicoes => const [];
   @override
   Future<Result<List<Ponto>>> buscar(Area area) async =>
       const Erro(FonteIndisponivel('fonte fora do ar'));

@@ -19,7 +19,7 @@ String perguntaParaJson(Pergunta p) {
 }
 
 Map<String, Object?> _lugar(Ponto p, int metros, Momento momento) {
-  final fuso = p.horario?.fusoMinutos ?? momento.fusoMinutos;
+  final fuso = p.fusoMinutos ?? p.horario?.fusoMinutos ?? momento.fusoMinutos;
   final hoje = _mover(momento.instante, fuso).weekday;
   return {
     'id': p.id,
@@ -42,9 +42,9 @@ Map<String, Object?> _lugar(Ponto p, int metros, Momento momento) {
         for (final e in p.programacao.take(3))
           {
             'titulo': _curto(e.titulo),
-            'descricao': _curto(e.descricao),
+            if (e.descricao.isNotEmpty) 'descricao': _curto(e.descricao),
             'comeca': _local(e.inicio, fuso),
-            'termina': _local(e.fim, fuso),
+            if (e.fim case final fim?) 'termina': _local(fim, fuso),
           },
       ],
   };
