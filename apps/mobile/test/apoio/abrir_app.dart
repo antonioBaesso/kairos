@@ -9,6 +9,7 @@ import 'package:kairos/features/assistente/application/conversa.dart';
 import 'package:kairos/features/assistente/domain/assistente.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
+import 'package:kairos/features/mapa/application/credito_da_foto.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
 import 'package:kairos/features/mapa/data/fotos.dart';
@@ -36,6 +37,7 @@ Future<void> abrirApp(
   Relogio? relogioDoTeste,
   ImageProvider Function(Uri)? fotos,
   AppDeMapasFalso? mapas,
+  NavegadorFalso? navegador,
   RepositorioViagens? viagens,
   Assistente assistente = const RegrasLocais(),
   bool movimento = false,
@@ -66,6 +68,7 @@ Future<void> abrirApp(
           lugares ?? (demo ? LugaresDemonstracao(relogio) : LugaresFalsos()),
         ),
         appDeMapasProvider.overrideWithValue(mapas ?? AppDeMapasFalso()),
+        navegadorProvider.overrideWithValue(navegador ?? NavegadorFalso()),
         fotosProvider.overrideWithValue(fotos ?? abrirFoto),
         repositorioViagensProvider.overrideWithValue(
           viagens ?? ViagensFalsas(),

@@ -51,6 +51,32 @@ final class Programacao {
   int get hashCode => Object.hash(titulo, descricao, inicio, fim);
 }
 
+/// O que a licença da foto pede para mostrar junto dela.
+final class CreditoFoto {
+  const CreditoFoto({
+    required this.autor,
+    required this.licenca,
+    required this.pagina,
+  });
+
+  /// Nulo só em foto de domínio público.
+  final String? autor;
+  final String licenca;
+
+  /// Onde a foto foi publicada.
+  final Uri pagina;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CreditoFoto &&
+      other.autor == autor &&
+      other.licenca == licenca &&
+      other.pagina == pagina;
+
+  @override
+  int get hashCode => Object.hash(autor, licenca, pagina);
+}
+
 final class PontoInteresse {
   const PontoInteresse({
     required this.id,
@@ -59,6 +85,7 @@ final class PontoInteresse {
     required this.local,
     this.endereco,
     this.foto,
+    this.creditoFoto,
     this.horario,
     this._fusoMinutos,
     this.programacao = const [],
@@ -72,6 +99,7 @@ final class PontoInteresse {
   /// Nulos quando a fonte não informa. A tela diz isso, nunca deduz.
   final String? endereco;
   final Uri? foto;
+  final CreditoFoto? creditoFoto;
   final Horario? horario;
   final int? _fusoMinutos;
   final List<Programacao> programacao;
@@ -88,6 +116,7 @@ final class PontoInteresse {
       other.local == local &&
       other.endereco == endereco &&
       other.foto == foto &&
+      other.creditoFoto == creditoFoto &&
       other.horario == horario &&
       other.fusoMinutos == fusoMinutos &&
       const ListEquality<Programacao>().equals(other.programacao, programacao);
@@ -100,6 +129,7 @@ final class PontoInteresse {
     local,
     endereco,
     foto,
+    creditoFoto,
     horario,
     fusoMinutos,
     Object.hashAll(programacao),

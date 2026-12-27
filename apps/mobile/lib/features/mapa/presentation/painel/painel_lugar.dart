@@ -19,6 +19,7 @@ import '../textos.dart';
 import '../widgets/foto_lugar.dart';
 import 'acao_extra.dart';
 import 'cartao_programacao.dart';
+import 'credito_foto.dart';
 
 Future<void> abrirPainel(
   BuildContext context,
@@ -110,7 +111,10 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                     ),
                   ),
                 ),
-                const SizedBox(height: Espacos.md),
+                if (lugar.creditoFoto case final credito?)
+                  LinhaCreditoFoto(credito)
+                else
+                  const SizedBox(height: Espacos.md),
                 SeloDemonstracao(dadosFicticios: ficticio),
                 const SizedBox(height: Espacos.xs),
                 Semantics(

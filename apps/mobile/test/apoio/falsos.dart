@@ -11,6 +11,7 @@ import 'package:kairos/features/mapa/data/lugares_demonstracao.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/localizacao.dart';
 import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
+import 'package:kairos/features/mapa/domain/navegador.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/domain/rotas_externas.dart';
 import 'package:kairos/features/viagens/domain/viagem.dart';
@@ -110,6 +111,17 @@ final class AcasoFixo implements Random {
 
   @override
   int nextInt(int max) => (valor * max).floor();
+}
+
+final class NavegadorFalso implements Navegador {
+  Result<void> resposta = const Ok(null);
+  final pedidos = <Uri>[];
+
+  @override
+  Future<Result<void>> abrir(Uri pagina) async {
+    pedidos.add(pagina);
+    return resposta;
+  }
 }
 
 final class AppDeMapasFalso implements AppDeMapas {

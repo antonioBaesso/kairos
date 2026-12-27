@@ -67,6 +67,32 @@ void main() {
     expect(p.programacao, isEmpty);
   });
 
+  test('lê o crédito da foto; se vier quebrado, o lugar continua', () async {
+    Future<PontoInteresse> com(Object? credito) async {
+      final corpo = jsonDecode(_exemplo) as Map<String, Object?>;
+      ((corpo['pontos']! as List).single
+              as Map<String, Object?>)['creditoFoto'] =
+          credito;
+      final r = await buscar((_) => json(jsonEncode(corpo)));
+      return (r as Ok<LugaresProximos>).valor.lugares.single;
+    }
+
+    final lido = await com({
+      'autor': 'Ana',
+      'licenca': 'CC BY 4.0',
+      'pagina': 'https://commons.wikimedia.org/wiki/a',
+    });
+    expect(
+      lido.creditoFoto,
+      CreditoFoto(
+        autor: 'Ana',
+        licenca: 'CC BY 4.0',
+        pagina: Uri.parse('https://commons.wikimedia.org/wiki/a'),
+      ),
+    );
+    expect((await com({'autor': 1})).creditoFoto, isNull);
+  });
+
   test('coordenada impossível é recusada', () async {
     final corpo = _exemplo.replaceFirst('-23.5601', '999');
     expect(await falha((_) => json(corpo)), contains('inesperado'));

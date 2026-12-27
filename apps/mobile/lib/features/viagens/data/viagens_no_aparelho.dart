@@ -72,6 +72,12 @@ Map<String, Object?> _escreverViagem(Viagem v) => {
         ..._escreverLocal(l.local),
         'endereco': l.endereco,
         'foto': l.foto?.toString(),
+        if (l.creditoFoto case final c?)
+          'creditoFoto': {
+            'autor': c.autor,
+            'licenca': c.licenca,
+            'pagina': '${c.pagina}',
+          },
         'ficticio': ficticio,
       },
   ],
@@ -135,11 +141,22 @@ LugarGuardado _lerLugar(Object? json) {
       local: Coordenada(lat.toDouble(), lng.toDouble()),
       endereco: endereco,
       foto: foto == null ? null : Uri.parse(foto),
+      creditoFoto: _credito(json['creditoFoto']),
     );
     return (ponto: ponto, ficticio: ficticio);
   }
   throw const FormatException('lugar');
 }
+
+CreditoFoto? _credito(Object? json) => switch (json) {
+  {
+    'autor': final String? autor,
+    'licenca': final String licenca,
+    'pagina': final String pagina,
+  } =>
+    CreditoFoto(autor: autor, licenca: licenca, pagina: Uri.parse(pagina)),
+  _ => null,
+};
 
 Dia _lerDia(List<Object?> json) {
   if (json case [final int ano, final int mes, final int dia]) {
