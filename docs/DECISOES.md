@@ -18,3 +18,4 @@
 | 2026-12-27 | T04 | O mapa não gira | As bolhas usam a direção geográfica, com o norte para cima |
 | 2026-12-27 | T04 | No Android, a posição vem do serviço do sistema, não do Google Play | O do Google abre um segundo diálogo depois da permissão, e recusá-lo parece GPS desligado |
 | 2026-12-27 | T04 | Se o sinal demorar mais de 12 s, vale a última posição conhecida de até 10 minutos | Em lugar fechado o GPS pode não responder; uma posição mais velha poderia estar errada |
+| 2026-12-27 | T04 | As imagens do mapa vêm do servidor público do OpenStreetMap só nesta fase | A política de uso dele não cobre um app publicado com muitos usuários; antes de publicar, troque `TILE_URL` |
