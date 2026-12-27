@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
+import 'package:kairos/features/mapa/presentation/pesquisa/painel_pesquisa.dart';
 import 'package:kairos/features/mapa/presentation/tela_explorar.dart';
 import 'package:kairos/features/viagens/domain/viagem.dart';
 import 'package:material_ui/material_ui.dart';
@@ -220,6 +223,67 @@ void main() {
     aparelho.falha = null;
     await tocar(tester, find.text('Tentar de novo'));
     expect(find.text('Férias'), findsOneWidget);
+  });
+
+  testWidgets('se não apagou, o motivo aparece em qualquer ponto', (
+    tester,
+  ) async {
+    usarTela(tester, const Size(320, 568), texto: 2);
+    final aparelho = ViagensFalsas([
+      criarViagem('v', nome: 'Férias', lugares: [enseadaGuardada]),
+    ]);
+    await abrirApp(tester, viagens: aparelho);
+    await abrirViagens(tester);
+    await tocar(tester, find.text('Férias'));
+    aparelho.falha = const FalhaViagem('Sem espaço.');
+    final motivo = find.text('Sem espaço.').hitTestable();
+    await tester.scrollUntilVisible(find.text('Apagar viagem'), 100);
+    await tocar(tester, find.text('Apagar viagem'));
+    await tocar(tester, find.text('Apagar'));
+    expect(motivo, findsOneWidget);
+    expect(find.text('Viagem'), findsOneWidget);
+  });
+
+  testWidgets('se não guardou, o motivo aparece na folha', (tester) async {
+    usarTela(tester, const Size(320, 568), texto: 2);
+    final aparelho = ViagensFalsas([
+      criarViagem('v', nome: 'Férias'),
+      criarViagem('w', nome: 'Trabalho'),
+    ]);
+    await abrirApp(tester, viagens: aparelho);
+    unawaited(
+      abrirPainel(tester.element(find.byType(PainelPesquisa)), enseada),
+    );
+    await tester.pumpAndSettle();
+    await tocar(tester, find.text('Guardar em viagem'));
+    aparelho.falha = const FalhaViagem('Sem espaço.');
+    await tocar(tester, find.text('Férias'));
+    expect(find.text('Sem espaço.').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('com texto a 200%, a data é digitada: o calendário não cabe', (
+    tester,
+  ) async {
+    usarTela(tester, const Size(390, 844), texto: 2);
+    await abrirApp(tester, viagens: ViagensFalsas());
+    await abrirViagens(tester);
+    await tocar(tester, find.text('Nova viagem'));
+    await tocar(tester, find.text('Ida'));
+    expect(find.byType(CalendarDatePicker), findsNothing);
+    await tester.enterText(find.byType(TextField).last, '10/01/2027');
+    await tocar(tester, find.text('OK'));
+    expect(find.textContaining('2027'), findsOneWidget);
+  });
+
+  testWidgets('corrigir o que faltava tira o erro da tela', (tester) async {
+    await abrirApp(tester, viagens: ViagensFalsas());
+    await abrirViagens(tester);
+    await tocar(tester, find.text('Nova viagem'));
+    await tocar(tester, find.text('Salvar viagem'));
+    expect(find.text('Dê um nome à viagem.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Férias');
+    await tester.pump();
+    expect(find.text('Dê um nome à viagem.'), findsNothing);
   });
 
   testWidgets('texto a 200% em tela pequena cabe em todas as telas', (

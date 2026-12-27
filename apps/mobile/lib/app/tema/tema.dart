@@ -7,6 +7,10 @@ import 'cores.dart';
 final temaClaro = _montar(coresClaras, Brightness.light);
 final temaEscuro = _montar(coresEscuras, Brightness.dark);
 
+const _cantosDoPainel = RoundedRectangleBorder(
+  borderRadius: BorderRadius.all(Radius.circular(Cantos.painel)),
+);
+
 ThemeData _montar(CoresApp cores, Brightness brilho) {
   final esquema =
       ColorScheme.fromSeed(seedColor: cores.acao, brightness: brilho).copyWith(
@@ -74,6 +78,14 @@ ThemeData _montar(CoresApp cores, Brightness brilho) {
         ),
       ),
       clipBehavior: Clip.antiAlias,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: cores.painel,
+      shape: _cantosDoPainel,
+    ),
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: cores.painel,
+      shape: _cantosDoPainel,
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(

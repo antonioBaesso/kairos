@@ -58,3 +58,6 @@
 | 2026-12-27 | T09 | Um lugar guardado abre com o mapa em volta dele, mesmo longe do destino da viagem | Só os arredores do centro são carregados; sem isso, o lugar viria sem horário |
 | 2026-12-27 | T09 | No iOS, as viagens entram na cópia de segurança do aparelho; no Android, não | As preferências do iOS não aceitam exclusão, e a cópia é da conta da própria pessoa |
 | 2026-12-27 | T09 | Viagens estragadas no aparelho mostram erro e não são apagadas sozinhas | Apagar sem perguntar perderia dados; oferecer recomeço fica para depois |
+| 2026-12-27 | T09 | Explorar não tem os cartões "Destino sugerido" e "Sua cidade atual" do Figma | A SPEC não pede sugestão de destino, e o nome da cidade atual exigiria um serviço que traduz a coordenada |
+| 2026-12-27 | T09 | Em outra cidade, a busca continua na tela e a volta fica acima dela ou no cabeçalho | No Figma a volta ocupa o lugar da busca, mas ela também serve na cidade escolhida |
+| 2026-12-27 | T09 | Com texto acima de 130%, a data é digitada em vez de escolhida no calendário | Os números do calendário ficam cortados |

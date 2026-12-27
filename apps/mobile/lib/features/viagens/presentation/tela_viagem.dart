@@ -8,6 +8,7 @@ import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:kairos/core/widgets/pagina.dart';
+import 'package:kairos/core/widgets/recado_erro.dart';
 import 'package:kairos/core/widgets/selo_demonstracao.dart';
 import 'package:kairos/features/mapa/domain/cidade.dart';
 import 'package:material_ui/material_ui.dart';
@@ -112,7 +113,7 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
     final cores = CoresApp.of(context);
     final textos = Theme.of(context).textTheme;
     final viagem = widget.viagem;
-    return ListView(
+    final lista = ListView(
       padding: const EdgeInsets.all(Espacos.md),
       children: [
         Semantics(
@@ -130,23 +131,18 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
         const SizedBox(height: Espacos.md),
         FilledButton(
           onPressed: () => widget.verNoMapa(context, viagem.destino),
-          child: const Text('Ver o destino no mapa'),
-        ),
-        if (_erro case final erro?)
-          Padding(
-            padding: const EdgeInsets.only(top: Espacos.sm),
-            child: Semantics(
-              container: true,
-              liveRegion: true,
-              child: Text(erro, style: textos.bodyMedium),
-            ),
+          child: const Text(
+            'Ver o destino no mapa',
+            textAlign: TextAlign.center,
           ),
+        ),
         const SizedBox(height: Espacos.lg),
         Wrap(
           spacing: Espacos.sm,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Semantics(
+              container: true,
               header: true,
               child: Text('Lugares guardados', style: textos.titleLarge),
             ),
@@ -186,6 +182,13 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
           ),
         const SizedBox(height: Espacos.lg),
         TextButton(onPressed: _apagar, child: const Text('Apagar viagem')),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: lista),
+        RecadoErro(_erro),
       ],
     );
   }

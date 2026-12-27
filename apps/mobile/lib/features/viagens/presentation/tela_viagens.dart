@@ -82,6 +82,7 @@ class ComViagens extends ConsumerWidget {
     ),
     ViagensProntas(:final viagens) => construir(viagens),
     ViagensIndisponiveis(:final falha) => Aviso(
+      anunciar: true,
       icone: Icons.error_outline,
       titulo: 'Algo deu errado',
       texto: falha.mensagem,

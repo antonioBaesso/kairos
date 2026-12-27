@@ -7,6 +7,7 @@ import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:kairos/core/widgets/pagina.dart';
+import 'package:kairos/core/widgets/recado_erro.dart';
 import 'package:kairos/features/mapa/domain/cidade.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,6 +63,15 @@ class _FormularioState extends ConsumerState<_Formulario> {
     super.dispose();
   }
 
+  /// O erro era do que estava preenchido antes.
+  void _mudar(VoidCallback mudanca) {
+    if (!mounted) return;
+    setState(() {
+      mudanca();
+      _erro = null;
+    });
+  }
+
   Future<Dia?> _escolherDia(String titulo, Dia? atual) async {
     final hoje = ref.read(relogioProvider).agora().toLocal();
     final inicial = atual ?? _inicio;
@@ -69,6 +79,10 @@ class _FormularioState extends ConsumerState<_Formulario> {
     final escolhido = await showDatePicker(
       context: context,
       helpText: titulo,
+      // Com texto grande, os números do calendário não cabem
+      initialEntryMode: MediaQuery.textScalerOf(context).scale(1) > 1.3
+          ? DatePickerEntryMode.input
+          : DatePickerEntryMode.calendar,
       initialDate: inicial == null
           ? hoje
           : DateTime(inicial.ano, inicial.mes, inicial.dia),
@@ -112,13 +126,13 @@ class _FormularioState extends ConsumerState<_Formulario> {
   @override
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
-    final textos = Theme.of(context).textTheme;
     String escrever(Dia? d) => d == null ? 'Escolher data' : diaEscrito(d);
     return ListView(
       padding: const EdgeInsets.all(Espacos.md),
       children: [
         TextField(
           controller: _nome,
+          onChanged: (_) => _mudar(() {}),
           maxLength: 60,
           textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(
@@ -137,7 +151,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
           detalhe: _destino?.nomeCompleto ?? 'Escolher cidade',
           aoTocar: () async {
             final cidade = await escolherDestino(context);
-            if (cidade != null && mounted) setState(() => _destino = cidade);
+            if (cidade != null) _mudar(() => _destino = cidade);
           },
         ),
         const SizedBox(height: Espacos.xs),
@@ -147,7 +161,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
           detalhe: escrever(_inicio),
           aoTocar: () async {
             final dia = await _escolherDia('Dia da ida', _inicio);
-            if (mounted) setState(() => _inicio = dia);
+            _mudar(() => _inicio = dia);
           },
         ),
         const SizedBox(height: Espacos.xs),
@@ -157,18 +171,10 @@ class _FormularioState extends ConsumerState<_Formulario> {
           detalhe: escrever(_fim),
           aoTocar: () async {
             final dia = await _escolherDia('Dia da volta', _fim);
-            if (mounted) setState(() => _fim = dia);
+            _mudar(() => _fim = dia);
           },
         ),
-        if (_erro case final erro?)
-          Padding(
-            padding: const EdgeInsets.only(top: Espacos.md),
-            child: Semantics(
-              container: true,
-              liveRegion: true,
-              child: Text(erro, style: textos.titleMedium),
-            ),
-          ),
+        RecadoErro(_erro),
         const SizedBox(height: Espacos.lg),
         FilledButton(onPressed: _salvar, child: const Text('Salvar viagem')),
       ],

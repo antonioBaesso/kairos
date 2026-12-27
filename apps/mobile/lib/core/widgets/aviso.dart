@@ -10,6 +10,7 @@ class Aviso extends StatelessWidget {
     required this.titulo,
     required this.texto,
     this.acao,
+    this.anunciar = false,
     super.key,
   });
 
@@ -17,6 +18,9 @@ class Aviso extends StatelessWidget {
   final String titulo;
   final String texto;
   final Widget? acao;
+
+  /// Para o que aparece sem a pessoa pedir, como um erro.
+  final bool anunciar;
 
   @override
   Widget build(BuildContext context) {
@@ -32,10 +36,16 @@ class Aviso extends StatelessWidget {
             const SizedBox(height: Espacos.md),
             Text(titulo, textAlign: TextAlign.center, style: textos.titleLarge),
             const SizedBox(height: Espacos.xs),
-            Text(
-              texto,
-              textAlign: TextAlign.center,
-              style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
+            Semantics(
+              container: anunciar,
+              liveRegion: anunciar,
+              child: Text(
+                texto,
+                textAlign: TextAlign.center,
+                style: textos.bodyMedium?.copyWith(
+                  color: cores.textoSecundario,
+                ),
+              ),
             ),
             if (acao case final acao?) ...[
               const SizedBox(height: Espacos.lg),

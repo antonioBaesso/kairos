@@ -4,6 +4,7 @@ import 'package:kairos/core/caminhos.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/folha.dart';
+import 'package:kairos/core/widgets/recado_erro.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,7 +69,7 @@ class _ViagensState extends ConsumerState<_Viagens> {
   Widget build(BuildContext context) {
     final estado = ref.watch(minhasViagensProvider);
     final textos = Theme.of(context).textTheme;
-    return ListView(
+    final lista = ListView(
       shrinkWrap: true,
       padding: const EdgeInsets.fromLTRB(
         Espacos.md,
@@ -86,7 +87,11 @@ class _ViagensState extends ConsumerState<_Viagens> {
             ),
           ],
           ViagensIndisponiveis(:final falha) => [
-            Text(falha.mensagem, style: textos.bodyMedium),
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: Text(falha.mensagem, style: textos.bodyMedium),
+            ),
             TextButton(
               onPressed: _viagens.tentarDeNovo,
               child: const Text('Tentar de novo'),
@@ -99,12 +104,6 @@ class _ViagensState extends ConsumerState<_Viagens> {
             for (final v in viagens) _Opcao(v, widget.lugar.ponto, _marcar),
           ],
         },
-        if (_erro case final erro?)
-          Semantics(
-            container: true,
-            liveRegion: true,
-            child: Text(erro, style: textos.titleMedium),
-          ),
         if (estado is ViagensProntas) ...[
           const SizedBox(height: Espacos.sm),
           FilledButton(
@@ -115,6 +114,14 @@ class _ViagensState extends ConsumerState<_Viagens> {
             child: const Text('Nova viagem'),
           ),
         ],
+      ],
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(child: lista),
+        RecadoErro(_erro),
       ],
     );
   }
