@@ -26,19 +26,25 @@ Response respostaFalha(Falha falha) => respostaErro(switch (falha) {
 Middleware registrarPedidos(Registrar registrar) => (proximo) {
   return (pedido) async {
     final tempo = Stopwatch()..start();
-    final rota = '${pedido.method} /${pedido.url.path}';
     try {
       final r = await proximo(pedido);
-      registrar('$rota ${r.statusCode} ${tempo.elapsedMilliseconds}ms');
+      // Um caminho desconhecido pode trazer qualquer coisa, até coordenada
+      final rota = r.statusCode == 404 ? '(desconhecida)' : _rota(pedido);
+      registrar(
+        '${pedido.method} $rota ${r.statusCode} '
+        '${tempo.elapsedMilliseconds}ms',
+      );
       return r;
     } on HijackException {
       rethrow;
     } catch (e) {
-      registrar('$rota 500 ${e.runtimeType}');
+      registrar('${pedido.method} ${_rota(pedido)} 500 ${e.runtimeType}');
       return respostaErro(500, 'erro interno');
     }
   };
 };
+
+String _rota(Request pedido) => '/${pedido.url.path}';
 
 /// Limita os pedidos de cada IP por janela de tempo.
 Middleware limitarPorIp({

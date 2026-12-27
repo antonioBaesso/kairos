@@ -217,7 +217,8 @@ void main() {
 
     expect(r.statusCode, 500);
     expect(corpo, {'erro': 'erro interno'});
-    expect(log, hasLength(3));
+    await pedir(api(), '/v1/pontos/-23.5614,-46.6559');
+    expect(log, hasLength(4));
     expect(log.join('\n'), isNot(anyOf(contains('23.56'), contains('46.65'))));
   });
 
