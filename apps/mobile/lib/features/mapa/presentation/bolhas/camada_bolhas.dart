@@ -34,6 +34,7 @@ class CamadaBolhas extends StatelessWidget {
   final EdgeInsets margens;
 
   static const _alturaRotulo = 38.0;
+  static const _maiorTexto = 2.0;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +42,9 @@ class CamadaBolhas extends StatelessWidget {
     final area = margens.deflateRect(Offset.zero & camera.nonRotatedSize);
     if (area.width <= 0 || area.height <= 0) return const SizedBox.shrink();
 
-    final escala = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    final escala = MediaQuery.textScalerOf(context)
+        .scale(1)
+        .clamp(1.0, _maiorTexto);
     QuadroMapa quadro(Offset origem) => QuadroMapa(
       largura: area.width,
       altura: area.height,
@@ -81,7 +84,11 @@ class CamadaBolhas extends StatelessWidget {
         top: area.top + p.y - diametro / 2,
         width: largura,
         height: diametro + _alturaRotulo * escala,
-        child: filho,
+        // Acima disso o rótulo cobriria a bolha vizinha
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: _maiorTexto,
+          child: filho,
+        ),
       );
     }
 

@@ -106,10 +106,8 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(
-      tester.widgetList<Icone>(icone(Icones.bar)).map((i) => i.tamanho),
-      contains(greaterThan(20)),
-    );
+    // Um ícone só, o grande
+    expect(tester.widget<Icone>(icone(Icones.bar)).tamanho, greaterThan(20));
   });
 
   testWidgets('leitor de tela lê nome, categoria, distância e situação', (
@@ -280,6 +278,20 @@ void main() {
     for (final texto in ['Bar do Zé', '600 m']) {
       expect(tester.getRect(find.text(texto)).overlaps(credito), isFalse);
     }
+  });
+
+  testWidgets('texto acima de 200%, como no iOS, não estoura a bolha', (
+    tester,
+  ) async {
+    usarTela(tester, const Size(800, 1200), texto: 3.1);
+    await abrirApp(tester, lugares: LugaresFalsos([_lugar('Bar', -900)]));
+    expect(tester.takeException(), isNull);
+    expect(bolhas, findsOneWidget);
+    final area = find.ancestor(of: bolhas, matching: find.byType(Positioned));
+    expect(
+      tester.getRect(find.text('900 m')).bottom,
+      lessThanOrEqualTo(tester.getRect(area.first).bottom),
+    );
   });
 
   testWidgets('carregando, vazio e erro têm recado, com o mapa à vista', (

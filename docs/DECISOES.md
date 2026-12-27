@@ -26,3 +26,5 @@
 | 2026-12-27 | T05 | O logotipo "Kairos" cresce no máximo 30% com o texto do aparelho | Ele já é grande; a 200% o cabeçalho tomaria mais de um terço da tela |
 | 2026-12-27 | T05 | Os anéis de distância e a seta de norte do Figma não entram | O mapa real já mostra escala e ruas, não gira, e os anéis competiriam com as bolhas |
 | 2026-12-27 | T05 | As fotos de exemplo vieram do arquivo do Figma | A origem e a licença não estão registradas lá; confirmar antes de tornar o repositório público |
+| 2026-12-27 | T05 | Em tela deitada com texto a 200% os lugares podem ir todos para o grupo "+N" | Não há altura para bolha e rótulo; o grupo lê os nomes e, na T06, abre a lista |
+| 2026-12-27 | T05 | Um lugar malformado ainda recusa a resposta inteira do servidor | Só há dados do nosso servidor por enquanto; rever na T11, com fontes reais |

@@ -35,23 +35,15 @@ class BolhaLugar extends StatelessWidget {
                 cores.balada,
               ],
             ),
-            child: Stack(
-              alignment: Alignment.bottomCenter,
-              fit: StackFit.expand,
-              children: [
-                ClipOval(
-                  child: FotoLugar(
-                    lugar,
-                    tamanhoIcone: limites.maxWidth * 0.36,
-                  ),
+            child: ClipOval(
+              child: FotoLugar(
+                lugar,
+                tamanhoIcone: limites.maxWidth * 0.36,
+                sobreFoto: Align(
+                  alignment: const Alignment(0, 0.86),
+                  child: _SeloCategoria(lugar.categoria),
                 ),
-                // Sem foto, o ícone já aparece grande no meio
-                if (lugar.foto != null)
-                  Align(
-                    alignment: const Alignment(0, 0.86),
-                    child: _SeloCategoria(lugar.categoria),
-                  ),
-              ],
+              ),
             ),
           ),
         ),
