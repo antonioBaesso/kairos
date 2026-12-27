@@ -13,6 +13,7 @@ final class QuadroMapa {
     required this.origem,
     required this.metrosPorPixel,
     this.alturaRotulo = 38,
+    this.obstaculo,
   });
 
   final double largura;
@@ -24,6 +25,9 @@ final class QuadroMapa {
 
   /// Espaço para o nome e a distância abaixo de cada bolha.
   final double alturaRotulo;
+
+  /// Círculo num canto, coberto por outro elemento. As bolhas param antes.
+  final ({Point<double> centro, double raio})? obstaculo;
 
   /// Se até a maior bolha caberia centrada na origem. Sem isso, as mais
   /// próximas ficariam de fora.
@@ -226,7 +230,8 @@ final class _Reta {
     for (final b in bolhas) {
       ocupar(b.posicao - quadro.origem, b.diametro);
     }
-    return _Reta(quadro.origem, dx, dy, limite, ocupados);
+    final ate = _antesDoObstaculo(quadro, diametro, dx, dy, limite);
+    return ate == null ? null : _Reta(quadro.origem, dx, dy, ate, ocupados);
   }
 
   final Point<double> _origem;
@@ -256,6 +261,32 @@ final class _Reta {
 
   Point<double> _ponto(double r) =>
       Point(_origem.x + _dx * r, _origem.y + _dy * r);
+}
+
+/// [limite], ou menos se o obstáculo estiver no caminho. Nulo se ele cobrir a
+/// própria origem.
+double? _antesDoObstaculo(
+  QuadroMapa q,
+  double diametro,
+  double dx,
+  double dy,
+  double limite,
+) {
+  final obstaculo = q.obstaculo;
+  if (obstaculo == null) return limite;
+  // O círculo da bolha inclui o rótulo, e por isso o centro dele é mais baixo
+  final centro =
+      obstaculo.centro - q.origem - Point<double>(0, q.alturaRotulo / 2);
+  final soma = (diametro + q.alturaRotulo) / 2 + obstaculo.raio;
+  final proximo = centro.x * dx + centro.y * dy;
+  final resto =
+      proximo * proximo -
+      (centro.x * centro.x + centro.y * centro.y) +
+      soma * soma;
+  if (resto <= 0) return limite;
+  final (inicio, fim) = (proximo - sqrt(resto), proximo + sqrt(resto));
+  if (fim <= 0) return limite;
+  return inicio < 0 ? null : min(limite, inicio);
 }
 
 /// Até onde o centro da bolha pode ir sem que ela saia do quadro.

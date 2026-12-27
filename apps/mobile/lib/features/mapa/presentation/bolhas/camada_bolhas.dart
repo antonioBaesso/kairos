@@ -24,6 +24,7 @@ class CamadaBolhas extends StatelessWidget {
     required this.aoTocar,
     required this.aoTocarGrupo,
     this.margens = EdgeInsets.zero,
+    this.botao,
     super.key,
   });
 
@@ -38,6 +39,9 @@ class CamadaBolhas extends StatelessWidget {
 
   /// Partes da tela cobertas por outros elementos.
   final EdgeInsets margens;
+
+  /// Onde está o botão flutuante, que as bolhas não podem cobrir.
+  final Rect? botao;
 
   static const _alturaRotulo = 38.0;
   static const _maiorTexto = 2.0;
@@ -58,6 +62,13 @@ class CamadaBolhas extends StatelessWidget {
       metrosPorPixel: _metrosPorPixel(camera.zoom, centro.lat),
       // Duas vizinhas podem flutuar uma na direção da outra
       alturaRotulo: _alturaRotulo * escala + 2 * Flutuacao.alcance,
+      obstaculo: switch (botao) {
+        null => null,
+        final b => (
+          centro: Point(b.center.dx - area.left, b.center.dy - area.top),
+          raio: b.longestSide / 2 + Flutuacao.alcance,
+        ),
+      },
     );
 
     // Se a pessoa arrastou o mapa para longe, as bolhas partem do meio da tela

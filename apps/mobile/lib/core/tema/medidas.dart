@@ -22,6 +22,7 @@ abstract final class Tamanhos {
   static const double miniatura = 50;
   static const double linhaDeLugar = 64;
   static const double alturaFoto = 212;
+  static const double botaoFlutuante = 56;
 }
 
 /// Menor lado de qualquer área que recebe toque.

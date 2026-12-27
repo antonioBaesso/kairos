@@ -16,6 +16,7 @@ import '../domain/coordenada.dart';
 import 'bolhas/camada_bolhas.dart';
 import 'painel/lista_lugares.dart';
 import 'painel/painel_lugar.dart';
+import 'botao_flutuante.dart';
 import 'pesquisa/painel_pesquisa.dart';
 import 'pesquisa/voltar_para_onde_estou.dart';
 import 'widgets/cabecalho_mapa.dart';
@@ -153,6 +154,11 @@ class _MapaState extends ConsumerState<_Mapa> {
         (emLinha ? 60 : 100) * escala + Espacos.lg,
       ),
     );
+    final encontrados = ref.watch(encontradosProvider);
+    // Durante a pesquisa sobra pouco mapa, e ele fica para as bolhas
+    final botao = teclado > 0 || encontrados != null
+        ? null
+        : ref.watch(botaoFlutuanteProvider);
     // O teclado cobre o mapa sem empurrá-lo
     final margens = EdgeInsets.only(
       left: aoLado ? larguraPesquisa : 0,
@@ -162,6 +168,13 @@ class _MapaState extends ConsumerState<_Mapa> {
           // Com o teclado, a pesquisa deixa de reservar a borda de baixo
           : _alturaPesquisa +
                 (teclado > 0 ? MediaQuery.viewPaddingOf(context).bottom : 0),
+    );
+    final sobreCreditos = margens.bottom + _alturaCreditos;
+    final cantoDoBotao = Rect.fromLTWH(
+      tela.width - recortes.right - Espacos.md - Tamanhos.botaoFlutuante,
+      tela.height - sobreCreditos - Espacos.xs - Tamanhos.botaoFlutuante,
+      Tamanhos.botaoFlutuante,
+      Tamanhos.botaoFlutuante,
     );
     return Stack(
       children: [
@@ -176,11 +189,12 @@ class _MapaState extends ConsumerState<_Mapa> {
             camadas: [
               if (dados != null)
                 CamadaBolhas(
-                  lugares: ref.watch(encontradosProvider) ?? dados.lugares,
+                  lugares: encontrados ?? dados.lugares,
                   centro: widget.centro,
                   agora: ref.watch(agoraProvider),
                   aoTocar: (lugar) => abrirPainel(context, lugar),
                   aoTocarGrupo: (lugares) => abrirLista(context, lugares),
+                  botao: botao == null ? null : cantoDoBotao,
                   // O crédito do mapa e o recado ficam embaixo das bolhas
                   margens:
                       margens +
@@ -217,8 +231,11 @@ class _MapaState extends ConsumerState<_Mapa> {
         ),
         Positioned(
           left: margens.left + Espacos.md,
-          right: Espacos.md + recortes.right,
-          bottom: margens.bottom + _alturaCreditos + Espacos.md + teclado,
+          right:
+              Espacos.md +
+              recortes.right +
+              (botao == null ? 0 : Tamanhos.botaoFlutuante + Espacos.sm),
+          bottom: sobreCreditos + Espacos.md + teclado,
           child: Medida(
             aoMudar: (altura) => setState(() => _alturaRecado = altura),
             child: Center(
@@ -227,6 +244,11 @@ class _MapaState extends ConsumerState<_Mapa> {
               child: emLinha ? null : const RecadoLugares(),
             ),
           ),
+        ),
+        // Sempre presente: tirá-lo daqui trocaria o estado da pesquisa
+        Positioned.fromRect(
+          rect: cantoDoBotao,
+          child: botao ?? const SizedBox.shrink(),
         ),
         Positioned(
           left: 0,

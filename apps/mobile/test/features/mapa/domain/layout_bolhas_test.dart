@@ -265,4 +265,33 @@ void main() {
       expect(_calcular([...lugares]..shuffle(sorteio), q), l, reason: motivo);
     }
   });
+
+  test('as bolhas param antes do botão no canto', () {
+    const canto = (centro: Point(340.0, 440.0), raio: 32.0);
+    QuadroMapa com(({Point<double> centro, double raio})? obstaculo) =>
+        QuadroMapa(
+          largura: 380,
+          altura: 480,
+          origem: const Point(190, 200),
+          metrosPorPixel: 5,
+          obstaculo: obstaculo,
+        );
+    final lugares = [
+      for (var i = 0; i < 12; i++) _lugar('$i', 900 + i * 60, 110 + i * 5),
+    ];
+    bool cobre(LayoutBolhas l) => l.bolhas.any((b) {
+      final d = b.posicao - canto.centro + const Point(0, 19);
+      return d.magnitude < (b.diametro + 38) / 2 + canto.raio - 0.1;
+    });
+    LayoutBolhas calcular(QuadroMapa q) =>
+        calcularLayout(lugares, centro: _centro, quadro: q);
+    expect(cobre(calcular(com(null))), isTrue);
+    final livre = calcular(com(canto));
+    expect(cobre(livre), isFalse);
+    expect(livre.bolhas, isNotEmpty);
+    expect(
+      livre.bolhas.length + (livre.grupo?.lugares.length ?? 0),
+      lugares.length,
+    );
+  });
 }
