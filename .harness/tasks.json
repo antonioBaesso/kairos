@@ -1,0 +1,170 @@
+[
+  {
+    "id": "T01",
+    "slug": "fundacao-app",
+    "deps": [],
+    "titulo": "Fundação do app: tema, rotas, injeção e erros",
+    "aceite": [
+      "Tema claro e escuro com todos os tokens de docs/DESIGN.md; nenhum valor de cor solto em telas",
+      "go_router, Riverpod, Result e Relogio injetável em core/, com testes",
+      "Configuração lida de --dart-define (DEMO, API_URL, TILE_URL); DEMO é true por padrão e mostra o selo Demonstração",
+      "O app abre numa tela inicial e o teste de widget comprova; o contador do modelo do Flutter não existe mais"
+    ]
+  },
+  {
+    "id": "T02",
+    "slug": "fundacao-servidor",
+    "deps": [],
+    "titulo": "Servidor base",
+    "aceite": [
+      "shelf escutando em PORT; GET /health responde 200 com {\"status\":\"ok\"}",
+      "GET /v1/pontos?lat&lng&raio&categorias devolve lugares da fonte de demonstração; parâmetros inválidos devolvem 400 com mensagem",
+      "Contrato JSON documentado em docs/API.md; limite de requisições por IP; coordenadas não aparecem em log",
+      "Testes chamam o handler direto e cobrem sucesso, 400 e 429"
+    ]
+  },
+  {
+    "id": "T03",
+    "slug": "dominio-bolhas",
+    "deps": [
+      "T01"
+    ],
+    "titulo": "Domínio: lugares e posicionamento das bolhas",
+    "aceite": [
+      "Entidades PontoInteresse, Categoria, Horario e Programacao em domain/, sem Flutter",
+      "Distância e direção calculadas corretamente (testes com pares de coordenadas conhecidos)",
+      "Função pura de layout: mais perto é maior (56 a 112 dp), direção geográfica mantida, nenhuma sobreposição, excedente vira grupo +N",
+      "Teste de propriedade com 200 conjuntos gerados com semente fixa comprova que não há sobreposição e que o resultado é determinístico",
+      "Aberto/fechado correto para horário que passa da meia-noite"
+    ]
+  },
+  {
+    "id": "T04",
+    "slug": "mapa-localizacao",
+    "deps": [
+      "T01"
+    ],
+    "titulo": "Mapa e localização",
+    "aceite": [
+      "Mapa em tela cheia com o usuário no centro e atribuição do mapa visível",
+      "Explicação antes do pedido de permissão; textos de permissão no AndroidManifest e no Info.plist; só com o app em uso",
+      "Permissão negada, negada para sempre e GPS desligado levam à escolha de cidade; tudo testado com localização falsa"
+    ]
+  },
+  {
+    "id": "T05",
+    "slug": "bolhas-no-mapa",
+    "deps": [
+      "T03",
+      "T04"
+    ],
+    "titulo": "Bolhas vivas no mapa",
+    "aceite": [
+      "Bolhas com foto, película e ícone seguem docs/DESIGN.md; sem foto usam cor e ícone",
+      "Movimento leve que para com 'reduzir movimento' e não reconstrói o mapa a cada quadro",
+      "Mover ou aproximar o mapa recalcula as bolhas; estados carregando, vazio e erro existem",
+      "Rótulo de leitor de tela em cada bolha; testes de widget comprovam"
+    ]
+  },
+  {
+    "id": "T06",
+    "slug": "painel-do-lugar",
+    "deps": [
+      "T05"
+    ],
+    "titulo": "Painel do lugar",
+    "aceite": [
+      "Tocar na bolha abre o painel com todos os campos do item 6 da spec",
+      "'O que fazer agora' vem só de horário e programação; sem dados mostra 'Sem programação informada'",
+      "'Como chegar' abre o app de mapas; falha ao abrir mostra mensagem",
+      "Legível com texto a 200%"
+    ]
+  },
+  {
+    "id": "T07",
+    "slug": "tempo-real",
+    "deps": [
+      "T02",
+      "T05"
+    ],
+    "titulo": "Atualização em tempo real",
+    "aceite": [
+      "Servidor expõe SSE em /v1/pontos/stream e emite somente mudanças; conexão encerrada libera recursos",
+      "App aplica as mudanças sem recarregar; reconecta com espera exponencial e cai para consulta periódica",
+      "Sem conexão mantém os últimos dados, avisa e mostra a hora da atualização",
+      "Em DEMO o relógio injetado abre e fecha lugares; testes usam tempo falso"
+    ]
+  },
+  {
+    "id": "T08",
+    "slug": "pesquisa",
+    "deps": [
+      "T06"
+    ],
+    "titulo": "Barra de pesquisa",
+    "aceite": [
+      "Barra embaixo, sobe com o teclado; busca por nome, categoria e 'aberto agora', ignorando acentos",
+      "Resultado filtra bolhas e mostra lista; tocar abre o painel; limpar restaura tudo",
+      "Espera de 300 ms entre teclas e descarte de resposta antiga, com testes"
+    ]
+  },
+  {
+    "id": "T09",
+    "slug": "explorar-viagens",
+    "deps": [
+      "T06"
+    ],
+    "titulo": "Explorar outro lugar e planejar viagem",
+    "aceite": [
+      "Ícone em cima abre busca de cidade; escolher move o mapa e carrega as bolhas de lá",
+      "Criar, editar e apagar viagem; salvar e remover lugares; persistência local com teste de reabertura",
+      "Data final antes da inicial é recusada com mensagem; botão volta para a localização atual"
+    ]
+  },
+  {
+    "id": "T10",
+    "slug": "assistente",
+    "deps": [
+      "T02",
+      "T06"
+    ],
+    "titulo": "Assistente de sugestões",
+    "aceite": [
+      "Botão abre o chat; estados digitando, erro e tentar de novo",
+      "POST /v1/assistente recebe mensagem, local, hora e ids; o servidor monta a lista de lugares e chama a API da Anthropic com ANTHROPIC_API_KEY e CHAT_MODEL do ambiente",
+      "Resposta estruturada; ids fora da lista são descartados no servidor; cada sugestão abre a bolha",
+      "Sem chave usa regras locais e se identifica como modo básico; texto de lugares é tratado como dado, nunca como instrução",
+      "Nenhum teste chama a API real; a chave nunca vai ao app nem ao log"
+    ]
+  },
+  {
+    "id": "T11",
+    "slug": "fontes-reais",
+    "deps": [
+      "T07"
+    ],
+    "titulo": "Fontes reais de dados",
+    "aceite": [
+      "Adaptador OpenStreetMap (Overpass) com cache, tempo limite e User-Agent próprio; opening_hours não entendido vira 'horário não informado'",
+      "Adaptador de eventos ligado só quando TICKETMASTER_API_KEY existir; falha numa fonte não derruba as outras",
+      "Respostas gravadas em arquivo servem de teste; nenhuma chamada real nos testes; atribuição das fontes visível"
+    ]
+  },
+  {
+    "id": "T12",
+    "slug": "acabamento",
+    "deps": [
+      "T08",
+      "T09",
+      "T10",
+      "T11"
+    ],
+    "titulo": "Acabamento e fluxo completo",
+    "aceite": [
+      "integration_test percorre abrir, tocar na bolha, pesquisar, explorar cidade, salvar na viagem e perguntar ao assistente",
+      "Ícone e nome do app próprios; todos os estados de docs/DESIGN.md presentes nos dois temas",
+      "docs/COMO_RODAR.md explica modo demonstração, servidor com Docker, chaves e geração do APK e do iOS",
+      "docs/CONFERENCIA.md liga cada item da SPEC ao teste que o comprova, ou diz claramente que não foi feito"
+    ]
+  }
+]

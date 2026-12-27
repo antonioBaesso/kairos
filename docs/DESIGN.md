@@ -1,0 +1,30 @@
+# Design
+
+Se `FIGMA_URL` estiver em `.harness/config.env` e as ferramentas do Figma responderem, o Figma manda nesta página:
+leia o arquivo, extraia tokens e siga as telas. Se não responderem, use o que está abaixo e registre em `docs/DECISOES.md`.
+
+## Ideia
+O mapa é escuro e quieto; as bolhas são a única coisa viva. Nada de cartões, sombras ou brilho fora delas.
+
+## Tokens (`app/tema/`; nenhum valor solto nas telas)
+| Uso | Valor |
+|---|---|
+| Fundo / mapa noturno | `#101820` |
+| Superfície (busca, painel) | `#1B2733` |
+| Texto / texto secundário | `#F4F1EA` / `#A9B4BE` |
+| Ação principal | `#FFB547`, texto `#101820` |
+| Balada, bar, restaurante, cinema, turismo | `#E86AA6`, `#F2894B`, `#7CCB8B`, `#7FA8F5`, `#5CC8C2` |
+
+Espaços: 4, 8, 12, 16, 24, 32. Cantos: painel 24, campos 16. Alvo de toque: 48 dp no mínimo.
+Tema claro também existe; a categoria nunca é indicada só pela cor (use ícone junto).
+
+## Bolha
+Foto recortada em círculo; película fina com reflexo claro no alto à esquerda e borda iridescente de 1,5 dp;
+ícone da categoria embaixo. Sem foto: cor da categoria + ícone. Flutuação de até 4 dp, ciclo de 4 a 6 s,
+fases diferentes. Ao tocar: encolhe para 0,94 e o painel sobe.
+
+## Tela
+- Em cima à esquerda: ícone "Explorar outro lugar". Em cima no centro: nome do local e hora da atualização.
+- Embaixo: barra de pesquisa. Acima dela, à direita: botão do assistente.
+- Todo estado tem tela: carregando, vazio, erro, sem conexão, sem permissão.
+- Texto do sistema a 200% não pode cortar conteúdo. Leitor de tela lê "Bar do Zé, bar, a 300 metros, aberto".

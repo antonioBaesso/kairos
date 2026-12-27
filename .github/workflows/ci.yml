@@ -1,0 +1,38 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Commits do PR
+        if: github.event_name == 'pull_request' && github.base_ref == 'develop'
+        run: python3 scripts/check_commits.py "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+      - run: ./scripts/verify.sh full
+      - uses: actions/upload-artifact@v4
+        with: { name: apk-demonstracao, path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk }
+  ios:
+    # Runner macOS gasta mais minutos do plano; roda só em develop, main e no PR para main
+    if: github.event_name == 'push' || github.base_ref == 'main'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter pub get
+        working-directory: apps/mobile
+      - run: flutter build ios --release --no-codesign --dart-define=DEMO=true
+        working-directory: apps/mobile
