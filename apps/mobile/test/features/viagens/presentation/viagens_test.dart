@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kairos/core/caminhos.dart';
 import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
@@ -181,12 +183,13 @@ void main() {
     );
     for (final (nome, local, cabecalho) in [
       ('Bar da Serra', ondeEstou, 'Bar da Serra, lugar guardado'),
-      ('Bar da Enseada', enseada.local, 'Rio de Janeiro, RJ'),
+      ('Bar da Enseada', rio.centro, 'Rio de Janeiro, RJ'),
     ]) {
       await abrirViagens(tester);
       await tocar(tester, find.text('Férias'));
       await tocar(tester, find.text(nome));
       expect(find.byType(PainelLugar), findsOneWidget);
+      expect(find.text('A 0 m'), findsNothing);
       await tester.tap(find.byTooltip('Fechar'));
       await tester.pumpAndSettle();
       esperarNoMeio(tester, local);
@@ -210,6 +213,20 @@ void main() {
     await tocar(tester, find.text('Salvar viagem'));
     expect(aparelho.guardadas.single.lugares.single.ponto.nome, 'Bar do Pátio');
     expect(find.text('Guardar em viagem'), findsWidgets);
+  });
+
+  testWidgets('editar uma viagem que não existe não cria outra', (
+    tester,
+  ) async {
+    await abrirApp(tester, viagens: ViagensFalsas());
+    unawaited(
+      tester
+          .element(find.byType(PainelPesquisa))
+          .push(Caminhos.editarViagem('x')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Viagem não encontrada'), findsOneWidget);
+    expect(find.text('Salvar viagem'), findsNothing);
   });
 
   testWidgets('falha ao abrir as viagens avisa e tenta de novo', (

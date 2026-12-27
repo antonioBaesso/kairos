@@ -71,7 +71,10 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
       LocalPronto(:final centro) => centro,
       _ => null,
     };
-    final metros = centro?.distanciaAte(lugar.local);
+    // Com o mapa em volta do próprio lugar, a distância não diria nada
+    final metros = centro == lugar.local
+        ? null
+        : centro?.distanciaAte(lugar.local);
     final agora = ref.watch(agoraProvider);
     final horario = lugar.horario;
     final secundario = textos.bodyMedium?.copyWith(

@@ -51,12 +51,9 @@ void main() {
     expect(v.semLugar(enseada), criarViagem('v'));
   });
 
-  test('o mapa fica em volta do lugar, com o nome do destino se for perto', () {
+  test('o mapa fica no destino ou, para um lugar longe, em volta dele', () {
     final viagem = criarViagem('v');
-    expect(
-      viagem.centroPara(enseadaGuardada),
-      Cidade('Rio de Janeiro', 'RJ', enseada.local),
-    );
+    expect(viagem.centroPara(enseadaGuardada), viagem.destino);
     const longe = PontoInteresse(
       id: 'longe',
       nome: 'Bar da Serra',
