@@ -33,3 +33,4 @@
 | 2026-12-27 | T06 | Tocar em "+N" abre a lista dos lugares que não couberam | Sem isso eles seriam inalcançáveis em telas pequenas |
 | 2026-12-27 | T06 | O detalhe do lugar é uma folha que sobe, não a tela cheia do Figma; "5 min a pé" não entra | docs/DESIGN.md pede que o painel suba; o tempo a pé seria estimativa, e a spec só aceita fatos |
 | 2026-12-27 | T06 | No escuro, os cartões dentro do painel usam a cor de fundo | O painel já usa a cor de superfície; com a mesma cor eles sumiriam |
+| 2026-12-27 | T06 | O nome do lugar no painel cresce no máximo 50% com o texto do aparelho | Já parte de 32; crescendo mais, partiria palavras ao meio em telas estreitas |

@@ -7,6 +7,7 @@ import 'package:kairos/core/result.dart';
 import 'package:kairos/core/widgets/encolhe_ao_tocar.dart';
 import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
+import 'package:kairos/features/mapa/domain/horario.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/domain/rotas_externas.dart';
 import 'package:kairos/features/mapa/presentation/painel/lista_lugares.dart';
@@ -118,6 +119,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(noPainel('Começa hoje às 21:00'), findsOneWidget);
     expect(noPainel('Agora, até'), findsNothing);
+  });
+
+  testWidgets('evento de vários dias mostra a data em que termina', (
+    tester,
+  ) async {
+    final lugar = PontoInteresse(
+      id: 'x',
+      nome: 'Lugar X',
+      categoria: Categoria.turismo,
+      local: Coordenada(ondeEstou.lat + 0.005, ondeEstou.lng),
+      horario: const Horario(fusoMinutos: -180, periodos: []),
+      programacao: [
+        Programacao(
+          titulo: 'Exposição',
+          descricao: '',
+          inicio: noiteDeDomingo.subtract(const Duration(days: 1)),
+          fim: noiteDeDomingo.add(const Duration(days: 20)),
+        ),
+      ],
+    );
+    await abrirApp(tester, lugares: LugaresFalsos([lugar]));
+    await tester.tap(find.text('Lugar X'));
+    await tester.pumpAndSettle();
+    expect(noPainel('Agora, até 16/01 às 20:30'), findsOneWidget);
   });
 
   testWidgets('aberto, o painel acompanha os dados novos do lugar', (

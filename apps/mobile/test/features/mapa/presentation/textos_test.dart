@@ -62,6 +62,8 @@ void main() {
     expect(h(_horario([(7, 0, 24)])), '24 horas');
     // Abriu sábado às 23h30 e vai até domingo às 23h
     expect(h(_horario([(6, 23.5, 23)])), 'desde ontem, 23:30 às 23:00');
+    // Já fechou: ontem não conta mais
+    expect(h(_horario([(6, 22, 4)])), 'Hoje não abre');
     // Em Tóquio já é segunda
     expect(
       h(
