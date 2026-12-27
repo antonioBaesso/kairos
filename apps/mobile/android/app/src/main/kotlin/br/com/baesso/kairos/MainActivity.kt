@@ -1,4 +1,4 @@
-package com.example.kairos
+package br.com.baesso.kairos
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -23,7 +23,7 @@ Com o [Flutter](https://docs.flutter.dev/get-started/install) instalado e um emu
 
 ```bash
 git clone https://github.com/antonioBaesso/kairos.git
-cd kairos
+cd kairos/apps/mobile
 flutter pub get
 flutter run
 ```
