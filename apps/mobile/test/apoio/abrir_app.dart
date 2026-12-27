@@ -15,6 +15,8 @@ import 'package:kairos/features/mapa/presentation/pesquisa/painel_pesquisa.dart'
 import 'package:kairos/features/mapa/presentation/widgets/cabecalho_mapa.dart';
 import 'package:kairos/features/mapa/presentation/widgets/foto_lugar.dart';
 import 'package:kairos/features/mapa/presentation/widgets/mapa_base.dart';
+import 'package:kairos/features/viagens/application/minhas_viagens.dart';
+import 'package:kairos/features/viagens/domain/viagem.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,6 +33,7 @@ Future<void> abrirApp(
   Relogio? relogioDoTeste,
   ImageProvider Function(Uri)? fotos,
   AppDeMapasFalso? mapas,
+  RepositorioViagens? viagens,
   bool movimento = false,
 }) async {
   // O tamanho padrão dos testes não é o de um celular
@@ -60,6 +63,9 @@ Future<void> abrirApp(
         ),
         appDeMapasProvider.overrideWithValue(mapas ?? AppDeMapasFalso()),
         fotosProvider.overrideWithValue(fotos ?? abrirFoto),
+        repositorioViagensProvider.overrideWithValue(
+          viagens ?? ViagensFalsas(),
+        ),
         imagensDoMapaProvider.overrideWithValue(imagens ?? ImagensFalsas()),
       ],
     ),

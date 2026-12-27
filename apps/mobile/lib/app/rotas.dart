@@ -2,8 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kairos/core/caminhos.dart';
 import 'package:kairos/core/widgets/aviso.dart';
+import 'package:kairos/features/mapa/application/local_atual.dart';
+import 'package:kairos/features/mapa/domain/cidade.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
+import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
 import 'package:kairos/features/mapa/presentation/tela_explorar.dart';
 import 'package:kairos/features/mapa/presentation/tela_mapa.dart';
+import 'package:kairos/features/viagens/presentation/formulario_viagem.dart';
+import 'package:kairos/features/viagens/presentation/tela_viagem.dart';
+import 'package:kairos/features/viagens/presentation/tela_viagens.dart';
 import 'package:material_ui/material_ui.dart';
 
 final rotasProvider = Provider<GoRouter>((ref) {
@@ -17,6 +24,27 @@ final rotasProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Caminhos.explorar,
         builder: (context, state) => const TelaExplorar(),
+      ),
+      GoRoute(
+        path: Caminhos.viagens,
+        builder: (context, state) => const TelaViagens(),
+      ),
+      GoRoute(
+        path: Caminhos.novaViagem,
+        builder: (context, state) => const TelaFormularioViagem(),
+      ),
+      GoRoute(
+        path: Caminhos.viagem(':id'),
+        builder: (context, state) => TelaViagem(
+          state.pathParameters['id']!,
+          verNoMapa: (context, destino, [lugar]) =>
+              _verNoMapa(ref, context, destino, lugar),
+        ),
+      ),
+      GoRoute(
+        path: Caminhos.editarViagem(':id'),
+        builder: (context, state) =>
+            TelaFormularioViagem(id: state.pathParameters['id']),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(
@@ -36,3 +64,18 @@ final rotasProvider = Provider<GoRouter>((ref) {
   ref.onDispose(rotas.dispose);
   return rotas;
 });
+
+Future<void> _verNoMapa(
+  Ref ref,
+  BuildContext context,
+  Cidade destino,
+  PontoInteresse? lugar,
+) async {
+  final navegador = Navigator.of(context, rootNavigator: true);
+  ref.read(localAtualProvider.notifier).escolherCidade(destino);
+  context.go(Caminhos.mapa);
+  if (lugar == null) return;
+  // O painel precisa abrir sobre o mapa, depois de as outras telas saírem
+  await WidgetsBinding.instance.endOfFrame;
+  if (navegador.mounted) await abrirPainel(navegador.context, lugar);
+}

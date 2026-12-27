@@ -17,6 +17,7 @@ import '../../domain/ponto_interesse.dart';
 import '../bolhas/aparencia_categoria.dart';
 import '../textos.dart';
 import '../widgets/foto_lugar.dart';
+import 'acao_extra.dart';
 import 'cartao_programacao.dart';
 
 Future<void> abrirPainel(BuildContext context, PontoInteresse lugar) =>
@@ -323,6 +324,7 @@ class _BotaoComoChegar extends ConsumerWidget {
               child: const Text('Como chegar'),
             ),
           ),
+          ?ref.watch(acaoExtraProvider)?.call(lugar),
         ],
       ),
     );

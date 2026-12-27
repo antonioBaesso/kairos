@@ -16,8 +16,13 @@ import 'package:kairos/features/mapa/data/fotos.dart';
 import 'package:kairos/features/mapa/data/localizacao_aparelho.dart';
 import 'package:kairos/features/mapa/data/lugares_demonstracao.dart';
 import 'package:kairos/features/mapa/data/lugares_servidor.dart';
+import 'package:kairos/features/mapa/presentation/painel/acao_extra.dart';
 import 'package:kairos/features/mapa/presentation/widgets/foto_lugar.dart';
+import 'package:kairos/features/viagens/application/minhas_viagens.dart';
+import 'package:kairos/features/viagens/data/viagens_no_aparelho.dart';
+import 'package:kairos/features/viagens/presentation/guardar_em_viagem.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'rotas.dart';
 import 'tema/tema.dart';
@@ -30,6 +35,9 @@ List<Override> _aparelhoReal(Configuracao configuracao) => [
   ),
   appDeMapasProvider.overrideWithValue(const AppDeMapasAparelho()),
   fotosProvider.overrideWithValue(abrirFoto),
+  repositorioViagensProvider.overrideWith(
+    (ref) => ViagensNoAparelho(SharedPreferencesAsync()),
+  ),
   if (configuracao.demo)
     repositorioLugaresProvider.overrideWith(
       (ref) => LugaresDemonstracao(ref.watch(relogioProvider)),
@@ -53,6 +61,8 @@ Widget raizDoApp(
     overrides: [
       configuracaoProvider.overrideWithValue(valor),
       repositorioCidadesProvider.overrideWithValue(const CidadesEmbutidas()),
+      destinosProvider.overrideWithValue(const CidadesEmbutidas()),
+      acaoExtraProvider.overrideWithValue(BotaoGuardarEmViagem.new),
       ...aparelho(valor),
     ],
     child: const KairosApp(),

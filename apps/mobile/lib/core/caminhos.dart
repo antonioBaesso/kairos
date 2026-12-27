@@ -2,4 +2,9 @@
 abstract final class Caminhos {
   static const mapa = '/';
   static const explorar = '/explorar';
+  static const viagens = '/viagens';
+  static const novaViagem = '/viagens/nova';
+
+  static String viagem(String id) => '/viagens/$id';
+  static String editarViagem(String id) => '/viagens/$id/editar';
 }

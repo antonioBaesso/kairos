@@ -53,3 +53,4 @@
 | 2026-12-27 | T09 | A tela só muda depois que a viagem foi gravada | Mostrar como salvo o que não foi salvo enganaria a pessoa |
 | 2026-12-27 | T09 | "Explorar" é uma pílula no alto do mapa, onde o Figma a põe; com texto grande vira só o ícone | A palavra ajuda a entender, mas com texto grande empurraria o nome do local |
 | 2026-12-27 | T09 | A busca de cidade usa a lista que já vem no app | Funciona sem conexão e não envia a terceiros para onde a pessoa pensa em ir |
+| 2026-12-27 | T09 | Ida e volta são escolhidas em calendários separados | Assim o app explica por que recusa a volta antes da ida, em vez de só impedir o toque |
