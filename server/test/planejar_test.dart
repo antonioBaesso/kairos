@@ -279,4 +279,33 @@ void main() {
       (texto: 'curte trilha', sensivel: false),
     ]);
   });
+
+  test('ninguém fica no lugar depois que ele fecha', () async {
+    Etapa etapa(DateTime chegada) => Etapa(
+      tipo: TipoEtapa.restaurante,
+      palavras: const [],
+      lgbt: false,
+      chegada: chegada,
+      minutos: 120,
+    );
+    modelo.entendido = Entendido(
+      acao: Acao.roteiro,
+      texto: '',
+      etapas: [etapa(as(20)), etapa(as(22))],
+    );
+    busca.devolve = [
+      [lugar('fecha às 21', horario: aberto(10, 21))],
+      [lugar('sem horário', norte: 0.05)],
+    ];
+    final paradas = (await planejar())!.paradas;
+    expect(paradas.map((p) => p.saida), [as(21), as(24)]);
+
+    // Sozinho no roteiro, também
+    modelo.entendido = Entendido(
+      acao: Acao.roteiro,
+      texto: '',
+      etapas: [etapa(as(20))],
+    );
+    expect((await planejar())!.paradas.single.saida, as(21));
+  });
 }

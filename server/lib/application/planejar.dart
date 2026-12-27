@@ -2,6 +2,7 @@ import '../core/idioma.dart';
 import '../core/result.dart';
 import '../domain/coordenada.dart';
 import '../domain/planejador.dart';
+import '../domain/ponto.dart';
 import 'ganchos.dart';
 
 /// Conduz um pedido de roteiro: o modelo entende e escolhe; o código busca os
@@ -159,7 +160,11 @@ final class Planejar {
           ParadaPlanejada(
             ponto: c.ponto,
             chegada: trajeto.chegada,
-            saida: trajeto.chegada.add(Duration(minutes: etapa.minutos)),
+            saida: _ateFechar(
+              c.ponto,
+              trajeto.chegada,
+              trajeto.chegada.add(Duration(minutes: etapa.minutos)),
+            ),
             motivo: c.ponto.id == escolha?.id
                 ? escolha!.motivo
                 : c == lugarMantido([c], etapa)
@@ -190,6 +195,19 @@ final class Planejar {
             );
   }
 
+  /// A [saida], ou a hora em que o lugar fecha, se for antes. Quem chega já
+  /// sabe que ele fica aberto pela permanência mínima.
+  static DateTime _ateFechar(Ponto ponto, DateTime chegada, DateTime saida) {
+    final horario = ponto.horario;
+    if (horario == null) return saida;
+    const passo = Duration(minutes: 1);
+    var fim = chegada.add(const Duration(minutes: _permanenciaMinima));
+    while (fim.isBefore(saida) && horario.abertoEm(fim)) {
+      fim = fim.add(passo);
+    }
+    return fim.isBefore(saida) ? fim : saida;
+  }
+
   /// Fica até a hora de ir para o próximo. Com muita folga, sai antes, e o
   /// tempo livre aparece entre os dois.
   static ParadaPlanejada _ate(ParadaPlanejada p, DateTime proximaSaida) {
@@ -199,7 +217,7 @@ final class Planejar {
         : ParadaPlanejada(
             ponto: p.ponto,
             chegada: p.chegada,
-            saida: proximaSaida,
+            saida: _ateFechar(p.ponto, p.chegada, proximaSaida),
             motivo: p.motivo,
             trajeto: p.trajeto,
           );
