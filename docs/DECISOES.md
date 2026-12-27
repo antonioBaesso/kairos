@@ -19,3 +19,7 @@
 | 2026-12-27 | T04 | No Android, a posição vem do serviço do sistema, não do Google Play | O do Google abre um segundo diálogo depois da permissão, e recusá-lo parece GPS desligado |
 | 2026-12-27 | T04 | Se o sinal demorar mais de 12 s, vale a última posição conhecida de até 10 minutos | Em lugar fechado o GPS pode não responder; uma posição mais velha poderia estar errada |
 | 2026-12-27 | T04 | As imagens do mapa vêm do servidor público do OpenStreetMap só nesta fase | A política de uso dele não cobre um app publicado com muitos usuários; antes de publicar, troque `TILE_URL` |
+| 2026-12-27 | T05 | Se a pessoa sai da tela ao arrastar o mapa, tamanho e posição das bolhas partem do meio da tela; a distância escrita continua sendo até a pessoa | Sem o usuário à vista não há de onde partir a reta de cada bolha, e tudo cairia no grupo |
+| 2026-12-27 | T05 | Bolha com aro branco e etiquetas do Figma, mais o reflexo e a borda iridescente do DESIGN.md | O Figma manda, mas o aceite pede a película e o ícone |
+| 2026-12-27 | T05 | Nome e distância encolhem para caber sob a bolha | Com texto a 200% eles seriam cortados ou cobririam a bolha vizinha |
+| 2026-12-27 | T05 | Na demonstração, os lugares vêm do app; longe de São Paulo e do Rio, os exemplos aparecem em volta da pessoa com "Endereço de exemplo" | A demonstração precisa funcionar sem servidor e em qualquer cidade |
