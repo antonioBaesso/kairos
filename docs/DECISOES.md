@@ -19,7 +19,10 @@
 | 2026-12-27 | T04 | No Android, a posição vem do serviço do sistema, não do Google Play | O do Google abre um segundo diálogo depois da permissão, e recusá-lo parece GPS desligado |
 | 2026-12-27 | T04 | Se o sinal demorar mais de 12 s, vale a última posição conhecida de até 10 minutos | Em lugar fechado o GPS pode não responder; uma posição mais velha poderia estar errada |
 | 2026-12-27 | T04 | As imagens do mapa vêm do servidor público do OpenStreetMap só nesta fase | A política de uso dele não cobre um app publicado com muitos usuários; antes de publicar, troque `TILE_URL` |
-| 2026-12-27 | T05 | Se a pessoa sai da tela ao arrastar o mapa, tamanho e posição das bolhas partem do meio da tela; a distância escrita continua sendo até a pessoa | Sem o usuário à vista não há de onde partir a reta de cada bolha, e tudo cairia no grupo |
+| 2026-12-27 | T05 | Se a pessoa sai da tela ao arrastar o mapa, as bolhas se posicionam a partir do meio da tela; tamanho e distância escrita continuam sendo até a pessoa | Sem o usuário à vista não há de onde partir a reta de cada bolha, e tudo cairia no grupo |
 | 2026-12-27 | T05 | Bolha com aro branco e etiquetas do Figma, mais o reflexo e a borda iridescente do DESIGN.md | O Figma manda, mas o aceite pede a película e o ícone |
-| 2026-12-27 | T05 | Nome e distância encolhem para caber sob a bolha | Com texto a 200% eles seriam cortados ou cobririam a bolha vizinha |
+| 2026-12-27 | T05 | O nome sob a bolha encolhe até 80% e depois é abreviado; o nome inteiro está no painel e no leitor de tela | Encolher sem limite deixaria nomes longos ilegíveis |
 | 2026-12-27 | T05 | Na demonstração, os lugares vêm do app; longe de São Paulo e do Rio, os exemplos aparecem em volta da pessoa com "Endereço de exemplo" | A demonstração precisa funcionar sem servidor e em qualquer cidade |
+| 2026-12-27 | T05 | O logotipo "Kairos" cresce no máximo 30% com o texto do aparelho | Ele já é grande; a 200% o cabeçalho tomaria mais de um terço da tela |
+| 2026-12-27 | T05 | Os anéis de distância e a seta de norte do Figma não entram | O mapa real já mostra escala e ruas, não gira, e os anéis competiriam com as bolhas |
+| 2026-12-27 | T05 | As fotos de exemplo vieram do arquivo do Figma | A origem e a licença não estão registradas lá; confirmar antes de tornar o repositório público |

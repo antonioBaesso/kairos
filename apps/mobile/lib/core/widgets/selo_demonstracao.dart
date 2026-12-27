@@ -5,13 +5,18 @@ import '../configuracao.dart';
 import '../tema/cores_app.dart';
 import '../tema/medidas.dart';
 
-/// Avisa que os dados da tela são de exemplo. Some fora da demonstração.
+/// Avisa que os dados da tela são de exemplo: sempre com `DEMO=true` e também
+/// quando [dadosFicticios], por exemplo se o servidor está em demonstração.
 class SeloDemonstracao extends ConsumerWidget {
-  const SeloDemonstracao({super.key});
+  const SeloDemonstracao({this.dadosFicticios = false, super.key});
+
+  final bool dadosFicticios;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(configuracaoProvider).demo) return const SizedBox.shrink();
+    if (!dadosFicticios && !ref.watch(configuracaoProvider).demo) {
+      return const SizedBox.shrink();
+    }
     final cores = CoresApp.of(context);
     return DecoratedBox(
       decoration: ShapeDecoration(

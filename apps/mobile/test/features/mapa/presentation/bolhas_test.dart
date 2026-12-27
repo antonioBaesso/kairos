@@ -53,6 +53,24 @@ void main() {
     expect(find.byType(Image), findsAtLeast(2));
   });
 
+  testWidgets('lugares fictícios do servidor também trazem o selo', (
+    tester,
+  ) async {
+    final lugares = LugaresFalsos()
+      ..resposta = Ok(
+        LugaresProximos(
+          lugares: [_lugar('Bar', 900)],
+          atualizadoEm: noiteDeDomingo,
+          demonstracao: true,
+          atribuicoes: const ['Agenda da Cidade'],
+        ),
+      );
+    await abrirApp(tester, demo: false, lugares: lugares);
+    expect(find.text('Demonstração'), findsOneWidget);
+    expect(find.textContaining('Agenda da Cidade'), findsOneWidget);
+    expect(find.textContaining('OpenStreetMap'), findsOneWidget);
+  });
+
   testWidgets('película e ícone; sem foto, cor e ícone grande', (tester) async {
     await abrirApp(
       tester,
@@ -73,7 +91,9 @@ void main() {
       findsNothing,
     );
     expect(tester.widget<Icone>(icone(Icones.cinema)).tamanho, greaterThan(20));
-    expect(icone(Icones.bar), findsAtLeast(1));
+    final comFoto = find.ancestor(of: find.byType(Image), matching: bolhas);
+    final selo = find.descendant(of: comFoto, matching: icone(Icones.bar));
+    expect(tester.widget<Icone>(selo).tamanho, 12);
   });
 
   testWidgets('foto que não abre vira cor e ícone', (tester) async {
@@ -182,13 +202,84 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('com "reduzir movimento", ficam paradas', (tester) async {
-      await abrirApp(tester, lugares: LugaresFalsos([_lugar('Bar', 900)]));
-      final antes = altura(tester);
-      await tester.pump(const Duration(milliseconds: 1300));
-      expect(altura(tester), antes);
-      expect(tester.hasRunningAnimations, isFalse);
-    });
+    for (final (sistema, ajuste) in [
+      ('Android', const FakeAccessibilityFeatures(disableAnimations: true)),
+      ('iOS', const FakeAccessibilityFeatures(reduceMotion: true)),
+    ]) {
+      testWidgets('com "reduzir movimento" do $sistema, ficam paradas', (
+        tester,
+      ) async {
+        await abrirApp(
+          tester,
+          movimento: true,
+          lugares: LugaresFalsos([_lugar('Bar', 900)]),
+        );
+        tester.platformDispatcher.accessibilityFeaturesTestValue = ajuste;
+        await tester.pump();
+        final antes = altura(tester);
+        await tester.pump(const Duration(milliseconds: 1300));
+        expect(altura(tester), antes);
+        expect(tester.hasRunningAnimations, isFalse);
+      });
+    }
+  });
+
+  testWidgets('foto da internet passa pelo leitor injetado', (tester) async {
+    final pedidas = <Uri>[];
+    final endereco = Uri.parse('https://exemplo.com/bar.jpg');
+    await abrirApp(
+      tester,
+      fotos: (uri) {
+        pedidas.add(uri);
+        return imagemFalsa;
+      },
+      lugares: LugaresFalsos([_lugar('Bar', 900, foto: endereco)]),
+    );
+    expect(pedidas.toSet(), {endereco});
+  });
+
+  testWidgets('arrastando a pessoa até a borda, nenhuma bolha some', (
+    tester,
+  ) async {
+    usarTela(tester, const Size(390, 844));
+    await abrirApp(tester);
+    final c = controle(tester);
+    final inicio = c.camera.center;
+    for (var dx = 100.0; dx <= 160; dx += 10) {
+      final x = c.camera.projectAtZoom(inicio) + Offset(dx, 0);
+      c.move(c.camera.unprojectAtZoom(x), c.camera.zoom);
+      await tester.pump();
+      expect(bolhas, findsAtLeast(2), reason: 'arrastado $dx');
+    }
+  });
+
+  testWidgets('com a tela deitada, ainda há bolhas em volta da pessoa', (
+    tester,
+  ) async {
+    usarTela(tester, const Size(914, 411));
+    await abrirApp(tester);
+    expect(bolhas, findsAtLeast(2));
+  });
+
+  testWidgets('texto a 200% e nome longo: legível e sem invadir o crédito', (
+    tester,
+  ) async {
+    usarTela(tester, const Size(390, 844), texto: 2);
+    await abrirApp(
+      tester,
+      lugares: LugaresFalsos([
+        _lugar('Restaurante e Pizzaria Bela Vista do Mirante', 2900),
+        _lugar('Bar do Zé', -600),
+      ]),
+    );
+    expect(tester.takeException(), isNull);
+    final nome = find.textContaining('Restaurante');
+    // 11 a 200%, encolhido no máximo a 80%
+    expect(tester.getRect(nome).height, greaterThan(18));
+    final credito = tester.getRect(find.textContaining('OpenStreetMap'));
+    for (final texto in ['Bar do Zé', '600 m']) {
+      expect(tester.getRect(find.text(texto)).overlaps(credito), isFalse);
+    }
   });
 
   testWidgets('carregando, vazio e erro têm recado, com o mapa à vista', (

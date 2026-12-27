@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/configuracao.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
+import 'package:kairos/core/widgets/medida.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,6 +23,8 @@ class MapaBase extends ConsumerStatefulWidget {
     required this.rotuloCentro,
     this.margens = EdgeInsets.zero,
     this.camadas = const [],
+    this.creditos = const [],
+    this.aoMedirCreditos,
     super.key,
   });
 
@@ -33,6 +36,12 @@ class MapaBase extends ConsumerStatefulWidget {
 
   /// Desenhadas sobre o mapa, abaixo do crédito.
   final List<Widget> camadas;
+
+  /// Créditos das fontes de lugares, além do mapa.
+  final List<String> creditos;
+
+  /// Recebe a altura do crédito, que cresce com o texto do aparelho.
+  final ValueChanged<double>? aoMedirCreditos;
 
   @override
   ConsumerState<MapaBase> createState() => _MapaBaseState();
@@ -102,9 +111,12 @@ class _MapaBaseState extends ConsumerState<MapaBase> {
           left: Espacos.xs,
           bottom: widget.margens.bottom + Espacos.xs,
           right: Espacos.xs,
-          child: const Align(
+          child: Align(
             alignment: Alignment.centerLeft,
-            child: _CreditoMapa(),
+            child: Medida(
+              aoMudar: (altura) => widget.aoMedirCreditos?.call(altura),
+              child: _Creditos(widget.creditos),
+            ),
           ),
         ),
       ],
@@ -182,8 +194,10 @@ class _MarcadorCentro extends StatelessWidget {
   }
 }
 
-class _CreditoMapa extends StatelessWidget {
-  const _CreditoMapa();
+class _Creditos extends StatelessWidget {
+  const _Creditos(this.fontes);
+
+  final List<String> fontes;
 
   @override
   Widget build(BuildContext context) {
@@ -201,7 +215,7 @@ class _CreditoMapa extends StatelessWidget {
           vertical: Espacos.xxs,
         ),
         child: Text(
-          '© colaboradores do OpenStreetMap',
+          ['© colaboradores do OpenStreetMap', ...fontes].join(' · '),
           style: Theme.of(context).textTheme.labelSmall
               ?.copyWith(color: cores.textoSecundario),
         ),

@@ -95,10 +95,14 @@ class _Mapa extends ConsumerStatefulWidget {
 
 class _MapaState extends ConsumerState<_Mapa> {
   double _alturaCabecalho = 0;
+  double _alturaCreditos = 0;
 
   @override
   Widget build(BuildContext context) {
-    final lugares = ref.watch(lugaresNoMapaProvider);
+    final dados = switch (ref.watch(lugaresNoMapaProvider)) {
+      LugaresProntos(:final dados) => dados,
+      _ => null,
+    };
     final margens = EdgeInsets.only(
       top: _alturaCabecalho,
       bottom: MediaQuery.paddingOf(context).bottom,
@@ -110,14 +114,19 @@ class _MapaState extends ConsumerState<_Mapa> {
             centro: widget.centro,
             rotuloCentro: widget.cidade?.nome ?? 'Você',
             margens: margens,
+            aoMedirCreditos: (altura) =>
+                setState(() => _alturaCreditos = altura),
+            creditos: dados?.atribuicoes ?? const [],
             camadas: [
-              if (lugares is LugaresProntos)
+              if (dados != null)
                 CamadaBolhas(
-                  lugares: lugares.dados.lugares,
+                  lugares: dados.lugares,
                   centro: widget.centro,
                   agora: ref.watch(relogioProvider).agora(),
                   // O crédito do mapa fica embaixo das bolhas
-                  margens: margens + const EdgeInsets.only(bottom: 32),
+                  margens:
+                      margens +
+                      EdgeInsets.only(bottom: _alturaCreditos + Espacos.xs),
                 ),
             ],
           ),
@@ -130,13 +139,14 @@ class _MapaState extends ConsumerState<_Mapa> {
             aoMudar: (altura) => setState(() => _alturaCabecalho = altura),
             child: CabecalhoMapa(
               local: widget.cidade?.nomeCompleto ?? 'Perto de você',
+              dadosFicticios: dados?.demonstracao ?? false,
             ),
           ),
         ),
         Positioned(
           left: Espacos.md,
           right: Espacos.md,
-          bottom: margens.bottom + Espacos.xl + Espacos.md,
+          bottom: margens.bottom + _alturaCreditos + Espacos.md,
           child: const Center(child: RecadoLugares()),
         ),
       ],
