@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icone_fundo">#663BC7</color>
+    <!-- O fundo do app, para a abertura não piscar em branco -->
+    <color name="abertura">#FAF8F5</color>
+</resources>

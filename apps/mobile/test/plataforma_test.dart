@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -25,5 +27,58 @@ void main() {
       ),
     );
     expect(info, isNot(contains('NSLocationAlways')));
+  });
+
+  test('nome próprio nos dois sistemas', () {
+    expect(
+      File('android/app/src/main/AndroidManifest.xml').readAsStringSync(),
+      contains('android:label="Kairos"'),
+    );
+    expect(
+      File('ios/Runner/Info.plist').readAsStringSync(),
+      matches(RegExp(r'<key>CFBundleDisplayName</key>\s*<string>Kairos<')),
+    );
+  });
+
+  test('ícone próprio: roxo do app, e no iOS sem transparência', () async {
+    const recursos = 'android/app/src/main/res';
+    const ios = 'ios/Runner/Assets.xcassets/AppIcon.appiconset';
+    Future<(int, int, int, int)> cor(String caminho) async {
+      final codec = await instantiateImageCodec(
+        File(caminho).readAsBytesSync(),
+      );
+      final imagem = (await codec.getNextFrame()).image;
+      final pontos = (await imagem.toByteData())!;
+      // No meio da largura, perto do alto: fundo, fora da bolha
+      final i = (imagem.width * (imagem.height ~/ 8) + imagem.width ~/ 2) * 4;
+      return (
+        pontos.getUint8(i),
+        pontos.getUint8(i + 1),
+        pontos.getUint8(i + 2),
+        pontos.getUint8(i + 3),
+      );
+    }
+
+    const roxo = (0x66, 0x3B, 0xC7, 0xFF);
+    for (final d in const ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) {
+      expect(await cor('$recursos/mipmap-$d/ic_launcher.png'), roxo);
+    }
+    final conteudo = jsonDecode(
+      File('$ios/Contents.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    for (final imagem in conteudo['images'] as List) {
+      final arquivo = '$ios/${(imagem as Map)['filename']}';
+      expect(await cor(arquivo), roxo, reason: arquivo);
+      // Tipo de cor 2 do PNG: RGB, sem canal alfa, como a App Store exige
+      expect(File(arquivo).readAsBytesSync()[25], 2, reason: arquivo);
+    }
+    expect(
+      File('$recursos/mipmap-anydpi-v26/ic_launcher.xml').readAsStringSync(),
+      allOf(contains('icone_fundo'), contains('ic_launcher_foreground')),
+    );
+    expect(
+      File('$recursos/values/colors.xml').readAsStringSync(),
+      contains('<color name="icone_fundo">#663BC7</color>'),
+    );
   });
 }
