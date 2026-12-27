@@ -12,6 +12,19 @@ double _contraste(Color a, Color b) {
   return (max(la, lb) + 0.05) / (min(la, lb) + 0.05);
 }
 
+final _corSolta = RegExp(
+  r'\bColor\(|\bColor\.from|\b(Cupertino)?Colors\.|\bHS[LV]Color\b',
+);
+
+/// Todo o código do app, menos a paleta de cores.
+List<String> _codigoDoApp() =>
+    Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .map((f) => f.path)
+        .where((f) => f.endsWith('.dart') && f != 'lib/app/tema/cores.dart')
+        .toList();
+
 void main() {
   final claro = temaClaro.extension<CoresApp>()!;
   final escuro = temaEscuro.extension<CoresApp>()!;
@@ -85,17 +98,107 @@ void main() {
     expect(claro.lerp(escuro, 1).acao, escuro.acao);
   });
 
-  test('nenhuma tela ou widget tem cor solta', () {
-    final corSolta = RegExp(r'\bColor\(|\bColor\.from|\bColors\.');
-    final arquivos = [Directory('lib/features'), Directory('lib/core/widgets')]
-        .expand((d) => d.listSync(recursive: true))
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))
-        .toList();
+  test('o esquema do Material só usa cores do design', () {
+    for (final tema in [temaClaro, temaEscuro]) {
+      final c = tema.extension<CoresApp>()!, e = tema.colorScheme;
+      final design = {
+        c.fundo,
+        c.superficie,
+        c.superficieDestaque,
+        c.painel,
+        c.texto,
+        c.textoSecundario,
+        c.acao,
+        c.sobreAcao,
+      };
+      final usadas = {
+        'primary': e.primary,
+        'onPrimary': e.onPrimary,
+        'primaryContainer': e.primaryContainer,
+        'onPrimaryContainer': e.onPrimaryContainer,
+        'primaryFixed': e.primaryFixed,
+        'primaryFixedDim': e.primaryFixedDim,
+        'onPrimaryFixed': e.onPrimaryFixed,
+        'onPrimaryFixedVariant': e.onPrimaryFixedVariant,
+        'secondary': e.secondary,
+        'onSecondary': e.onSecondary,
+        'secondaryContainer': e.secondaryContainer,
+        'onSecondaryContainer': e.onSecondaryContainer,
+        'secondaryFixed': e.secondaryFixed,
+        'secondaryFixedDim': e.secondaryFixedDim,
+        'onSecondaryFixed': e.onSecondaryFixed,
+        'onSecondaryFixedVariant': e.onSecondaryFixedVariant,
+        'tertiary': e.tertiary,
+        'onTertiary': e.onTertiary,
+        'tertiaryContainer': e.tertiaryContainer,
+        'onTertiaryContainer': e.onTertiaryContainer,
+        'tertiaryFixed': e.tertiaryFixed,
+        'tertiaryFixedDim': e.tertiaryFixedDim,
+        'onTertiaryFixed': e.onTertiaryFixed,
+        'onTertiaryFixedVariant': e.onTertiaryFixedVariant,
+        'error': e.error,
+        'onError': e.onError,
+        'errorContainer': e.errorContainer,
+        'onErrorContainer': e.onErrorContainer,
+        'surface': e.surface,
+        'onSurface': e.onSurface,
+        'onSurfaceVariant': e.onSurfaceVariant,
+        'surfaceDim': e.surfaceDim,
+        'surfaceBright': e.surfaceBright,
+        'surfaceContainerLowest': e.surfaceContainerLowest,
+        'surfaceContainerLow': e.surfaceContainerLow,
+        'surfaceContainer': e.surfaceContainer,
+        'surfaceContainerHigh': e.surfaceContainerHigh,
+        'surfaceContainerHighest': e.surfaceContainerHighest,
+        'surfaceTint': e.surfaceTint,
+        'outline': e.outline,
+        'outlineVariant': e.outlineVariant,
+        'inverseSurface': e.inverseSurface,
+        'onInverseSurface': e.onInverseSurface,
+        'inversePrimary': e.inversePrimary,
+      };
 
-    expect(arquivos, isNotEmpty);
+      expect(
+        usadas.entries
+            .where((x) => !design.contains(x.value))
+            .map((x) => x.key),
+        isEmpty,
+        reason: '${tema.brightness}',
+      );
+      for (final (texto, fundo) in [
+        (e.error, c.painel),
+        (e.onError, e.error),
+        (e.onPrimaryContainer, e.primaryContainer),
+        (e.onSecondaryContainer, e.secondaryContainer),
+        (e.onTertiaryContainer, e.tertiaryContainer),
+        (e.onErrorContainer, e.errorContainer),
+        (e.onInverseSurface, e.inverseSurface),
+        (e.inversePrimary, e.inverseSurface),
+      ]) {
+        expect(_contraste(texto, fundo), greaterThanOrEqualTo(4.5));
+      }
+    }
+  });
+
+  test('a busca por cor solta reconhece todas as formas de criar cor', () {
+    for (final codigo in [
+      'Color(0xFF123456)',
+      'Color.fromARGB(255, 1, 2, 3)',
+      'Colors.red',
+      'CupertinoColors.systemRed',
+      'HSLColor.fromAHSL(1, 0, 1, 1)',
+      'HSVColor.fromAHSV(1, 0, 1, 1)',
+    ]) {
+      expect(_corSolta.hasMatch(codigo), isTrue, reason: codigo);
+    }
+  });
+
+  test('só a paleta do tema define cores', () {
+    final arquivos = _codigoDoApp();
+
+    expect(arquivos, contains('lib/app/rotas.dart'));
     expect(
-      arquivos.where((f) => corSolta.hasMatch(f.readAsStringSync())),
+      arquivos.where((f) => _corSolta.hasMatch(File(f).readAsStringSync())),
       isEmpty,
     );
   });

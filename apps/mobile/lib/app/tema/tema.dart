@@ -12,14 +12,27 @@ const _cantosDoPainel = RoundedRectangleBorder(
 );
 
 ThemeData _montar(CoresApp cores, Brightness brilho) {
-  final esquema =
-      ColorScheme.fromSeed(seedColor: cores.acao, brightness: brilho).copyWith(
-        primary: cores.acao,
-        onPrimary: cores.sobreAcao,
-        surface: cores.superficie,
-        onSurface: cores.texto,
-        onSurfaceVariant: cores.textoSecundario,
-      );
+  // O que não está aqui repete uma destas cores: nenhuma é gerada pelo Material
+  final esquema = ColorScheme(
+    brightness: brilho,
+    primary: cores.acao,
+    onPrimary: cores.sobreAcao,
+    secondary: cores.acao,
+    onSecondary: cores.sobreAcao,
+    secondaryContainer: cores.superficieDestaque,
+    onSecondaryContainer: cores.texto,
+    // O design não tem cor de erro: quem informa o erro é o texto
+    error: cores.texto,
+    onError: cores.fundo,
+    surface: cores.superficie,
+    onSurface: cores.texto,
+    onSurfaceVariant: cores.textoSecundario,
+    outline: cores.textoSecundario,
+    outlineVariant: cores.textoSecundario,
+    inverseSurface: cores.texto,
+    onInverseSurface: cores.fundo,
+    inversePrimary: cores.sobreAcao,
+  );
   final base = ThemeData(
     colorScheme: esquema,
     fontFamily: 'Inter',
