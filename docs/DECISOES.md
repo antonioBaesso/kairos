@@ -131,3 +131,5 @@
 | 2026-12-27 | inglês | Código, erros da API e documentos internos continuam em português | Quem usa o app não os vê, e trocar tudo quebraria o contrato entre app e servidor |
 | 2026-12-27 | README | As capturas usam `FOTOS_DOS_SITES=false` | Só fotos de licença livre podem ir para o repositório |
 | 2026-12-27 | hospedagem | Sem resposta do `overpass-api.de`, os lugares vêm do `overpass.private.coffee`, em até seis tentativas | O principal recusa a conexão vinda do Render; o outro aceita qualquer projeto, mas às vezes responde que está ocupado |
+| 2026-12-27 | licença | Código em MIT; fotos de exemplo em CC0 ou feitas para o projeto, no lugar das do Figma | A origem das antigas não era conhecida, e o repositório será público |
+| 2026-12-27 | licença | As fotos dos sites oficiais ficam desligadas por padrão; muda a decisão anterior | Elas não têm licença livre |

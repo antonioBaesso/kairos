@@ -79,7 +79,7 @@ Lugares reais, IA, Render, APK e iOS: [docs/COMO_RODAR.md](docs/COMO_RODAR.md).
 - Horários e fotos dependem do que os voluntários puseram no OpenStreetMap; muitos lugares não têm nenhum dos dois.
 - Depende de serviços gratuitos com cota. É uma prova de conceito, não está pronto para muita gente.
 
-Os créditos dos dados e das fotos estão no [README em inglês](README.md#credits).
+O código está sob a [licença MIT](LICENSE). Os créditos dos dados, das fotos e da fonte estão no [README em inglês](README.md#license-and-credits).
 
 ---
 
