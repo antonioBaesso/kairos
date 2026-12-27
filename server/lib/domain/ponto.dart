@@ -125,6 +125,7 @@ final class Ponto {
     this.endereco,
     this.foto,
     this.creditoFoto,
+    this.site,
     this.horario,
     this.fusoMinutos,
     this.programacao = const [],
@@ -141,6 +142,9 @@ final class Ponto {
 
   /// Nulo quando a foto não pede crédito, como as de exemplo.
   final CreditoFoto? creditoFoto;
+
+  /// Endereço web do próprio lugar.
+  final String? site;
 
   /// Nulo quando a fonte não informa.
   final Horario? horario;
@@ -173,6 +177,7 @@ final class Ponto {
     endereco: endereco,
     foto: foto,
     creditoFoto: creditoFoto,
+    site: site,
     horario: horario,
     fusoMinutos: fusoMinutos,
     programacao: programacao,
@@ -193,6 +198,7 @@ final class Ponto {
       other.endereco == endereco &&
       other.foto == foto &&
       other.creditoFoto == creditoFoto &&
+      other.site == site &&
       other.horario == horario &&
       other.fusoMinutos == fusoMinutos &&
       const ListEquality<Programacao>().equals(other.programacao, programacao);
@@ -206,6 +212,7 @@ final class Ponto {
     endereco,
     foto,
     creditoFoto,
+    site,
     horario,
     fusoMinutos,
     Object.hashAll(programacao),

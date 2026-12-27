@@ -61,8 +61,14 @@ void main() {
   http.Client rede(
     http.Response Function(http.Request p) wikimedia, {
     List<Object> lugares = const [],
+    List<Object> porPerto = const [],
   }) => MockClient((p) async {
     if (p.url.host == 'overpass-api.de') return json({'elements': lugares});
+    if (p.url.host == 'query.wikidata.org') {
+      return json({
+        'results': {'bindings': porPerto},
+      });
+    }
     pedidos.add(p);
     return wikimedia(p);
   });
@@ -165,6 +171,7 @@ void main() {
       List<Ponto>? pontos;
       buscar(
         MockClient((p) async {
+          if (p.url.host == 'query.wikidata.org') return http.Response('', 503);
           if (p.url.host == 'overpass-api.de') {
             return json({
               'elements': [
@@ -253,5 +260,67 @@ void main() {
       final fotos = await arquivo(pagina('File:a.jpg', autor: html));
       expect(fotos.values.single.credito.autor, autor);
     }
+  });
+
+  Map<String, Object?> vizinho(String nome, double lat) => {
+    'nome': {'value': nome},
+    'local': {'value': 'Point(-46.66 $lat)'},
+    'foto': {
+      'value': 'http://commons.wikimedia.org/wiki/Special:FilePath/Pra%C3%A7a%20b.jpg',
+    },
+  };
+
+  test(
+    'sem ligação no mapa, vale o mesmo nome por perto no Wikidata',
+    () async {
+      final pontos = await buscar(
+        rede(
+          lugares: [
+            lugar(1, 'Praça Bela', {}),
+            lugar(2, 'Outra Praça', {}),
+            lugar(3, 'Longe', {}),
+          ],
+          porPerto: [
+            vizinho('PRACA BELA', -23.5595),
+            vizinho('Longe', -23.55),
+            {'nome': 'quebrado'},
+          ],
+          (_) => json({
+            'query': {
+              'pages': [pagina('File:Praça b.jpg')],
+            },
+          }),
+        ),
+      );
+      expect(
+        [
+          for (final p in pontos)
+            if (p.foto != null) p.nome,
+        ],
+        ['Praça Bela'],
+      );
+      expect(pedidos.single.url.queryParameters['titles'], 'File:Praça b.jpg');
+    },
+  );
+
+  test('Wikidata lento ou fora do ar não atrasa nem esconde os lugares', () {
+    fakeAsync((tempo) {
+      List<Ponto>? pontos;
+      buscar(
+        MockClient((p) async {
+          if (p.url.host == 'overpass-api.de') {
+            return json({
+              'elements': [lugar(1, 'Praça', {})],
+            });
+          }
+          await Future<void>.delayed(const Duration(minutes: 1));
+          return http.Response('', 503);
+        }),
+      ).then((r) => pontos = r);
+      tempo.elapse(const Duration(seconds: 5));
+      expect(pontos, hasLength(1));
+      expect(log.single, startsWith('Wikidata: '));
+      tempo.elapse(const Duration(minutes: 2));
+    });
   });
 }

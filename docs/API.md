@@ -39,6 +39,7 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
       "endereco": "Al. Santos · Bela Vista, São Paulo",
       "foto": "demo:bar",
       "creditoFoto": null,
+      "site": null,
       "aberto": true,
       "fusoMinutos": -180,
       "horario": {
@@ -72,7 +73,9 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
   período termina no dia seguinte.
 - `demonstracao` verdadeiro indica lugares fictícios: o app precisa mostrar o selo "Demonstração".
 - `atribuicoes` traz os créditos que o app precisa mostrar, um por fonte ligada.
-- As fotos vêm do Wikimedia Commons, só quando o OpenStreetMap aponta uma para o lugar. São procuradas para até 200
+- `site` é o endereço web do próprio lugar (`http` ou `https`), ou `null`.
+- As fotos vêm do Wikimedia Commons: a que o OpenStreetMap aponta ou, sem ela, a do lugar de mesmo nome a menos de
+  200 m no Wikidata. São procuradas para até 200
   lugares por região. Se o Wikimedia falhar, os lugares vêm sem foto.
 - Os lugares vêm do OpenStreetMap e ficam até 1 hora em memória (24 horas, se ele sair do ar). Com
   `TICKETMASTER_API_KEY`, os eventos das próximas 24 horas entram no lugar em que acontecem. A falha de uma fonte não
@@ -102,6 +105,7 @@ Os mesmos parâmetros e erros de `/v1/pontos`. Responde em `text/event-stream` e
       "endereco": "Al. Santos · Bela Vista, São Paulo",
       "foto": "demo:bar",
       "creditoFoto": null,
+      "site": null,
       "aberto": false,
       "fusoMinutos": -180,
       "horario": {

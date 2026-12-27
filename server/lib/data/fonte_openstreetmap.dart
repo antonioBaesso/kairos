@@ -10,16 +10,18 @@ import '../domain/coordenada.dart';
 import '../domain/fonte_pontos.dart';
 import '../domain/ponto.dart';
 import 'fotos_commons.dart';
+import 'fotos_por_perto.dart';
 import 'fuso.dart';
 import 'horario_osm.dart';
 import 'pedido_externo.dart';
+import 'site_osm.dart';
 import 'texto_externo.dart';
 
 /// Um lugar e a referência à foto dele, se houver.
 typedef _Achado = ({Ponto ponto, String? foto});
 
 /// Lugares do OpenStreetMap, pela API pública Overpass, com fotos do Wikimedia
-/// Commons quando o mapa aponta uma.
+/// Commons quando o mapa aponta uma ou o Wikidata tem o mesmo lugar.
 final class FonteOpenStreetMap implements FontePontos {
   const FonteOpenStreetMap({
     required http.Client cliente,
@@ -48,6 +50,8 @@ final class FonteOpenStreetMap implements FontePontos {
 
   @override
   Future<Result<List<Ponto>>> buscar(Area area) async {
+    // Junto com os lugares, para não somar as duas esperas
+    final porPerto = FotosPorPerto.procurar(_cliente, area, registrar);
     try {
       final r = await pedirForaComPrazo(
         _cliente,
@@ -58,7 +62,9 @@ final class FonteOpenStreetMap implements FontePontos {
       );
       if (r.statusCode != 200) return _falhou('status ${r.statusCode}');
       return switch (_ler(jsonDecode(utf8.decode(r.bodyBytes)))) {
-        Ok(:final valor) => Ok(await _comFotos(valor, area.centro)),
+        Ok(:final valor) => Ok(
+          await _comFotos(valor, area.centro, await porPerto),
+        ),
         Erro(:final falha) => Erro(falha),
       };
     } on Exception catch (e) {
@@ -67,9 +73,14 @@ final class FonteOpenStreetMap implements FontePontos {
   }
 
   Future<List<Ponto>> _comFotos(
-    List<_Achado> achados,
+    List<_Achado> doMapa,
     Coordenada centro,
+    FotosPorPerto porPerto,
   ) async {
+    final achados = [
+      for (final (:ponto, :foto) in doMapa)
+        (ponto: ponto, foto: foto ?? porPerto.de(ponto)),
+    ];
     final comReferencia = [
       for (final a in achados)
         if (a.foto case final foto?) (centro.distanciaAte(a.ponto.local), foto),
@@ -144,6 +155,7 @@ final class FonteOpenStreetMap implements FontePontos {
         categoria: categoria,
         local: local,
         endereco: _enderecoEscrito(marcas),
+        site: siteOsm(marcas),
         horario: lerHorarioOsm(horario is String ? horario : null, fuso),
         fusoMinutos: fuso,
       );
