@@ -99,9 +99,11 @@ final class ImagensFalsas extends TileProvider {
   @override
   ImageProvider getImage(TileCoordinates coordinates, TileLayer options) {
     enderecos.add(getTileUrl(coordinates, options));
-    return MemoryImage(_pixel);
+    return imagemFalsa;
   }
 }
+
+final imagemFalsa = MemoryImage(_pixel);
 
 final Uint8List _pixel = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGA'

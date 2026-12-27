@@ -9,9 +9,11 @@ import 'package:kairos/features/mapa/application/busca_cidades.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
 import 'package:kairos/features/mapa/data/cidades_embutidas.dart';
+import 'package:kairos/features/mapa/data/fotos.dart';
 import 'package:kairos/features/mapa/data/localizacao_aparelho.dart';
 import 'package:kairos/features/mapa/data/lugares_demonstracao.dart';
 import 'package:kairos/features/mapa/data/lugares_servidor.dart';
+import 'package:kairos/features/mapa/presentation/widgets/foto_lugar.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'rotas.dart';
@@ -23,6 +25,7 @@ List<Override> _aparelhoReal(Configuracao configuracao) => [
   servicoLocalizacaoProvider.overrideWith(
     (ref) => LocalizacaoAparelho(ref.watch(relogioProvider)),
   ),
+  fotosProvider.overrideWithValue(abrirFoto),
   if (configuracao.demo)
     repositorioLugaresProvider.overrideWith(
       (ref) => LugaresDemonstracao(ref.watch(relogioProvider)),
