@@ -71,7 +71,7 @@ do app.
 | `GROQ_MODEL` | usa `openai/gpt-oss-120b` | nome de um modelo da Groq com saída estruturada estrita |
 | `TOMTOM_API_KEY` | o tempo de carro é estimado pela distância | [developer.tomtom.com](https://developer.tomtom.com/), grátis |
 | `TICKETMASTER_API_KEY` | não há eventos | [developer.ticketmaster.com](https://developer.ticketmaster.com/) |
-| `FOTOS_DOS_SITES` | ligada: lugar sem foto livre usa a do site oficial; `false` desliga | não precisa de chave |
+| `FOTOS_DOS_SITES` | desligada: só fotos de licença livre; `true` usa também as dos sites oficiais, que não têm licença | não precisa de chave |
 | `PORT` | 8080 | |
 | `CABECALHO_IP` | os limites usam o IP da conexão | só atrás de um intermediário: o cabeçalho em que ele informa o IP da pessoa |
 | `DEMO` | usa fontes reais; `true` troca por lugares fictícios | |

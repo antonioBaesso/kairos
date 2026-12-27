@@ -72,7 +72,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fontes/LICENSE.txt
-    - assets/fotos/
+    - assets/exemplos/
     - assets/icones/
   fonts:
     - family: Inter

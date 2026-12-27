@@ -115,7 +115,7 @@ const _exemplos = [
     evento: (
       titulo: 'Jantar da casa',
       descricao:
-          'Massas frescas, entradas para dividir e um cardápio que muda com a '
+          'Pizza no forno a lenha, entradas para dividir e um cardápio que muda com a '
           'estação.',
       inicio: 19 * 60,
       fim: 23 * 60,

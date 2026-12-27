@@ -158,7 +158,9 @@ The detailed guides are in Portuguese: [how to run](docs/COMO_RODAR.md), [API](d
 - It relies on free services with quotas. It is a proof of concept, not ready for a large audience.
 - Code identifiers and internal docs are in Portuguese, the language the project started in.
 
-## Credits
+## License and credits
+
+The code is under the [MIT License](LICENSE). The [demo photos](apps/mobile/assets/exemplos/LICENSE.md) are CC0 or made for this project, and the Inter font uses the [SIL Open Font License](apps/mobile/assets/fontes/LICENSE.txt).
 
 Map and places © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Queries by the public Overpass servers of FOSSGIS and [Private.coffee](https://overpass.private.coffee/). Public transport by [Transitous](https://transitous.org/sources). Driving times by [TomTom](https://developer.tomtom.com/).
 
