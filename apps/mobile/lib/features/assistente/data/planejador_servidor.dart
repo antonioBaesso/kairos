@@ -68,7 +68,10 @@ final class PlanejadorServidor implements Planejador {
     } on Exception {
       return Erro(
         FalhaAssistente(
-          tr('No internet connection.', 'Sem conexão com a internet.'),
+          tr(
+            "Couldn't reach the server. Check your connection.",
+            'Sem conexão com o servidor. Confira sua internet.',
+          ),
         ),
       );
     }
