@@ -3,6 +3,23 @@ import '../core/result.dart';
 import '../domain/fonte_pontos.dart';
 import '../domain/ponto.dart';
 
+/// Um lugar e a situação dele na hora da consulta.
+final class PontoAgora {
+  const PontoAgora(this.ponto, {required this.aberto});
+
+  final Ponto ponto;
+
+  /// Nulo quando a fonte não informa o horário.
+  final bool? aberto;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PontoAgora && other.ponto == ponto && other.aberto == aberto;
+
+  @override
+  int get hashCode => Object.hash(ponto, aberto);
+}
+
 final class PontosEncontrados {
   const PontosEncontrados({
     required this.pontos,
@@ -11,7 +28,7 @@ final class PontosEncontrados {
     required this.demonstracao,
   });
 
-  final List<Ponto> pontos;
+  final List<PontoAgora> pontos;
   final DateTime atualizadoEm;
   final List<String> atribuicoes;
   final bool demonstracao;
@@ -41,10 +58,17 @@ final class BuscarPontos {
           (ponto: p, distancia: area.centro.distanciaAte(p.local)),
     ]..removeWhere((e) => e.distancia > area.raioMetros);
     proximos.sort((a, b) => a.distancia.compareTo(b.distancia));
+    final agora = relogio.agora().toUtc();
     return Ok(
       PontosEncontrados(
-        pontos: [for (final e in proximos) e.ponto],
-        atualizadoEm: relogio.agora().toUtc(),
+        pontos: [
+          for (final (:ponto, distancia: _) in proximos)
+            PontoAgora(
+              ponto.aPartirDe(agora),
+              aberto: ponto.horario?.abertoEm(agora),
+            ),
+        ],
+        atualizadoEm: agora,
         atribuicoes: [?fonte.atribuicao],
         demonstracao: fonte.demonstracao,
       ),

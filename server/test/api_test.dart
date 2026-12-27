@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:server/application/acompanhar_pontos.dart';
 import 'package:server/application/buscar_pontos.dart';
 import 'package:server/core/relogio.dart';
 import 'package:server/core/result.dart';
@@ -54,15 +55,19 @@ void main() {
   late RelogioFalso relogio;
   late List<String> log;
 
-  Handler api({FontePontos? fonte, int limite = 60}) => criarApi(
-    buscarPontos: BuscarPontos(
+  Handler api({FontePontos? fonte, int limite = 60}) {
+    final buscar = BuscarPontos(
       fonte: fonte ?? FonteDemonstracao(relogio),
       relogio: relogio,
-    ),
-    relogio: relogio,
-    registrar: log.add,
-    pedidosPorMinuto: limite,
-  );
+    );
+    return criarApi(
+      buscarPontos: buscar,
+      acompanharPontos: AcompanharPontos(buscar),
+      relogio: relogio,
+      registrar: log.add,
+      pedidosPorMinuto: limite,
+    );
+  }
 
   Future<(Response, Map<String, dynamic>)> pedir(
     Handler h,

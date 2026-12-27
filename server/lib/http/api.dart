@@ -1,6 +1,7 @@
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
+import '../application/acompanhar_pontos.dart';
 import '../application/buscar_pontos.dart';
 import '../core/log.dart';
 import '../core/relogio.dart';
@@ -8,13 +9,22 @@ import '../core/result.dart';
 import 'consulta_pontos.dart';
 import 'intermediarios.dart';
 import 'json_pontos.dart';
+import 'pontos_ao_vivo.dart';
 
 Handler criarApi({
   required BuscarPontos buscarPontos,
+  required AcompanharPontos acompanharPontos,
   required Relogio relogio,
   required Registrar registrar,
   int pedidosPorMinuto = 60,
+  int transmissoesAbertas = 500,
 }) {
+  final aoVivo = PontosAoVivo(
+    buscarPontos: buscarPontos,
+    acompanharPontos: acompanharPontos,
+    registrar: registrar,
+    maximo: transmissoesAbertas,
+  );
   final v1 = Router(notFoundHandler: _naoEncontrado)
     ..get('/pontos', (Request pedido) async {
       switch (ConsultaPontos.ler(pedido.url.queryParameters)) {
@@ -29,7 +39,8 @@ Handler criarApi({
             Erro(:final falha) => respostaFalha(falha),
           };
       }
-    });
+    })
+    ..get('/pontos/stream', aoVivo.call);
 
   // /health fica fora do limite para não derrubar a verificação do servidor
   final rotas = Router(notFoundHandler: _naoEncontrado)
@@ -44,7 +55,10 @@ Handler criarApi({
     );
   return const Pipeline()
       .addMiddleware(
-        registrarPedidos(registrar, rotas: {'GET /health', 'GET /v1/pontos'}),
+        registrarPedidos(
+          registrar,
+          rotas: {'GET /health', 'GET /v1/pontos', 'GET /v1/pontos/stream'},
+        ),
       )
       .addHandler(rotas.call);
 }

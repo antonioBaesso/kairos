@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:server/application/acompanhar_pontos.dart';
 import 'package:server/application/buscar_pontos.dart';
 import 'package:server/core/log.dart';
 import 'package:server/core/relogio.dart';
@@ -15,11 +16,13 @@ Future<void> main() async {
     return;
   }
   const relogio = RelogioSistema();
+  const buscarPontos = BuscarPontos(
+    fonte: FonteDemonstracao(relogio),
+    relogio: relogio,
+  );
   final api = criarApi(
-    buscarPontos: const BuscarPontos(
-      fonte: FonteDemonstracao(relogio),
-      relogio: relogio,
-    ),
+    buscarPontos: buscarPontos,
+    acompanharPontos: const AcompanharPontos(buscarPontos),
     relogio: relogio,
     registrar: registrarNaSaida,
   );

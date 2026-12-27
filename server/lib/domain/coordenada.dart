@@ -18,4 +18,11 @@ final class Coordenada {
         cos(rad(lat)) * cos(rad(outra.lat)) * pow(sin(dLng / 2), 2);
     return 2 * _raioDaTerra * asin(min(1, sqrt(h)));
   }
+
+  @override
+  bool operator ==(Object other) =>
+      other is Coordenada && other.lat == lat && other.lng == lng;
+
+  @override
+  int get hashCode => Object.hash(lat, lng);
 }

@@ -9,7 +9,7 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
 | 404 | endereço não existe |
 | 429 | mais de 60 pedidos por minuto do mesmo IP em `/v1`; `Retry-After` diz quantos segundos esperar |
 | 500 | defeito no servidor, sem detalhes na resposta |
-| 503 | a fonte de lugares está fora do ar |
+| 503 | a fonte de lugares está fora do ar ou há transmissões demais abertas |
 
 ## `GET /health`
 
@@ -38,6 +38,7 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
       "lng": -46.6565,
       "endereco": "Al. Santos · Bela Vista, São Paulo",
       "foto": "demo:bar",
+      "aberto": true,
       "horario": {
         "fusoMinutos": -180,
         "periodos": [{ "dia": 1, "abre": "17:00", "fecha": "00:00" }]
@@ -56,6 +57,9 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
 ```
 
 - Os lugares vêm do mais perto ao mais longe.
+- `aberto` é a situação em `atualizadoEm`; `null` se a fonte não informa o horário. O app recalcula com `horario`
+  enquanto está sem conexão.
+- `programacao` só traz o que ainda não terminou.
 - `endereco`, `foto` e `horario` podem ser `null`: a fonte não informou. O app não deve deduzir o valor.
 - `foto` é um endereço web ou `demo:<nome>`, uma imagem de exemplo que já vem no app.
 - `horario.dia` vai de 1 (segunda) a 7 (domingo), na hora local do lugar. Se `fecha` não for maior que `abre`, o
@@ -63,6 +67,43 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
 - `demonstracao` verdadeiro indica lugares fictícios: o app precisa mostrar o selo "Demonstração".
 - `atribuicoes` traz os créditos que o app precisa mostrar.
 - `atualizadoEm`, `inicio` e `fim` estão em UTC.
+
+## `GET /v1/pontos/stream`
+
+Os mesmos parâmetros e erros de `/v1/pontos`. Responde em `text/event-stream` e fica aberta:
+
+- `event: completo`, uma vez, ao conectar: o mesmo corpo de `/v1/pontos`.
+- `event: mudanca`, só quando algo muda: um lugar abre ou fecha, uma programação entra ou termina, um campo é
+  alterado, um lugar aparece ou some.
+- `: sem mudanças`, um comentário a cada 15 segundos em que nada mudou. Mostra que a conexão está viva e que a lista
+  continua em dia. Depois de 45 segundos em silêncio, o app considera a conexão perdida.
+
+```json
+{
+  "atualizadoEm": "2026-12-28T03:00:00.000Z",
+  "alterados": [
+    {
+      "id": "demo-bar-do-patio",
+      "nome": "Bar do Pátio",
+      "categoria": "bar",
+      "lat": -23.5601,
+      "lng": -46.6565,
+      "endereco": "Al. Santos · Bela Vista, São Paulo",
+      "foto": "demo:bar",
+      "aberto": false,
+      "horario": {
+        "fusoMinutos": -180,
+        "periodos": [{ "dia": 1, "abre": "17:00", "fecha": "00:00" }]
+      },
+      "programacao": []
+    }
+  ],
+  "removidos": ["demo-subsolo"]
+}
+```
+
+`alterados` traz os lugares inteiros, novos ou modificados. Se a fonte sair do ar, o servidor encerra a transmissão;
+quem escuta reconecta, com espera crescente.
 
 ## Privacidade
 
