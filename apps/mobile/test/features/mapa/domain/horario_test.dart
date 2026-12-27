@@ -27,6 +27,13 @@ void main() {
     expect(domingo.situacaoEm(sp(28, 1)), Aberto(ate: sp(28, 2)));
   });
 
+  test('depois do único período da semana, só reabre em sete dias', () {
+    final manha = horario(const [
+      Periodo(dia: DateTime.friday, abre: 8 * 60, fecha: 12 * 60),
+    ]);
+    expect(manha.situacaoEm(sp(25, 13)), Fechado(abreEm: sp(32, 8)));
+  });
+
   test('fechar à meia-noite vale até o fim do dia', () {
     final bar = horario(const [
       Periodo(dia: DateTime.friday, abre: 17 * 60, fecha: 0),
