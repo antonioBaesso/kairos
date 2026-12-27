@@ -61,6 +61,25 @@ void main() {
     expect(find.text('Como chegar'), findsOneWidget);
   });
 
+  testWidgets('com o teclado aberto, voltar só fecha o teclado', (
+    tester,
+  ) async {
+    await abrirApp(tester);
+    await tester.tap(find.byType(TextField));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.enterText(find.byType(TextField), 'bar');
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    await tester.binding.handlePopRoute();
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    final campo = tester.widget<TextField>(find.byType(TextField));
+    expect(campo.focusNode!.hasFocus, isFalse);
+    expect(campo.controller!.text, 'bar');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(campo.controller!.text, isEmpty);
+  });
+
   testWidgets('atalho busca na hora; voltar sai da busca, não do app', (
     tester,
   ) async {

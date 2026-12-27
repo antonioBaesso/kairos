@@ -104,7 +104,9 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
         return PopScope(
           canPop: !buscando,
           onPopInvokedWithResult: (saiu, _) {
-            if (!saiu) _sair();
+            if (saiu) return;
+            // O primeiro voltar só fecha o teclado, como em outros apps
+            teclado > 0 ? _foco.unfocus() : _sair();
           },
           // Tocar no painel não é tocar fora do campo: o teclado continua
           child: TextFieldTapRegion(
