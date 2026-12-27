@@ -3,18 +3,14 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:server/application/acompanhar_pontos.dart';
 import 'package:server/application/buscar_pontos.dart';
-import 'package:server/application/juntar_fontes.dart';
 import 'package:server/application/perguntar.dart';
 import 'package:server/core/log.dart';
 import 'package:server/core/relogio.dart';
 import 'package:server/data/assistente_anthropic.dart';
-import 'package:server/data/fonte_com_cache.dart';
-import 'package:server/data/fonte_demonstracao.dart';
-import 'package:server/data/fonte_openstreetmap.dart';
-import 'package:server/data/fonte_ticketmaster.dart';
-import 'package:server/domain/fonte_pontos.dart';
 import 'package:server/http/api.dart';
 import 'package:shelf/shelf_io.dart' as io;
+
+import 'fontes.dart';
 
 Future<void> main() async {
   final porta = int.tryParse(Platform.environment['PORT'] ?? '8080');
@@ -25,7 +21,12 @@ Future<void> main() async {
   }
   const relogio = RelogioSistema();
   final cliente = http.Client();
-  final fonte = _fonte(Platform.environment, cliente, relogio);
+  final fonte = criarFonte(
+    Platform.environment,
+    cliente,
+    relogio,
+    registrarNaSaida,
+  );
   final buscarPontos = BuscarPontos(fonte: fonte, relogio: relogio);
   final assistente = _assistente(Platform.environment, cliente);
   final api = criarApi(
@@ -52,36 +53,6 @@ Future<void> main() async {
     stderr.writeln('Não foi possível usar a porta $porta: ${e.message}');
     exitCode = 69;
   }
-}
-
-/// Lugares fictícios só quando pedidos; senão, as fontes reais.
-FontePontos _fonte(
-  Map<String, String> ambiente,
-  http.Client cliente,
-  Relogio relogio,
-) {
-  if (ambiente['DEMO'] == 'true') return FonteDemonstracao(relogio);
-  final chave = ambiente['TICKETMASTER_API_KEY']?.trim() ?? '';
-  return JuntarFontes([
-    FonteComCache(
-      FonteOpenStreetMap(
-        cliente: cliente,
-        relogio: relogio,
-        registrar: registrarNaSaida,
-      ),
-      relogio,
-    ),
-    if (chave.isNotEmpty)
-      FonteComCache(
-        FonteTicketmaster(
-          cliente: cliente,
-          chave: chave,
-          relogio: relogio,
-          registrar: registrarNaSaida,
-        ),
-        relogio,
-      ),
-  ]);
 }
 
 AssistenteAnthropic? _assistente(
