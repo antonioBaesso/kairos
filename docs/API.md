@@ -11,6 +11,10 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
 | 500 | defeito no servidor, sem detalhes na resposta |
 | 503 | a fonte de lugares está fora do ar, há transmissões demais abertas ou o assistente não respondeu |
 
+**Língua.** Os textos feitos para a pessoa (perguntas, motivos, créditos, linhas de ônibus) seguem o cabeçalho
+`Accept-Language`: português para `pt`, inglês para todo o resto e quando ele falta. Os nomes dos campos, os códigos e as
+mensagens de erro não mudam.
+
 ## `GET /health`
 
 `200 {"status":"ok"}`. Não conta no limite de pedidos.
