@@ -123,3 +123,5 @@
 | 2026-12-27 | hospedagem | O IP da pessoa vem de um cabeçalho só quando `CABECALHO_IP` diz qual | Atrás do Render todos teriam o mesmo IP; sem intermediário, qualquer um forjaria o cabeçalho |
 | 2026-12-27 | hospedagem | Até 20 pedidos de roteiro por IP em 24 h; depois, modo básico | A cota gratuita da Groq é uma só para todos |
 | 2026-12-27 | hospedagem | O app espera 75 s pela primeira resposta e avisa depois de 8 s | O servidor gratuito dorme e leva cerca de um minuto para acordar |
+| 2026-12-27 | paleta | Paleta de quatro azuis no lugar das cores do Figma; as categorias mantêm as cores próprias | Pedido do dono do projeto; em tons de azul, as categorias não se distinguiriam no mapa |
+| 2026-12-27 | paleta | O ícone do app e o do assistente são uma flecha com bolhas em volta, no lugar da estrela | Pedido do dono do projeto |

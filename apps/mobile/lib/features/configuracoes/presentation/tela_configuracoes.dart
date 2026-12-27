@@ -99,7 +99,7 @@ class _TelaConfiguracoesState extends ConsumerState<TelaConfiguracoes> {
           RecadoErro(_erro),
           const SizedBox(height: Espacos.xs),
           LinhaToque(
-            icone: Icones.brilho,
+            icone: Icones.bolhas,
             titulo: 'Memória do assistente',
             detalhe: 'Veja e apague o que ele lembra de você',
             aoTocar: () => context.push(Caminhos.memoria),

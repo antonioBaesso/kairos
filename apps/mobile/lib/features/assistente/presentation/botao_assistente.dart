@@ -21,7 +21,7 @@ class BotaoAssistente extends StatelessWidget {
           borderRadius: BorderRadius.circular(Cantos.campo),
         ),
       ),
-      icon: Icone(Icones.brilho, cor: cores.sobreAcao, tamanho: 24),
+      icon: Icone(Icones.bolhas, cor: cores.sobreAcao, tamanho: 32),
       onPressed: () => context.push(Caminhos.assistente),
     );
   }

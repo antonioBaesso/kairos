@@ -31,25 +31,26 @@ void main() {
 
   test('o tema escuro usa os valores de docs/DESIGN.md', () {
     expect(temaEscuro.brightness, Brightness.dark);
-    expect(escuro.fundo, const Color(0xFF101820));
-    expect(escuro.superficie, const Color(0xFF1B2733));
-    expect(escuro.painel, const Color(0xFF1B2733));
-    expect(escuro.texto, const Color(0xFFF4F1EA));
-    expect(escuro.textoSecundario, const Color(0xFFA9B4BE));
-    expect(escuro.acao, const Color(0xFFFFB547));
-    expect(escuro.sobreAcao, const Color(0xFF101820));
+    expect(escuro.fundo, const Color(0xFF262C37));
+    expect(escuro.superficie, const Color(0xFF323B49));
+    expect(escuro.painel, const Color(0xFF323B49));
+    expect(escuro.texto, const Color(0xFFD1DDE9));
+    expect(escuro.textoSecundario, const Color(0xFFA3B6C9));
+    expect(escuro.acao, const Color(0xFF89B7DE));
+    expect(escuro.sobreAcao, const Color(0xFF262C37));
   });
 
-  test('o tema claro usa os valores do Figma', () {
+  test('o tema claro usa os valores de docs/DESIGN.md', () {
     expect(temaClaro.brightness, Brightness.light);
-    expect(claro.fundo, const Color(0xFFFAF8F5));
+    expect(claro.fundo, const Color(0xFFF4F7FA));
     expect(claro.superficie, const Color(0xFFFFFFFF));
-    expect(claro.superficieDestaque, const Color(0xFFEEE8FA));
-    expect(claro.texto, const Color(0xFF201A2B));
-    expect(claro.textoSecundario, const Color(0xFF635B70));
-    expect(claro.acao, const Color(0xFF663BC7));
-    expect(claro.selo, const Color(0xFFE1FA83));
-    expect(claro.sobreSelo, const Color(0xFF30441F));
+    expect(claro.superficieDestaque, const Color(0xFFE4ECF3));
+    expect(claro.texto, const Color(0xFF262C37));
+    expect(claro.textoSecundario, const Color(0xFF4A5768));
+    expect(claro.acao, const Color(0xFF2D6B98));
+    expect(claro.selo, const Color(0xFF89B7DE));
+    expect(claro.sobreSelo, const Color(0xFF262C37));
+    expect(claro.mapaPapel, const Color(0xFFD1DDE9));
   });
 
   test('as cores de categoria valem nos dois temas', () {

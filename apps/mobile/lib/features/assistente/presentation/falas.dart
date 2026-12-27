@@ -139,7 +139,7 @@ class FalaPensando extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icone(Icones.brilho, cor: cores.acao),
+              Icone(Icones.bolhas, cor: cores.acao),
               const SizedBox(width: Espacos.xs),
               Flexible(
                 child: Text(

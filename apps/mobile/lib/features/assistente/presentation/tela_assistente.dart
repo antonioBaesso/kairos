@@ -155,7 +155,11 @@ class _Apresentacao extends ConsumerWidget {
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(Espacos.xs),
-                    child: Icone(Icones.brilho, cor: cores.sobreSelo),
+                    child: Icone(
+                      Icones.bolhas,
+                      cor: cores.sobreSelo,
+                      tamanho: 26,
+                    ),
                   ),
                 ),
                 Semantics(

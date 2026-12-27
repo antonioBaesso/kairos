@@ -4,19 +4,22 @@ Se `FIGMA_URL` estiver em `.harness/config.env` e as ferramentas do Figma respon
 leia o arquivo, extraia tokens e siga as telas. Se não responderem, use o que está abaixo e registre em `docs/DECISOES.md`.
 
 ## Ideia
-O mapa é escuro e quieto; as bolhas são a única coisa viva. Nada de cartões, sombras ou brilho fora delas.
+O mapa é quieto, em tons de mar; as bolhas são a única coisa viva. Nada de cartões, sombras ou brilho fora delas.
 
 ## Tokens (`app/tema/`; nenhum valor solto nas telas)
 | Uso | Valor |
 |---|---|
-| Fundo / mapa noturno | `#101820` |
-| Superfície (busca, painel) | `#1B2733` |
-| Texto / texto secundário | `#F4F1EA` / `#A9B4BE` |
-| Ação principal | `#FFB547`, texto `#101820` |
+| Paleta | espuma `#D1DDE9`, mar aberto `#89B7DE`, oceano profundo `#2D6B98`, grafite naval `#262C37` |
+| Fundo claro / escuro | `#F4F7FA` / `#262C37` |
+| Mapa claro / escuro | `#D1DDE9` / `#262C37` |
+| Superfície clara / escura | `#FFFFFF` e `#E4ECF3` / `#323B49` |
+| Texto claro / escuro | `#262C37` e `#4A5768` / `#D1DDE9` e `#A3B6C9` |
+| Ação clara / escura | `#2D6B98`, texto branco / `#89B7DE`, texto `#262C37` |
+| Selo claro / escuro | `#89B7DE`, texto `#262C37` / `#2D6B98`, texto branco |
 | Balada, bar, restaurante, cinema, turismo | `#E86AA6`, `#F2894B`, `#7CCB8B`, `#7FA8F5`, `#5CC8C2` |
 
 Espaços: 4, 8, 12, 16, 24, 32. Cantos: painel 24, campos 16. Alvo de toque: 48 dp no mínimo.
-Tema claro também existe; a categoria nunca é indicada só pela cor (use ícone junto).
+As cores valem mais que as do Figma. A categoria nunca é indicada só pela cor (use ícone junto).
 
 ## Bolha
 Foto recortada em círculo; película fina com reflexo claro no alto à esquerda e borda iridescente de 1,5 dp;

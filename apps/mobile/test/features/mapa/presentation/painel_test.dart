@@ -118,7 +118,7 @@ void main() {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     await tester.pumpAndSettle();
     final titulo = tester.widget<Text>(find.text('Mais lugares por aqui'));
-    expect(titulo.style!.color!.computeLuminance(), greaterThan(0.8));
+    expect(titulo.style!.color!.computeLuminance(), greaterThan(0.6));
   });
 
   testWidgets('sem dados, diz o que não foi informado', (tester) async {
