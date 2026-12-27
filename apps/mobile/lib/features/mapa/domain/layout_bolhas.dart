@@ -104,9 +104,9 @@ final class LayoutBolhas {
 
 /// Posiciona os lugares ao redor do centro, cada um na direção geográfica real.
 ///
-/// Cada bolha só anda na reta que sai do centro: primeiro tenta o ponto exato
-/// do mapa, depois se afasta e, se não der, se aproxima. O que não couber vai
-/// para um grupo. Os mais próximos têm prioridade.
+/// Cada bolha só anda na reta que sai do centro: fica no ponto exato do mapa ou
+/// se afasta. Nunca se aproxima, para um lugar distante não parecer perto. O que
+/// não couber vai para um grupo. Os mais próximos têm prioridade.
 LayoutBolhas calcularLayout(
   Iterable<PontoInteresse> lugares, {
   required Coordenada centro,
@@ -122,13 +122,13 @@ LayoutBolhas calcularLayout(
   final sobras = <PontoInteresse>[];
   for (final (lugar, distancia) in ordenados) {
     final diametro = Bolha.diametroPara(distancia);
-    final posicao = _encaixar(
+    final reta = _Reta.criar(
       quadro,
       bolhas,
       diametro: diametro,
       direcao: centro.direcaoAte(lugar.local) * pi / 180,
-      desejado: distancia / quadro.metrosPorPixel,
     );
+    final posicao = reta?.aPartirDe(distancia / quadro.metrosPorPixel);
     if (posicao == null) {
       sobras.add(lugar);
     } else {
@@ -168,74 +168,83 @@ const _folga = 0.01;
 /// Procura lugar para o grupo a partir da borda de baixo, girando a tela toda.
 Point<double>? _vagaDoGrupo(QuadroMapa quadro, List<Bolha> bolhas) {
   for (var graus = 0; graus < 360; graus += 10) {
-    final vaga = _encaixar(
+    final vaga = _Reta.criar(
       quadro,
       bolhas,
       diametro: Bolha.menorDiametro,
       direcao: (180 + graus) * pi / 180,
-      desejado: double.infinity,
-    );
+    )?.maisLonge();
     if (vaga != null) return vaga;
   }
   return null;
 }
 
-/// Ponto livre mais adequado na reta que sai da origem em [direcao], ou nulo.
+/// Reta que sai do centro do mapa, com os trechos já ocupados por outras bolhas.
 ///
 /// Cada bolha ocupa um círculo que inclui o rótulo. Como o rótulo desloca todos
 /// os círculos igualmente, basta comparar os centros das bolhas.
-Point<double>? _encaixar(
-  QuadroMapa quadro,
-  List<Bolha> bolhas, {
-  required double diametro,
-  required double direcao,
-  required double desejado,
-}) {
-  final dx = sin(direcao), dy = -cos(direcao);
-  final limite = _limiteNaReta(quadro, diametro, dx, dy);
-  if (limite == null) return null;
+final class _Reta {
+  const _Reta(this._origem, this._dx, this._dy, this._limite, this._ocupados);
 
-  double raio(double d) => (d + quadro.alturaRotulo) / 2;
-  // Trechos da reta em que haveria sobreposição
-  final proibidos = <(double, double)>[];
-  void proibir(Point<double> outro, double diametroOutro) {
-    final soma = raio(diametro) + raio(diametroOutro) + _folga;
-    final proximo = outro.x * dx + outro.y * dy;
-    final resto =
-        proximo * proximo -
-        (outro.x * outro.x + outro.y * outro.y) +
-        soma * soma;
-    if (resto <= 0) return;
-    final meio = sqrt(resto);
-    proibidos.add((proximo - meio, proximo + meio));
+  /// Nula se uma bolha de [diametro] não couber nem no centro.
+  static _Reta? criar(
+    QuadroMapa quadro,
+    List<Bolha> bolhas, {
+    required double diametro,
+    required double direcao,
+  }) {
+    final dx = sin(direcao), dy = -cos(direcao);
+    final limite = _limiteNaReta(quadro, diametro, dx, dy);
+    if (limite == null) return null;
+
+    final ocupados = <(double, double)>[];
+    void ocupar(Point<double> outro, double diametroOutro) {
+      final soma =
+          (diametro + diametroOutro) / 2 + quadro.alturaRotulo + _folga;
+      final proximo = outro.x * dx + outro.y * dy;
+      final resto =
+          proximo * proximo -
+          (outro.x * outro.x + outro.y * outro.y) +
+          soma * soma;
+      if (resto <= 0) return;
+      final meio = sqrt(resto);
+      ocupados.add((proximo - meio, proximo + meio));
+    }
+
+    ocupar(const Point(0, 0), _diametroUsuario);
+    for (final b in bolhas) {
+      ocupar(b.posicao - quadro.origem, b.diametro);
+    }
+    return _Reta(quadro.origem, dx, dy, limite, ocupados);
   }
 
-  proibir(const Point(0, 0), _diametroUsuario);
-  for (final b in bolhas) {
-    proibir(b.posicao - quadro.origem, b.diametro);
+  final Point<double> _origem;
+  final double _dx;
+  final double _dy;
+  final double _limite;
+  final List<(double, double)> _ocupados;
+
+  /// Em [desejado] ou depois dele, atrás de tudo o que já está na reta.
+  Point<double>? aPartirDe(double desejado) {
+    var r = min(desejado, _limite);
+    for (final (_, fim) in _ocupados) {
+      r = max(r, fim);
+    }
+    return r <= _limite ? _ponto(r) : null;
   }
 
-  final alvo = min(desejado, limite);
-  final r = _livre(proibidos, alvo, limite);
-  return r == null
-      ? null
-      : Point(quadro.origem.x + dx * r, quadro.origem.y + dy * r);
-}
-
-double? _livre(List<(double, double)> proibidos, double alvo, double limite) {
-  final ordem = [...proibidos]..sort((a, b) => a.$1.compareTo(b.$1));
-  var r = alvo;
-  for (final (inicio, fim) in ordem) {
-    if (r > inicio && r < fim) r = fim;
+  /// O ponto livre mais afastado do centro.
+  Point<double>? maisLonge() {
+    var r = _limite;
+    final doFim = [..._ocupados]..sort((a, b) => b.$2.compareTo(a.$2));
+    for (final (inicio, fim) in doFim) {
+      if (r > inicio && r < fim) r = inicio;
+    }
+    return r >= 0 ? _ponto(r) : null;
   }
-  if (r <= limite) return r;
 
-  r = alvo;
-  ordem.sort((a, b) => b.$2.compareTo(a.$2));
-  for (final (inicio, fim) in ordem) {
-    if (r > inicio && r < fim) r = inicio;
-  }
-  return r >= 0 ? r : null;
+  Point<double> _ponto(double r) =>
+      Point(_origem.x + _dx * r, _origem.y + _dy * r);
 }
 
 /// Até onde o centro da bolha pode ir sem que ela saia do quadro.

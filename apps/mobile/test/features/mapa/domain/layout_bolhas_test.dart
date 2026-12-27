@@ -30,8 +30,8 @@ LayoutBolhas _calcular(List<PontoInteresse> lugares, [QuadroMapa q = _tela]) =>
     calcularLayout(lugares, centro: _centro, quadro: q);
 
 /// Diferença entre a direção na tela e a geográfica, em graus.
-double _desvio(Bolha b) {
-  final d = b.posicao - _tela.origem;
+double _desvio(Bolha b, [QuadroMapa q = _tela]) {
+  final d = b.posicao - q.origem;
   final naTela = atan2(d.x, -d.y) * 180 / pi;
   final dif = (naTela - _centro.direcaoAte(b.lugar.local)).abs() % 360;
   return min(dif, 360 - dif);
@@ -48,10 +48,22 @@ void _semSobreposicao(LayoutBolhas l, {String? motivo}) {
       final (b, db) = circulos[j];
       expect(
         a.distanceTo(b),
-        greaterThanOrEqualTo((da + db) / 2),
+        // O nome e a distância ficam embaixo e também ocupam espaço
+        greaterThanOrEqualTo((da + db) / 2 + _tela.alturaRotulo),
         reason: motivo,
       );
     }
+  }
+}
+
+/// Se [longe] aparece atrás de [perto], ele precisa estar mais afastado.
+void _ordemNaReta(Bolha perto, Bolha longe, QuadroMapa q, String motivo) {
+  final a = perto.posicao - q.origem, b = longe.posicao - q.origem;
+  final r = b.magnitude;
+  final aoLongo = (a.x * b.x + a.y * b.y) / r;
+  final aoLado = (a.x * b.y - a.y * b.x).abs() / r;
+  if (aoLongo > 0 && aoLado < perto.diametro / 2) {
+    expect(r, greaterThan(aoLongo), reason: motivo);
   }
 }
 
@@ -89,6 +101,32 @@ void main() {
     _semSobreposicao(l);
   });
 
+  test('sem espaço para se afastar, o mais distante vai para o grupo', () {
+    final l = _calcular([_lugar('b', 2900, 0), _lugar('a', 1500, 0)]);
+
+    expect(l.bolhas.single.lugar.id, 'a');
+    expect(l.grupo!.lugares.single.id, 'b');
+    _semSobreposicao(l);
+  });
+
+  test('o grupo lista do mais perto ao mais longe', () {
+    final lugares = [
+      for (var i = 0; i < 20; i++) _lugar('p$i', 3000 - i * 100, i * 18.0),
+    ];
+    final d = [
+      for (final p in _calcular(lugares).grupo!.lugares)
+        _centro.distanciaAte(p.local),
+    ];
+    expect(d.length, greaterThan(2));
+    expect(d, [...d]..sort());
+  });
+
+  test('no mesmo ponto, quem decide é o id, não a ordem de chegada', () {
+    final a = _lugar('a', 600, 45), b = _lugar('b', 600, 45);
+    expect(_calcular([b, a]), _calcular([a, b]));
+    expect(_calcular([b, a]).bolhas.first.lugar.id, 'a');
+  });
+
   test('o que não cabe vira um grupo com todos os excedentes', () {
     final lugares = [
       for (var i = 0; i < 30; i++) _lugar('p$i', 300 + i * 50, i * 37.0),
@@ -121,6 +159,27 @@ void main() {
 
   test('200 conjuntos: sem sobreposição, na direção certa, determinístico', () {
     final sorteio = Random(20261227);
+    const quadros = [
+      _tela,
+      QuadroMapa(
+        largura: 320,
+        altura: 400,
+        origem: Point(160, 200),
+        metrosPorPixel: 9,
+      ),
+      QuadroMapa(
+        largura: 640,
+        altura: 300,
+        origem: Point(320, 150),
+        metrosPorPixel: 4,
+      ),
+      QuadroMapa(
+        largura: 390,
+        altura: 640,
+        origem: Point(120, 420),
+        metrosPorPixel: 6,
+      ),
+    ];
     for (var caso = 0; caso < 200; caso++) {
       final lugares = [
         for (var i = 0, n = 1 + sorteio.nextInt(40); i < n; i++)
@@ -130,16 +189,25 @@ void main() {
             sorteio.nextDouble() * 360,
           ),
       ];
-      final l = _calcular(lugares);
+      final q = quadros[caso % quadros.length];
+      final l = _calcular(lugares, q);
       final motivo = 'caso $caso com ${lugares.length} lugares';
 
       _semSobreposicao(l, motivo: motivo);
       for (final b in l.bolhas) {
-        expect(_desvio(b), lessThan(0.5), reason: motivo);
+        expect(_desvio(b, q), lessThan(0.5), reason: motivo);
         expect(b.diametro, inInclusiveRange(56, 112), reason: motivo);
         final raio = b.diametro / 2 - 0.001; // arredondamento
-        expect(b.posicao.x, inInclusiveRange(raio, 390 - raio));
-        expect(b.posicao.y, inInclusiveRange(raio, 640 - raio));
+        expect(b.posicao.x, inInclusiveRange(raio, q.largura - raio));
+        expect(
+          b.posicao.y,
+          inInclusiveRange(raio, q.altura - q.alturaRotulo - raio),
+        );
+      }
+      for (final (i, perto) in l.bolhas.indexed) {
+        for (final longe in l.bolhas.skip(i + 1)) {
+          _ordemNaReta(perto, longe, q, motivo);
+        }
       }
       expect(
         {
@@ -151,7 +219,7 @@ void main() {
       );
 
       // A ordem de chegada não pode mudar o resultado
-      expect(_calcular([...lugares]..shuffle(sorteio)), l, reason: motivo);
+      expect(_calcular([...lugares]..shuffle(sorteio), q), l, reason: motivo);
     }
   });
 }
