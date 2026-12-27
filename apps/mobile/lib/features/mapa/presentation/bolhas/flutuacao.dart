@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:kairos/core/widgets/movimento.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Relógio único do balanço das bolhas. Para com "reduzir movimento".
@@ -22,7 +23,7 @@ class _RitmoFlutuacaoState extends State<RitmoFlutuacao>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (semMovimento(context)) {
       _ritmo.value = 0;
     } else if (!_ritmo.isAnimating) {
       _ritmo.repeat();
