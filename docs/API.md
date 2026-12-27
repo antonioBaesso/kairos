@@ -77,6 +77,10 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
 - As fotos vêm do Wikimedia Commons: a que o OpenStreetMap aponta ou, sem ela, a do lugar de mesmo nome a menos de
   200 m no Wikidata. São procuradas para até 200
   lugares por região. Se o Wikimedia falhar, os lugares vêm sem foto.
+- Lugar sem foto livre e com site recebe a imagem que o próprio site publica para compartilhamento, com `licenca`
+  "Site oficial", o domínio em `autor` e o site em `pagina`. Ela é procurada depois da resposta: vem na consulta seguinte
+  ou no evento `mudanca`. Só vale se a página citar o nome do lugar e a imagem tiver formato, tamanho e proporção de
+  foto. `FOTOS_DOS_SITES=false` desliga.
 - Os lugares vêm do OpenStreetMap e ficam até 1 hora em memória (24 horas, se ele sair do ar). Com
   `TICKETMASTER_API_KEY`, os eventos das próximas 24 horas entram no lugar em que acontecem. A falha de uma fonte não
   esconde a outra. A situação de cada lugar é sempre calculada na hora da resposta.

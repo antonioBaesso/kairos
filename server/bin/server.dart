@@ -6,6 +6,7 @@ import 'package:server/application/buscar_pontos.dart';
 import 'package:server/application/perguntar.dart';
 import 'package:server/core/log.dart';
 import 'package:server/core/relogio.dart';
+import 'package:server/data/cliente_publico.dart';
 import 'package:server/http/api.dart';
 import 'package:shelf/shelf_io.dart' as io;
 
@@ -26,6 +27,9 @@ Future<void> main() async {
     cliente,
     relogio,
     registrarNaSaida,
+    sites: Platform.environment['FOTOS_DOS_SITES'] == 'false'
+        ? null
+        : criarClientePublico(),
   );
   final buscarPontos = BuscarPontos(fonte: fonte, relogio: relogio);
   final assistente = criarAssistente(

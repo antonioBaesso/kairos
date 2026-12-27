@@ -68,6 +68,7 @@ do app.
 | `ANTHROPIC_API_KEY` | o assistente fica no modo básico, por regras | [Claude Console](https://platform.claude.com/) |
 | `CHAT_MODEL` | usa `claude-haiku-5-5` | nome de um modelo da Anthropic |
 | `TICKETMASTER_API_KEY` | não há eventos | [developer.ticketmaster.com](https://developer.ticketmaster.com/) |
+| `FOTOS_DOS_SITES` | ligada: lugar sem foto livre usa a do site oficial; `false` desliga | não precisa de chave |
 | `PORT` | 8080 | |
 | `DEMO` | usa fontes reais; `true` troca por lugares fictícios | |
 
