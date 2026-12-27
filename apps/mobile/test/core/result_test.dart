@@ -27,4 +27,13 @@ void main() {
       isNot(const Erro<int>(FalhaConfiguracao('outra'))),
     );
   });
+
+  test('igualdade vale nos dois sentidos', () {
+    const Object okNum = Ok<num>(1), okInt = Ok<int>(1);
+    const Object erroNum = Erro<num>(falha), erroInt = Erro<int>(falha);
+
+    expect(okNum == okInt, okInt == okNum);
+    expect(erroNum == erroInt, erroInt == erroNum);
+    expect(okInt, const Ok<int>(1));
+  });
 }

@@ -15,7 +15,10 @@ final class Ok<T> extends Result<T> {
   final T valor;
 
   @override
-  bool operator ==(Object other) => other is Ok<T> && other.valor == valor;
+  bool operator ==(Object other) =>
+      other is Ok<T> &&
+      other.runtimeType == runtimeType &&
+      other.valor == valor;
 
   @override
   int get hashCode => Object.hash(Ok, valor);
@@ -27,7 +30,10 @@ final class Erro<T> extends Result<T> {
   final Falha falha;
 
   @override
-  bool operator ==(Object other) => other is Erro<T> && other.falha == falha;
+  bool operator ==(Object other) =>
+      other is Erro<T> &&
+      other.runtimeType == runtimeType &&
+      other.falha == falha;
 
   @override
   int get hashCode => Object.hash(Erro, falha);
