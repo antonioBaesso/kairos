@@ -38,6 +38,7 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
       "lng": -46.6565,
       "endereco": "Al. Santos · Bela Vista, São Paulo",
       "foto": "demo:bar",
+      "creditoFoto": null,
       "aberto": true,
       "fusoMinutos": -180,
       "horario": {
@@ -65,10 +66,14 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
 - `fusoMinutos` é a diferença do lugar para UTC; `null` se não for conhecida.
 - `endereco`, `foto` e `horario` podem ser `null`: a fonte não informou. O app não deve deduzir o valor.
 - `foto` é um endereço web ou `demo:<nome>`, uma imagem de exemplo que já vem no app.
+- `creditoFoto` traz `autor`, `licenca` e `pagina` (endereço web) quando a licença da foto pede crédito; o app precisa
+  mostrá-los junto da foto. `autor` só é `null` em foto de domínio público.
 - `horario.dia` vai de 1 (segunda) a 7 (domingo), na hora local do lugar. Se `fecha` não for maior que `abre`, o
   período termina no dia seguinte.
 - `demonstracao` verdadeiro indica lugares fictícios: o app precisa mostrar o selo "Demonstração".
 - `atribuicoes` traz os créditos que o app precisa mostrar, um por fonte ligada.
+- As fotos vêm do Wikimedia Commons, só quando o OpenStreetMap aponta uma para o lugar. São procuradas para até 200
+  lugares por região. Se o Wikimedia falhar, os lugares vêm sem foto.
 - Os lugares vêm do OpenStreetMap e ficam até 1 hora em memória (24 horas, se ele sair do ar). Com
   `TICKETMASTER_API_KEY`, os eventos das próximas 24 horas entram no lugar em que acontecem. A falha de uma fonte não
   esconde a outra. A situação de cada lugar é sempre calculada na hora da resposta.
@@ -96,6 +101,7 @@ Os mesmos parâmetros e erros de `/v1/pontos`. Responde em `text/event-stream` e
       "lng": -46.6565,
       "endereco": "Al. Santos · Bela Vista, São Paulo",
       "foto": "demo:bar",
+      "creditoFoto": null,
       "aberto": false,
       "fusoMinutos": -180,
       "horario": {
