@@ -1,3 +1,4 @@
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,11 +21,17 @@ class CartaoProgramacao extends StatelessWidget {
     final fuso = lugar.fusoMinutos;
     final (quando, programacao) = switch (OQueFazer.em(lugar, agora)) {
       Acontecendo(programacao: final p, :final ate) => (
-        'Agora, até ${ateQuando(ate, agora, fuso)}',
+        tr(
+          'Now, until ${ateQuando(ate, agora, fuso)}',
+          'Agora, até ${ateQuando(ate, agora, fuso)}',
+        ),
         p,
       ),
       EmBreve(programacao: final p) => (
-        'Começa ${quandoComeca(p.inicio, agora, fuso)}',
+        tr(
+          'Starts ${quandoComeca(p.inicio, agora, fuso)}',
+          'Começa ${quandoComeca(p.inicio, agora, fuso)}',
+        ),
         p,
       ),
       SemProgramacao() => (null, null),
@@ -42,13 +49,16 @@ class CartaoProgramacao extends StatelessWidget {
           Semantics(
             header: true,
             child: Text(
-              'O que fazer agora',
+              tr('What to do now', 'O que fazer agora'),
               style: textos.labelSmall?.copyWith(color: cores.acao),
             ),
           ),
           const SizedBox(height: Espacos.xxs),
           if (programacao == null || quando == null)
-            Text('Sem programação informada', style: textos.bodyMedium)
+            Text(
+              tr('No events listed', 'Sem programação informada'),
+              style: textos.bodyMedium,
+            )
           else ...[
             Text(programacao.titulo, style: textos.titleLarge),
             Text(

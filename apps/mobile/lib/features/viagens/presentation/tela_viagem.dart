@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kairos/core/caminhos.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
@@ -33,10 +34,10 @@ class TelaViagem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Pagina(
-    titulo: 'Viagem',
+    titulo: tr('Trip', 'Viagem'),
     acoes: [
       IconButton(
-        tooltip: 'Editar viagem',
+        tooltip: tr('Edit trip', 'Editar viagem'),
         icon: const Icon(Icons.edit_outlined),
         onPressed: () => context.push(Caminhos.editarViagem(id)),
       ),
@@ -81,19 +82,22 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
     final confirmou = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Apagar esta viagem?'),
+        title: Text(tr('Delete this trip?', 'Apagar esta viagem?')),
         content: Text(
-          '"${widget.viagem.nome}" e os lugares guardados nela serão apagados '
-          'deste aparelho.',
+          tr(
+            '"${widget.viagem.nome}" and the places saved to it will be deleted from this device.',
+            '"${widget.viagem.nome}" e os lugares guardados nela serão apagados '
+                'deste aparelho.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancel', 'Cancelar')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Apagar'),
+            child: Text(tr('Delete', 'Apagar')),
           ),
         ],
       ),
@@ -131,8 +135,8 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
         const SizedBox(height: Espacos.md),
         FilledButton(
           onPressed: () => widget.verNoMapa(context, viagem.destino),
-          child: const Text(
-            'Ver o destino no mapa',
+          child: Text(
+            tr('See the destination on the map', 'Ver o destino no mapa'),
             textAlign: TextAlign.center,
           ),
         ),
@@ -144,7 +148,10 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
             Semantics(
               container: true,
               header: true,
-              child: Text('Lugares guardados', style: textos.titleLarge),
+              child: Text(
+                tr('Saved places', 'Lugares guardados'),
+                style: textos.titleLarge,
+              ),
             ),
             if (viagem.lugares.isNotEmpty)
               SeloDemonstracao(
@@ -155,8 +162,11 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
         const SizedBox(height: Espacos.xs),
         if (viagem.lugares.isEmpty)
           Text(
-            'Nenhum lugar ainda. No mapa, toque numa bolha e escolha '
-            '"Guardar em viagem".',
+            tr(
+              'No places yet. On the map, tap a bubble and choose "Save to a trip".',
+              'Nenhum lugar ainda. No mapa, toque numa bolha e escolha '
+                  '"Guardar em viagem".',
+            ),
             style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
           ),
         for (final guardado in viagem.lugares)
@@ -175,7 +185,10 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
                 guardado,
               ),
               fim: IconButton(
-                tooltip: 'Tirar ${guardado.ponto.nome} da viagem',
+                tooltip: tr(
+                  'Remove ${guardado.ponto.nome} from the trip',
+                  'Tirar ${guardado.ponto.nome} da viagem',
+                ),
                 icon: const Icon(Icons.delete_outline),
                 onPressed: () async => _mostrar(
                   await _viagens.tirarLugar(viagem.id, guardado.ponto),
@@ -184,7 +197,10 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
             ),
           ),
         const SizedBox(height: Espacos.lg),
-        TextButton(onPressed: _apagar, child: const Text('Apagar viagem')),
+        TextButton(
+          onPressed: _apagar,
+          child: Text(tr('Delete trip', 'Apagar viagem')),
+        ),
       ],
     );
     return Column(

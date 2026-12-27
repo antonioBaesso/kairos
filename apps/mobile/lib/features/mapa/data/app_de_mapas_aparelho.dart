@@ -21,7 +21,7 @@ final class AppDeMapasAparelho implements AppDeMapas {
         continue;
       }
     }
-    return const Erro(FalhaRota());
+    return Erro(FalhaRota());
   }
 
   /// O app de mapas da plataforma e, se faltar, o mapa no navegador.

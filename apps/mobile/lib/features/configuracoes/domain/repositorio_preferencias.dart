@@ -1,9 +1,15 @@
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/filtro_lugares.dart';
 
 final class FalhaPreferencias extends Falha {
-  const FalhaPreferencias()
-    : super('Não foi possível guardar a escolha no aparelho. Tente de novo.');
+  FalhaPreferencias()
+    : super(
+        tr(
+          "Couldn't save your choice on this device. Try again.",
+          'Não foi possível guardar a escolha no aparelho. Tente de novo.',
+        ),
+      );
 }
 
 /// As escolhas da pessoa, guardadas no aparelho.

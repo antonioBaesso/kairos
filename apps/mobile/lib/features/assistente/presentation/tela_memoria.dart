@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
@@ -44,17 +45,20 @@ class _TelaMemoriaState extends ConsumerState<TelaMemoria> {
     Widget titulo(String texto) =>
         Semantics(header: true, child: Text(texto, style: textos.titleLarge));
     return Pagina(
-      titulo: 'Memória',
+      titulo: tr('Memory', 'Memória'),
       child: ListView(
         padding: const EdgeInsets.all(Espacos.md),
         children: [
           Text(
-            'O assistente aprende com a conversa. Isto fica só neste aparelho '
-            'e vai junto quando você pede um roteiro.',
+            tr(
+              'The assistant learns from the conversation. This stays on this device and goes along when you ask for an itinerary.',
+              'O assistente aprende com a conversa. Isto fica só neste aparelho '
+                  'e vai junto quando você pede um roteiro.',
+            ),
             style: secundario,
           ),
           const SizedBox(height: Espacos.md),
-          titulo('Como você se desloca'),
+          titulo(tr('How you get around', 'Como você se desloca')),
           RadioGroup<Transporte>(
             groupValue: memoria.transporte,
             onChanged: (t) => _fazer((m) => m.preferir(t)),
@@ -70,12 +74,15 @@ class _TelaMemoriaState extends ConsumerState<TelaMemoria> {
             ),
           ),
           const SizedBox(height: Espacos.md),
-          titulo('O que você contou'),
+          titulo(tr('What you told me', 'O que você contou')),
           if (memoria.gostos.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: Espacos.sm),
               child: Text(
-                'Nada ainda. Conte do que você gosta na conversa.',
+                tr(
+                  'Nothing yet. Tell the assistant what you like.',
+                  'Nada ainda. Conte do que você gosta na conversa.',
+                ),
                 style: secundario,
               ),
             ),
@@ -84,7 +91,7 @@ class _TelaMemoriaState extends ConsumerState<TelaMemoria> {
               contentPadding: EdgeInsets.zero,
               title: Text(g, style: textos.bodyMedium),
               trailing: IconButton(
-                tooltip: 'Apagar: $g',
+                tooltip: tr('Delete: $g', 'Apagar: $g'),
                 icon: const Icon(Icons.delete_outline),
                 onPressed: () => _fazer((m) => m.esquecer(g)),
               ),
@@ -95,7 +102,7 @@ class _TelaMemoriaState extends ConsumerState<TelaMemoria> {
               alignment: Alignment.centerLeft,
               child: TextButton(
                 onPressed: () => _fazer((m) => m.esquecerTudo()),
-                child: const Text('Apagar tudo'),
+                child: Text(tr('Delete everything', 'Apagar tudo')),
               ),
             ),
         ],

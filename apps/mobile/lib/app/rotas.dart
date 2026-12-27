@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kairos/core/caminhos.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/widgets/aviso.dart';
 import 'package:kairos/features/assistente/presentation/tela_assistente.dart';
 import 'package:kairos/features/assistente/presentation/tela_memoria.dart';
@@ -66,11 +67,14 @@ final rotasProvider = Provider<GoRouter>((ref) {
       body: SafeArea(
         child: Aviso(
           icone: Icons.wrong_location_outlined,
-          titulo: 'Página não encontrada',
-          texto: 'Este endereço não existe no Kairos.',
+          titulo: tr('Page not found', 'Página não encontrada'),
+          texto: tr(
+            'This address does not exist in Kairos.',
+            'Este endereço não existe no Kairos.',
+          ),
           acao: FilledButton(
             onPressed: () => context.go(Caminhos.mapa),
-            child: const Text('Voltar ao início'),
+            child: Text(tr('Back to start', 'Voltar ao início')),
           ),
         ),
       ),

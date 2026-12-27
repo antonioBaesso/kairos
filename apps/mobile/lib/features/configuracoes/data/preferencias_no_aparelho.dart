@@ -33,7 +33,7 @@ final class PreferenciasNoAparelho implements RepositorioPreferencias {
       await _preferencias.setBool(_semFoto, filtro.semFoto);
       return const Ok(null);
     } on PlatformException {
-      return const Erro(FalhaPreferencias());
+      return Erro(FalhaPreferencias());
     }
   }
 }

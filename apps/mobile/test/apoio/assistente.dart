@@ -45,7 +45,7 @@ final class MemoriaFalsa implements RepositorioMemoria {
 
   @override
   Future<Result<void>> gravar(Memoria memoria) async {
-    if (falhar) return const Erro(FalhaMemoria());
+    if (falhar) return Erro(FalhaMemoria());
     guardada = memoria;
     return const Ok(null);
   }

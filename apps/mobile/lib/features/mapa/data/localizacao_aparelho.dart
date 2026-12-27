@@ -2,25 +2,35 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 
 import '../domain/coordenada.dart';
 import '../domain/localizacao.dart';
 
-const _desligado = FalhaLocalizacao(
+FalhaLocalizacao get _desligado => FalhaLocalizacao(
   MotivoSemLocalizacao.gpsDesligado,
-  'A localização do aparelho está desligada.',
+  tr(
+    'Location is turned off on this device.',
+    'A localização do aparelho está desligada.',
+  ),
 );
 
-const _semSinal = FalhaLocalizacao(
+FalhaLocalizacao get _semSinal => FalhaLocalizacao(
   MotivoSemLocalizacao.semSinal,
-  'Não conseguimos encontrar sua localização agora.',
+  tr(
+    "We couldn't find your location right now.",
+    'Não conseguimos encontrar sua localização agora.',
+  ),
 );
 
-const _negada = FalhaLocalizacao(
+FalhaLocalizacao get _negada => FalhaLocalizacao(
   MotivoSemLocalizacao.negada,
-  'Sem a permissão, não dá para mostrar o que está perto de você.',
+  tr(
+    "Without permission, we can't show what is near you.",
+    'Sem a permissão, não dá para mostrar o que está perto de você.',
+  ),
 );
 
 final class LocalizacaoAparelho implements ServicoLocalizacao {
@@ -68,9 +78,9 @@ final class LocalizacaoAparelho implements ServicoLocalizacao {
       );
       return Ok(Coordenada(p.latitude, p.longitude));
     } on LocationServiceDisabledException {
-      return const Erro(_desligado);
+      return Erro(_desligado);
     } on PermissionDeniedException {
-      return const Erro(_negada);
+      return Erro(_negada);
     } on TimeoutException {
       return _ultimaPosicao();
     } on PositionUpdateException {
@@ -114,13 +124,13 @@ final class LocalizacaoAparelho implements ServicoLocalizacao {
         forceAndroidLocationManager: _semGoogle,
       );
     } on PermissionDeniedException {
-      return const Erro(_negada);
+      return Erro(_negada);
     }
     if (ultima != null &&
         _relogio.agora().difference(ultima.timestamp) <= _validade) {
       return Ok(Coordenada(ultima.latitude, ultima.longitude));
     }
-    return const Erro(_semSinal);
+    return Erro(_semSinal);
   }
 
   @override

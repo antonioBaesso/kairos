@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/cores_app.dart';
@@ -25,7 +26,9 @@ class TelaFormularioViagem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Pagina(
-    titulo: id == null ? 'Nova viagem' : 'Editar viagem',
+    titulo: id == null
+        ? tr('New trip', 'Nova viagem')
+        : tr('Edit trip', 'Editar viagem'),
     child: ComViagens(
       construir: (viagens) {
         final atual = [
@@ -143,7 +146,8 @@ class _FormularioState extends ConsumerState<_Formulario> {
   @override
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
-    String escrever(Dia? d) => d == null ? 'Escolher data' : diaEscrito(d);
+    String escrever(Dia? d) =>
+        d == null ? tr('Choose a date', 'Escolher data') : diaEscrito(d);
     return ListView(
       padding: const EdgeInsets.all(Espacos.md),
       children: [
@@ -153,7 +157,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
           maxLength: 60,
           textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(
-            labelText: 'Nome da viagem',
+            labelText: tr('Trip name', 'Nome da viagem'),
             filled: true,
             fillColor: cores.painelItem,
             border: OutlineInputBorder(
@@ -164,8 +168,9 @@ class _FormularioState extends ConsumerState<_Formulario> {
         const SizedBox(height: Espacos.xs),
         LinhaToque(
           icone: Icones.pin,
-          titulo: 'Destino',
-          detalhe: _destino?.nomeCompleto ?? 'Escolher cidade',
+          titulo: tr('Destination', 'Destino'),
+          detalhe:
+              _destino?.nomeCompleto ?? tr('Choose a city', 'Escolher cidade'),
           aoTocar: () async {
             FocusManager.instance.primaryFocus?.unfocus();
             final cidade = await escolherDestino(context);
@@ -175,26 +180,35 @@ class _FormularioState extends ConsumerState<_Formulario> {
         const SizedBox(height: Espacos.xs),
         LinhaToque(
           icone: Icones.relogio,
-          titulo: 'Ida',
+          titulo: tr('Start', 'Ida'),
           detalhe: escrever(_inicio),
           aoTocar: () async {
-            final dia = await _escolherDia('Dia da ida', _inicio);
+            final dia = await _escolherDia(
+              tr('Start date', 'Dia da ida'),
+              _inicio,
+            );
             _mudar(() => _inicio = dia);
           },
         ),
         const SizedBox(height: Espacos.xs),
         LinhaToque(
           icone: Icones.relogio,
-          titulo: 'Volta',
+          titulo: tr('End', 'Volta'),
           detalhe: escrever(_fim),
           aoTocar: () async {
-            final dia = await _escolherDia('Dia da volta', _fim);
+            final dia = await _escolherDia(
+              tr('End date', 'Dia da volta'),
+              _fim,
+            );
             _mudar(() => _fim = dia);
           },
         ),
         RecadoErro(_erro),
         const SizedBox(height: Espacos.lg),
-        FilledButton(onPressed: _salvar, child: const Text('Salvar viagem')),
+        FilledButton(
+          onPressed: _salvar,
+          child: Text(tr('Save trip', 'Salvar viagem')),
+        ),
       ],
     );
   }

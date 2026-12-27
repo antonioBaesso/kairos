@@ -228,7 +228,7 @@ void main() {
 
     // Toque duplo: um pedido só
     mapas
-      ..resposta = const Erro(FalhaRota())
+      ..resposta = Erro(FalhaRota())
       ..espera = Completer<void>();
     await tester.tap(find.text('Como chegar'));
     await tester.tap(find.text('Como chegar'));
@@ -328,7 +328,7 @@ void main() {
       tester,
     ) async {
       usarTela(tester, tamanho, texto: 2);
-      final mapas = AppDeMapasFalso()..resposta = const Erro(FalhaRota());
+      final mapas = AppDeMapasFalso()..resposta = Erro(FalhaRota());
       const lugar = PontoInteresse(
         id: 'z',
         nome: 'Restaurante e Pizzaria Bela Vista do Mirante',

@@ -1,18 +1,22 @@
 import 'package:collection/collection.dart';
+import 'package:kairos/core/idioma.dart';
 
 import 'coordenada.dart';
 import 'horario.dart';
 
 enum Categoria {
-  balada('Balada'),
-  bar('Bar'),
-  restaurante('Restaurante'),
-  cinema('Cinema'),
-  turismo('Ponto turístico');
+  balada('Nightclub', 'Balada'),
+  bar('Bar', 'Bar'),
+  restaurante('Restaurant', 'Restaurante'),
+  cinema('Cinema', 'Cinema'),
+  turismo('Attraction', 'Ponto turístico');
 
-  const Categoria(this.nome);
+  const Categoria(this._ingles, this._portugues);
 
-  final String nome;
+  final String _ingles;
+  final String _portugues;
+
+  String get nome => tr(_ingles, _portugues);
 }
 
 /// Evento ou sessão com hora marcada, informado pela fonte.

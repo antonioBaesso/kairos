@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'idioma.dart';
+
 /// Faz o pedido e espera a resposta inteira. Passado o [prazo], lança
 /// [TimeoutException] e fecha a conexão, em vez de deixá-la presa.
 Future<http.Response> pedirComPrazo(
@@ -17,7 +19,7 @@ Future<http.Response> pedirComPrazo(
     metodo,
     endereco,
     abortTrigger: desistir.future,
-  );
+  )..headers['accept-language'] = idiomaAtual.codigo;
   if (json != null) {
     pedido
       ..headers['content-type'] = 'application/json; charset=utf-8'

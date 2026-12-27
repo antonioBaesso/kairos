@@ -1,3 +1,4 @@
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/movimento.dart';
@@ -85,7 +86,7 @@ class _Fechar extends StatelessWidget {
         foregroundColor: cores.texto,
         minimumSize: const Size.square(alvoDeToque),
       ),
-      tooltip: 'Fechar',
+      tooltip: tr('Close', 'Fechar'),
       onPressed: () => Navigator.pop(context),
       icon: const Icon(Icons.close),
     );

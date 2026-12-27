@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/pedido_http.dart';
 import 'package:kairos/core/result.dart';
 
@@ -66,7 +67,9 @@ final class LugaresServidor implements RepositorioLugares {
               'GET',
               _endereco('pontos/stream', centro),
               abortTrigger: desistir.future,
-            )..headers['accept'] = 'text/event-stream';
+            );
+            pedido.headers['accept'] = 'text/event-stream';
+            pedido.headers['accept-language'] = idiomaAtual.codigo;
             final r = await _cliente.send(pedido).timeout(_esperaAcordar);
             if (!saida.hasListener) return;
             if (r.statusCode != 200) {
@@ -117,14 +120,23 @@ final class LugaresServidor implements RepositorioLugares {
 
   static FalhaLugares _falhaDoStatus(int status) => FalhaLugares(
     status == 429
-        ? 'Muitos pedidos seguidos. Espere um pouco.'
-        : 'O serviço de lugares está fora do ar agora.',
+        ? tr(
+            'Too many requests in a row. Wait a moment.',
+            'Muitos pedidos seguidos. Espere um pouco.',
+          )
+        : tr(
+            'The places service is down right now.',
+            'O serviço de lugares está fora do ar agora.',
+          ),
   );
 
   static FalhaLugares _falhaDe(Exception erro) => FalhaLugares(switch (erro) {
-    TimeoutException() => 'A conexão demorou demais.',
+    TimeoutException() => tr(
+      'The connection took too long.',
+      'A conexão demorou demais.',
+    ),
     FormatException() => 'O serviço de lugares respondeu algo inesperado.',
     // Sem rede ou certificado recusado, como num Wi-Fi com página de entrada
-    _ => 'Sem conexão com a internet.',
+    _ => tr('No internet connection.', 'Sem conexão com a internet.'),
   });
 }

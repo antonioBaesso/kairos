@@ -53,6 +53,8 @@ void main() {
   });
 
   testWidgets('configuração inválida é explicada na tela', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('pt', 'BR')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     await tester.pumpWidget(
       raizDoApp(const Erro(FalhaConfiguracao('Informe API_URL.'))),
     );

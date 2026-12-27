@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
@@ -63,8 +64,11 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
         const _Apresentacao(),
         LinhaToque(
           icone: Icones.relogio,
-          titulo: 'Montar roteiro',
-          detalhe: 'Escolha o tempo, os lugares e o ritmo',
+          titulo: tr('Plan an itinerary', 'Montar roteiro'),
+          detalhe: tr(
+            'Choose the time, the places and the pace',
+            'Escolha o tempo, os lugares e o ritmo',
+          ),
           aoTocar: () => abrirEscolhasDoRoteiro(context),
         ),
         _Exemplos(conversa.perguntar),
@@ -86,12 +90,12 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
       if (pensando) const FalaPensando(),
     ];
     return Pagina(
-      titulo: 'Assistente',
+      titulo: tr('Assistant', 'Assistente'),
       acoes: [
         // No começo, a linha grande já faz isso
         if (falas.isNotEmpty)
           IconButton(
-            tooltip: 'Montar roteiro',
+            tooltip: tr('Plan an itinerary', 'Montar roteiro'),
             style: IconButton.styleFrom(
               minimumSize: const Size.square(alvoDeToque),
             ),
@@ -165,25 +169,37 @@ class _Apresentacao extends ConsumerWidget {
                 Semantics(
                   container: true,
                   header: true,
-                  child: Text('Bora fazer o quê?', style: textos.titleLarge),
+                  child: Text(
+                    tr('What are you up for?', 'Bora fazer o quê?'),
+                    style: textos.titleLarge,
+                  ),
                 ),
                 SeloDemonstracao(dadosFicticios: mapa.demonstracao),
               ],
             ),
             const SizedBox(height: Espacos.xs),
             Text(
-              'Sugestões ${switch (mapa.cidade) {
-                null => 'para perto de você',
-                final cidade => 'para $cidade',
-              }}, só com lugares que estão no mapa.',
+              tr(
+                'Suggestions ${switch (mapa.cidade) {
+                  null => 'near you',
+                  final cidade => 'for $cidade',
+                }}, only with places that are on the map.',
+                'Sugestões ${switch (mapa.cidade) {
+                  null => 'para perto de você',
+                  final cidade => 'para $cidade',
+                }}, só com lugares que estão no mapa.',
+              ),
               style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
             ),
             if (!mapa.demonstracao) ...[
               const SizedBox(height: Espacos.xs),
               Text(
-                'O que você escrever e o que o assistente lembra de você vão '
-                'para a Groq, a empresa da inteligência artificial, nos '
-                'Estados Unidos. Sua localização não vai para ela.',
+                tr(
+                  'What you write and what the assistant remembers about you go to Groq, the artificial intelligence company, in the United States. Your location is not sent to it.',
+                  'O que você escrever e o que o assistente lembra de você vão '
+                      'para a Groq, a empresa da inteligência artificial, nos '
+                      'Estados Unidos. Sua localização não vai para ela.',
+                ),
                 style: textos.bodyMedium?.copyWith(
                   color: cores.textoSecundario,
                 ),
@@ -201,11 +217,14 @@ class _Exemplos extends StatelessWidget {
 
   final ValueChanged<String> aoEscolher;
 
-  static const _perguntas = [
-    'Hoje quero fazer algo diferente',
-    'O que fazer hoje à noite?',
-    'Tem cinema por perto?',
-    'Onde comer agora?',
+  static List<String> get _perguntas => [
+    tr(
+      'I want to do something different today',
+      'Hoje quero fazer algo diferente',
+    ),
+    tr('What can I do tonight?', 'O que fazer hoje à noite?'),
+    tr('Is there a cinema nearby?', 'Tem cinema por perto?'),
+    tr('Where can I eat now?', 'Onde comer agora?'),
   ];
 
   @override
@@ -218,7 +237,7 @@ class _Exemplos extends StatelessWidget {
           container: true,
           header: true,
           child: Text(
-            'Experimente perguntar',
+            tr('Try asking', 'Experimente perguntar'),
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),

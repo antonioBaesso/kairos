@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/app/app.dart';
 import 'package:kairos/core/aleatorio.dart';
 import 'package:kairos/core/configuracao.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/features/assistente/application/conversa.dart';
 import 'package:kairos/features/assistente/application/memoria.dart';
@@ -49,7 +50,11 @@ Future<void> abrirApp(
   Planejador planejador = const SemPlanejador(),
   MemoriaFalsa? memoria,
   bool movimento = false,
+  Locale lingua = const Locale('pt', 'BR'),
 }) async {
+  tester.platformDispatcher.localesTestValue = [lingua];
+  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+  addTearDown(() => idiomaAtual = Idioma.portugues);
   // O tamanho padrão dos testes não é o de um celular
   if (tester.view.physicalSize == const Size(2400, 1800)) {
     usarTela(tester, const Size(390, 844), texto: _texto(tester));

@@ -6,6 +6,11 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>pt-BR</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Kairos</string>
 	<key>CFBundleExecutable</key>
@@ -15,7 +20,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>O Kairos usa sua localização, só com o app aberto, para mostrar os lugares ao seu redor.</string>
+	<string>Kairos uses your location, only while the app is open, to show the places around you.</string>
 	<key>CFBundleName</key>
 	<string>kairos</string>
 	<key>CFBundlePackageType</key>

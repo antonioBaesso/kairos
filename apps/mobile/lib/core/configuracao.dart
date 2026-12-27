@@ -1,3 +1,4 @@
+import 'package:kairos/core/idioma.dart';
 import 'package:riverpod/riverpod.dart';
 
 import 'result.dart';
@@ -24,7 +25,11 @@ final class Configuracao {
     // bool.fromEnvironment trocaria um valor errado pelo padrão, sem avisar
     const demo = String.fromEnvironment('DEMO', defaultValue: 'true');
     if (demo != 'true' && demo != 'false') {
-      return const Erro(FalhaConfiguracao('DEMO precisa ser true ou false.'));
+      return Erro(
+        FalhaConfiguracao(
+          tr('DEMO must be true or false.', 'DEMO precisa ser true ou false.'),
+        ),
+      );
     }
     return validar(
       demo: demo == 'true',
@@ -42,23 +47,34 @@ final class Configuracao {
     required String tileUrl,
   }) {
     if (apiUrl.isEmpty && !demo) {
-      return const Erro(
-        FalhaConfiguracao('Informe API_URL para usar o app com DEMO=false.'),
+      return Erro(
+        FalhaConfiguracao(
+          tr(
+            'Set API_URL to use the app with DEMO=false.',
+            'Informe API_URL para usar o app com DEMO=false.',
+          ),
+        ),
       );
     }
     if (apiUrl.isNotEmpty && !_enderecoDoServidor(apiUrl)) {
-      return const Erro(
+      return Erro(
         FalhaConfiguracao(
-          'API_URL precisa ser um endereço http ou https completo, '
-          'sem "?" nem "#".',
+          tr(
+            'API_URL must be a full http or https address, without "?" or "#".',
+            'API_URL precisa ser um endereço http ou https completo, '
+                'sem "?" nem "#".',
+          ),
         ),
       );
     }
     if (!_enderecoDoMapa(tileUrl)) {
-      return const Erro(
+      return Erro(
         FalhaConfiguracao(
-          'TILE_URL precisa ser um endereço http ou https com {z}, {x} e {y}. '
-          'Além deles, só {s}, {r} e {d} são aceitos.',
+          tr(
+            'TILE_URL must be an http or https address with {z}, {x} and {y}. Besides those, only {s}, {r} and {d} are accepted.',
+            'TILE_URL precisa ser um endereço http ou https com {z}, {x} e {y}. '
+                'Além deles, só {s}, {r} e {d} são aceitos.',
+          ),
         ),
       );
     }

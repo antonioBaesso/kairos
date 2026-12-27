@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
@@ -82,8 +83,13 @@ final class MinhasViagens extends Notifier<EstadoViagens> {
     final resultado = _fila.then((_) async {
       final atual = state;
       if (atual is! ViagensProntas) {
-        return const Erro<void>(
-          FalhaViagem('Suas viagens não estão disponíveis agora.'),
+        return Erro<void>(
+          FalhaViagem(
+            tr(
+              "Your trips aren't available right now.",
+              'Suas viagens não estão disponíveis agora.',
+            ),
+          ),
         );
       }
       final novas = _emOrdem(mudanca(atual.viagens));

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/selo_demonstracao.dart';
@@ -49,9 +50,11 @@ class BalaoDoRoteiro extends ConsumerWidget {
                 TextSpan(
                   children: [
                     TextSpan(
-                      text:
-                          '${i + 1}. ${_hora(p.chegada, p)} às '
-                          '${_hora(p.saida, p)}',
+                      text: tr(
+                        '${i + 1}. ${_hora(p.chegada, p)} to ${_hora(p.saida, p)}',
+                        '${i + 1}. ${_hora(p.chegada, p)} às '
+                            '${_hora(p.saida, p)}',
+                      ),
                       style: textos.titleMedium,
                     ),
                     TextSpan(text: '\n${_detalhe(p)}', style: secundario),
@@ -66,8 +69,11 @@ class BalaoDoRoteiro extends ConsumerWidget {
           Semantics(
             container: true,
             child: Text(
-              'Feito por regras do app, sem inteligência artificial. Os '
-              'tempos são estimados.',
+              tr(
+                "Made by the app's own rules, without artificial intelligence. Times are estimates.",
+                'Feito por regras do app, sem inteligência artificial. Os '
+                    'tempos são estimados.',
+              ),
               style: secundario,
             ),
           ),
@@ -78,25 +84,39 @@ class BalaoDoRoteiro extends ConsumerWidget {
 
   String get _resumo {
     if (paradas.isEmpty) {
-      return 'Nada por aqui coube nesse pedido. Tente mais tempo, uma '
-          'distância maior ou outros tipos de lugar.';
+      return tr(
+        'Nothing around here fits that request. Try more time, a longer distance or other kinds of place.',
+        'Nada por aqui coube nesse pedido. Tente mais tempo, uma '
+            'distância maior ou outros tipos de lugar.',
+      );
     }
     final (primeira, ultima) = (paradas.first, paradas.last);
     final quantas = paradas.length == 1
-        ? 'uma parada'
-        : '${paradas.length} paradas';
-    return 'Roteiro com $quantas, das ${_hora(primeira.chegada, primeira)} às '
-        '${_hora(ultima.saida, ultima)}:';
+        ? tr('one stop', 'uma parada')
+        : tr('${paradas.length} stops', '${paradas.length} paradas');
+    return tr(
+      'Itinerary with $quantas, from ${_hora(primeira.chegada, primeira)} to ${_hora(ultima.saida, ultima)}:',
+      'Roteiro com $quantas, das ${_hora(primeira.chegada, primeira)} às '
+          '${_hora(ultima.saida, ultima)}:',
+    );
   }
 
   static String _hora(DateTime instante, Parada p) =>
       horaEscrita(instante, p.lugar.fusoMinutos);
 
   static String _detalhe(Parada p) => [
-    p.minutosAPe <= 1 ? 'Ao lado' : 'Cerca de ${p.minutosAPe} min a pé',
+    p.minutosAPe <= 1
+        ? tr('Right next to you', 'Ao lado')
+        : tr(
+            'About ${p.minutosAPe} min on foot',
+            'Cerca de ${p.minutosAPe} min a pé',
+          ),
     if (p.lugar.horario == null)
-      'horário não informado, confira antes de ir'
+      tr(
+        'opening hours not provided, check before you go',
+        'horário não informado, confira antes de ir',
+      )
     else
-      'aberto nesse horário',
+      tr('open at that time', 'aberto nesse horário'),
   ].join(' · ');
 }

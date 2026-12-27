@@ -1,3 +1,4 @@
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/texto.dart';
 import 'package:kairos/features/mapa/domain/consulta_lugares.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
@@ -7,13 +8,16 @@ import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'assistente.dart';
 
 enum Ritmo {
-  tranquilo('Tranquilo', 1.4),
-  equilibrado('Equilibrado', 1),
-  intenso('Intenso', 0.7);
+  tranquilo('Relaxed', 'Tranquilo', 1.4),
+  equilibrado('Balanced', 'Equilibrado', 1),
+  intenso('Intense', 'Intenso', 0.7);
 
-  const Ritmo(this.nome, this._demora);
+  const Ritmo(this._ingles, this._portugues, this._demora);
 
-  final String nome;
+  final String _ingles;
+  final String _portugues;
+
+  String get nome => tr(_ingles, _portugues);
 
   /// Quanto a pessoa fica em cada lugar, em relação ao comum.
   final double _demora;
@@ -48,37 +52,47 @@ final class PreferenciasRoteiro {
   /// [mensagem] não pede um roteiro. O que ela não disser fica no padrão.
   static PreferenciasRoteiro? ler(String mensagem) {
     final texto = simplificar(mensagem);
-    if (!RegExp(r'\b(roteiro|itinerario)s?\b').hasMatch(texto)) return null;
+    if (!RegExp(r'\b(roteiros?|itinerarios?|itinerary|itineraries)\b')
+        .hasMatch(texto)) {
+      return null;
+    }
     int? numero(String unidade, int maximo) {
       // "às 19h" é a hora de começar, e não a duração
-      final n = RegExp('(?<!\\bas )\\b(\\d{1,2}) ?$unidade\\b')
+      final n = RegExp('(?<!\\bas )\\b(\\d{1,2})[ -]?$unidade\\b')
           .firstMatch(texto)?[1];
       return n == null ? null : int.parse(n).clamp(1, maximo);
     }
 
     const padrao = PreferenciasRoteiro();
     return PreferenciasRoteiro(
-      horas: numero('(?:h|horas?)', 12) ?? padrao.horas,
+      horas: numero('(?:h|horas?|hours?)', 12) ?? padrao.horas,
       km: numero('km', opcoesDeKm.last) ?? padrao.km,
-      ritmo: texto.contains(RegExp('tranquil|calm'))
+      ritmo: texto.contains(RegExp('tranquil|calm|relax'))
           ? Ritmo.tranquilo
-          : texto.contains(RegExp('intens|corrid'))
+          : texto.contains(RegExp('intens|corrid|packed'))
           ? Ritmo.intenso
           : padrao.ritmo,
       tipos: categoriasCitadas(mensagem),
-      aNoite: texto.contains('noite'),
+      aNoite: falaDaNoite(mensagem),
     );
   }
 
   /// O pedido por escrito, que [ler] entende de volta.
   String get porEscrito => [
-    'Roteiro de $horas ${horas == 1 ? 'hora' : 'horas'}'
-        '${aNoite ? ' hoje à noite' : ''}',
-    'ritmo ${ritmo.nome.toLowerCase()}',
-    'até $km km',
+    tr(
+      '$horas-hour itinerary${aNoite ? ' tonight' : ''}',
+      'Roteiro de $horas ${horas == 1 ? 'hora' : 'horas'}'
+          '${aNoite ? ' hoje à noite' : ''}',
+    ),
+    tr('${ritmo.nome.toLowerCase()} pace', 'ritmo ${ritmo.nome.toLowerCase()}'),
+    tr('up to $km km', 'até $km km'),
     if (tipos.isNotEmpty)
-      'com ${[for (final c in Categoria.values)
-        if (tipos.contains(c)) c.nome.toLowerCase()].join(' e ')}',
+      tr(
+        'with ${[for (final c in Categoria.values)
+          if (tipos.contains(c)) c.nome.toLowerCase()].join(' and ')}',
+        'com ${[for (final c in Categoria.values)
+          if (tipos.contains(c)) c.nome.toLowerCase()].join(' e ')}',
+      ),
   ].join(', ');
 
   PreferenciasRoteiro com({

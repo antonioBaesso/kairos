@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
@@ -24,14 +25,20 @@ class CartaoDestaque extends ConsumerWidget {
     final fuso = lugar.fusoMinutos;
     final (selo, titulo, quando) = switch (oQueFazer) {
       Acontecendo(programacao: final p, :final ate) => (
-        'Agora',
+        tr('Now', 'Agora'),
         p.titulo,
-        'até ${ateQuando(ate, agora, fuso)}',
+        tr(
+          'until ${ateQuando(ate, agora, fuso)}',
+          'até ${ateQuando(ate, agora, fuso)}',
+        ),
       ),
       EmBreve(programacao: final p) => (
-        'Em breve',
+        tr('Coming up', 'Em breve'),
         p.titulo,
-        'começa ${quandoComeca(p.inicio, agora, fuso)}',
+        tr(
+          'starts ${quandoComeca(p.inicio, agora, fuso)}',
+          'começa ${quandoComeca(p.inicio, agora, fuso)}',
+        ),
       ),
       SemProgramacao() => ('', '', ''),
     };

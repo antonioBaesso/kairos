@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:kairos/core/caminhos.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
@@ -13,7 +14,7 @@ class BotaoAssistente extends StatelessWidget {
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
     return IconButton.filled(
-      tooltip: 'Perguntar ao assistente',
+      tooltip: tr('Ask the assistant', 'Perguntar ao assistente'),
       style: IconButton.styleFrom(
         backgroundColor: cores.acao,
         fixedSize: const Size.square(Tamanhos.botaoFlutuante),

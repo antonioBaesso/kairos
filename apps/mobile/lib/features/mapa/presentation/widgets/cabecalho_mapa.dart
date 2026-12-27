@@ -1,3 +1,4 @@
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
@@ -69,7 +70,13 @@ class CabecalhoMapa extends StatelessWidget {
                 style: secundario?.copyWith(fontWeight: FontWeight.w600),
               ),
               if (atualizadoEm case final hora?)
-                Text('Atualizado às ${horaEscrita(hora)}', style: secundario),
+                Text(
+                  tr(
+                    'Updated at ${horaEscrita(hora)}',
+                    'Atualizado às ${horaEscrita(hora)}',
+                  ),
+                  style: secundario,
+                ),
             ],
           ),
         ),
@@ -78,7 +85,7 @@ class CabecalhoMapa extends StatelessWidget {
     final acoes = [
       if (aoConfigurar case final abrir?)
         IconButton(
-          tooltip: 'Configurações',
+          tooltip: tr('Settings', 'Configurações'),
           style: IconButton.styleFrom(
             foregroundColor: cores.acao,
             minimumSize: const Size.square(alvoDeToque),
@@ -137,7 +144,8 @@ class CabecalhoMapa extends StatelessWidget {
 class _Explorar extends StatelessWidget {
   const _Explorar(this.aoTocar);
 
-  static const _nome = 'Explorar outro lugar';
+  static String get _nome =>
+      tr('Explore somewhere else', 'Explorar outro lugar');
 
   final VoidCallback aoTocar;
 
@@ -171,7 +179,7 @@ class _Explorar extends StatelessWidget {
                 style: estilo,
                 onPressed: aoTocar,
                 icon: icone,
-                label: const Text('Explorar'),
+                label: Text(tr('Explore', 'Explorar')),
               ),
       ),
     );

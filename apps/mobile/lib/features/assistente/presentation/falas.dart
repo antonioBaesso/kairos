@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
@@ -30,7 +31,7 @@ class BalaoDaPessoa extends StatelessWidget {
           cor: cores.acao,
           child: Text(
             texto,
-            semanticsLabel: 'Você: $texto',
+            semanticsLabel: tr('You: $texto', 'Você: $texto'),
             style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: cores.sobreAcao),
           ),
@@ -85,8 +86,14 @@ class BalaoDaResposta extends ConsumerWidget {
             container: true,
             child: Text(
               resposta.basica
-                  ? 'Modo básico: por regras do app, sem inteligência artificial.'
-                  : 'Feito por inteligência artificial. Confira antes de ir.',
+                  ? tr(
+                      "Basic mode: the app's own rules, no artificial intelligence.",
+                      'Modo básico: por regras do app, sem inteligência artificial.',
+                    )
+                  : tr(
+                      'Made by artificial intelligence. Double-check before you go.',
+                      'Feito por inteligência artificial. Confira antes de ir.',
+                    ),
               style: secundario,
             ),
           ),
@@ -117,7 +124,10 @@ class BalaoDaFalha extends StatelessWidget {
           child: Text(mensagem, style: Theme.of(context).textTheme.bodyMedium),
         ),
         if (aoTentar case final tentar?)
-          TextButton(onPressed: tentar, child: const Text('Tentar de novo')),
+          TextButton(
+            onPressed: tentar,
+            child: Text(tr('Try again', 'Tentar de novo')),
+          ),
       ],
     ),
   );
@@ -143,7 +153,7 @@ class FalaPensando extends StatelessWidget {
               const SizedBox(width: Espacos.xs),
               Flexible(
                 child: Text(
-                  'Digitando…',
+                  tr('Typing…', 'Digitando…'),
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ),

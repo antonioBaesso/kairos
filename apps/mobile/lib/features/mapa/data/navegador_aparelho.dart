@@ -16,6 +16,6 @@ final class NavegadorAparelho implements Navegador {
     } on PlatformException {
       // Sem navegador; a falha abaixo já explica
     }
-    return const Erro(FalhaPagina());
+    return Erro(FalhaPagina());
   }
 }

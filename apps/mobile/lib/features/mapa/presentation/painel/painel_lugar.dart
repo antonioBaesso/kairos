@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
@@ -138,7 +139,10 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                       const SizedBox(width: Espacos.xxs),
                       Expanded(
                         child: Text(
-                          'A ${distanciaCurta(metros)}',
+                          tr(
+                            '${distanciaCurta(metros)} away',
+                            'A ${distanciaCurta(metros)}',
+                          ),
                           semanticsLabel: distanciaFalada(metros),
                           style: secundario,
                         ),
@@ -156,7 +160,7 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                     ordem: 2,
                     child: _Linha(
                       icone: Icones.relogio,
-                      rotulo: 'Horário de hoje',
+                      rotulo: tr("Today's hours", 'Horário de hoje'),
                       texto: horarioDeHoje(horario, agora),
                     ),
                   ),
@@ -164,8 +168,10 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                   ordem: 3,
                   child: _Linha(
                     icone: Icones.pin,
-                    rotulo: 'Endereço',
-                    texto: lugar.endereco ?? 'Endereço não informado',
+                    rotulo: tr('Address', 'Endereço'),
+                    texto:
+                        lugar.endereco ??
+                        tr('Address not provided', 'Endereço não informado'),
                   ),
                 ),
                 if (lugar.site case final site?)
@@ -174,7 +180,10 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                 if (!ficticio) LinhaAvaliacoes(lugar),
                 if (fonte != null)
                   Text(
-                    'Atualizado às ${horaEscrita(fonte.atualizadoEm)}',
+                    tr(
+                      'Updated at ${horaEscrita(fonte.atualizadoEm)}',
+                      'Atualizado às ${horaEscrita(fonte.atualizadoEm)}',
+                    ),
                     style: secundario,
                   ),
               ],
@@ -351,7 +360,7 @@ class _BotaoComoChegar extends ConsumerWidget {
             child: FilledButton(
               onPressed: () =>
                   ref.read(comoChegarProvider.notifier).abrir(lugar),
-              child: const Text('Como chegar'),
+              child: Text(tr('Directions', 'Como chegar')),
             ),
           ),
           ?ref.watch(acaoExtraProvider)?.call(lugar, ficticio: ficticio),

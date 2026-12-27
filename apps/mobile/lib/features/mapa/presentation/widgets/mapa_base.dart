@@ -1,6 +1,7 @@
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/configuracao.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/medida.dart';
@@ -244,7 +245,13 @@ class _Creditos extends StatelessWidget {
         ),
         child: Text(
           // O mapa e os lugares podem ter o mesmo crédito
-          {'© colaboradores do OpenStreetMap', ...fontes}.join(' · '),
+          {
+            tr(
+              '© OpenStreetMap contributors',
+              '© colaboradores do OpenStreetMap',
+            ),
+            ...fontes,
+          }.join(' · '),
           style: Theme.of(context).textTheme.labelSmall
               ?.copyWith(color: cores.textoSecundario),
         ),

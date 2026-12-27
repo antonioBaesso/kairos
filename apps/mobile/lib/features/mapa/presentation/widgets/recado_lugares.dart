@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,25 +23,37 @@ class RecadoLugares extends ConsumerWidget {
     )) {
       LugaresCarregando() => (null, true, false),
       LugaresProntos(:final dados, :final aviso?) => (
-        '${aviso.mensagem} '
-            'Mostrando os lugares das ${horaEscrita(dados.atualizadoEm)}.',
+        tr(
+          '${aviso.mensagem} Showing places from ${horaEscrita(dados.atualizadoEm)}.',
+          '${aviso.mensagem} '
+              'Mostrando os lugares das ${horaEscrita(dados.atualizadoEm)}.',
+        ),
         false,
         false,
       ),
       LugaresProntos(:final dados) when dados.lugares.isEmpty => (
-        'Nenhum lugar encontrado por aqui.',
+        tr('No places found around here.', 'Nenhum lugar encontrado por aqui.'),
         false,
         false,
       ),
       LugaresProntos()
           when ref.watch(lugaresSugeridosProvider)?.lugares.isEmpty ?? false =>
-        ('Suas configurações escondem todos os lugares daqui.', false, false),
+        (
+          tr(
+            'Your settings hide every place around here.',
+            'Suas configurações escondem todos os lugares daqui.',
+          ),
+          false,
+          false,
+        ),
       LugaresProntos() => (null, false, false),
       LugaresIndisponiveis(:final falha) => (falha.mensagem, false, true),
     };
     final semLocal = switch (ref.watch(localAtualProvider)) {
-      LocalPronto(:final falha?) =>
+      LocalPronto(:final falha?) => tr(
+        '${falha.mensagem} Showing your last position.',
         '${falha.mensagem} Mostrando sua última posição.',
+      ),
       _ => null,
     };
     final texto = [?semLocal, ?lugares].join('\n');
@@ -73,7 +86,7 @@ class RecadoLugares extends ConsumerWidget {
                   onPressed: ref
                       .read(lugaresNoMapaProvider.notifier)
                       .tentarDeNovo,
-                  child: const Text('Tentar de novo'),
+                  child: Text(tr('Try again', 'Tentar de novo')),
                 ),
             ],
           ),
@@ -113,8 +126,11 @@ class _BuscandoState extends State<_Buscando> {
   @override
   Widget build(BuildContext context) => Text(
     _demorou
-        ? 'Acordando o servidor… Pode levar um minuto.'
-        : 'Buscando lugares…',
+        ? tr(
+            'Waking up the server… It can take a minute.',
+            'Acordando o servidor… Pode levar um minuto.',
+          )
+        : tr('Finding places…', 'Buscando lugares…'),
     style: Theme.of(context).textTheme.bodyMedium,
   );
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
@@ -12,7 +13,7 @@ class VoltarParaOndeEstou extends ConsumerWidget {
 
   final bool soIcone;
 
-  static const _nome = 'Voltar para onde estou';
+  static String get _nome => tr('Back to where I am', 'Voltar para onde estou');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,7 +34,7 @@ class VoltarParaOndeEstou extends ConsumerWidget {
               minimumSize: const Size.square(alvoDeToque),
             ),
             icon: Icone(Icones.voltar, cor: cores.acao),
-            label: const Text(_nome),
+            label: Text(_nome),
             onPressed: voltar,
           );
   }

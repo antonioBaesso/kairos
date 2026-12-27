@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kairos/core/caminhos.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
@@ -46,19 +47,22 @@ class _TelaConfiguracoesState extends ConsumerState<TelaConfiguracoes> {
         context: context,
         builder: (context) => AlertDialog(
           scrollable: true,
-          title: const Text('Você tem 18 anos ou mais?'),
-          content: const Text(
-            'O mapa passa a mostrar casas de strip, casas de swing e cinemas '
-            'adultos.',
+          title: Text(tr('Are you 18 or older?', 'Você tem 18 anos ou mais?')),
+          content: Text(
+            tr(
+              'The map will start showing strip clubs, swinger clubs and adult cinemas.',
+              'O mapa passa a mostrar casas de strip, casas de swing e cinemas '
+                  'adultos.',
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancelar'),
+              child: Text(tr('Cancel', 'Cancelar')),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Tenho 18 ou mais'),
+              child: Text(tr("I'm 18 or older", 'Tenho 18 ou mais')),
             ),
           ],
         ),
@@ -69,30 +73,38 @@ class _TelaConfiguracoesState extends ConsumerState<TelaConfiguracoes> {
   Widget build(BuildContext context) {
     final escolhas = ref.watch(preferenciasProvider);
     return Pagina(
-      titulo: 'Configurações',
+      titulo: tr('Settings', 'Configurações'),
       child: ListView(
         padding: const EdgeInsets.all(Espacos.md),
         children: [
           Semantics(
             header: true,
             child: Text(
-              'Lugares no mapa',
+              tr('Places on the map', 'Lugares no mapa'),
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
           const SizedBox(height: Espacos.sm),
           _Escolha(
-            titulo: 'Sugerir lugares sem foto',
-            detalhe:
-                'Desligado, o mapa e o assistente mostram só lugares com foto. '
-                'A pesquisa continua encontrando todos.',
+            titulo: tr(
+              'Suggest places without a photo',
+              'Sugerir lugares sem foto',
+            ),
+            detalhe: tr(
+              'When off, the map and the assistant only show places with a photo. Search still finds all of them.',
+              'Desligado, o mapa e o assistente mostram só lugares com foto. '
+                  'A pesquisa continua encontrando todos.',
+            ),
             ligada: escolhas.semFoto,
             aoMudar: (ligar) => _mudar(semFoto: ligar),
           ),
           const SizedBox(height: Espacos.xs),
           _Escolha(
-            titulo: 'Mostrar lugares adultos',
-            detalhe: 'Para maiores de 18 anos. Eles aparecem sem foto.',
+            titulo: tr('Show adult places', 'Mostrar lugares adultos'),
+            detalhe: tr(
+              'For people over 18. They appear without a photo.',
+              'Para maiores de 18 anos. Eles aparecem sem foto.',
+            ),
             ligada: escolhas.adultos,
             aoMudar: _mudarAdultos,
           ),
@@ -100,8 +112,11 @@ class _TelaConfiguracoesState extends ConsumerState<TelaConfiguracoes> {
           const SizedBox(height: Espacos.xs),
           LinhaToque(
             icone: Icones.bolhas,
-            titulo: 'Memória do assistente',
-            detalhe: 'Veja e apague o que ele lembra de você',
+            titulo: tr('Assistant memory', 'Memória do assistente'),
+            detalhe: tr(
+              'See and delete what it remembers about you',
+              'Veja e apague o que ele lembra de você',
+            ),
             aoTocar: () => context.push(Caminhos.memoria),
           ),
         ],

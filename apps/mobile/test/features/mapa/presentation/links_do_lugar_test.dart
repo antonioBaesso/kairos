@@ -49,7 +49,7 @@ void main() {
     expect(navegador.pedidos, [_pagina]);
     expect(find.textContaining('abrir a página'), findsNothing);
 
-    navegador.resposta = const Erro(FalhaPagina());
+    navegador.resposta = Erro(FalhaPagina());
     await tester.tap(find.text(credito));
     await tester.pumpAndSettle();
     expect(find.textContaining('abrir a página'), findsOneWidget);
@@ -115,7 +115,7 @@ void main() {
   testWidgets('o site do lugar aparece no painel e abre no navegador', (
     tester,
   ) async {
-    final navegador = NavegadorFalso()..resposta = const Erro(FalhaPagina());
+    final navegador = NavegadorFalso()..resposta = Erro(FalhaPagina());
     await abrirApp(
       tester,
       lugares: LugaresFalsos([_museu()]),

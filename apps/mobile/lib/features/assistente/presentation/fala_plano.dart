@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/features/mapa/domain/quando.dart';
@@ -30,7 +31,11 @@ class BalaoDoPlano extends ConsumerWidget {
     final lembrados = [
       for (final a in plano.aprendidos)
         if (!a.sensivel) a.texto,
-      if (plano.transporte case final t?) 'prefere ${t.nome.toLowerCase()}',
+      if (plano.transporte case final t?)
+        tr(
+          'prefers ${t.nome.toLowerCase()}',
+          'prefere ${t.nome.toLowerCase()}',
+        ),
     ];
     return Balao(
       cor: cores.superficieDestaque,
@@ -55,9 +60,11 @@ class BalaoDoPlano extends ConsumerWidget {
                       style: secundario,
                     ),
                     TextSpan(
-                      text:
-                          '${i + 1}. ${_chegada(p, i, ref)} até '
-                          '${horaEscrita(p.saida, _fuso(p))}',
+                      text: tr(
+                        '${i + 1}. ${_chegada(p, i, ref)} to ${horaEscrita(p.saida, _fuso(p))}',
+                        '${i + 1}. ${_chegada(p, i, ref)} até '
+                            '${horaEscrita(p.saida, _fuso(p))}',
+                      ),
                       style: textos.titleMedium,
                     ),
                     TextSpan(text: '\n${p.motivo}', style: secundario),
@@ -73,10 +80,15 @@ class BalaoDoPlano extends ConsumerWidget {
             Semantics(
               container: true,
               child: Text(switch (plano.volta) {
-                null =>
+                null => tr(
+                  "Getting back: I couldn't find a way back at that hour with this transport. Arrange a taxi or a ride.",
                   'Volta: não achei como voltar nesse horário com esse '
                       'transporte. Combine um táxi ou carro de aplicativo.',
-                final v => 'Volta: ${trajetoEscrito(v, _fuso(paradas.last))}',
+                ),
+                final v => tr(
+                  'Getting back: ${trajetoEscrito(v, _fuso(paradas.last))}',
+                  'Volta: ${trajetoEscrito(v, _fuso(paradas.last))}',
+                ),
               }, style: textos.bodyMedium),
             ),
           ],
@@ -106,8 +118,11 @@ class BalaoDoPlano extends ConsumerWidget {
             Semantics(
               container: true,
               child: Text(
-                'Vou lembrar: ${lembrados.join('; ')}. '
-                'Dá para apagar nas Configurações.',
+                tr(
+                  'I\'ll remember: ${lembrados.join('; ')}. You can delete this in Settings.',
+                  'Vou lembrar: ${lembrados.join('; ')}. '
+                      'Dá para apagar nas Configurações.',
+                ),
                 style: secundario,
               ),
             ),
@@ -116,7 +131,10 @@ class BalaoDoPlano extends ConsumerWidget {
           Semantics(
             container: true,
             child: Text(
-              'Feito por inteligência artificial. Confira antes de ir.',
+              tr(
+                'Made by artificial intelligence. Double-check before you go.',
+                'Feito por inteligência artificial. Confira antes de ir.',
+              ),
               style: secundario,
             ),
           ),
@@ -137,13 +155,16 @@ class BalaoDoPlano extends ConsumerWidget {
 String trajetoEscrito(Trajeto t, int? fuso) {
   final minutos = t.chegada.difference(t.saida).inMinutes;
   final como = switch (t.modo) {
-    Transporte.publico => 'de transporte público',
-    Transporte.carro => 'de carro',
-    Transporte.aPe => 'a pé',
+    Transporte.publico => tr('by public transport', 'de transporte público'),
+    Transporte.carro => tr('by car', 'de carro'),
+    Transporte.aPe => tr('on foot', 'a pé'),
   };
   return [
-    'Saia às ${horaEscrita(t.saida, fuso)} $como, '
-        '${t.estimado ? 'cerca de ' : ''}$minutos min',
+    tr(
+      'Leave at ${horaEscrita(t.saida, fuso)} $como, ${t.estimado ? 'about ' : ''}$minutos min',
+      'Saia às ${horaEscrita(t.saida, fuso)} $como, '
+          '${t.estimado ? 'cerca de ' : ''}$minutos min',
+    ),
     if (t.linhas.isNotEmpty) t.linhas.join(' → '),
   ].join(' · ');
 }
@@ -170,10 +191,16 @@ class _PedirParaLembrar extends ConsumerWidget {
             liveRegion: guardado,
             child: Text(
               guardado
-                  ? 'Guardado só neste aparelho: $gosto.'
-                  : 'É um dado pessoal: "$gosto". Quer que eu lembre? '
-                        'Fica só neste aparelho e vai para a inteligência '
-                        'artificial quando você pedir um roteiro.',
+                  ? tr(
+                      'Saved only on this device: $gosto.',
+                      'Guardado só neste aparelho: $gosto.',
+                    )
+                  : tr(
+                      'This is personal: "$gosto". Want me to remember it? It stays on this device and goes to the artificial intelligence when you ask for an itinerary.',
+                      'É um dado pessoal: "$gosto". Quer que eu lembre? '
+                          'Fica só neste aparelho e vai para a inteligência '
+                          'artificial quando você pedir um roteiro.',
+                    ),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
@@ -181,7 +208,7 @@ class _PedirParaLembrar extends ConsumerWidget {
             TextButton(
               onPressed: () =>
                   ref.read(memoriaProvider.notifier).aprender([gosto]),
-              child: const Text('Lembrar'),
+              child: Text(tr('Remember', 'Lembrar')),
             ),
         ],
       ),

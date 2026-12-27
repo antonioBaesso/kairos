@@ -1,3 +1,4 @@
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
@@ -137,8 +138,13 @@ final class Conversa extends Notifier<EstadoConversa> {
     final mapa = ref.read(noMapaProvider);
     final centro = mapa.centro;
     if (centro == null) {
-      return const FalaComFalha(
-        FalhaAssistente('Ainda não sei onde você está.'),
+      return FalaComFalha(
+        FalhaAssistente(
+          tr(
+            "I don't know where you are yet.",
+            'Ainda não sei onde você está.',
+          ),
+        ),
       );
     }
     final contexto = Contexto(

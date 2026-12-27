@@ -40,7 +40,7 @@ final class MemoriaNoAparelho implements RepositorioMemoria {
       }
       return const Ok(null);
     } on PlatformException {
-      return const Erro(FalhaMemoria());
+      return Erro(FalhaMemoria());
     }
   }
 }

@@ -1,17 +1,21 @@
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 
 import 'assistente.dart';
 
 enum Transporte {
-  publico('publico', 'Transporte público'),
-  carro('carro', 'Carro'),
-  aPe('a_pe', 'A pé');
+  publico('publico', 'Public transport', 'Transporte público'),
+  carro('carro', 'Car', 'Carro'),
+  aPe('a_pe', 'On foot', 'A pé');
 
-  const Transporte(this.codigo, this.nome);
+  const Transporte(this.codigo, this._ingles, this._portugues);
 
   final String codigo;
-  final String nome;
+  final String _ingles;
+  final String _portugues;
+
+  String get nome => tr(_ingles, _portugues);
 
   static Transporte? ler(Object? codigo) =>
       values.where((t) => t.codigo == codigo).firstOrNull;
@@ -48,8 +52,13 @@ final class Memoria {
 }
 
 final class FalhaMemoria extends Falha {
-  const FalhaMemoria()
-    : super('Não foi possível guardar no aparelho. Tente de novo.');
+  FalhaMemoria()
+    : super(
+        tr(
+          "Couldn't save on this device. Try again.",
+          'Não foi possível guardar no aparelho. Tente de novo.',
+        ),
+      );
 }
 
 abstract interface class RepositorioMemoria {

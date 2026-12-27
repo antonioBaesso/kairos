@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/pedido_http.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
@@ -50,13 +51,26 @@ final class PlanejadorServidor implements Planejador {
       if (r.statusCode != 200) return Erro(falhaDoStatus(r.statusCode));
       return Ok(_ler(jsonDecode(utf8.decode(r.bodyBytes))));
     } on TimeoutException {
-      return const Erro(FalhaAssistente('A resposta demorou demais.'));
+      return Erro(
+        FalhaAssistente(
+          tr('The answer took too long.', 'A resposta demorou demais.'),
+        ),
+      );
     } on FormatException {
-      return const Erro(
-        FalhaAssistente('O assistente respondeu algo estranho.'),
+      return Erro(
+        FalhaAssistente(
+          tr(
+            'The assistant sent an unexpected answer.',
+            'O assistente respondeu algo estranho.',
+          ),
+        ),
       );
     } on Exception {
-      return const Erro(FalhaAssistente('Sem conexão com a internet.'));
+      return Erro(
+        FalhaAssistente(
+          tr('No internet connection.', 'Sem conexão com a internet.'),
+        ),
+      );
     }
   }
 

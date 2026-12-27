@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kairos/core/caminhos.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/medida.dart';
@@ -62,33 +63,36 @@ class _TelaMapaState extends ConsumerState<TelaMapa> {
           emDia: falha == null,
         ),
         LocalProcurando() => _ComCabecalho(
-          local: 'Procurando sua localização…',
+          local: tr('Finding your location…', 'Procurando sua localização…'),
           child: Center(
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const CircularProgressIndicator(
-                    semanticsLabel: 'Procurando sua localização',
+                  CircularProgressIndicator(
+                    semanticsLabel: tr(
+                      'Finding your location',
+                      'Procurando sua localização',
+                    ),
                   ),
                   const SizedBox(height: Espacos.lg),
                   TextButton(
                     onPressed: ref
                         .read(localAtualProvider.notifier)
                         .preferirCidade,
-                    child: const Text('Escolher uma cidade'),
+                    child: Text(tr('Choose a city', 'Escolher uma cidade')),
                   ),
                 ],
               ),
             ),
           ),
         ),
-        LocalExplicarPermissao() => const _ComCabecalho(
-          local: 'Sem localização',
+        LocalExplicarPermissao() => _ComCabecalho(
+          local: tr('No location', 'Sem localização'),
           child: ExplicacaoPermissao(),
         ),
         LocalEscolherCidade(:final falha) => _ComCabecalho(
-          local: 'Sem localização',
+          local: tr('No location', 'Sem localização'),
           child: SemLocalizacao(falha: falha),
         ),
       },
@@ -185,7 +189,7 @@ class _MapaState extends ConsumerState<_Mapa> {
         Positioned.fill(
           child: MapaBase(
             centro: widget.centro,
-            rotuloCentro: widget.cidade?.nome ?? 'Você',
+            rotuloCentro: widget.cidade?.nome ?? tr('You', 'Você'),
             margens: margens,
             aoMedirCreditos: (altura) =>
                 setState(() => _alturaCreditos = altura),
@@ -223,7 +227,9 @@ class _MapaState extends ConsumerState<_Mapa> {
             child: CabecalhoMapa(
               local:
                   widget.cidade?.nomeCompleto ??
-                  (widget.emDia ? 'Perto de você' : 'Sua última posição'),
+                  (widget.emDia
+                      ? tr('Near you', 'Perto de você')
+                      : tr('Your last position', 'Sua última posição')),
               atualizadoEm: dados?.atualizadoEm,
               dadosFicticios: dados?.demonstracao ?? false,
               volta: emOutraCidade && voltaNoCabecalho

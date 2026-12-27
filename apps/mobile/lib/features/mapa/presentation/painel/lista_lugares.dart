@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
@@ -16,7 +17,7 @@ import 'painel_lugar.dart';
 Future<void> abrirLista(BuildContext context, List<PontoInteresse> lugares) =>
     abrirFolha(
       context,
-      nome: 'Mais lugares por aqui',
+      nome: tr('More places around here', 'Mais lugares por aqui'),
       mostrarNome: true,
       child: ListView(
         shrinkWrap: true,

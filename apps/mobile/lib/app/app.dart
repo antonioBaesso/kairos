@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:http/http.dart' as http;
 import 'package:kairos/core/configuracao.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/visibilidade.dart';
@@ -42,10 +43,9 @@ import 'package:kairos/features/viagens/presentation/guardar_em_viagem.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'idioma_do_aparelho.dart';
 import 'rotas.dart';
 import 'tema/tema.dart';
-
-const _idioma = Locale('pt', 'BR');
 
 List<Override> _aparelhoReal(Configuracao configuracao) => [
   servicoLocalizacaoProvider.overrideWith(
@@ -134,14 +134,14 @@ Widget raizDoApp(
     debugShowCheckedModeBanner: false,
     theme: temaClaro,
     darkTheme: temaEscuro,
-    locale: _idioma,
-    supportedLocales: const [_idioma],
+    locale: adotarIdiomaDoAparelho(),
+    supportedLocales: linguasDoApp,
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     home: Scaffold(
       body: SafeArea(
         child: Aviso(
           icone: Icons.settings_outlined,
-          titulo: 'Configuração inválida',
+          titulo: tr('Invalid configuration', 'Configuração inválida'),
           texto: falha.mensagem,
         ),
       ),
@@ -156,12 +156,15 @@ class KairosApp extends ConsumerStatefulWidget {
   ConsumerState<KairosApp> createState() => _KairosAppState();
 }
 
-class _KairosAppState extends ConsumerState<KairosApp> {
+class _KairosAppState extends ConsumerState<KairosApp>
+    with WidgetsBindingObserver {
   late final AppLifecycleListener _ciclo;
+  Locale _lingua = adotarIdiomaDoAparelho();
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final visivel = ref.read(appVisivelProvider.notifier);
     _ciclo = AppLifecycleListener(
       onShow: visivel.apareceu,
@@ -170,7 +173,16 @@ class _KairosAppState extends ConsumerState<KairosApp> {
   }
 
   @override
+  void didChangeLocales(List<Locale>? locales) {
+    final nova = adotarIdiomaDoAparelho();
+    if (nova == _lingua) return;
+    _lingua = nova;
+    refazerTextos(context as Element);
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ciclo.dispose();
     super.dispose();
   }
@@ -182,8 +194,8 @@ class _KairosAppState extends ConsumerState<KairosApp> {
       debugShowCheckedModeBanner: false,
       theme: temaClaro,
       darkTheme: temaEscuro,
-      locale: _idioma,
-      supportedLocales: const [_idioma],
+      locale: _lingua,
+      supportedLocales: linguasDoApp,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: ref.watch(rotasProvider),
     );

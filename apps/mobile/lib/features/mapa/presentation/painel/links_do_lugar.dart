@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
@@ -18,8 +19,14 @@ class LinhaCreditoFoto extends StatelessWidget {
     pagina: credito.pagina,
     child: Text(
       [
-        'Foto: ${credito.autor ?? 'autor não informado'}',
-        credito.licenca,
+        tr(
+          'Photo: ${credito.autor ?? 'author not provided'}',
+          'Foto: ${credito.autor ?? 'autor não informado'}',
+        ),
+        // O servidor chama assim a foto que não tem licença livre
+        credito.licenca == 'Site oficial'
+            ? tr('Official website', credito.licenca)
+            : credito.licenca,
         if (credito.pagina.host.endsWith('.wikimedia.org')) 'Wikimedia Commons',
       ].join(' · '),
       style: Theme.of(context).textTheme.labelSmall
@@ -52,7 +59,7 @@ class LinhaSite extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Site',
+                    tr('Website', 'Site'),
                     style: textos.labelSmall?.copyWith(
                       color: cores.textoSecundario,
                     ),
@@ -90,7 +97,7 @@ class LinhaAvaliacoes extends StatelessWidget {
       ].join(', '),
     }),
     child: Text(
-      'Ver avaliações no Google Maps',
+      tr('See reviews on Google Maps', 'Ver avaliações no Google Maps'),
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
         color: CoresApp.of(context).acao,
         fontWeight: FontWeight.w700,

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_map/flutter_map.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/encolhe_ao_tocar.dart';
@@ -251,7 +252,7 @@ class _Grupo extends StatelessWidget {
       button: true,
       onTap: aoTocar,
       label:
-          '${n == 1 ? 'Mais 1 lugar' : 'Mais $n lugares'}: '
+          '${n == 1 ? tr('1 more place', 'Mais 1 lugar') : tr('$n more places', 'Mais $n lugares')}: '
           '${grupo.lugares.map((l) => l.nome).join(', ')}',
       excludeSemantics: true,
       child: EncolheAoTocar(

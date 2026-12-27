@@ -12,7 +12,7 @@ void main() {
 
     expect(find.byType(KairosApp), findsOneWidget);
     expect(find.text('Kairos'), findsOneWidget);
-    expect(find.text('Demonstração'), findsOneWidget);
+    expect(find.text('Demo'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });

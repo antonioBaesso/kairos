@@ -22,7 +22,7 @@ final class PreferenciasFalsas implements RepositorioPreferencias {
 
   @override
   Future<Result<void>> gravar(FiltroLugares filtro) async {
-    if (falhar) return const Erro(FalhaPreferencias());
+    if (falhar) return Erro(FalhaPreferencias());
     guardadas = filtro;
     return const Ok(null);
   }

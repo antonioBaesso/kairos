@@ -1,3 +1,4 @@
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
@@ -58,7 +59,7 @@ class CampoBusca extends StatelessWidget {
             suffixIcon: controle.text.isEmpty
                 ? null
                 : IconButton(
-                    tooltip: 'Limpar busca',
+                    tooltip: tr('Clear search', 'Limpar busca'),
                     icon: const Icon(Icons.close),
                     onPressed: () {
                       controle.clear();

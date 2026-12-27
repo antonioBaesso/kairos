@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/cidade.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
@@ -25,11 +26,11 @@ final class ViagensNoAparelho implements RepositorioViagens {
       if (jsonDecode(texto) case final List<Object?> viagens) {
         return Ok(viagens.map(_lerViagem).toList());
       }
-      return const Erro(_naoLeu);
+      return Erro(_naoLeu);
     } on PlatformException {
-      return const Erro(_naoLeu);
+      return Erro(_naoLeu);
     } on FormatException {
-      return const Erro(_naoLeu);
+      return Erro(_naoLeu);
     }
   }
 
@@ -42,14 +43,22 @@ final class ViagensNoAparelho implements RepositorioViagens {
       );
       return const Ok(null);
     } on PlatformException {
-      return const Erro(
-        FalhaViagem('Não foi possível guardar no aparelho. Tente de novo.'),
+      return Erro(
+        FalhaViagem(
+          tr(
+            "Couldn't save on this device. Try again.",
+            'Não foi possível guardar no aparelho. Tente de novo.',
+          ),
+        ),
       );
     }
   }
 
-  static const _naoLeu = FalhaViagem(
-    'Não foi possível abrir as viagens guardadas no aparelho.',
+  static FalhaViagem get _naoLeu => FalhaViagem(
+    tr(
+      "Couldn't open the trips saved on this device.",
+      'Não foi possível abrir as viagens guardadas no aparelho.',
+    ),
   );
 }
 
