@@ -13,3 +13,8 @@
 | 2026-12-27 | T03 | A distância vai de 0 a 3 km na escala de 112 a 56 dp; além disso a bolha fica em 56 | A spec dá os tamanhos, mas não as distâncias; 3 km é o raio padrão da busca |
 | 2026-12-27 | T03 | Cada bolha fica no ponto exato ou se afasta na reta que sai do usuário; se o ponto está fora da tela, para na borda; sem espaço, vai para o grupo, mesmo que outra mais distante caiba em direção livre | Puxar para dentro faria um lugar distante parecer perto, e a spec só prevê afastar ou agrupar |
 | 2026-12-27 | T03 | O espaço reservado inclui o nome e a distância abaixo da bolha | No Figma os dois rótulos ficam ali e cobririam a bolha vizinha |
+| 2026-12-27 | T04 | A lista de cidades vem no app, com busca local | Funciona sem rede e sem chave, e o que a pessoa digita não sai do aparelho |
+| 2026-12-27 | T04 | As imagens do OpenStreetMap são recoloridas no app, no claro e no escuro | O Figma usa um mapa lilás, e o tema escuro precisa de mapa escuro; assim basta uma fonte de imagens |
+| 2026-12-27 | T04 | O mapa não gira | As bolhas usam a direção geográfica, com o norte para cima |
+| 2026-12-27 | T04 | No Android, a posição vem do serviço do sistema, não do Google Play | O do Google abre um segundo diálogo depois da permissão, e recusá-lo parece GPS desligado |
+| 2026-12-27 | T04 | Se o sinal demorar mais de 12 s, vale a última posição conhecida de até 10 minutos | Em lugar fechado o GPS pode não responder; uma posição mais velha poderia estar errada |
