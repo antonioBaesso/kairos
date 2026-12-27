@@ -15,6 +15,20 @@ import '../../../apoio/abrir_app.dart';
 import '../../../apoio/falsos.dart';
 import '../../../apoio/viagens.dart';
 
+/// Mais do que cabe na tela.
+final _muitos = [
+  for (var i = 0; i < 12; i++)
+    (
+      ponto: PontoInteresse(
+        id: '$i',
+        nome: 'Bar $i',
+        categoria: Categoria.bar,
+        local: enseada.local,
+      ),
+      ficticio: true,
+    ),
+];
+
 void main() {
   Future<void> tocar(WidgetTester tester, Finder alvo) async {
     await tester.ensureVisible(alvo);
@@ -247,7 +261,7 @@ void main() {
   ) async {
     usarTela(tester, const Size(320, 568), texto: 2);
     final aparelho = ViagensFalsas([
-      criarViagem('v', nome: 'Férias', lugares: [enseadaGuardada]),
+      criarViagem('v', nome: 'Férias', lugares: _muitos),
     ]);
     await abrirApp(tester, viagens: aparelho);
     await abrirViagens(tester);
@@ -265,7 +279,7 @@ void main() {
     usarTela(tester, const Size(320, 568), texto: 2);
     final aparelho = ViagensFalsas([
       criarViagem('v', nome: 'Férias'),
-      criarViagem('w', nome: 'Trabalho'),
+      for (var i = 0; i < 8; i++) criarViagem('$i', nome: 'Outra $i'),
     ]);
     await abrirApp(tester, viagens: aparelho);
     unawaited(
