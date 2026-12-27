@@ -23,17 +23,19 @@ LugaresProximos lerLugares(Object? json) {
 }
 
 PontoInteresse _lugar(Object? json) {
-  if (json case {
-    'id': final String id,
-    'nome': final String nome,
-    'categoria': final String categoria,
-    'lat': final num lat,
-    'lng': final num lng,
-    'endereco': final String? endereco,
-    'foto': final String? foto,
-    'horario': final Object? horario,
-    'programacao': final List<Object?> programacao,
-  }) {
+  if (json
+      case {
+        'id': final String id,
+        'nome': final String nome,
+        'categoria': final String categoria,
+        'lat': final num lat,
+        'lng': final num lng,
+        'endereco': final String? endereco,
+        'foto': final String? foto,
+        'horario': final Object? horario,
+        'programacao': final List<Object?> programacao,
+      }
+      when lat.abs() <= 90 && lng.abs() <= 180) {
     return PontoInteresse(
       id: id,
       nome: nome,

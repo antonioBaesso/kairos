@@ -67,6 +67,11 @@ void main() {
     expect(p.programacao, isEmpty);
   });
 
+  test('coordenada impossível é recusada', () async {
+    final corpo = _exemplo.replaceFirst('-23.5601', '999');
+    expect(await falha((_) => json(corpo)), contains('inesperado'));
+  });
+
   test('monta o endereço, com ou sem caminho na API', () async {
     for (final (api, caminho) in [
       ('https://api.exemplo.com', '/v1/pontos'),
@@ -89,6 +94,10 @@ void main() {
     expect(await falha((_) => json('<html>')), contains('inesperado'));
     expect(
       await falha((_) => throw http.ClientException('sem rede')),
+      contains('Sem conexão'),
+    );
+    expect(
+      await falha((_) => throw const HandshakeException('certificado')),
       contains('Sem conexão'),
     );
     expect(await falha((_) => throw TimeoutException('')), contains('demorou'));

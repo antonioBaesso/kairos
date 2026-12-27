@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:kairos/core/result.dart';
@@ -7,6 +8,8 @@ import 'package:kairos/core/result.dart';
 import '../domain/coordenada.dart';
 import '../domain/lugares_proximos.dart';
 import 'lugares_dto.dart';
+
+const _semConexao = FalhaLugares('Sem conexão com a internet.');
 
 /// Busca os lugares no servidor do Kairos.
 final class LugaresServidor implements RepositorioLugares {
@@ -38,7 +41,10 @@ final class LugaresServidor implements RepositorioLugares {
     } on TimeoutException {
       return const Erro(FalhaLugares('A conexão demorou demais.'));
     } on http.ClientException {
-      return const Erro(FalhaLugares('Sem conexão com a internet.'));
+      return const Erro(_semConexao);
+    } on IOException {
+      // Certificado recusado, por exemplo num Wi-Fi com página de entrada
+      return const Erro(_semConexao);
     } on FormatException {
       return const Erro(
         FalhaLugares('O serviço de lugares respondeu algo inesperado.'),
