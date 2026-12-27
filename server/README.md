@@ -4,6 +4,9 @@
 PORT=8080 dart run bin/server.dart
 ```
 
+Com Docker: `docker build -t kairos-servidor .`. O passo a passo está em
+[`docs/COMO_RODAR.md`](../docs/COMO_RODAR.md).
+
 O contrato está em [`docs/API.md`](../docs/API.md).
 
 | Variável | Para quê |

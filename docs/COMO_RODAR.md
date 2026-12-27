@@ -1,0 +1,114 @@
+# Como rodar
+
+Precisa do [Flutter](https://docs.flutter.dev/get-started/install) 3.50 e, para Android, do Android SDK
+(`flutter doctor` mostra o que falta).
+
+## 1. Demonstração, sem servidor nem chave
+
+```bash
+cd apps/mobile
+flutter pub get
+flutter run
+```
+
+Os lugares são fictícios e a tela mostra o selo "Demonstração". As imagens do mapa vêm da internet.
+
+## 2. Com lugares de verdade
+
+Suba o servidor:
+
+```bash
+cd server
+dart pub get
+dart run bin/server.dart
+```
+
+Ou com Docker:
+
+```bash
+docker build -t kairos-servidor server
+docker run --rm -p 8080:8080 kairos-servidor
+```
+
+`curl http://localhost:8080/health` deve responder `{"status":"ok"}`.
+
+Depois abra o app apontando para ele:
+
+```bash
+cd apps/mobile
+flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080
+```
+
+| Onde o app roda | `API_URL` |
+|---|---|
+| Emulador Android | `http://10.0.2.2:8080` |
+| Simulador do iPhone | `http://localhost:8080` |
+| Aparelho na mesma rede | `http://<IP do computador>:8080` |
+| Publicado | endereço `https` do servidor |
+
+### Opções do app (`--dart-define`)
+
+| Nome | Padrão | Para quê |
+|---|---|---|
+| `DEMO` | `true` | `false` usa o servidor |
+| `API_URL` | vazio | endereço do servidor; obrigatório com `DEMO=false` |
+| `TILE_URL` | OpenStreetMap | imagens do mapa, com `{z}`, `{x}` e `{y}` |
+
+As imagens padrão são do servidor público do OpenStreetMap, que
+[não serve para um app publicado](https://operations.osmfoundation.org/policies/tiles). Antes de publicar, contrate um
+fornecedor de mapas e informe `TILE_URL`.
+
+## 3. Chaves (opcionais)
+
+As chaves ficam **só no servidor**, em variáveis de ambiente. Nunca passe uma chave por `--dart-define`: ela iria dentro
+do app.
+
+| Variável | Sem ela | Onde conseguir |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | o assistente fica no modo básico, por regras | [Claude Console](https://platform.claude.com/) |
+| `CHAT_MODEL` | usa `claude-haiku-5-5` | nome de um modelo da Anthropic |
+| `TICKETMASTER_API_KEY` | não há eventos | [developer.ticketmaster.com](https://developer.ticketmaster.com/) |
+| `PORT` | 8080 | |
+| `DEMO` | usa fontes reais; `true` troca por lugares fictícios | |
+
+`.env.example` lista todas. O servidor não lê arquivos: copie o exemplo, preencha e entregue ao Docker com
+`docker run --env-file <arquivo> …`, ou exporte as variáveis antes do `dart run`.
+
+O OpenStreetMap funciona sem chave, por um servidor público com limite de uso. Para muita gente ao mesmo tempo, será
+preciso um servidor Overpass próprio.
+
+## 4. APK do Android
+
+```bash
+cd apps/mobile
+flutter build apk --release                      # demonstração
+flutter build apk --release --dart-define=DEMO=false --dart-define=API_URL=https://seu-servidor
+```
+
+O arquivo sai em `build/app/outputs/flutter-apk/app-release.apk`. Ele é assinado com a chave de desenvolvimento: serve
+para instalar e testar, não para a Play Store.
+
+## 5. iOS
+
+Só compila em um Mac com Xcode:
+
+```bash
+cd apps/mobile
+flutter build ios --release --no-codesign        # confere se compila
+open ios/Runner.xcworkspace                      # escolha seu time em Signing & Capabilities e rode no iPhone
+```
+
+O GitHub Actions também compila o iOS, sem assinatura, nos PRs para `main`.
+
+## 6. Testes
+
+```bash
+./scripts/verify.sh quick    # formato, análise, arquitetura e testes
+./scripts/verify.sh full     # o acima, cobertura, APK e servidor no ar
+```
+
+Com um emulador Android aberto, o `full` também percorre o app na tela. Para rodar só o percurso:
+
+```bash
+cd apps/mobile && flutter test integration_test
+```

@@ -80,3 +80,6 @@
 | 2026-12-27 | T11 | O servidor usa fontes reais; `DEMO=true` no ambiente dele liga os lugares fictícios | Dado fictício só quando pedido |
 | 2026-12-27 | T11 | Fernando de Noronha tem o fuso escrito no código | O pacote de fusos devolve o de Conacri, na África, para a ilha |
 | 2026-12-27 | T11 | Os eventos vão só até 24 horas à frente | É até onde o painel mostra programação; mais longe, o lugar apareceria sem ela |
+| 2026-12-27 | T12 | O ícone é uma bolha com o brilho do assistente, no roxo do Figma | O Figma não tem ícone, e a bolha é a ideia central do app |
+| 2026-12-27 | T12 | O percurso usa localização, imagens do mapa e viagens falsas, no emulador e nos testes comuns | Não depende de internet nem mexe nos dados do aparelho |
+| 2026-12-27 | T12 | O APK de `--release` usa a assinatura de desenvolvimento | Publicar nas lojas está fora desta versão |
