@@ -63,7 +63,13 @@ class _CampoPerguntaState extends State<CampoPergunta> {
                 child: TextField(
                   controller: _campo,
                   maxLength: Conversa.tamanhoDaMensagem,
-                  inputFormatters: [_cabeNoServidor],
+                  inputFormatters: [
+                    // Antes do outro, para um texto colado ser cortado
+                    LengthLimitingTextInputFormatter(
+                      Conversa.tamanhoDaMensagem,
+                    ),
+                    _cabeNoServidor,
+                  ],
                   minLines: 1,
                   maxLines: 3,
                   textCapitalization: TextCapitalization.sentences,

@@ -58,15 +58,13 @@ class BalaoDaResposta extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (resposta.sugestoes.isNotEmpty)
-            Align(
+          if (ref.watch(noMapaProvider.select((m) => m.demonstracao))) ...[
+            const Align(
               alignment: Alignment.centerLeft,
-              child: SeloDemonstracao(
-                dadosFicticios: ref.watch(
-                  noMapaProvider.select((m) => m.demonstracao),
-                ),
-              ),
+              child: SeloDemonstracao(dadosFicticios: true),
             ),
+            const SizedBox(height: Espacos.xs),
+          ],
           Semantics(
             container: true,
             liveRegion: true,

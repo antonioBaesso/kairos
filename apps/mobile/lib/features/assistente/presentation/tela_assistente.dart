@@ -20,11 +20,21 @@ class TelaAssistente extends ConsumerStatefulWidget {
 
 class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
   final _ultima = GlobalKey();
+  double _teclado = 0;
 
   @override
   void initState() {
     super.initState();
     _mostrarUltima(animar: false);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Ao abrir, o teclado pode cobrir a última fala
+    final teclado = MediaQuery.viewInsetsOf(context).bottom;
+    if (teclado > _teclado) _mostrarUltima(animar: false);
+    _teclado = teclado;
   }
 
   /// Leva ao começo da última fala; se ela couber, aparece inteira.

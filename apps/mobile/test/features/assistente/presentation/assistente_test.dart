@@ -158,6 +158,19 @@ void main() {
     semantica.dispose();
   });
 
+  testWidgets('abrir o teclado não esconde o "Tentar de novo"', (tester) async {
+    usarTela(tester, const Size(844, 390), texto: 2);
+    final assistente = AssistenteFalso()
+      ..resposta = const Erro(FalhaAssistente('Sem conexão com a internet.'));
+    await abrirApp(tester, assistente: assistente);
+    await abrir(tester);
+    await perguntar(tester, 'Onde dançar?');
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+    await tester.pumpAndSettle();
+    expect(find.text('Tentar de novo').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('tocar fora ou arrastar fecha o teclado; enviar não', (
     tester,
   ) async {
@@ -188,6 +201,8 @@ void main() {
     final assistente = AssistenteFalso();
     await abrirApp(tester, assistente: assistente);
     await abrir(tester);
+    await tester.enterText(campo, 'a' * 600);
+    expect(tester.widget<TextField>(campo).controller!.text, 'a' * 500);
     await tester.enterText(campo, '🎉' * 250);
     await tester.enterText(campo, '🎉' * 251);
     expect(tester.widget<TextField>(campo).controller!.text, '🎉' * 250);
