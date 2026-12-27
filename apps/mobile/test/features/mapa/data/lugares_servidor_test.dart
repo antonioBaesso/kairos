@@ -93,6 +93,22 @@ void main() {
     expect((await com({'autor': 1})).creditoFoto, isNull);
   });
 
+  test('lê o site só se for endereço web', () async {
+    for (final (site, lido) in [
+      ('https://masp.org.br/', Uri.parse('https://masp.org.br/')),
+      ('javascript:alert(1)', null),
+      ('tel:190', null),
+      (3, null),
+    ]) {
+      final corpo = jsonDecode(_exemplo) as Map<String, Object?>;
+      ((corpo['pontos']! as List).single as Map<String, Object?>)['site'] =
+          site;
+      final r = await buscar((_) => json(jsonEncode(corpo)));
+      final lugar = (r as Ok<LugaresProximos>).valor.lugares.single;
+      expect(lugar.site, lido, reason: '$site');
+    }
+  });
+
   test('coordenada impossível é recusada', () async {
     final corpo = _exemplo.replaceFirst('-23.5601', '999');
     expect(await falha((_) => json(corpo)), contains('inesperado'));

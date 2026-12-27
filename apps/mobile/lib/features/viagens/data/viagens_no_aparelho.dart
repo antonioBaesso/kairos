@@ -72,6 +72,7 @@ Map<String, Object?> _escreverViagem(Viagem v) => {
         ..._escreverLocal(l.local),
         'endereco': l.endereco,
         'foto': l.foto?.toString(),
+        if (l.site case final site?) 'site': '$site',
         if (l.creditoFoto case final c?)
           'creditoFoto': {
             'autor': c.autor,
@@ -142,6 +143,7 @@ LugarGuardado _lerLugar(Object? json) {
       endereco: endereco,
       foto: foto == null ? null : Uri.parse(foto),
       creditoFoto: _credito(json['creditoFoto']),
+      site: _site(json['site']),
     );
     return (ponto: ponto, ficticio: ficticio);
   }
@@ -157,6 +159,16 @@ CreditoFoto? _credito(Object? json) => switch (json) {
     CreditoFoto(autor: autor, licenca: licenca, pagina: Uri.parse(pagina)),
   _ => null,
 };
+
+/// Só endereço web: qualquer outro abriria algo fora do navegador.
+Uri? _site(Object? json) {
+  final site = json is String ? Uri.tryParse(json) : null;
+  return site != null &&
+          (site.isScheme('https') || site.isScheme('http')) &&
+          site.host.isNotEmpty
+      ? site
+      : null;
+}
 
 Dia _lerDia(List<Object?> json) {
   if (json case [final int ano, final int mes, final int dia]) {

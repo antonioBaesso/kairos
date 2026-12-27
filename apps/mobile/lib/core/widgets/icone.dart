@@ -1,7 +1,7 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Ícones do Figma, em `assets/icones/`.
+/// Ícones do Figma e, no mesmo traço, o globo; em `assets/icones/`.
 enum Icones {
   aviao,
   bar,
@@ -9,6 +9,7 @@ enum Icones {
   busca,
   cinema,
   comida,
+  globo,
   musica,
   pin,
   relogio,

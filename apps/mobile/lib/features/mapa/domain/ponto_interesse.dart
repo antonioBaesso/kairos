@@ -86,6 +86,7 @@ final class PontoInteresse {
     this.endereco,
     this.foto,
     this.creditoFoto,
+    this.site,
     this.horario,
     this._fusoMinutos,
     this.programacao = const [],
@@ -100,6 +101,9 @@ final class PontoInteresse {
   final String? endereco;
   final Uri? foto;
   final CreditoFoto? creditoFoto;
+
+  /// Endereço web do próprio lugar.
+  final Uri? site;
   final Horario? horario;
   final int? _fusoMinutos;
   final List<Programacao> programacao;
@@ -117,6 +121,7 @@ final class PontoInteresse {
       other.endereco == endereco &&
       other.foto == foto &&
       other.creditoFoto == creditoFoto &&
+      other.site == site &&
       other.horario == horario &&
       other.fusoMinutos == fusoMinutos &&
       const ListEquality<Programacao>().equals(other.programacao, programacao);
@@ -130,6 +135,7 @@ final class PontoInteresse {
     endereco,
     foto,
     creditoFoto,
+    site,
     horario,
     fusoMinutos,
     Object.hashAll(programacao),

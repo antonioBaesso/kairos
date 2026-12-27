@@ -9,7 +9,7 @@ import 'package:kairos/features/assistente/application/conversa.dart';
 import 'package:kairos/features/assistente/domain/assistente.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
-import 'package:kairos/features/mapa/application/credito_da_foto.dart';
+import 'package:kairos/features/mapa/application/pagina_externa.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
 import 'package:kairos/features/mapa/data/fotos.dart';

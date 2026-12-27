@@ -19,7 +19,7 @@ import '../textos.dart';
 import '../widgets/foto_lugar.dart';
 import 'acao_extra.dart';
 import 'cartao_programacao.dart';
-import 'credito_foto.dart';
+import 'links_do_lugar.dart';
 
 Future<void> abrirPainel(
   BuildContext context,
@@ -161,6 +161,7 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                   rotulo: 'Endereço',
                   texto: lugar.endereco ?? 'Endereço não informado',
                 ),
+                if (lugar.site case final site?) LinhaSite(site),
                 if (fonte != null)
                   Text(
                     'Atualizado às ${horaEscrita(fonte.atualizadoEm)}',

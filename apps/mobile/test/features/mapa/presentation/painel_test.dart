@@ -269,7 +269,7 @@ void main() {
       isSemantics(isButton: true, hasTapAction: true),
     );
     // Com a lista rolada, o botão de fechar não cobre os itens
-    await tester.drag(find.byType(ItemLugar).last, const Offset(0, -300));
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
     await tester.pumpAndSettle();
     final fechar = tester.getRect(find.byTooltip('Fechar'));
     expect(

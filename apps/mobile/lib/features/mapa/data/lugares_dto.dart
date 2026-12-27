@@ -78,6 +78,7 @@ PontoInteresse _lugar(Object? json) {
       endereco: endereco,
       foto: foto == null ? null : Uri.parse(foto),
       creditoFoto: _credito(json['creditoFoto']),
+      site: _site(json['site']),
       horario: horario == null ? null : _horario(horario),
       fusoMinutos: switch (json) {
         {'fusoMinutos': final int fuso} => fuso,
@@ -98,6 +99,16 @@ CreditoFoto? _credito(Object? json) => switch (json) {
     CreditoFoto(autor: autor, licenca: licenca, pagina: Uri.parse(pagina)),
   _ => null,
 };
+
+/// Só endereço web: qualquer outro abriria algo fora do navegador.
+Uri? _site(Object? json) {
+  final site = json is String ? Uri.tryParse(json) : null;
+  return site != null &&
+          (site.isScheme('https') || site.isScheme('http')) &&
+          site.host.isNotEmpty
+      ? site
+      : null;
+}
 
 Horario _horario(Object json) {
   if (json case {

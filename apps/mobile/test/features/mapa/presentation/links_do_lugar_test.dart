@@ -16,6 +16,8 @@ import '../../../apoio/viagens.dart';
 
 final _pagina = Uri.parse('https://commons.wikimedia.org/wiki/File:Museu.jpg');
 
+final _site = Uri.parse('https://www.museu.org.br/visita');
+
 PontoInteresse _museu({String? autor = 'Ana Souza'}) => PontoInteresse(
   id: 'm',
   nome: 'Museu',
@@ -27,6 +29,7 @@ PontoInteresse _museu({String? autor = 'Ana Souza'}) => PontoInteresse(
     licenca: 'CC BY-SA 4.0',
     pagina: _pagina,
   ),
+  site: _site,
 );
 
 void main() {
@@ -44,12 +47,12 @@ void main() {
     await tester.tap(find.text(credito));
     await tester.pumpAndSettle();
     expect(navegador.pedidos, [_pagina]);
-    expect(find.textContaining('página da foto'), findsNothing);
+    expect(find.textContaining('abrir a página'), findsNothing);
 
     navegador.resposta = const Erro(FalhaPagina());
     await tester.tap(find.text(credito));
     await tester.pumpAndSettle();
-    expect(find.textContaining('página da foto'), findsOneWidget);
+    expect(find.textContaining('abrir a página'), findsOneWidget);
   });
 
   testWidgets('foto sem autor diz isso; sem crédito, não há linha', (
@@ -65,6 +68,27 @@ void main() {
     await tester.tap(find.text('Bar do Pátio'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Foto:'), findsNothing);
+    expect(find.text('Site'), findsNothing);
+  });
+
+  testWidgets('o site do lugar aparece no painel e abre no navegador', (
+    tester,
+  ) async {
+    final navegador = NavegadorFalso()..resposta = const Erro(FalhaPagina());
+    await abrirApp(
+      tester,
+      lugares: LugaresFalsos([_museu()]),
+      navegador: navegador,
+    );
+    await tester.tap(find.text('Museu'));
+    await tester.pumpAndSettle();
+    final site = find.text('museu.org.br');
+    await tester.ensureVisible(site);
+    await tester.tap(site);
+    await tester.pumpAndSettle();
+    expect(navegador.pedidos, [_site]);
+    // A falha aparece uma vez, junto do link tocado
+    expect(find.textContaining('abrir a página'), findsOneWidget);
   });
 
   testWidgets('crédito inteiro em tela pequena com texto a 200%', (
@@ -84,7 +108,7 @@ void main() {
     );
   });
 
-  test('o crédito continua com o lugar guardado numa viagem', () async {
+  test('crédito e site continuam com o lugar guardado numa viagem', () async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
     final viagem = criarViagem('v')
@@ -93,6 +117,8 @@ void main() {
 
     final lidas = await ViagensNoAparelho(SharedPreferencesAsync()).ler();
     expect((lidas as Ok).valor, [viagem]);
-    expect(viagem.lugares.single.ponto.creditoFoto?.autor, 'Ana Souza');
+    final guardado = viagem.lugares.single.ponto;
+    expect(guardado.creditoFoto?.autor, 'Ana Souza');
+    expect(guardado.site, _site);
   });
 }
