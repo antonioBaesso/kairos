@@ -244,6 +244,28 @@ void main() {
     expect((fusoEm(lisboa, verao), fusoEm(lisboa, inverno)), (60, 0));
   });
 
+  test('Fernando de Noronha não fica no fuso da África', () {
+    const vila = Coordenada(-3.8408, -32.4107);
+    expect(fusoEm(vila, DateTime.utc(2026, 7)), -120);
+  });
+
+  test('toda cidade que o app oferece tem fuso', () {
+    final cidades = File(
+      '../apps/mobile/lib/features/mapa/data/cidades_embutidas.dart',
+    ).readAsStringSync();
+    final pontos = RegExp(r'Coordenada\((-?[\d.]+), (-?[\d.]+)\)')
+        .allMatches(cidades)
+        .map((m) => Coordenada(double.parse(m[1]!), double.parse(m[2]!)))
+        .toList();
+    expect(pontos, hasLength(greaterThan(50)));
+    for (final p in pontos) {
+      expect(fusoEm(p, DateTime.utc(2026)), isNotNull, reason: '$p');
+    }
+    const amsterda = Coordenada(52.3702, 4.8952);
+    expect(fusoEm(amsterda, DateTime.utc(2026)), 60);
+    expect(fusoEm(amsterda, DateTime.utc(2026, 7)), 120);
+  });
+
   test('geohash', () {
     expect(geohash(const Coordenada(57.64911, 10.40744)), 'u4pruyd');
   });
