@@ -7,7 +7,7 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
 |---|---|
 | 400 | parâmetro ausente ou inválido; a mensagem diz qual |
 | 404 | endereço não existe |
-| 429 | mais de 60 pedidos por minuto do mesmo IP em `/v1`, ou de 10 em `/v1/assistente`; `Retry-After` diz quantos segundos esperar |
+| 429 | mais de 60 pedidos por minuto do mesmo IP em `/v1`, ou de 10 em `/v1/assistente` e `/v1/roteiro` somados; `Retry-After` diz quantos segundos esperar |
 | 500 | defeito no servidor, sem detalhes na resposta |
 | 503 | a fonte de lugares está fora do ar, há transmissões demais abertas ou o assistente não respondeu |
 
@@ -173,3 +173,68 @@ acima aparecem só como `(rota desconhecida)`. A pergunta ao assistente também 
 
 Com a chave, a pergunta, a hora e os dados dos lugares pedidos, com a distância até eles, vão para a API da
 Anthropic. A coordenada não vai.
+
+## `POST /v1/roteiro`
+
+Conversa que monta um roteiro para a pessoa. O pedido:
+
+```json
+{
+  "mensagem": "Hoje quero fazer algo diferente",
+  "lat": -23.5614,
+  "lng": -46.6559,
+  "hora": "2026-12-27T13:00:00-03:00",
+  "gostos": ["gosta de sushi"],
+  "transporte": "publico",
+  "conversa": [{ "de": "pessoa", "texto": "Oi" }, { "de": "assistente", "texto": "Oi! Bora sair?" }],
+  "temRoteiro": false,
+  "adultos": false
+}
+```
+
+- `mensagem`, `lat`, `lng` e `hora`: como em `/v1/assistente`.
+- `gostos`: até 30 textos de 80 caracteres. O servidor não guarda nada: a memória fica no aparelho.
+- `transporte`: `publico`, `carro`, `a_pe` ou `null`. Sem ele, e se a pessoa não disser, a resposta é uma pergunta.
+- `conversa`: até 8 falas anteriores, de até 600 caracteres.
+- `temRoteiro`: há um roteiro em `conversa` que o pedido pode ajustar.
+- `adultos`: a pessoa ligou os lugares adultos nas configurações.
+
+A resposta:
+
+```json
+{
+  "modo": "roteiro",
+  "texto": "Um domingo de parque e sushi.",
+  "opcoes": [],
+  "paradas": [
+    {
+      "lugar": {
+        "id": "osm-w1", "nome": "Parque Ibirapuera", "categoria": "turismo", "lat": -23.5874, "lng": -46.6576,
+        "endereco": null, "foto": null, "site": null, "creditoFoto": null, "adulto": false, "aberto": null,
+        "fusoMinutos": -180, "horario": null, "programacao": []
+      },
+      "chegada": "2026-12-27T18:00:00.000Z",
+      "saida": "2026-12-27T20:00:00.000Z",
+      "motivo": "Verde para começar o dia de um jeito diferente.",
+      "trajeto": {
+        "modo": "publico", "saida": "2026-12-27T17:11:00.000Z", "chegada": "2026-12-27T18:00:00.000Z",
+        "linhas": ["Ônibus 6358-10"], "estimado": false
+      }
+    }
+  ],
+  "volta": null,
+  "aprendido": [{ "texto": "gosta de sushi", "sensivel": false }],
+  "transporte": null
+}
+```
+
+- `modo`: `roteiro`; `pergunta`, com `opcoes` para tocar; `conversa`, só com `texto`; ou `basico`, sem mais nada,
+  quando o servidor não tem a chave ou a cota gratuita acabou.
+- `lugar` segue o formato de `/v1/pontos`. Só há lugares que existem na fonte.
+- `trajeto`: como chegar da parada anterior. `estimado` indica conta pela distância, sem horários nem trânsito.
+- `volta`: o trajeto até o ponto de partida; `null` quando não foi encontrado.
+- `aprendido`: gostos novos. O app só guarda os de `sensivel` verdadeiro depois do sim da pessoa.
+- `transporte`: o que a pessoa disse agora, para o app guardar.
+
+Para a Groq vão a mensagem, a conversa, os gostos, a hora e os lugares possíveis com a distância. A coordenada não vai.
+Para o Transitous e o TomTom vai a coordenada com 3 casas decimais, cerca de 100 metros. Nada disso é registrado.

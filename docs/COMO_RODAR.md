@@ -67,6 +67,9 @@ do app.
 |---|---|---|
 | `ANTHROPIC_API_KEY` | o assistente fica no modo básico, por regras | [Claude Console](https://platform.claude.com/) |
 | `CHAT_MODEL` | usa `claude-haiku-5-5` | nome de um modelo da Anthropic |
+| `GROQ_API_KEY` | o chatbot de roteiros fica no modo básico, por regras | [console.groq.com](https://console.groq.com/), grátis |
+| `GROQ_MODEL` | usa `openai/gpt-oss-120b` | nome de um modelo da Groq com saída estruturada estrita |
+| `TOMTOM_API_KEY` | o tempo de carro é estimado pela distância | [developer.tomtom.com](https://developer.tomtom.com/), grátis |
 | `TICKETMASTER_API_KEY` | não há eventos | [developer.ticketmaster.com](https://developer.ticketmaster.com/) |
 | `FOTOS_DOS_SITES` | ligada: lugar sem foto livre usa a do site oficial; `false` desliga | não precisa de chave |
 | `PORT` | 8080 | |
@@ -74,6 +77,8 @@ do app.
 
 `.env.example` lista todas. O servidor não lê arquivos: copie o exemplo, preencha e entregue ao Docker com
 `docker run --env-file <arquivo> …`, ou exporte as variáveis antes do `dart run`.
+
+O chatbot usa o Transitous para ônibus e metrô, sem chave. Ele só aceita projetos de código aberto e não comerciais.
 
 As fotos vêm do Wikimedia Commons, também sem chave, e o app as baixa direto de lá.
 O OpenStreetMap funciona sem chave, por um servidor público com limite de uso. Para muita gente ao mesmo tempo, será

@@ -15,6 +15,7 @@ import 'fotos_por_perto.dart';
 import 'fuso.dart';
 import 'horario_osm.dart';
 import 'lugar_adulto.dart';
+import 'marcas_osm.dart';
 import 'pedido_externo.dart';
 import 'site_osm.dart';
 import 'texto_externo.dart';
@@ -175,7 +176,7 @@ final class FonteOpenStreetMap implements FontePontos {
     }) {
       final nome = textoExterno(marcas['name']);
       final categoria = _categoria(marcas);
-      final local = _local(json) ?? _local(json['center']);
+      final local = localOsm(json);
       if (nome == null || categoria == null || local == null) return null;
       final fuso = fusoEm(local, agora);
       final horario = marcas['opening_hours'];
@@ -184,7 +185,7 @@ final class FonteOpenStreetMap implements FontePontos {
         nome: nome,
         categoria: categoria,
         local: local,
-        endereco: _enderecoEscrito(marcas),
+        endereco: enderecoOsm(marcas),
         site: siteOsm(marcas),
         horario: lerHorarioOsm(horario is String ? horario : null, fuso),
         fusoMinutos: fuso,
@@ -195,13 +196,6 @@ final class FonteOpenStreetMap implements FontePontos {
     return null;
   }
 
-  static Coordenada? _local(Object? json) => switch (json) {
-    {'lat': final num lat, 'lon': final num lng}
-        when lat.abs() <= 90 && lng.abs() <= 180 =>
-      Coordenada(lat.toDouble(), lng.toDouble()),
-    _ => null,
-  };
-
   static Categoria? _categoria(Map<String, Object?> marcas) =>
       switch (marcas['amenity']) {
         'nightclub' || 'stripclub' || 'swingerclub' => Categoria.balada,
@@ -210,23 +204,6 @@ final class FonteOpenStreetMap implements FontePontos {
         'cinema' => Categoria.cinema,
         _ => _turismo.contains(marcas['tourism']) ? Categoria.turismo : null,
       };
-
-  /// "Rua Augusta, 100 · Consolação, São Paulo", com o que houver.
-  static String? _enderecoEscrito(Map<String, Object?> marcas) {
-    String? junta(List<String> chaves) {
-      final partes = [for (final c in chaves) ?textoExterno(marcas['addr:$c'])];
-      return partes.isEmpty ? null : partes.join(', ');
-    }
-
-    final rua = marcas['addr:street'] == null
-        ? null
-        : junta(['street', 'housenumber']);
-    final partes = [
-      ?rua,
-      ?junta(['suburb', 'city']),
-    ];
-    return partes.isEmpty ? null : partes.join(' · ');
-  }
 
   Erro<T> _falhou<T>(String motivo) {
     registrar('OpenStreetMap: $motivo');

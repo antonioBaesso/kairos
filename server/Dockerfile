@@ -10,6 +10,8 @@ RUN dart compile exe bin/server.dart -o servidor
 FROM scratch
 COPY --from=compilar /runtime/ /
 COPY --from=compilar /app/servidor /app/servidor
+COPY skills /app/skills
+WORKDIR /app
 USER 1000
 EXPOSE 8080
 ENTRYPOINT ["/app/servidor"]

@@ -1,0 +1,214 @@
+import '../core/result.dart';
+import '../domain/coordenada.dart';
+import '../domain/planejador.dart';
+import 'ganchos.dart';
+
+/// Conduz um pedido de roteiro: o modelo entende e escolhe; o código busca os
+/// lugares, calcula os horários e confere tudo.
+final class Planejar {
+  const Planejar({
+    required this.planejador,
+    required this.busca,
+    required this.trajetos,
+  });
+
+  final Planejador planejador;
+  final BuscaDeEtapas busca;
+  final Map<Transporte, Trajetos> trajetos;
+
+  /// Até esta distância, ir a pé é mais rápido que esperar.
+  static const _aPeAte = 900.0;
+  static const _aPeSemOutroJeito = 2000.0;
+  static const _tentativasPorEtapa = 3;
+  static const _permanenciaMinima = 30;
+
+  /// Devolve nulo quando a cota do modelo acabou: o app usa o modo básico.
+  Future<Result<Plano?>> call(PedidoDePlano pedido) async {
+    final Entendido entendido;
+    switch (await planejador.entender(pedido)) {
+      case Erro(:final falha):
+        return Erro(falha);
+      case Ok(valor: null):
+        return const Ok(null);
+      case Ok(:final valor?):
+        entendido = valor;
+    }
+    final aprendidos = antesDeGuardar(entendido.aprendidos, pedido.gostos);
+    Plano falar(Acao acao, String texto, [List<String> opcoes = const []]) =>
+        Plano(
+          acao: acao,
+          texto: texto,
+          opcoes: opcoes,
+          aprendidos: aprendidos,
+          transporte: entendido.transporte,
+        );
+    if (entendido.acao != Acao.roteiro || entendido.etapas.isEmpty) {
+      return Ok(falar(entendido.acao, entendido.texto, entendido.opcoes));
+    }
+    final transporte = entendido.transporte ?? pedido.transporte;
+    if (transporte == null) {
+      return Ok(
+        falar(Acao.pergunta, 'Como você prefere se deslocar?', const [
+          'Transporte público',
+          'Carro',
+          'A pé',
+        ]),
+      );
+    }
+
+    final List<List<Candidato>> candidatos;
+    switch (await busca.buscar(pedido.centro, entendido.etapas)) {
+      case Erro(:final falha):
+        return Erro(falha);
+      case Ok(:final valor):
+        candidatos = [
+          for (final (i, etapa) in entendido.etapas.indexed)
+            antesDeEscolher(valor[i], etapa, adultos: pedido.adultos),
+        ];
+    }
+    const nada =
+        'Não achei lugares abertos para esse plano. Quer tentar '
+        'outro horário ou outro tipo de passeio?';
+    if (candidatos.every((c) => c.isEmpty)) {
+      return Ok(falar(Acao.conversa, nada));
+    }
+
+    final Montagem montagem;
+    switch (await planejador.montar(pedido, entendido.etapas, candidatos)) {
+      case Erro(:final falha):
+        return Erro(falha);
+      case Ok(valor: null):
+        return const Ok(null);
+      case Ok(:final valor?):
+        montagem = valor;
+    }
+    final paradas = await _agendar(
+      pedido,
+      entendido.etapas,
+      candidatos,
+      montagem.escolhas,
+      transporte,
+    );
+    if (paradas.isEmpty) return Ok(falar(Acao.conversa, nada));
+    return Ok(
+      Plano(
+        acao: Acao.roteiro,
+        texto: montagem.texto,
+        paradas: paradas,
+        volta: await _ir(
+          paradas.last.ponto.local,
+          pedido.centro,
+          paradas.last.saida,
+          transporte,
+          saindo: true,
+        ),
+        aprendidos: aprendidos,
+        transporte: entendido.transporte,
+      ),
+    );
+  }
+
+  Future<List<ParadaPlanejada>> _agendar(
+    PedidoDePlano pedido,
+    List<Etapa> etapas,
+    List<List<Candidato>> candidatos,
+    List<Escolha> escolhas,
+    Transporte transporte,
+  ) async {
+    final paradas = <ParadaPlanejada>[];
+    final usados = <String>{};
+    for (final (i, etapa) in etapas.indexed) {
+      final escolha = escolhas.where((e) => e.etapa == i).firstOrNull;
+      final opcoes = depoisDeEscolher(candidatos[i], escolha?.id, usados);
+      for (final c in opcoes.take(_tentativasPorEtapa)) {
+        final anterior = paradas.lastOrNull;
+        final trajeto = await _chegar(
+          anterior?.ponto.local ?? pedido.centro,
+          c.ponto.local,
+          etapa.chegada,
+          // Não dá para sair antes de agora nem de aproveitar o lugar anterior
+          anterior?.chegada.add(const Duration(minutes: _permanenciaMinima)) ??
+              pedido.momento.instante,
+          transporte,
+        );
+        if (trajeto == null || !_aberto(c, trajeto.chegada)) continue;
+        if (anterior != null) {
+          paradas.last = _ate(anterior, trajeto.saida);
+        }
+        usados.add(c.ponto.id);
+        paradas.add(
+          ParadaPlanejada(
+            ponto: c.ponto,
+            chegada: trajeto.chegada,
+            saida: trajeto.chegada.add(Duration(minutes: etapa.minutos)),
+            motivo: c.ponto.id == escolha?.id
+                ? escolha!.motivo
+                : 'Uma opção aberta nesse horário.',
+            trajeto: trajeto,
+          ),
+        );
+        break;
+      }
+    }
+    return paradas;
+  }
+
+  /// Aberto ao chegar e meia hora depois, para não encontrar a porta fechando.
+  static bool _aberto(Candidato c, DateTime chegada) {
+    final horario = c.ponto.horario;
+    return horario == null ||
+        horario.abertoEm(chegada) &&
+            horario.abertoEm(
+              chegada.add(const Duration(minutes: _permanenciaMinima)),
+            );
+  }
+
+  /// Fica até a hora de ir para o próximo. Com muita folga, sai antes, e o
+  /// tempo livre aparece entre os dois.
+  static ParadaPlanejada _ate(ParadaPlanejada p, DateTime proximaSaida) {
+    final folga = proximaSaida.difference(p.saida);
+    return folga > const Duration(hours: 1)
+        ? p
+        : ParadaPlanejada(
+            ponto: p.ponto,
+            chegada: p.chegada,
+            saida: proximaSaida,
+            motivo: p.motivo,
+            trajeto: p.trajeto,
+          );
+  }
+
+  Future<Trajeto?> _chegar(
+    Coordenada de,
+    Coordenada para,
+    DateTime ate,
+    DateTime aPartirDe,
+    Transporte transporte,
+  ) async {
+    final naHora = await _ir(de, para, ate, transporte, saindo: false);
+    return naHora == null || naHora.saida.isBefore(aPartirDe)
+        ? _ir(de, para, aPartirDe, transporte, saindo: true)
+        : naHora;
+  }
+
+  Future<Trajeto?> _ir(
+    Coordenada de,
+    Coordenada para,
+    DateTime hora,
+    Transporte transporte, {
+    required bool saindo,
+  }) async {
+    final metros = de.distanciaAte(para);
+    final aPe = trajetos[Transporte.aPe];
+    if (metros <= _aPeAte) return aPe?.entre(de, para, hora, saindo: saindo);
+    final trajeto = await trajetos[transporte]?.entre(
+      de,
+      para,
+      hora,
+      saindo: saindo,
+    );
+    return trajeto == null && metros <= _aPeSemOutroJeito
+        ? aPe?.entre(de, para, hora, saindo: saindo)
+        : trajeto;
+  }
+}

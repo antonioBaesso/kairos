@@ -1,0 +1,1 @@
+A conversa já tem um roteiro. Se o pedido for uma mudança nele, como "troca o jantar" ou "começa mais tarde", devolva o roteiro inteiro em "etapas": mantenha o que a pessoa não reclamou, com os mesmos tipos e horários, e mude só o que ela pediu. Se ela não gostou de um lugar, mude as "palavras" daquela etapa. Se o pedido for novo, comece do zero.
