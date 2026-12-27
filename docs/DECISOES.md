@@ -69,3 +69,12 @@
 | 2026-12-27 | T10 | A conversa é uma tela, e não uma folha sobre o mapa como no Figma | Com teclado e texto grande, a folha não deixaria ver as respostas |
 | 2026-12-27 | T10 | O botão do assistente some enquanto há pesquisa ou teclado | O mapa que sobra é pequeno, e ele taparia as bolhas encontradas |
 | 2026-12-27 | T10 | Diferenças do Figma na conversa: título "Assistente", cartão de abertura na cor dos balões e só antes da primeira pergunta, botão quadrado de 56 com ícone e ícone de enviar do Material | O nome segue a SPEC, o espaço fica para as respostas e o Figma não traz ícone de enviar |
+| 2026-12-27 | T11 | Feriados, meses e textos livres no `opening_hours` valem como "horário não informado" | Traduzir pela metade mostraria um lugar aberto quando está fechado |
+| 2026-12-27 | T11 | O fuso sai da posição do lugar, com `lat_lng_to_timezone` e `timezone` | O OpenStreetMap não informa o fuso, e sem ele não dá para saber se está aberto |
+| 2026-12-27 | T11 | As fontes recebem um ponto arredondado para um quadrado de 1 km, guardado em memória por 1 h | Pessoas próximas usam a mesma resposta, e a posição exata não sai do servidor |
+| 2026-12-27 | T11 | Com o OpenStreetMap fora do ar, vale a lista das últimas 24 h; a hora mostrada continua sendo a da conferência | Lugares mudam pouco, e aberto ou fechado é calculado na hora |
+| 2026-12-27 | T11 | Evento sem hora de término sai da lista quando começa | Dizer que ainda acontece seria inventar |
+| 2026-12-27 | T11 | Evento em local que não está no OpenStreetMap vira lugar: música é balada, filme é cinema, o resto é ponto turístico | São as categorias da SPEC |
+| 2026-12-27 | T11 | `ticketmaster.json` dos testes foi escrito a partir da documentação; `overpass.json` é uma resposta real, sem telefones e e-mails | Não há chave do Ticketmaster para gravar uma resposta |
+| 2026-12-27 | T11 | Lugares do OpenStreetMap aparecem sem foto | A licença de cada foto precisaria de crédito próprio |
+| 2026-12-27 | T11 | O servidor usa fontes reais; `DEMO=true` no ambiente dele liga os lugares fictícios | Dado fictício só quando pedido |

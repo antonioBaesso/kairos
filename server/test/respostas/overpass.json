@@ -1,0 +1,579 @@
+{
+ "version": 0.6,
+ "generator": "Overpass API via overpass-rust v.0.3.7",
+ "osm3s": {
+  "timestamp_osm_base": "2026-12-27T10:43:32Z",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ },
+ "elements": [
+  {
+   "type": "node",
+   "id": 1059511085,
+   "lat": -23.5660082,
+   "lon": -46.6535446,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "530",
+    "addr:street": "Alameda Campinas",
+    "addr:suburb": "Jardim Paulista",
+    "amenity": "restaurant",
+    "cuisine": "argentinian",
+    "name": "La Cabaleriza"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1180813951,
+   "lat": -23.5640604,
+   "lon": -46.6530194,
+   "tags": {
+    "historic": "memorial",
+    "memorial": "ghost_bike",
+    "name": "Ghost Bike Márcia Prado",
+    "tourism": "attraction"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1722488734,
+   "lat": -23.5615009,
+   "lon": -46.6550971,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "97",
+    "addr:postcode": "01332-030",
+    "addr:street": "Rua Carlos Comenale",
+    "amenity": "pub",
+    "entrance": "yes",
+    "name": "Choperia Opção"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1773751435,
+   "lat": -23.5560353,
+   "lon": -46.6586169,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "413",
+    "addr:postcode": "01309-011",
+    "addr:street": "Rua Antônio Carlos",
+    "amenity": "restaurant",
+    "description": "Ovolactovegetarian",
+    "name": "Gopala Mãdahva"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2356661316,
+   "lat": -23.5561062,
+   "lon": -46.6581768,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "1422",
+    "addr:postcode": "01304-001",
+    "addr:street": "Rua Augusta",
+    "amenity": "restaurant",
+    "cuisine": "indian",
+    "name": "Madhu"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2637738326,
+   "lat": -23.5656325,
+   "lon": -46.6510871,
+   "tags": {
+    "alt_name": "Cine Reserva Cultural",
+    "amenity": "cinema",
+    "loc_name": "Cine Gazeta",
+    "name": "Reserva Cultural",
+    "opening_hours": "Su-Fr 10:00-22:00; Sa 10:00-00:00"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2637741085,
+   "lat": -23.556581,
+   "lon": -46.6584682,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "1475",
+    "addr:postcode": "01305-100",
+    "addr:street": "Rua Augusta",
+    "amenity": "cinema",
+    "name": "Espaço Itaú de Cinema - Augusta",
+    "old_name": "Cine Majestic",
+    "start_date": "1947-06-11"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2847700929,
+   "lat": -23.5622275,
+   "lon": -46.6600729,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "471",
+    "addr:postcode": "01410-001",
+    "addr:street": "Alameda Ministro Rocha Azevedo",
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "Capim Santo",
+    "opening_hours": "Tu-Fr 12:00-15:00, 19:30-23:55; Sa 12:30-16:00, 20:00-23:55; Su 12:30-17:00"
+   }
+  },
+  {
+   "type": "node",
+   "id": 3782545155,
+   "lat": -23.5564114,
+   "lon": -46.6585034,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "1470",
+    "addr:postcode": "01305-100",
+    "addr:street": "Rua Augusta",
+    "amenity": "cinema",
+    "name": "Espaço Itaú de Cinema - Augusta (anexo)"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4260989190,
+   "lat": -23.5559475,
+   "lon": -46.6587636,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "429",
+    "addr:postcode": "01309-011",
+    "addr:street": "Rua Antônio Carlos",
+    "amenity": "restaurant",
+    "cuisine": "indian",
+    "name": "Gopala Hari",
+    "opening_hours": "Mo-Sa 11:00-15:00"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4528895690,
+   "lat": -23.5567961,
+   "lon": -46.6575305,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "268",
+    "addr:postcode": "01309-010",
+    "addr:street": "Rua Antônio Carlos",
+    "amenity": "restaurant",
+    "cuisine": "brazilian",
+    "name": "Jiquitaia",
+    "opening_hours": "Mo 12:00-15:00; Tu-Fr 12:00-15:00, 19:00-23:30; Sa 12:00-17:00, 19:00-23:30"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4535431189,
+   "lat": -23.5622306,
+   "lon": -46.6558687,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "1499 L1",
+    "addr:postcode": "01311-200",
+    "addr:street": "Avenida Paulista",
+    "amenity": "bar",
+    "name": "Charme da Paulista",
+    "name:pt": "Charme da Paulista",
+    "outdoor_seating": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4746795694,
+   "lat": -23.5662733,
+   "lon": -46.6528977,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "1015",
+    "addr:postcode": "01419-001",
+    "addr:street": "Alameda Santos",
+    "addr:suburb": "Cerqueira César",
+    "amenity": "restaurant",
+    "cuisine": "american",
+    "name": "The Fifties",
+    "opening_hours": "Mo-Th 11:30-00:30, Fr-Sa 11:30-01:30, Su 12:00-00:30",
+    "operator": "Janaina Bonafe",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4939136891,
+   "lat": -23.5603694,
+   "lon": -46.6563246,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "277",
+    "addr:postcode": "01332-030",
+    "addr:street": "Rua Carlos Comenale",
+    "amenity": "restaurant",
+    "cuisine": "french",
+    "name": "Ça-Va Restaurant",
+    "opening_hours": "Fr,Su-We 12:00-15:30, Mo-Th 19:00-23:30, Th 12:00-23:30, Sa 19:00-23:00"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4945044214,
+   "lat": -23.5641188,
+   "lon": -46.6515912,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "244",
+    "addr:postcode": "01404-000",
+    "addr:street": "Alameda Campinas",
+    "amenity": "restaurant",
+    "description": "Buffet",
+    "name": "Vita Natural",
+    "opening_hours": "11:30-15:30",
+    "self_service": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5016836032,
+   "lat": -23.5596468,
+   "lon": -46.6624387,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "1595",
+    "addr:postcode": "01420-007",
+    "addr:street": "Alameda Jaú",
+    "amenity": "bar",
+    "name": "Rubi Wine Bar",
+    "name:en": "Rubi Wine Bar",
+    "opening_hours": "Mo-Fr 12:00-00:00; Sa 19:00-01:00"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5178957623,
+   "lat": -23.5612098,
+   "lon": -46.6604353,
+   "tags": {
+    "addr:housenumber": "1372",
+    "addr:street": "Alameda Jaú",
+    "amenity": "restaurant",
+    "name": "Aconchego Carioca",
+    "name:pt": "Aconchego Carioca",
+    "opening_hours": "Mo 06:00-23:00; Tu-Sa 12:00-23:55; Su 12:00-18:00"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5266445223,
+   "lat": -23.5598936,
+   "lon": -46.6621778,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "2008",
+    "addr:postcode": "01412-000",
+    "addr:street": "Rua Augusta",
+    "amenity": "bar",
+    "name": "Bem Gelada"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5635273001,
+   "lat": -23.5597403,
+   "lon": -46.6623351,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "1581",
+    "addr:postcode": "01420-007",
+    "addr:street": "Alameda Jaú",
+    "amenity": "restaurant",
+    "name": "Vegacy",
+    "opening_hours": "Tu-Fr 11:30-15:00; Sa 12:00-15:30,18:00-22:00",
+    "self_service": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6177261352,
+   "lat": -23.556526,
+   "lon": -46.6592826,
+   "tags": {
+    "addr:housename": "Loja 48",
+    "addr:housenumber": "1524",
+    "addr:street": "Rua Augusta",
+    "amenity": "restaurant",
+    "name": "Laut",
+    "opening_hours": "Mo-Fr 10:00-15:30",
+    "organic": "only"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11394310889,
+   "lat": -23.5664017,
+   "lon": -46.6592644,
+   "tags": {
+    "fee": "no",
+    "name": "Museu Xingu",
+    "tourism": "museum"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11704381932,
+   "lat": -23.5565941,
+   "lon": -46.657745,
+   "tags": {
+    "addr:housenumber": "288",
+    "addr:postcode": "01309-010",
+    "addr:street": "Rua Antônio Carlos",
+    "name": "Galeria Ponto das Artes",
+    "opening_hours": "Mo-Fr 10:00-18:00",
+    "tourism": "gallery"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11704398916,
+   "lat": -23.5565321,
+   "lon": -46.6578196,
+   "tags": {
+    "addr:housenumber": "314",
+    "addr:postcode": "01309-010",
+    "addr:street": "Rua Antônio Carlos",
+    "amenity": "restaurant",
+    "name": "Feitiço Brasileiro",
+    "opening_hours": "Su-Th 11:30-00:00; Fr-Sa 11:30-01:00"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12552452321,
+   "lat": -23.5560179,
+   "lon": -46.6586426,
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "419",
+    "addr:postcode": "01309-011",
+    "addr:street": "Rua Antônio Carlos",
+    "addr:suburb": "Consolação",
+    "alcohol": "yes",
+    "amenity": "restaurant",
+    "brewery": "yes",
+    "cuisine": "hawaiian;dessert",
+    "delivery": "yes",
+    "dinner": "yes",
+    "drink:beer": "yes",
+    "indoor_seating": "yes",
+    "lunch": "yes",
+    "name": "Let's Poke",
+    "opening_hours": "Mo-Su 11:00-22:00",
+    "reservation": "yes",
+    "takeaway": "yes",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 423736188,
+   "center": {
+    "lat": -23.5630484,
+    "lon": -46.6502953
+   },
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "384",
+    "addr:postcode": "01331-000",
+    "addr:street": "Alameda Ribeirão Preto",
+    "amenity": "pub",
+    "building": "retail",
+    "building:levels": "2",
+    "cash_withdrawal": "no",
+    "height": "8.75",
+    "level": "0",
+    "name": "The Blue Pub",
+    "place": "square",
+    "roof:levels": "0",
+    "wheelchair": "limited"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1125975700,
+   "center": {
+    "lat": -23.5632078,
+    "lon": -46.6497635
+   },
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "44",
+    "addr:street": "Rua Doutor Seng",
+    "addr:suburb": "Bela Vista",
+    "amenity": "restaurant",
+    "cuisine": "vietnamese",
+    "name": "Bánh Mì Vietnam",
+    "opening_hours": "Su 12:30-16:30; Sa 12:30-15:30,18:30-21:30; We-Fr 11:30-15:30, 17:30-21:30"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1190075727,
+   "center": {
+    "lat": -23.562246,
+    "lon": -46.6595628
+   },
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "1199",
+    "addr:postcode": "01420-005",
+    "addr:street": "Alameda Jaú",
+    "amenity": "restaurant",
+    "name": "Salmon & Co.",
+    "opening_hours": "Mo-Fr 12:00-15:00, 18:00-22:30; Sa-Su 12:00-17:00"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1221374245,
+   "center": {
+    "lat": -23.5565123,
+    "lon": -46.6554548
+   },
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "295",
+    "addr:postcode": "01409-001",
+    "addr:street": "Rua Peixoto Gomide",
+    "amenity": "restaurant",
+    "name": "DNA Restaurante",
+    "opening_hours": "Mo-Fr 06:00-20:00; Sa 07:00-19:00"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1228017038,
+   "center": {
+    "lat": -23.5590871,
+    "lon": -46.6518358
+   },
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "30",
+    "addr:postcode": "01405-100",
+    "addr:street": "Rua Pamplona",
+    "amenity": "pub",
+    "name": "Boteco Garotinha"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1228465378,
+   "center": {
+    "lat": -23.56551,
+    "lon": -46.6553658
+   },
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "869",
+    "addr:postcode": "01405-001",
+    "addr:street": "Rua Pamplona",
+    "addr:suburb": "Jardim Paulista",
+    "amenity": "restaurant",
+    "cuisine": "pizza;grill",
+    "name": "Pateo Sabor Paulista",
+    "opening_hours": "Mo-Su 12:00-20:00"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1370081491,
+   "center": {
+    "lat": -23.5614985,
+    "lon": -46.6559642
+   },
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "1578",
+    "addr:postcode": "01310-200",
+    "addr:street": "Av. Paulista",
+    "addr:suburb": "Bela Vista",
+    "building": "yes",
+    "building:colour": "#e6e6e6",
+    "building:levels": "3",
+    "building:levels:underground": "2",
+    "building:material": "concrete",
+    "height": "24.75",
+    "layer": "1",
+    "min_height": "8.4",
+    "museum": "art",
+    "name": "Museu de Arte de São Paulo",
+    "name:en": "São Paulo Museum of Art",
+    "name:es": "Museo de Arte de São Paulo",
+    "name:it": "Museo di Arte di São Paulo",
+    "official_name": "Museu de Arte de São Paulo Assis Chateaubriand",
+    "opening_hours": "Tu-Su 10:00-18:00; Th 10:00-20:00",
+    "short_name": "MASP",
+    "start_date": "1947",
+    "tourism": "museum"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 7398292,
+   "center": {
+    "lat": -23.5623755,
+    "lon": -46.6574127
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Parque Trianon",
+    "name:en": "Trianon Park",
+    "name:pt": "Parque Siqueira Campos",
+    "note": "conforme o projeto.\nhttps://prefeitura.sp.gov.br/cidade/secretarias/upload/chamadas/20201217_-_apresentao_pblica_trianon__1_1608562880.pdf.",
+    "official_name": "Parque Tenente Siqueira Campos",
+    "start_date": "1892-04-03",
+    "tourism": "attraction",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 18874084,
+   "center": {
+    "lat": -23.5617896,
+    "lon": -46.6553715
+   },
+   "tags": {
+    "addr:city": "São Paulo",
+    "addr:housenumber": "1500",
+    "addr:postcode": "01310-100",
+    "addr:street": "Avenida Paulista",
+    "addr:suburb": "Bela Vista",
+    "architect": "building",
+    "building": "pavilion;yes",
+    "building:levels": "12",
+    "building:levels:underground": "2",
+    "building:material": "concrete;metal",
+    "height": "70;3.006",
+    "layer": "1",
+    "min_height": "4,95",
+    "museum": "art",
+    "name": "Museu de Arte de São Paulo - Edifício Pietro Maria Bardi",
+    "name:en": "São Paulo Museum of Art - Pietro Maria Bardi Building",
+    "name:es": "Museo de Arte de São Paulo - Edificio Pietro Maria Bardi",
+    "official_name": "Museu de Arte de São Paulo Assis Chateaubriand",
+    "opening_hours": "Tu-Su 10:00-18:00; Th 10:00-20:00",
+    "roof:material": "concrete",
+    "short_name": "MASP",
+    "start_date": "2025-03-28",
+    "tourism": "museum",
+    "type": "multipolygon"
+   }
+  }
+ ]
+}
