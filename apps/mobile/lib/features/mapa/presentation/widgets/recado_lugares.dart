@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
@@ -18,7 +20,7 @@ class RecadoLugares extends ConsumerWidget {
     final (lugares, carregando, erro) = switch (ref.watch(
       lugaresNoMapaProvider,
     )) {
-      LugaresCarregando() => ('Buscando lugares…', true, false),
+      LugaresCarregando() => (null, true, false),
       LugaresProntos(:final dados, :final aviso?) => (
         '${aviso.mensagem} '
             'Mostrando os lugares das ${horaEscrita(dados.atualizadoEm)}.',
@@ -42,7 +44,7 @@ class RecadoLugares extends ConsumerWidget {
       _ => null,
     };
     final texto = [?semLocal, ?lugares].join('\n');
-    if (texto.isEmpty) return const SizedBox.shrink();
+    if (texto.isEmpty && !carregando) return const SizedBox.shrink();
     final cores = CoresApp.of(context);
     return Semantics(
       liveRegion: true,
@@ -63,7 +65,9 @@ class RecadoLugares extends ConsumerWidget {
                   dimension: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
-              Text(texto, style: Theme.of(context).textTheme.bodyMedium),
+              if (texto.isNotEmpty)
+                Text(texto, style: Theme.of(context).textTheme.bodyMedium),
+              if (carregando) const _Buscando(),
               if (erro)
                 TextButton(
                   onPressed: ref
@@ -77,4 +81,40 @@ class RecadoLugares extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Explica a demora quando o servidor estava dormindo.
+class _Buscando extends StatefulWidget {
+  const _Buscando();
+
+  @override
+  State<_Buscando> createState() => _BuscandoState();
+}
+
+class _BuscandoState extends State<_Buscando> {
+  bool _demorou = false;
+  late final Timer _relogio;
+
+  @override
+  void initState() {
+    super.initState();
+    _relogio = Timer(
+      const Duration(seconds: 8),
+      () => setState(() => _demorou = true),
+    );
+  }
+
+  @override
+  void dispose() {
+    _relogio.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Text(
+    _demorou
+        ? 'Acordando o servidor… Pode levar um minuto.'
+        : 'Buscando lugares…',
+    style: Theme.of(context).textTheme.bodyMedium,
+  );
 }

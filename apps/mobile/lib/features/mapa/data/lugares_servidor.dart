@@ -17,7 +17,8 @@ final class LugaresServidor implements RepositorioLugares {
   final http.Client _cliente;
   final Uri _api;
 
-  /// Tempo máximo até o servidor começar a responder.
+  /// Hospedagem gratuita dorme sem uso e leva cerca de um minuto para acordar.
+  static const _esperaAcordar = Duration(seconds: 75);
   static const _espera = Duration(seconds: 10);
 
   /// O servidor dá sinal a cada 15 s; sem três deles, a conexão morreu.
@@ -66,7 +67,7 @@ final class LugaresServidor implements RepositorioLugares {
               _endereco('pontos/stream', centro),
               abortTrigger: desistir.future,
             )..headers['accept'] = 'text/event-stream';
-            final r = await _cliente.send(pedido).timeout(_espera);
+            final r = await _cliente.send(pedido).timeout(_esperaAcordar);
             if (!saida.hasListener) return;
             if (r.statusCode != 200) {
               encerrar();

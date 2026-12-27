@@ -129,19 +129,22 @@ void main() {
     });
   });
 
-  test('sem resposta em 10 s, falha e aborta o pedido', () {
-    fakeAsync((async) {
-      acompanhar(demora: const Duration(seconds: 12));
-      async.elapse(const Duration(seconds: 9));
-      expect(abortado, isFalse);
-      async.elapse(const Duration(seconds: 1));
-      expect(mensagem(), contains('demorou'));
-      expect(terminou, isTrue);
-      expect(abortado, isTrue);
-      async.elapse(const Duration(seconds: 2));
-      expect(recebidas, hasLength(1));
-    });
-  });
+  test(
+    'espera o servidor acordar; sem resposta em 75 s, falha e aborta o pedido',
+    () {
+      fakeAsync((async) {
+        acompanhar(demora: const Duration(seconds: 77));
+        async.elapse(const Duration(seconds: 74));
+        expect(abortado, isFalse);
+        async.elapse(const Duration(seconds: 1));
+        expect(mensagem(), contains('demorou'));
+        expect(terminou, isTrue);
+        expect(abortado, isTrue);
+        async.elapse(const Duration(seconds: 2));
+        expect(recebidas, hasLength(1));
+      });
+    },
+  );
 
   test('desistir antes da resposta aborta o pedido', () {
     fakeAsync((async) {
