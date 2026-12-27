@@ -6,10 +6,10 @@ import 'package:server/application/buscar_pontos.dart';
 import 'package:server/application/perguntar.dart';
 import 'package:server/core/log.dart';
 import 'package:server/core/relogio.dart';
-import 'package:server/data/assistente_anthropic.dart';
 import 'package:server/http/api.dart';
 import 'package:shelf/shelf_io.dart' as io;
 
+import 'assistente.dart';
 import 'fontes.dart';
 
 Future<void> main() async {
@@ -28,7 +28,11 @@ Future<void> main() async {
     registrarNaSaida,
   );
   final buscarPontos = BuscarPontos(fonte: fonte, relogio: relogio);
-  final assistente = _assistente(Platform.environment, cliente);
+  final assistente = criarAssistente(
+    Platform.environment,
+    cliente,
+    registrarNaSaida,
+  );
   final api = criarApi(
     buscarPontos: buscarPontos,
     acompanharPontos: AcompanharPontos(buscarPontos),
@@ -53,19 +57,4 @@ Future<void> main() async {
     stderr.writeln('Não foi possível usar a porta $porta: ${e.message}');
     exitCode = 69;
   }
-}
-
-AssistenteAnthropic? _assistente(
-  Map<String, String> ambiente,
-  http.Client cliente,
-) {
-  final chave = ambiente['ANTHROPIC_API_KEY']?.trim() ?? '';
-  if (chave.isEmpty) return null;
-  final modelo = ambiente['CHAT_MODEL']?.trim() ?? '';
-  return AssistenteAnthropic(
-    cliente: cliente,
-    chave: chave,
-    modelo: modelo.isEmpty ? 'claude-haiku-5-5' : modelo,
-    registrar: registrarNaSaida,
-  );
 }

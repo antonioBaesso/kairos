@@ -96,6 +96,37 @@ void main() {
       );
     });
 
+    test('entre repetidos, fica o que informa o horário', () async {
+      final pontos = await lugares(
+        osm(
+          MockClient(
+            (_) async => json({
+              'elements': [
+                for (final (id, horario) in const [
+                  (1, null),
+                  (2, '10:00-22:00'),
+                  (3, null),
+                ])
+                  {
+                    'type': 'node',
+                    'id': id,
+                    'lat': -23.5,
+                    'lon': -46.6,
+                    'tags': {
+                      'amenity': 'bar',
+                      'name': 'Bar',
+                      'opening_hours': ?horario,
+                    },
+                  },
+              ],
+            }),
+          ),
+        ),
+      );
+      expect(pontos.single.id, 'osm-n2');
+      expect(pontos.single.horario, isNotNull);
+    });
+
     test('ignora o que veio sem nome, posição ou categoria', () async {
       final pontos = await lugares(
         osm(
