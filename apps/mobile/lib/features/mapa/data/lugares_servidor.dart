@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:kairos/core/pedido_http.dart';
 import 'package:kairos/core/result.dart';
 
 import '../domain/coordenada.dart';
@@ -25,9 +26,12 @@ final class LugaresServidor implements RepositorioLugares {
   @override
   Future<Result<LugaresProximos>> buscar(Coordenada centro) async {
     try {
-      final r = await _cliente
-          .get(_endereco('pontos', centro))
-          .timeout(_espera);
+      final r = await pedirComPrazo(
+        _cliente,
+        'GET',
+        _endereco('pontos', centro),
+        prazo: _espera,
+      );
       return r.statusCode == 200
           ? Ok(lerLugares(jsonDecode(utf8.decode(r.bodyBytes))))
           : Erro(_falhaDoStatus(r.statusCode));
