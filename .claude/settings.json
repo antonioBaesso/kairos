@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Edit(/apps/**)", "Edit(/server/**)", "Edit(/docs/**)",
+      "Bash(flutter analyze *)", "Bash(flutter test *)", "Bash(flutter pub *)", "Bash(flutter gen-l10n *)", "Bash(flutter build apk *)",
+      "Bash(dart format *)", "Bash(dart analyze *)", "Bash(dart test *)", "Bash(dart pub *)", "Bash(dart run *)", "Bash(dart compile *)", "Bash(dart fix *)",
+      "Bash(./scripts/verify.sh *)", "Bash(python3 scripts/check_arch.py *)", "Bash(python3 scripts/check_commits.py *)",
+      "Bash(git status *)", "Bash(git diff *)", "Bash(git log *)", "Bash(git show *)", "Bash(git add *)", "Bash(git commit *)"
+    ],
+    "deny": [
+      "Read(/.env)", "Edit(/.env)",
+      "Edit(/.claude/**)", "Edit(/.githooks/**)", "Edit(/.github/**)", "Edit(/.harness/**)", "Edit(/scripts/**)",
+      "Edit(/CLAUDE.md)", "Edit(/docs/SPEC.md)", "Edit(/docs/ARQUITETURA.md)",
+      "Bash(git push *)", "Bash(git merge *)", "Bash(git rebase *)", "Bash(gh *)", "Bash(sudo *)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/hook.py\" inicio", "timeout": 20 } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/hook.py\" bash", "timeout": 20 } ] },
+      { "matcher": "Edit|Write|NotebookEdit", "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/hook.py\" arquivo", "timeout": 20 } ] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|Write", "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/hook.py\" depois", "timeout": 90 } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/hook.py\" parar", "timeout": 1200 } ] }
+    ]
+  }
+}

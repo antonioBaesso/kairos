@@ -1,0 +1,107 @@
+import 'package:collection/collection.dart';
+
+import 'coordenada.dart';
+import 'horario.dart';
+
+enum Categoria {
+  balada('Balada'),
+  bar('Bar'),
+  restaurante('Restaurante'),
+  cinema('Cinema'),
+  turismo('Ponto turístico');
+
+  const Categoria(this.nome);
+
+  final String nome;
+}
+
+/// Evento ou sessão com hora marcada, informado pela fonte.
+final class Programacao {
+  const Programacao({
+    required this.titulo,
+    required this.descricao,
+    required this.inicio,
+    this.fim,
+  });
+
+  final String titulo;
+
+  /// Pode ser vazia.
+  final String descricao;
+  final DateTime inicio;
+
+  /// Nulo quando a fonte não informa.
+  final DateTime? fim;
+
+  /// Sem saber quando termina, não dá para dizer que ainda acontece.
+  bool aconteceEm(DateTime agora) => switch (fim) {
+    null => false,
+    final fim => !agora.isBefore(inicio) && agora.isBefore(fim),
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is Programacao &&
+      other.titulo == titulo &&
+      other.descricao == descricao &&
+      other.inicio == inicio &&
+      other.fim == fim;
+
+  @override
+  int get hashCode => Object.hash(titulo, descricao, inicio, fim);
+}
+
+final class PontoInteresse {
+  const PontoInteresse({
+    required this.id,
+    required this.nome,
+    required this.categoria,
+    required this.local,
+    this.endereco,
+    this.foto,
+    this.horario,
+    this._fusoMinutos,
+    this.programacao = const [],
+  });
+
+  final String id;
+  final String nome;
+  final Categoria categoria;
+  final Coordenada local;
+
+  /// Nulos quando a fonte não informa. A tela diz isso, nunca deduz.
+  final String? endereco;
+  final Uri? foto;
+  final Horario? horario;
+  final int? _fusoMinutos;
+  final List<Programacao> programacao;
+
+  /// Diferença para UTC no lugar, em minutos. Nulo quando não é conhecida.
+  int? get fusoMinutos => _fusoMinutos ?? horario?.fusoMinutos;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PontoInteresse &&
+      other.id == id &&
+      other.nome == nome &&
+      other.categoria == categoria &&
+      other.local == local &&
+      other.endereco == endereco &&
+      other.foto == foto &&
+      other.horario == horario &&
+      other.fusoMinutos == fusoMinutos &&
+      const ListEquality<Programacao>().equals(other.programacao, programacao);
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    nome,
+    categoria,
+    local,
+    endereco,
+    foto,
+    horario,
+    fusoMinutos,
+    Object.hashAll(programacao),
+  );
+}

@@ -1,0 +1,13 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../domain/ponto_interesse.dart';
+
+/// Recebe também se o lugar é de demonstração.
+typedef AcaoExtra = Widget Function(
+  PontoInteresse lugar, {
+  required bool ficticio,
+});
+
+/// O que outra funcionalidade acrescenta ao painel do lugar. Ligado em `app/`.
+final acaoExtraProvider = Provider<AcaoExtra?>((ref) => null);

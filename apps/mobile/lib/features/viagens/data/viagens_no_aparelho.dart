@@ -1,0 +1,149 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:kairos/core/result.dart';
+import 'package:kairos/features/mapa/domain/cidade.dart';
+import 'package:kairos/features/mapa/domain/coordenada.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../domain/viagem.dart';
+
+/// Guarda as viagens nas preferências do app, em JSON.
+final class ViagensNoAparelho implements RepositorioViagens {
+  const ViagensNoAparelho(this._preferencias);
+
+  final SharedPreferencesAsync _preferencias;
+
+  static const _chave = 'viagens';
+
+  @override
+  Future<Result<List<Viagem>>> ler() async {
+    try {
+      final texto = await _preferencias.getString(_chave);
+      if (texto == null) return const Ok([]);
+      if (jsonDecode(texto) case final List<Object?> viagens) {
+        return Ok(viagens.map(_lerViagem).toList());
+      }
+      return const Erro(_naoLeu);
+    } on PlatformException {
+      return const Erro(_naoLeu);
+    } on FormatException {
+      return const Erro(_naoLeu);
+    }
+  }
+
+  @override
+  Future<Result<void>> gravar(List<Viagem> viagens) async {
+    try {
+      await _preferencias.setString(
+        _chave,
+        jsonEncode([for (final v in viagens) _escreverViagem(v)]),
+      );
+      return const Ok(null);
+    } on PlatformException {
+      return const Erro(
+        FalhaViagem('Não foi possível guardar no aparelho. Tente de novo.'),
+      );
+    }
+  }
+
+  static const _naoLeu = FalhaViagem(
+    'Não foi possível abrir as viagens guardadas no aparelho.',
+  );
+}
+
+Map<String, Object?> _escreverViagem(Viagem v) => {
+  'id': v.id,
+  'nome': v.nome,
+  'destino': {
+    'nome': v.destino.nome,
+    'regiao': v.destino.regiao,
+    ..._escreverLocal(v.destino.centro),
+  },
+  'inicio': _escreverDia(v.inicio),
+  'fim': _escreverDia(v.fim),
+  'lugares': [
+    for (final (ponto: l, :ficticio) in v.lugares)
+      {
+        'id': l.id,
+        'nome': l.nome,
+        'categoria': l.categoria.name,
+        ..._escreverLocal(l.local),
+        'endereco': l.endereco,
+        'foto': l.foto?.toString(),
+        'ficticio': ficticio,
+      },
+  ],
+};
+
+Map<String, Object?> _escreverLocal(Coordenada c) => {
+  'lat': c.lat,
+  'lng': c.lng,
+};
+
+List<int> _escreverDia(Dia d) => [d.ano, d.mes, d.dia];
+
+Viagem _lerViagem(Object? json) {
+  if (json case {
+    'id': final String id,
+    'nome': final String nome,
+    'destino': {
+      'nome': final String cidade,
+      'regiao': final String regiao,
+      'lat': final num lat,
+      'lng': final num lng,
+    },
+    'inicio': final List<Object?> inicio,
+    'fim': final List<Object?> fim,
+    'lugares': final List<Object?> lugares,
+  }) {
+    final viagem = Viagem.criar(
+      id: id,
+      nome: nome,
+      destino: Cidade(
+        cidade,
+        regiao,
+        Coordenada(lat.toDouble(), lng.toDouble()),
+      ),
+      inicio: _lerDia(inicio),
+      fim: _lerDia(fim),
+      lugares: lugares.map(_lerLugar).toList(),
+    );
+    if (viagem case Ok(:final valor)) return valor;
+  }
+  throw const FormatException('viagem');
+}
+
+LugarGuardado _lerLugar(Object? json) {
+  if (json case {
+    'id': final String id,
+    'nome': final String nome,
+    'categoria': final String categoria,
+    'lat': final num lat,
+    'lng': final num lng,
+    'endereco': final String? endereco,
+    'foto': final String? foto,
+    'ficticio': final bool ficticio,
+  }) {
+    final ponto = PontoInteresse(
+      id: id,
+      nome: nome,
+      categoria:
+          Categoria.values.asNameMap()[categoria] ??
+          (throw FormatException('categoria', categoria)),
+      local: Coordenada(lat.toDouble(), lng.toDouble()),
+      endereco: endereco,
+      foto: foto == null ? null : Uri.parse(foto),
+    );
+    return (ponto: ponto, ficticio: ficticio);
+  }
+  throw const FormatException('lugar');
+}
+
+Dia _lerDia(List<Object?> json) {
+  if (json case [final int ano, final int mes, final int dia]) {
+    return (ano: ano, mes: mes, dia: dia);
+  }
+  throw const FormatException('dia');
+}

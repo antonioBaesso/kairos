@@ -1,0 +1,87 @@
+# Decisões tomadas durante a execução
+
+| Data | Tarefa | Decisão | Motivo |
+|---|---|---|---|
+| 2026-12-27 | preparação | O app se chama Kairos em todo lugar; "rolê." (Figma) e "Bolhas" (kit) não são usados | Decisão do dono do projeto |
+| 2026-12-27 | T01 | Tema claro com as cores do Figma e tema escuro com as de `docs/DESIGN.md`; o app segue o tema do aparelho | O Figma só tem telas claras e `docs/DESIGN.md` só define valores escuros |
+| 2026-12-27 | T01 | O tipo das cores e as medidas ficam em `core/tema/`; os valores de cada tema, em `app/tema/` | As telas não podem importar `app/`, conforme `docs/ARQUITETURA.md` |
+| 2026-12-27 | T01 | `API_URL` é obrigatória com `DEMO=false`; valor inválido abre uma tela que diz o que corrigir | Evita um app que abre e falha em toda consulta |
+| 2026-12-27 | T02 | O servidor tem só a fonte de demonstração, com lugares fictícios em São Paulo e no Rio | As fontes reais são da T11 |
+| 2026-12-27 | T02 | Fonte fora do ar responde 503, e não lista vazia | O app precisa diferenciar "não há lugares" de "não consegui consultar" |
+| 2026-12-27 | T02 | O limite por IP usa o endereço da conexão e ignora `X-Forwarded-For` | O cabeçalho pode ser forjado; atrás de um proxy será preciso configurar quais são confiáveis |
+| 2026-12-27 | T02 | `server/analysis_options.yaml` não foi criado, então o servidor tem a análise padrão do Dart, sem as regras de lint | O arquivo é protegido pelo harness, e o da raiz depende de `flutter_lints`, que o servidor não tem. O dono pode criá-lo com o conteúdo de `scripts/comecar.sh` |
+| 2026-12-27 | T03 | A distância vai de 0 a 3 km na escala de 112 a 56 dp; além disso a bolha fica em 56 | A spec dá os tamanhos, mas não as distâncias; 3 km é o raio padrão da busca |
+| 2026-12-27 | T03 | Cada bolha fica no ponto exato ou se afasta na reta que sai do usuário; se o ponto está fora da tela, para na borda; sem espaço, vai para o grupo, mesmo que outra mais distante caiba em direção livre | Puxar para dentro faria um lugar distante parecer perto, e a spec só prevê afastar ou agrupar |
+| 2026-12-27 | T03 | O espaço reservado inclui o nome e a distância abaixo da bolha | No Figma os dois rótulos ficam ali e cobririam a bolha vizinha |
+| 2026-12-27 | T04 | A lista de cidades vem no app, com busca local | Funciona sem rede e sem chave, e o que a pessoa digita não sai do aparelho |
+| 2026-12-27 | T04 | As imagens do OpenStreetMap são recoloridas no app, no claro e no escuro | O Figma usa um mapa lilás, e o tema escuro precisa de mapa escuro; assim basta uma fonte de imagens |
+| 2026-12-27 | T04 | O mapa não gira | As bolhas usam a direção geográfica, com o norte para cima |
+| 2026-12-27 | T04 | No Android, a posição vem do serviço do sistema, não do Google Play | O do Google abre um segundo diálogo depois da permissão, e recusá-lo parece GPS desligado |
+| 2026-12-27 | T04 | Se o sinal demorar mais de 12 s, vale a última posição conhecida de até 10 minutos | Em lugar fechado o GPS pode não responder; uma posição mais velha poderia estar errada |
+| 2026-12-27 | T04 | As imagens do mapa vêm do servidor público do OpenStreetMap só nesta fase | A política de uso dele não cobre um app publicado com muitos usuários; antes de publicar, troque `TILE_URL` |
+| 2026-12-27 | T05 | Se a pessoa sai da tela ao arrastar o mapa, as bolhas se posicionam a partir do meio da tela; tamanho e distância escrita continuam sendo até a pessoa | Sem o usuário à vista não há de onde partir a reta de cada bolha, e tudo cairia no grupo |
+| 2026-12-27 | T05 | Bolha com aro branco e etiquetas do Figma, mais o reflexo e a borda iridescente do DESIGN.md | O Figma manda, mas o aceite pede a película e o ícone |
+| 2026-12-27 | T05 | O nome sob a bolha encolhe até 80% e depois é abreviado; o nome inteiro está no painel e no leitor de tela | Encolher sem limite deixaria nomes longos ilegíveis |
+| 2026-12-27 | T05 | Na demonstração, os lugares vêm do app; longe de São Paulo e do Rio, os exemplos aparecem em volta da pessoa com "Endereço de exemplo" | A demonstração precisa funcionar sem servidor e em qualquer cidade |
+| 2026-12-27 | T05 | O logotipo "Kairos" cresce no máximo 30% com o texto do aparelho | Ele já é grande; a 200% o cabeçalho tomaria mais de um terço da tela |
+| 2026-12-27 | T05 | Os anéis de distância e a seta de norte do Figma não entram | O mapa real já mostra escala e ruas, não gira, e os anéis competiriam com as bolhas |
+| 2026-12-27 | T05 | As fotos de exemplo vieram do arquivo do Figma | A origem e a licença não estão registradas lá; confirmar antes de tornar o repositório público |
+| 2026-12-27 | T05 | Em tela deitada com texto a 200% os lugares podem ir todos para o grupo "+N" | Não há altura para bolha e rótulo; o grupo lê os nomes e, na T06, abre a lista |
+| 2026-12-27 | T05 | Um lugar malformado ainda recusa a resposta inteira do servidor | Só há dados do nosso servidor por enquanto; rever na T11, com fontes reais |
+| 2026-12-27 | T06 | "O que fazer agora" mostra também o que começa nas próximas 24 horas, sempre com "Começa…" e a hora | É programação informada pela fonte; ajuda quem planeja a noite sem fingir que já está acontecendo |
+| 2026-12-27 | T06 | "Como chegar" tenta o app de mapas do aparelho e, se não houver, o Google Maps no navegador | Funciona sem chave e sem prender a pessoa a um app |
+| 2026-12-27 | T06 | Tocar em "+N" abre a lista dos lugares que não couberam | Sem isso eles seriam inalcançáveis em telas pequenas |
+| 2026-12-27 | T06 | O detalhe do lugar é uma folha que sobe, não a tela cheia do Figma; "5 min a pé" não entra | docs/DESIGN.md pede que o painel suba; o tempo a pé seria estimativa, e a spec só aceita fatos |
+| 2026-12-27 | T06 | No escuro, os cartões dentro do painel usam a cor de fundo | O painel já usa a cor de superfície; com a mesma cor eles sumiriam |
+| 2026-12-27 | T06 | O nome do lugar no painel cresce no máximo 50% com o texto do aparelho | Já parte de 32; crescendo mais, partiria palavras ao meio em telas estreitas |
+| 2026-12-27 | T07 | O servidor confere a fonte a cada 15 s por conexão e limita a 500 transmissões | Mostra que a conexão está viva e impede que alguém esgote o servidor abrindo muitas |
+| 2026-12-27 | T07 | `aberto` vai no JSON, mas o app recalcula pelo horário | A mudança é visível para quem lê a API, e a tela continua certa sem conexão |
+| 2026-12-27 | T07 | A consulta periódica, a cada 30 s, começa na terceira queda seguida, ou já na primeira se não há dados | Uma oscilação curta se resolve só reconectando |
+| 2026-12-27 | T07 | Com o app fora da tela, conexão e localização são desligadas | A spec proíbe localização em segundo plano; também poupa bateria |
+| 2026-12-27 | T07 | Os lugares são buscados de novo quando a pessoa anda 300 m; o mapa a segue, menos se ela o arrastou | As bolhas mudam a cada passo sem repetir a busca nem tirar o mapa de onde a pessoa está olhando |
+| 2026-12-27 | T07 | Os testes carregam a fonte Inter | A fonte padrão dos testes é mais larga e fazia as medidas não valerem para a tela real |
+| 2026-12-27 | T07 | Se a localização falha durante o uso, o mapa fica na última posição, avisa e tenta de novo a cada 15 s | No Android, religar o GPS não retoma o acompanhamento; sair do mapa por isso perderia o que a pessoa estava vendo |
+| 2026-12-27 | T08 | A busca roda no aparelho, sobre os lugares já carregados | Responde na hora, funciona sem conexão e não envia o que a pessoa digita |
+| 2026-12-27 | T08 | "Aberto agora" deixa de fora quem não informa o horário | Dizer que está aberto sem saber seria inventar |
+| 2026-12-27 | T08 | Com a tela deitada, a pesquisa fica à esquerda e o mapa usa o resto | Embaixo, não sobraria altura para as bolhas |
+| 2026-12-27 | T08 | O cartão de destaque some em tela baixa ou com texto grande | O mapa é o principal; o mesmo conteúdo está no painel do lugar |
+| 2026-12-27 | T08 | Deitada com o teclado aberto, os resultados ficam ao lado do campo | Entre o cabeçalho e o teclado cabe uma linha só; empilhado, nenhum resultado aparecia inteiro |
+| 2026-12-27 | T08 | Cantos do campo e do painel seguem o `DESIGN.md` (16 e 24), não os 26 e 28 do Figma | São medidas usadas no app inteiro; mudar só aqui destoaria do resto |
+| 2026-12-27 | T08 | O cartão "Agora" embaixo do mapa vem do Figma, não dos critérios da tarefa | Usa só programação informada pela fonte e some quando não há nenhuma |
+| 2026-12-27 | T09 | As viagens ficam nas preferências do app, atrás de um contrato, e fora da cópia do Android na nuvem | São poucas e pequenas; a spec pede dados locais, e a cópia as levaria para fora do aparelho |
+| 2026-12-27 | T09 | O lugar guardado não leva horário nem programação | Envelheceriam; ao abrir pelo mapa, vêm atualizados |
+| 2026-12-27 | T09 | A tela só muda depois que a viagem foi gravada | Mostrar como salvo o que não foi salvo enganaria a pessoa |
+| 2026-12-27 | T09 | "Explorar" é uma pílula no alto do mapa, onde o Figma a põe; com texto grande vira só o ícone | A palavra ajuda a entender, mas com texto grande empurraria o nome do local |
+| 2026-12-27 | T09 | A busca de cidade usa a lista que já vem no app | Funciona sem conexão e não envia a terceiros para onde a pessoa pensa em ir |
+| 2026-12-27 | T09 | Ida e volta são escolhidas em calendários separados | Assim o app explica por que recusa a volta antes da ida, em vez de só impedir o toque |
+| 2026-12-27 | T09 | Cada lugar guardado leva a marca de demonstração | A viagem pode ser aberta depois com outra fonte, e um lugar de exemplo não pode passar por real |
+| 2026-12-27 | T09 | Um lugar guardado longe do destino abre com o mapa em volta dele, sem mostrar distância | Só os arredores do centro são carregados; sem isso, o lugar viria sem horário |
+| 2026-12-27 | T09 | No iOS, as viagens entram na cópia de segurança do aparelho; no Android, não | As preferências do iOS não aceitam exclusão, e a cópia é da conta da própria pessoa |
+| 2026-12-27 | T09 | Viagens estragadas no aparelho mostram erro e não são apagadas sozinhas | Apagar sem perguntar perderia dados; oferecer recomeço fica para depois |
+| 2026-12-27 | T09 | Explorar não tem os cartões "Destino sugerido" e "Sua cidade atual" do Figma | A SPEC não pede sugestão de destino, e o nome da cidade atual exigiria um serviço que traduz a coordenada |
+| 2026-12-27 | T09 | Em outra cidade, a busca continua na tela e a volta fica acima dela ou no cabeçalho | No Figma a volta ocupa o lugar da busca, mas ela também serve na cidade escolhida |
+| 2026-12-27 | T09 | Com texto acima de 130%, a data é digitada em vez de escolhida no calendário | Os números do calendário ficam cortados |
+| 2026-12-27 | T10 | As regras do modo básico ficam só no app; sem chave, o servidor responde `"modo": "basico"` | O app já precisa delas na demonstração, sem servidor; duas cópias acabariam diferentes |
+| 2026-12-27 | T10 | Cada pergunta é independente, sem mandar a conversa anterior | É o que o contrato da tarefa pede; custa menos e envia menos dados da pessoa |
+| 2026-12-27 | T10 | A coordenada não vai para a API da Anthropic, só a distância até cada lugar | O modelo não precisa dela |
+| 2026-12-27 | T10 | Até 10 perguntas por minuto de cada IP | Cada pergunta com IA custa dinheiro |
+| 2026-12-27 | T10 | A API da Anthropic é chamada por HTTP | Não há biblioteca oficial para Dart |
+| 2026-12-27 | T10 | A conversa é uma tela, e não uma folha sobre o mapa como no Figma | Com teclado e texto grande, a folha não deixaria ver as respostas |
+| 2026-12-27 | T10 | O botão do assistente some enquanto há pesquisa ou teclado | O mapa que sobra é pequeno, e ele taparia as bolhas encontradas |
+| 2026-12-27 | T10 | Diferenças do Figma na conversa: título "Assistente", cartão de abertura na cor dos balões e só antes da primeira pergunta, botão quadrado de 56 com ícone e ícone de enviar do Material | O nome segue a SPEC, o espaço fica para as respostas e o Figma não traz ícone de enviar |
+| 2026-12-27 | T11 | Feriados, meses e textos livres no `opening_hours` valem como "horário não informado" | Traduzir pela metade mostraria um lugar aberto quando está fechado |
+| 2026-12-27 | T11 | O fuso sai da posição do lugar, com `lat_lng_to_timezone` e `timezone` | O OpenStreetMap não informa o fuso, e sem ele não dá para saber se está aberto |
+| 2026-12-27 | T11 | As fontes recebem um ponto arredondado para um quadrado de 1 km, guardado em memória por 1 h | Pessoas próximas usam a mesma resposta, e a posição exata não sai do servidor |
+| 2026-12-27 | T11 | Com o OpenStreetMap fora do ar, vale a lista das últimas 24 h; a hora mostrada continua sendo a da conferência | Lugares mudam pouco, e aberto ou fechado é calculado na hora |
+| 2026-12-27 | T11 | Evento sem hora de término sai da lista quando começa | Dizer que ainda acontece seria inventar |
+| 2026-12-27 | T11 | Evento em local que não está no OpenStreetMap vira lugar: música é balada, filme é cinema, o resto é ponto turístico | São as categorias da SPEC |
+| 2026-12-27 | T11 | `ticketmaster.json` dos testes foi escrito a partir da documentação; `overpass.json` é uma resposta real, sem telefones e e-mails | Não há chave do Ticketmaster para gravar uma resposta |
+| 2026-12-27 | T11 | Lugares do OpenStreetMap aparecem sem foto | A licença de cada foto precisaria de crédito próprio |
+| 2026-12-27 | T11 | O servidor usa fontes reais; `DEMO=true` no ambiente dele liga os lugares fictícios | Dado fictício só quando pedido |
+| 2026-12-27 | T11 | Fernando de Noronha tem o fuso escrito no código | O pacote de fusos devolve o de Conacri, na África, para a ilha |
+| 2026-12-27 | T11 | Os eventos vão só até 24 horas à frente | É até onde o painel mostra programação; mais longe, o lugar apareceria sem ela |
+| 2026-12-27 | T12 | O ícone é uma bolha com o brilho do assistente, no roxo do Figma | O Figma não tem ícone, e a bolha é a ideia central do app |
+| 2026-12-27 | T12 | O percurso usa localização, imagens do mapa e viagens falsas, no emulador e nos testes comuns | Não depende de internet nem mexe nos dados do aparelho |
+| 2026-12-27 | T12 | O APK de `--release` usa a assinatura de desenvolvimento | Publicar nas lojas está fora desta versão |
+| 2026-12-27 | T12 | Lugares do Ticketmaster também aparecem sem foto | Sem chave não deu para conferir as imagens nem as regras de uso delas |
+| 2026-12-27 | T12 | Problema no harness: em `verify.sh full`, o percurso no emulador substitui o `app-debug.apk` da demonstração pelo do teste | O percurso roda depois do APK; trocar a ordem dos dois passos em `scripts/verify.sh` resolve |

@@ -1,0 +1,203 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/tema/cores_app.dart';
+import 'package:kairos/core/tema/medidas.dart';
+import 'package:kairos/core/widgets/icone.dart';
+import 'package:kairos/core/widgets/pagina.dart';
+import 'package:kairos/core/widgets/selo_demonstracao.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../application/conversa.dart';
+import 'campo_pergunta.dart';
+import 'falas.dart';
+
+/// Conversa que sugere o que fazer por perto.
+class TelaAssistente extends ConsumerStatefulWidget {
+  const TelaAssistente({super.key});
+
+  @override
+  ConsumerState<TelaAssistente> createState() => _TelaAssistenteState();
+}
+
+class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
+  final _ultima = GlobalKey();
+  double _teclado = 0;
+  Size? _tela;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Abrir o teclado ou girar o aparelho pode esconder a última fala
+    final teclado = MediaQuery.viewInsetsOf(context).bottom;
+    final tela = MediaQuery.sizeOf(context);
+    if (teclado > _teclado || tela != _tela) _mostrarUltima(animar: false);
+    _teclado = teclado;
+    _tela = tela;
+  }
+
+  /// Leva ao começo da última fala; se ela couber, aparece inteira.
+  void _mostrarUltima({bool animar = true}) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final fala = _ultima.currentContext;
+        if (fala == null || !fala.mounted) return;
+        Scrollable.ensureVisible(
+          fala,
+          duration: animar && !MediaQuery.disableAnimationsOf(fala)
+              ? const Duration(milliseconds: 250)
+              : Duration.zero,
+        );
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(conversaProvider, (_, _) => _mostrarUltima());
+    final (:falas, :pensando) = ref.watch(
+      conversaProvider.select((e) => (falas: e.falas, pensando: e.pensando)),
+    );
+    final conversa = ref.read(conversaProvider.notifier);
+    final itens = <Widget>[
+      if (falas.isEmpty) ...[
+        const _Apresentacao(),
+        _Exemplos(conversa.perguntar),
+      ],
+      for (final (i, fala) in falas.indexed)
+        switch (fala) {
+          FalaDaPessoa(:final texto) => BalaoDaPessoa(texto),
+          FalaDoAssistente(:final resposta) => BalaoDaResposta(resposta),
+          FalaComFalha(:final falha) => BalaoDaFalha(
+            falha.mensagem,
+            aoTentar: i == falas.length - 1 ? conversa.tentarDeNovo : null,
+          ),
+        },
+      if (pensando) const FalaPensando(),
+    ];
+    return Pagina(
+      titulo: 'Assistente',
+      child: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.all(Espacos.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Espacos.sm,
+                children: [
+                  for (final (i, item) in itens.indexed)
+                    KeyedSubtree(
+                      key: falas.isNotEmpty && i == itens.length - 1
+                          ? _ultima
+                          : null,
+                      child: item,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          CampoPergunta(aoEnviar: conversa.perguntar, livre: !pensando),
+        ],
+      ),
+    );
+  }
+}
+
+class _Apresentacao extends ConsumerWidget {
+  const _Apresentacao();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cores = CoresApp.of(context);
+    final textos = Theme.of(context).textTheme;
+    final mapa = ref.watch(noMapaProvider);
+    return Material(
+      color: cores.superficieDestaque,
+      borderRadius: BorderRadius.circular(Cantos.painel),
+      child: Padding(
+        padding: const EdgeInsets.all(Espacos.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: Espacos.sm,
+              runSpacing: Espacos.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: cores.selo,
+                    borderRadius: BorderRadius.circular(Cantos.etiqueta),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(Espacos.xs),
+                    child: Icone(Icones.brilho, cor: cores.sobreSelo),
+                  ),
+                ),
+                Semantics(
+                  container: true,
+                  header: true,
+                  child: Text('Bora fazer o quê?', style: textos.titleLarge),
+                ),
+                SeloDemonstracao(dadosFicticios: mapa.demonstracao),
+              ],
+            ),
+            const SizedBox(height: Espacos.xs),
+            Text(
+              'Sugestões ${switch (mapa.cidade) {
+                null => 'para perto de você',
+                final cidade => 'para $cidade',
+              }}, só com lugares que estão no mapa.',
+              style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Exemplos extends StatelessWidget {
+  const _Exemplos(this.aoEscolher);
+
+  final ValueChanged<String> aoEscolher;
+
+  static const _perguntas = [
+    'O que fazer hoje à noite?',
+    'Tem cinema por perto?',
+    'Onde comer agora?',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = CoresApp.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          container: true,
+          header: true,
+          child: Text(
+            'Experimente perguntar',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        const SizedBox(height: Espacos.xs),
+        for (final p in _perguntas)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Espacos.xs),
+            child: TextButton(
+              style: TextButton.styleFrom(
+                backgroundColor: cores.superficie,
+                foregroundColor: cores.acao,
+                minimumSize: const Size.square(alvoDeToque),
+                side: BorderSide(color: cores.acao),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(Cantos.campo),
+                ),
+              ),
+              onPressed: () => aoEscolher(p),
+              child: Text(p),
+            ),
+          ),
+      ],
+    );
+  }
+}

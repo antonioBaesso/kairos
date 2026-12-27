@@ -1,0 +1,135 @@
+import 'package:collection/collection.dart';
+import 'package:kairos/core/result.dart';
+import 'package:kairos/core/texto.dart';
+import 'package:kairos/features/mapa/domain/agenda.dart';
+import 'package:kairos/features/mapa/domain/consulta_lugares.dart';
+import 'package:kairos/features/mapa/domain/horario.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
+import 'package:kairos/features/mapa/domain/quando.dart';
+
+import 'assistente.dart';
+
+/// Modo básico: escolhe por categoria, horário, programação e distância.
+final class RegrasLocais implements Assistente {
+  const RegrasLocais();
+
+  static const _maximo = 3;
+
+  /// Até quando o que ainda vai começar vem antes do que já está aberto.
+  static const _logo = Duration(hours: 2);
+
+  @override
+  Future<Result<Resposta>> responder(String mensagem, Contexto c) async =>
+      Ok(sugerir(mensagem, c));
+
+  static Resposta sugerir(String mensagem, Contexto c) {
+    if (c.lugares.isEmpty) {
+      return const Resposta(
+        texto: 'Ainda não há lugares carregados por aqui.',
+        basica: true,
+      );
+    }
+    final (momento, quando) = _momento(mensagem, c.agora);
+    final categorias = categoriasCitadas(mensagem);
+    final opcoes =
+        [
+          for (final l in c.lugares)
+            if (categorias.isEmpty || categorias.contains(l.categoria))
+              if (_avaliar(l, momento, quando, c.agora)
+                  case final (int, String) avaliacao)
+                (
+                  lugar: l,
+                  nota: avaliacao.$1,
+                  motivo: avaliacao.$2,
+                  metros: c.centro.distanciaAte(l.local),
+                ),
+        ].sorted((a, b) {
+          final porNota = b.nota.compareTo(a.nota);
+          return porNota != 0 ? porNota : a.metros.compareTo(b.metros);
+        });
+
+    final procurado = categorias.isEmpty
+        ? 'lugar'
+        : categorias.map((c) => c.nome.toLowerCase()).join(' ou ');
+    if (opcoes.isEmpty) {
+      final fechados = _proximosAAbrir(c, categorias, momento);
+      return Resposta(
+        basica: true,
+        texto:
+            'Não encontrei $procurado aberto $quando por aqui.'
+            '${fechados.isEmpty ? '' : ' Veja quando abre:'}',
+        sugestoes: fechados,
+      );
+    }
+    return Resposta(
+      basica: true,
+      texto: 'Pelo horário e pela distância, veja estas opções:',
+      sugestoes: [
+        for (final o in opcoes.take(_maximo)) Sugestao(o.lugar, o.motivo),
+      ],
+    );
+  }
+
+  static List<Sugestao> _proximosAAbrir(
+    Contexto c,
+    Set<Categoria> categorias,
+    DateTime em,
+  ) {
+    final fechados =
+        [
+          for (final l in c.lugares)
+            if (categorias.isEmpty || categorias.contains(l.categoria))
+              if (l.horario?.situacaoEm(em) case Fechado(:final abreEm?))
+                (lugar: l, abreEm: abreEm),
+        ].sorted((a, b) {
+          final porHora = a.abreEm.compareTo(b.abreEm);
+          return porHora != 0
+              ? porHora
+              : c.centro
+                    .distanciaAte(a.lugar.local)
+                    .compareTo(c.centro.distanciaAte(b.lugar.local));
+        });
+    return [
+      for (final (:lugar, :abreEm) in fechados.take(_maximo))
+        Sugestao(
+          lugar,
+          'Abre ${quandoComeca(abreEm, c.agora, lugar.fusoMinutos)}.',
+        ),
+    ];
+  }
+
+  /// Quem pergunta de dia sobre a noite quer saber como estará às 20h.
+  static (DateTime, String) _momento(String mensagem, DateTime agora) {
+    final local = agora.toLocal();
+    final pedeNoite = simplificar(mensagem).contains('noite');
+    return pedeNoite && local.hour >= 5 && local.hour < 18
+        ? (DateTime(local.year, local.month, local.day, 20), 'hoje à noite')
+        : (agora, 'agora');
+  }
+
+  /// Quanto maior a nota, melhor. Nulo para o que está fechado.
+  static (int, String)? _avaliar(
+    PontoInteresse l,
+    DateTime em,
+    String quando,
+    DateTime agora,
+  ) {
+    final situacao = l.horario?.situacaoEm(em);
+    if (situacao is Fechado) return null;
+    return switch (OQueFazer.em(l, em)) {
+      Acontecendo(:final programacao) => (
+        3,
+        '"${programacao.titulo}" acontece $quando.',
+      ),
+      EmBreve(:final programacao) => (
+        programacao.inicio.difference(em) <= _logo ? 2 : 1,
+        '"${programacao.titulo}" começa '
+            '${quandoComeca(programacao.inicio, agora, l.fusoMinutos)}.',
+      ),
+      SemProgramacao() =>
+        situacao is Aberto
+            ? (1, 'Está aberto $quando.')
+            : (0, 'Fica por perto. O horário não foi informado.'),
+    };
+  }
+}
