@@ -9,7 +9,8 @@ String distanciaCurta(double metros) {
 
 String _distanciaFalada(double metros) {
   final (valor, km) = _distancia(metros);
-  return 'a $valor ${km ? 'quilômetros' : 'metros'}';
+  final unidade = km ? 'quilômetro' : 'metro';
+  return 'a $valor $unidade${valor == '1' ? '' : 's'}';
 }
 
 (String, bool) _distancia(double metros) {

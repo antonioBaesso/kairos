@@ -24,6 +24,11 @@ final class QuadroMapa {
 
   /// Espaço para o nome e a distância abaixo de cada bolha.
   final double alturaRotulo;
+
+  /// Se até a maior bolha caberia centrada na origem. Sem isso, as mais
+  /// próximas ficariam de fora.
+  bool get comportaOrigem =>
+      _limiteNaReta(this, Bolha.maiorDiametro, 0, 0) != null;
 }
 
 final class Bolha {
@@ -88,7 +93,7 @@ final class GrupoBolhas {
 final class LayoutBolhas {
   const LayoutBolhas({required this.bolhas, this.grupo});
 
-  /// Da mais perto à mais longe.
+  /// Da mais perto à mais longe do ponto de partida.
   final List<Bolha> bolhas;
   final GrupoBolhas? grupo;
 
@@ -107,12 +112,17 @@ final class LayoutBolhas {
 /// Cada bolha só anda na reta que sai do centro: fica no ponto exato do mapa ou
 /// se afasta. Só se aproxima quando o ponto está fora da tela, e aí para na
 /// borda. O que não couber vai para um grupo. Os mais próximos têm prioridade.
+///
+/// O tamanho depende da distância até [centro]. As retas saem de [partida], o
+/// ponto do mapa que está na origem do quadro; em geral é o próprio centro.
 LayoutBolhas calcularLayout(
   Iterable<PontoInteresse> lugares, {
   required Coordenada centro,
   required QuadroMapa quadro,
+  Coordenada? partida,
 }) {
-  final ordenados = [for (final l in lugares) (l, centro.distanciaAte(l.local))]
+  final origem = partida ?? centro;
+  final ordenados = [for (final l in lugares) (l, origem.distanciaAte(l.local))]
     ..sort((a, b) {
       final porDistancia = a.$2.compareTo(b.$2);
       return porDistancia != 0 ? porDistancia : a.$1.id.compareTo(b.$1.id);
@@ -120,15 +130,16 @@ LayoutBolhas calcularLayout(
 
   final bolhas = <Bolha>[];
   final sobras = <PontoInteresse>[];
-  for (final (lugar, distancia) in ordenados) {
+  for (final (lugar, afastamento) in ordenados) {
+    final distancia = centro.distanciaAte(lugar.local);
     final diametro = Bolha.diametroPara(distancia);
     final reta = _Reta.criar(
       quadro,
       bolhas,
       diametro: diametro,
-      direcao: centro.direcaoAte(lugar.local) * pi / 180,
+      direcao: origem.direcaoAte(lugar.local) * pi / 180,
     );
-    final posicao = reta?.aPartirDe(distancia / quadro.metrosPorPixel);
+    final posicao = reta?.aPartirDe(afastamento / quadro.metrosPorPixel);
     if (posicao == null) {
       sobras.add(lugar);
     } else {

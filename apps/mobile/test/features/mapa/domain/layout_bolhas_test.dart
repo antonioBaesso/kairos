@@ -133,6 +133,36 @@ void main() {
     expect(l.grupo!.lugares.map((p) => p.id), ['a', 'b']);
   });
 
+  test('com outro ponto de partida, o tamanho ainda é pela pessoa', () {
+    // Olhando para 2 km ao norte: "a" está mais longe do meio da tela
+    final partida = _lugar('p', 2000, 0).local;
+    final l = calcularLayout(
+      [_lugar('a', 900, 0), _lugar('b', 2500, 0)],
+      centro: _centro,
+      partida: partida,
+      quadro: _tela,
+    );
+    final a = l.bolhas.firstWhere((b) => b.lugar.id == 'a');
+    final b = l.bolhas.firstWhere((b) => b.lugar.id == 'b');
+    expect(a.distancia, closeTo(900, 5));
+    expect(a.diametro, greaterThan(b.diametro));
+    expect(a.posicao.y, greaterThan(320));
+    expect(b.posicao.y, lessThan(320));
+  });
+
+  test('perto demais da borda, a origem não serve de partida', () {
+    QuadroMapa com(Point<double> origem) => QuadroMapa(
+      largura: 390,
+      altura: 640,
+      origem: origem,
+      metrosPorPixel: 6,
+    );
+    expect(com(const Point(195, 320)).comportaOrigem, isTrue);
+    expect(com(const Point(76, 320)).comportaOrigem, isTrue);
+    expect(com(const Point(74, 320)).comportaOrigem, isFalse);
+    expect(com(const Point(195, 547)).comportaOrigem, isFalse);
+  });
+
   test('no mesmo ponto, quem decide é o id, não a ordem de chegada', () {
     final a = _lugar('a', 600, 45), b = _lugar('b', 600, 45);
     expect(_calcular([b, a]), _calcular([a, b]));

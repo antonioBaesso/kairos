@@ -41,28 +41,31 @@ class CamadaBolhas extends StatelessWidget {
     final area = margens.deflateRect(Offset.zero & camera.nonRotatedSize);
     if (area.width <= 0 || area.height <= 0) return const SizedBox.shrink();
 
-    // Se a pessoa arrastou o mapa para longe, as bolhas partem do meio da tela
-    final noCentro = camera.latLngToScreenOffset(
-      LatLng(centro.lat, centro.lng),
-    );
-    final visivel = area.deflate(Bolha.menorDiametro).contains(noCentro);
-    final origem = visivel ? noCentro : area.center;
-    final olhando = camera.screenOffsetToLatLng(origem);
-    final referencia = visivel
-        ? centro
-        : Coordenada(olhando.latitude, olhando.longitude);
-
     final escala = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    QuadroMapa quadro(Offset origem) => QuadroMapa(
+      largura: area.width,
+      altura: area.height,
+      origem: Point(origem.dx - area.left, origem.dy - area.top),
+      metrosPorPixel: _metrosPorPixel(camera.zoom, centro.lat),
+      // Duas vizinhas podem flutuar uma na direção da outra
+      alturaRotulo: _alturaRotulo * escala + 2 * Flutuacao.alcance,
+    );
+
+    // Se a pessoa arrastou o mapa para longe, as bolhas partem do meio da tela
+    var quadroAtual = quadro(
+      camera.latLngToScreenOffset(LatLng(centro.lat, centro.lng)),
+    );
+    Coordenada? partida;
+    if (!quadroAtual.comportaOrigem) {
+      final meio = camera.screenOffsetToLatLng(area.center);
+      partida = Coordenada(meio.latitude, meio.longitude);
+      quadroAtual = quadro(area.center);
+    }
     final layout = calcularLayout(
       lugares,
-      centro: referencia,
-      quadro: QuadroMapa(
-        largura: area.width,
-        altura: area.height,
-        origem: Point(origem.dx - area.left, origem.dy - area.top),
-        metrosPorPixel: _metrosPorPixel(camera.zoom, referencia.lat),
-        alturaRotulo: _alturaRotulo * escala,
-      ),
+      centro: centro,
+      partida: partida,
+      quadro: quadroAtual,
     );
 
     Widget posicionar(
@@ -96,8 +99,9 @@ class CamadaBolhas extends StatelessWidget {
                 semente: b.lugar.id,
                 child: _BolhaComRotulo(
                   lugar: b.lugar,
-                  metros: centro.distanciaAte(b.lugar.local),
+                  metros: b.distancia,
                   diametro: b.diametro,
+                  largura: b.diametro + _alturaRotulo * escala,
                   agora: agora,
                 ),
               ),
@@ -118,12 +122,14 @@ class _BolhaComRotulo extends StatelessWidget {
     required this.lugar,
     required this.metros,
     required this.diametro,
+    required this.largura,
     required this.agora,
   });
 
   final PontoInteresse lugar;
   final double metros;
   final double diametro;
+  final double largura;
   final DateTime agora;
 
   @override
@@ -136,22 +142,26 @@ class _BolhaComRotulo extends StatelessWidget {
       child: Column(
         children: [
           SizedBox.square(dimension: diametro, child: BolhaLugar(lugar)),
-          Expanded(
-            // Encolhe em vez de cortar; o nome inteiro também está no painel
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.topCenter,
-              child: Column(
-                children: [
-                  const SizedBox(height: 2),
-                  _Etiqueta(lugar.nome, fundo: cores.texto, cor: cores.fundo),
-                  _Etiqueta(
-                    distanciaCurta(metros),
-                    fundo: cores.superficie,
-                    cor: cores.textoSecundario,
-                  ),
-                ],
+          const SizedBox(height: Espacos.xxs / 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            // Encolhe até 80% e só então abrevia; o nome inteiro está no
+            // painel e no leitor de tela
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: largura / 0.8),
+              child: _Etiqueta(
+                lugar.nome,
+                fundo: cores.texto,
+                cor: cores.fundo,
               ),
+            ),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: _Etiqueta(
+              distanciaCurta(metros),
+              fundo: cores.superficie,
+              cor: cores.textoSecundario,
             ),
           ),
         ],
@@ -174,6 +184,8 @@ class _Etiqueta extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Espacos.xs, vertical: 1),
       child: Text(
         texto,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(color: cor),
       ),
     ),
@@ -191,7 +203,9 @@ class _Grupo extends StatelessWidget {
     final n = grupo.lugares.length;
     return Semantics(
       container: true,
-      label: n == 1 ? 'Mais 1 lugar' : 'Mais $n lugares',
+      label:
+          '${n == 1 ? 'Mais 1 lugar' : 'Mais $n lugares'}: '
+          '${grupo.lugares.map((l) => l.nome).join(', ')}',
       excludeSemantics: true,
       child: Align(
         alignment: Alignment.topCenter,
@@ -199,7 +213,7 @@ class _Grupo extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: cores.acao,
-            border: Border.all(color: cores.pelicula, width: 4),
+            border: Border.all(color: cores.pelicula, width: Espacos.xxs),
           ),
           child: SizedBox.square(
             dimension: Bolha.menorDiametro,
