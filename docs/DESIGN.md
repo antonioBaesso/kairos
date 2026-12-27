@@ -21,7 +21,10 @@ Tema claro também existe; a categoria nunca é indicada só pela cor (use ícon
 ## Bolha
 Foto recortada em círculo; película fina com reflexo claro no alto à esquerda e borda iridescente de 1,5 dp;
 ícone da categoria embaixo. Sem foto: cor da categoria + ícone. Flutuação de até 4 dp, ciclo de 4 a 6 s,
-fases diferentes. Ao tocar: encolhe para 0,94 e o painel sobe.
+fases diferentes. Ao tocar: encolhe para 0,94, volta com leveza e o painel sobe.
+Tamanho: de 56 a 112 dp, maior quanto mais perto; aberto usa a escala inteira, sem horário 80% e fechado 40%.
+Entrada: brota em 480 ms, da mais próxima à mais distante. Ao abrir ou fechar, muda de tamanho em 480 ms.
+Com "reduzir movimento", nada disso anima.
 
 ## Tela
 - Em cima à esquerda: ícone "Explorar outro lugar". Em cima no centro: nome do local e hora da atualização.
