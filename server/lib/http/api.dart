@@ -43,7 +43,9 @@ Handler criarApi({
           .addHandler(v1.call),
     );
   return const Pipeline()
-      .addMiddleware(registrarPedidos(registrar))
+      .addMiddleware(
+        registrarPedidos(registrar, rotas: {'GET /health', 'GET /v1/pontos'}),
+      )
       .addHandler(rotas.call);
 }
 

@@ -23,28 +23,29 @@ Response respostaFalha(Falha falha) => respostaErro(switch (falha) {
 
 /// Registra método, caminho, status e duração. A consulta fica de fora porque
 /// carrega a coordenada do usuário; do erro, só o tipo.
-Middleware registrarPedidos(Registrar registrar) => (proximo) {
+///
+/// O que não está em [rotas] pode trazer qualquer coisa, até coordenada, e por
+/// isso também não é registrado.
+Middleware registrarPedidos(
+  Registrar registrar, {
+  required Set<String> rotas,
+}) => (proximo) {
   return (pedido) async {
     final tempo = Stopwatch()..start();
+    final pedida = '${pedido.method} /${pedido.url.path}';
+    final rota = rotas.contains(pedida) ? pedida : '(rota desconhecida)';
     try {
       final r = await proximo(pedido);
-      // Um caminho desconhecido pode trazer qualquer coisa, até coordenada
-      final rota = r.statusCode == 404 ? '(desconhecida)' : _rota(pedido);
-      registrar(
-        '${pedido.method} $rota ${r.statusCode} '
-        '${tempo.elapsedMilliseconds}ms',
-      );
+      registrar('$rota ${r.statusCode} ${tempo.elapsedMilliseconds}ms');
       return r;
     } on HijackException {
       rethrow;
     } catch (e) {
-      registrar('${pedido.method} ${_rota(pedido)} 500 ${e.runtimeType}');
+      registrar('$rota 500 ${e.runtimeType}');
       return respostaErro(500, 'erro interno');
     }
   };
 };
-
-String _rota(Request pedido) => '/${pedido.url.path}';
 
 /// Limita os pedidos de cada IP por janela de tempo.
 Middleware limitarPorIp({

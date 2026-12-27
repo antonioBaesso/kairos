@@ -66,4 +66,5 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
 
 ## Privacidade
 
-O log guarda método, caminho, status e duração. A consulta, onde vai a coordenada, nunca é registrada.
+O log guarda rota, status e duração. A consulta, onde vai a coordenada, nunca é registrada; pedidos fora das rotas
+acima aparecem só como `(rota desconhecida)`.
