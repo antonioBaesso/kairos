@@ -13,6 +13,7 @@ import 'package:kairos/features/mapa/domain/localizacao.dart';
 import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/domain/rotas_externas.dart';
+import 'package:kairos/features/viagens/domain/viagem.dart';
 
 const ondeEstou = Coordenada(-23.5614, -46.6559);
 
@@ -206,4 +207,28 @@ Future<List<PontoInteresse>> exemplos() async {
   final r = await LugaresDemonstracao(RelogioParado(noiteDeDomingo))
       .buscar(ondeEstou);
   return (r as Ok<LugaresProximos>).valor.lugares;
+}
+
+final class ViagensFalsas implements RepositorioViagens {
+  ViagensFalsas([this.guardadas = const []]);
+
+  List<Viagem> guardadas;
+
+  /// Presente quando o aparelho não consegue ler nem gravar.
+  Falha? falha;
+
+  /// Segura as gravações até completar.
+  Completer<void>? espera;
+
+  @override
+  Future<Result<List<Viagem>>> ler() async =>
+      falha == null ? Ok(guardadas) : Erro(falha!);
+
+  @override
+  Future<Result<void>> gravar(List<Viagem> viagens) async {
+    await espera?.future;
+    if (falha case final falha?) return Erro(falha);
+    guardadas = viagens;
+    return const Ok(null);
+  }
 }

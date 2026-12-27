@@ -48,3 +48,6 @@
 | 2026-12-27 | T08 | Deitada com o teclado aberto, os resultados ficam ao lado do campo | Entre o cabeçalho e o teclado cabe uma linha só; empilhado, nenhum resultado aparecia inteiro |
 | 2026-12-27 | T08 | Cantos do campo e do painel seguem o `DESIGN.md` (16 e 24), não os 26 e 28 do Figma | São medidas usadas no app inteiro; mudar só aqui destoaria do resto |
 | 2026-12-27 | T08 | O cartão "Agora" embaixo do mapa vem do Figma, não dos critérios da tarefa | Usa só programação informada pela fonte e some quando não há nenhuma |
+| 2026-12-27 | T09 | As viagens ficam nas preferências do app, atrás de um contrato, e fora da cópia do Android na nuvem | São poucas e pequenas; a spec pede dados locais, e a cópia as levaria para fora do aparelho |
+| 2026-12-27 | T09 | O lugar guardado não leva horário nem programação | Envelheceriam; ao abrir pelo mapa, vêm atualizados |
+| 2026-12-27 | T09 | A tela só muda depois que a viagem foi gravada | Mostrar como salvo o que não foi salvo enganaria a pessoa |
