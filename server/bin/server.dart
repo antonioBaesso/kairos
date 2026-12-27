@@ -23,6 +23,11 @@ Future<void> main() async {
     relogio: relogio,
     registrar: registrarNaSaida,
   );
-  final servidor = await io.serve(api, InternetAddress.anyIPv4, porta);
-  registrarNaSaida('Kairos ouvindo na porta ${servidor.port}');
+  try {
+    final servidor = await io.serve(api, InternetAddress.anyIPv4, porta);
+    registrarNaSaida('Kairos ouvindo na porta ${servidor.port}');
+  } on SocketException catch (e) {
+    stderr.writeln('Não foi possível usar a porta $porta: ${e.message}');
+    exitCode = 69;
+  }
 }
