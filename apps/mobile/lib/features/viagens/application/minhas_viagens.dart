@@ -1,7 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
-import 'package:kairos/features/mapa/domain/cidade.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:riverpod/riverpod.dart';
 
@@ -9,10 +8,6 @@ import '../domain/viagem.dart';
 
 final repositorioViagensProvider = Provider<RepositorioViagens>(
   (ref) => throw StateError('repositorioViagensProvider precisa ser injetado'),
-);
-
-final destinosProvider = Provider<RepositorioCidades>(
-  (ref) => throw StateError('destinosProvider precisa ser injetado'),
 );
 
 final minhasViagensProvider = NotifierProvider<MinhasViagens, EstadoViagens>(

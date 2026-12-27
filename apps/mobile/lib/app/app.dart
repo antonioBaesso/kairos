@@ -18,6 +18,7 @@ import 'package:kairos/features/mapa/data/lugares_demonstracao.dart';
 import 'package:kairos/features/mapa/data/lugares_servidor.dart';
 import 'package:kairos/features/mapa/presentation/painel/acao_extra.dart';
 import 'package:kairos/features/mapa/presentation/widgets/foto_lugar.dart';
+import 'package:kairos/features/viagens/application/busca_destinos.dart';
 import 'package:kairos/features/viagens/application/minhas_viagens.dart';
 import 'package:kairos/features/viagens/data/viagens_no_aparelho.dart';
 import 'package:kairos/features/viagens/presentation/guardar_em_viagem.dart';

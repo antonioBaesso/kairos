@@ -7,7 +7,7 @@ import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:kairos/features/mapa/domain/cidade.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../application/minhas_viagens.dart';
+import '../application/busca_destinos.dart';
 
 /// Nulo se a pessoa fechar sem escolher.
 Future<Cidade?> escolherDestino(BuildContext context) async {
@@ -41,7 +41,7 @@ class _DestinosState extends ConsumerState<_Destinos> {
 
   @override
   Widget build(BuildContext context) {
-    final cidades = ref.watch(destinosProvider).buscar(_campo.text);
+    final (:texto, :cidades) = ref.watch(buscaDestinosProvider);
     return ListView(
       padding: EdgeInsets.fromLTRB(
         Espacos.md,
@@ -53,14 +53,14 @@ class _DestinosState extends ConsumerState<_Destinos> {
         CampoBusca(
           controle: _campo,
           rotulo: 'Buscar cidade',
-          aoDigitar: (_) => setState(() {}),
+          aoDigitar: ref.read(buscaDestinosProvider.notifier).buscar,
         ),
         const SizedBox(height: Espacos.sm),
         if (cidades.isEmpty)
           Semantics(
             container: true,
             liveRegion: true,
-            child: Text('Nenhuma cidade encontrada com "${_campo.text}".'),
+            child: Text('Nenhuma cidade encontrada com "$texto".'),
           ),
         for (final c in cidades)
           Padding(
