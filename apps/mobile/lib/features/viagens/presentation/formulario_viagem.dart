@@ -31,7 +31,9 @@ class TelaFormularioViagem extends StatelessWidget {
           for (final v in viagens)
             if (v.id == id) v,
         ].firstOrNull;
-        return _Formulario(atual);
+        return id != null && atual == null
+            ? const ViagemNaoEncontrada()
+            : _Formulario(atual);
       },
     ),
   );

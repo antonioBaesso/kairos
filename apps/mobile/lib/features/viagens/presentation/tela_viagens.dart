@@ -30,7 +30,7 @@ class TelaViagens extends ConsumerWidget {
                 titulo: 'Nenhuma viagem ainda',
                 texto:
                     'Crie uma viagem e guarde nela os lugares que quer '
-                    'conhecer. Tudo fica só neste aparelho.',
+                    'conhecer. Elas ficam guardadas no aparelho.',
                 acao: nova,
               )
             : Column(
@@ -91,4 +91,15 @@ class ComViagens extends ConsumerWidget {
       ),
     ),
   };
+}
+
+class ViagemNaoEncontrada extends StatelessWidget {
+  const ViagemNaoEncontrada({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Aviso(
+    icone: Icons.luggage_outlined,
+    titulo: 'Viagem não encontrada',
+    texto: 'Ela pode ter sido apagada.',
+  );
 }

@@ -87,6 +87,17 @@ void main() {
     expect(lista(), hasLength(1));
   });
 
+  test('uma gravação que quebra não trava as próximas', () async {
+    await abrir();
+    final espera = aparelho.espera = Completer<void>();
+    final uma = viagens().salvar(criarViagem('a'));
+    espera.completeError(StateError('defeito'));
+    await expectLater(uma, throwsStateError);
+    aparelho.espera = null;
+    expect(await viagens().salvar(criarViagem('b')), isA<Ok<void>>());
+    expect(lista().map((v) => v.id), ['b']);
+  });
+
   test('sem conseguir ler, não grava por cima; tentar de novo lê', () async {
     aparelho
       ..guardadas = [criarViagem('a')]

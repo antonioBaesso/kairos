@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/widgets/linha_toque.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
 import 'package:kairos/features/mapa/presentation/tela_explorar.dart';
 import 'package:kairos/features/viagens/domain/viagem.dart';
@@ -154,6 +155,40 @@ void main() {
     await tocar(tester, find.text('Guardar em viagem'));
     await tocar(tester, find.text('Férias'));
     expect(aparelho.guardadas.single.lugares.single.ficticio, isTrue);
+  });
+
+  testWidgets('lugar longe do destino abre no mapa em volta dele', (
+    tester,
+  ) async {
+    final longe = PontoInteresse(
+      id: 'longe',
+      nome: 'Bar da Serra',
+      categoria: Categoria.bar,
+      local: ondeEstou,
+    );
+    await abrirApp(
+      tester,
+      viagens: ViagensFalsas([
+        criarViagem(
+          'v',
+          nome: 'Férias',
+          lugares: [(ponto: longe, ficticio: true), enseadaGuardada],
+        ),
+      ]),
+    );
+    for (final (nome, local, cabecalho) in [
+      ('Bar da Serra', ondeEstou, 'Bar da Serra, lugar guardado'),
+      ('Bar da Enseada', enseada.local, 'Rio de Janeiro, RJ'),
+    ]) {
+      await abrirViagens(tester);
+      await tocar(tester, find.text('Férias'));
+      await tocar(tester, find.text(nome));
+      expect(find.byType(PainelLugar), findsOneWidget);
+      await tester.tap(find.byTooltip('Fechar'));
+      await tester.pumpAndSettle();
+      esperarNoMeio(tester, local);
+      expect(find.text(cabecalho), findsOneWidget);
+    }
   });
 
   testWidgets('sem viagens, dá para criar a partir do lugar', (tester) async {

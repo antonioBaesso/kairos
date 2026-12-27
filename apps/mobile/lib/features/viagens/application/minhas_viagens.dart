@@ -91,7 +91,8 @@ final class MinhasViagens extends Notifier<EstadoViagens> {
       if (ref.mounted && gravou is Ok) state = ViagensProntas(novas);
       return gravou;
     });
-    _fila = resultado;
+    // Uma gravação que quebrou não pode travar as próximas
+    _fila = resultado.then<void>((_) {}, onError: (_) {});
     return resultado;
   }
 

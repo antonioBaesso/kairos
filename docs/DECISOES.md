@@ -55,3 +55,6 @@
 | 2026-12-27 | T09 | A busca de cidade usa a lista que já vem no app | Funciona sem conexão e não envia a terceiros para onde a pessoa pensa em ir |
 | 2026-12-27 | T09 | Ida e volta são escolhidas em calendários separados | Assim o app explica por que recusa a volta antes da ida, em vez de só impedir o toque |
 | 2026-12-27 | T09 | Cada lugar guardado leva a marca de demonstração | A viagem pode ser aberta depois com outra fonte, e um lugar de exemplo não pode passar por real |
+| 2026-12-27 | T09 | Um lugar guardado abre com o mapa em volta dele, mesmo longe do destino da viagem | Só os arredores do centro são carregados; sem isso, o lugar viria sem horário |
+| 2026-12-27 | T09 | No iOS, as viagens entram na cópia de segurança do aparelho; no Android, não | As preferências do iOS não aceitam exclusão, e a cópia é da conta da própria pessoa |
+| 2026-12-27 | T09 | Viagens estragadas no aparelho mostram erro e não são apagadas sozinhas | Apagar sem perguntar perderia dados; oferecer recomeço fica para depois |

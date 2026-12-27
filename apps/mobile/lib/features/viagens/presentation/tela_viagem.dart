@@ -5,7 +5,6 @@ import 'package:kairos/core/caminhos.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
-import 'package:kairos/core/widgets/aviso.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:kairos/core/widgets/pagina.dart';
@@ -45,11 +44,7 @@ class TelaViagem extends StatelessWidget {
       construir: (viagens) {
         final viagem = viagens.firstWhereOrNull((v) => v.id == id);
         return viagem == null
-            ? const Aviso(
-                icone: Icons.luggage_outlined,
-                titulo: 'Viagem não encontrada',
-                texto: 'Ela pode ter sido apagada.',
-              )
+            ? const ViagemNaoEncontrada()
             : _Detalhes(viagem, verNoMapa);
       },
     ),
