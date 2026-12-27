@@ -1,21 +1,130 @@
+<div align="center">
+
 # Kairos
 
-Aplicativo para descobrir bares, restaurantes, cinemas, baladas e pontos turísticos por perto. Você fica no centro do
-mapa e os lugares aparecem em volta, em bolhas: quanto mais perto, maior a bolha.
+**What is worth doing near me, right now?**
 
-Feito em Flutter para Android e iOS, com servidor em Dart, a partir de um design no Figma.
+A living map of the places around you, and an assistant that turns a few words into an itinerary that really works.
 
-## O que faz
+![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-app_and_server-2D6B98?logo=dart&logoColor=white)
+![Tests](https://img.shields.io/badge/automated_tests-601-2D6B98)
+![Architecture](https://img.shields.io/badge/Clean_Architecture-enforced_by_script-262C37)
 
-- **Mapa de bolhas** com distância, foto e situação de cada lugar, atualizado ao vivo
-- **Painel do lugar** com horário, endereço, o que fazer agora e como chegar
-- **Pesquisa** por nome, categoria ou pedidos como "bar aberto agora"
-- **Outras cidades** e **viagens** guardadas no aparelho
-- **Assistente** que sugere só lugares que estão no mapa, com IA ou por regras
+[Leia em português](README.pt-BR.md)
 
-Quando a fonte não informa um horário ou uma programação, o app diz isso em vez de inventar.
+<img src="docs/media/kairos.gif" width="300" alt="Screen recording: floating bubbles on the map, a place opening, a search for cinemas and an itinerary being planned">
 
-## Como rodar
+<sub>Recorded on an Android emulator in downtown São Paulo, with real places. No mock-ups.<br>
+In this recording the itinerary comes from the app's basic mode, which uses rules instead of AI.</sub>
+
+</div>
+
+## What it does
+
+- **Living bubbles.** Real bars, restaurants, cinemas, nightclubs and attractions float around you. The closer the place, the bigger the bubble. They stop moving when the phone asks for reduced motion.
+- **Facts only.** Opening hours, address, website and photos come from open data. When something is unknown, the app says so instead of guessing.
+- **Search by intention.** "bars open now" works, in English and in Portuguese.
+- **Itineraries from a sentence.** "I want to do something different today" becomes stops with times, travel between them and the way back.
+- **Trips.** Explore another city and save places. Everything stays on the phone.
+- **English and Portuguese.** The app follows the phone's language, and so does the assistant.
+
+| Map | Place | Search | Itinerary | Dark theme |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/media/map.webp" width="160" alt="Map with place bubbles"> | <img src="docs/media/place.webp" width="160" alt="Details of a theatre"> | <img src="docs/media/search.webp" width="160" alt="Search results for cinema"> | <img src="docs/media/itinerary.webp" width="160" alt="Itinerary with two stops"> | <img src="docs/media/map-dark.webp" width="160" alt="Map in the dark theme"> |
+
+## An AI that can't invent a place
+
+Language models are good at understanding people and bad at knowing whether a bar is open. So each side does only what it is good at:
+
+```mermaid
+flowchart LR
+    U["'Something different tonight'"] --> M1["Model understands<br>the request"]
+    M1 --> C["Code searches<br>real places"]
+    C --> H1{{"Hook: remove closed<br>and adult places"}}
+    H1 --> M2["Model picks among<br>the real options"]
+    M2 --> H2{{"Hook: discard anything<br>not on the list"}}
+    H2 --> P["Code adds times,<br>travel and way back"]
+    M1 -.-> S{{"Hook: sensitive taste?<br>Ask before saving"}}
+    S -.-> D[("Memory, only<br>on the phone")]
+```
+
+- The model answers in a strict JSON schema and can only choose from the IDs it receives. Times and travel are calculated by code.
+- **Memory belongs to the person.** Tastes are stored on the phone and can be deleted one by one. Sensitive ones, such as religion, health or sexual orientation, are saved only after a yes.
+- **The exact location never reaches the model.** Transport services get it rounded to about 100 m.
+- **It degrades gracefully.** With no key, no quota or no AI, the app answers with its own rules and says so on screen.
+
+## Architecture
+
+A monorepo with a Flutter app and a Dart server. Both follow Clean Architecture, organised by feature in the app.
+
+```mermaid
+flowchart TB
+    subgraph App["Flutter app (Android and iOS)"]
+        P["presentation<br>screens, widgets, view models"] --> A["application<br>use cases"]
+        A --> DO["domain<br>pure rules and contracts"]
+        DA["data<br>HTTP, storage, sensors"] --> DO
+    end
+    subgraph Server["Dart server (shelf)"]
+        HT["http<br>validation, limits, live updates"] --> SA["application"]
+        SA --> SD["domain"]
+        SDA["data<br>one adapter per source"] --> SD
+    end
+    DA <-->|"JSON and server-sent events"| HT
+    SDA --> OSM["OpenStreetMap<br>Wikimedia Commons"]
+    SDA --> TR["Transitous<br>TomTom"]
+    SDA --> AI["Groq<br>open-weight model"]
+```
+
+| Decision | Why |
+|---|---|
+| Layer rules checked by a script | An import in the wrong direction fails the build, so the architecture doesn't erode |
+| Keys only on the server | Nothing secret can be extracted from the app |
+| Server-sent events with fallback to polling | The map updates by itself, even on poor networks |
+| Sources behind a contract | Swapping OpenStreetMap or the AI provider doesn't touch any screen |
+| Expected failures are values (`Result`) | Every error has a screen and a test, and exceptions mean bugs |
+| Clock, location and network are injected | Tests don't use the internet or wait for real time |
+
+**Stack:** Flutter, Riverpod, go_router, flutter_map, shelf, Docker and GitHub Actions.
+
+## Security and privacy
+
+- Keys live in server environment variables. A commit hook looks for secrets before anything is recorded.
+- Limits per person, request size limits and strict validation of every input.
+- Text from outside sources is treated as data, never as instructions to the model.
+- Coordinates never go to the logs and are not stored on the server.
+- Photo fetching from websites is protected against access to internal networks.
+
+## Quality
+
+- **601 automated tests:** 406 in the app and 195 in the server.
+- At least 80% coverage of business rules, required by the build.
+- Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.
+- One command, `./scripts/verify.sh full`, checks format, analysis, architecture, tests and coverage, builds the APK, walks through the app on the emulator and starts the server.
+
+## How it was built, and my part in it
+
+I built Kairos as a proof of concept, working with [Claude Code](https://claude.com/claude-code) as an AI pair programmer. The code was mostly written by the AI, under my direction. I say so openly because directing it well was the point.
+
+**My contributions**
+
+- The product: the idea, the bubble map, the features and what stayed out
+- The original design in Figma, and later the colours and the icon
+- The working rules for the AI: specification, architecture limits, hooks that block unsafe actions and separate review agents ([`.claude`](.claude), [`CLAUDE.md`](CLAUDE.md))
+- The decisions: real open data instead of invented content, a free AI provider, personal memory on the device, hosting
+- Testing on the emulator, finding what felt wrong and asking for changes until it was right
+
+**What this project shows about how I work**
+
+- I can take an idea from a sketch to a tested app with its own server.
+- I treat AI as a tool that needs boundaries, tests and review, both when building and inside the product.
+- I write decisions down: [more than a hundred](docs/DECISOES.md), each with its reason.
+
+## Run it
+
+You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 or newer.
+
+**Demo, no server and no keys** (fictional places, labelled as such):
 
 ```bash
 cd apps/mobile
@@ -23,21 +132,42 @@ flutter pub get
 flutter run
 ```
 
-Abre em modo demonstração, com lugares fictícios, sem servidor nem chave. Para usar lugares de verdade, ligar a IA ou
-gerar o APK, veja [docs/COMO_RODAR.md](docs/COMO_RODAR.md).
+**With real places**, still without keys:
 
-## Por dentro
+```bash
+# terminal 1
+cd server
+dart pub get
+dart run bin/server.dart
 
-| Parte | Com o quê |
-|---|---|
-| `apps/mobile` | Flutter, Riverpod, go_router, flutter_map |
-| `server` | Dart, shelf; dados do OpenStreetMap e, com chave, Ticketmaster e Claude |
+# terminal 2, Android emulator
+cd apps/mobile
+flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080
+```
 
-- [Arquitetura](docs/ARQUITETURA.md): camadas e regras, conferidas por script
-- [Conferência](docs/CONFERENCIA.md): cada requisito e o teste que o comprova, com o que falta comprovar
-- [API do servidor](docs/API.md) e [decisões](docs/DECISOES.md)
+**With AI:** create a free key at [console.groq.com](https://console.groq.com/) and set `GROQ_API_KEY` on the server. [`.env.example`](.env.example) lists every option.
 
-## Créditos
+**Online:** [`render.yaml`](render.yaml) describes a free deployment on Render.
 
-Mapa e lugares: © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright). Fotos dos lugares reais:
-[Wikimedia Commons](https://commons.wikimedia.org), com autor e licença no painel de cada lugar. Fonte: Inter.
+The detailed guides are in Portuguese: [how to run](docs/COMO_RODAR.md), [API](docs/API.md), [architecture](docs/ARQUITETURA.md), [specification](docs/SPEC.md), [requirements and their tests](docs/CONFERENCIA.md).
+
+## Honest limits
+
+- iOS shares the same code but hasn't been run on an iPhone yet: development was on Linux.
+- Opening hours and photos depend on what volunteers added to OpenStreetMap, so many places have neither.
+- It relies on free services with quotas. It is a proof of concept, not ready for a large audience.
+- Code identifiers and internal docs are in Portuguese, the language the project started in.
+
+## Credits
+
+Map and places © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Public transport by [Transitous](https://transitous.org/sources). Driving times by [TomTom](https://developer.tomtom.com/).
+
+Photos in the images above, from Wikimedia Commons: [Theatro Municipal](https://commons.wikimedia.org/wiki/File:Teatro_Municipal_de_S%C3%A3o_Paulo_8.jpg) and [Sé Cathedral](https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9,_S%C3%A3o_Paulo.jpg) by Wilfredo Rodríguez (CC0), [Shopping Light](https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_Alexandre_Mackenzie_34.jpg) by Felixrm (CC BY-SA 4.0), [Mirante do Vale](https://commons.wikimedia.org/wiki/File:Mirante_do_vale_Building(by_felipe_mostarda).JPG) by Felipe Mostarda (CC BY 3.0), [Espaço Itaú](https://commons.wikimedia.org/wiki/File:Espa%C3%A7o_Ita%C3%BA_Augusta_-_Decora%C3%A7%C3%A3o_do_teto.jpg) by Ajmcbarreto (CC BY-SA 4.0). Cropped into circles by the app.
+
+---
+
+<div align="center">
+
+**Hiring, or curious about how it was made?** Find me on GitHub: [@antonioBaesso](https://github.com/antonioBaesso)
+
+</div>

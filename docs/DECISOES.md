@@ -92,3 +92,41 @@
 | 2026-12-27 | fotos | Fotos do Wikimedia Commons para os lugares que o OpenStreetMap liga ao Wikidata ou a um arquivo; muda a decisão da T11 | São livres e trazem autor e licença, que o painel mostra com o link da página |
 | 2026-12-27 | fotos | Foto sem licença ou, fora do domínio público, sem autor não é usada; lugar sem foto fica com a cor e o ícone | Sem esses dados não dá para dar o crédito, e outra foto passaria por real |
 | 2026-12-27 | fotos | O endereço em `image` do OpenStreetMap é ignorado | Aponta para sites de terceiros, sem licença informada |
+| 2026-12-27 | bolhas | O tamanho da bolha junta distância e situação: aberto usa a escala inteira, sem horário informado 80% dela e fechado 40%, sempre entre 56 e 112 dp; amplia o item 4 da spec, que só fala da distância | Pedido do dono do projeto; 56 dp mantém a bolha legível e fácil de tocar, e quem não informa horário pode estar aberto |
+| 2026-12-27 | bolhas | "Disponível" é estar aberto agora, e não ter vaga ou lotação | Horário é o único fato que as fontes dão; a spec proíbe inventar lotação |
+| 2026-12-27 | bolhas | Movimento: a bolha brota, muda de tamanho aos poucos e dá uma volta lenta; onda na posição da pessoa; o painel aparece em sequência. Tudo para com "reduzir movimento" | Alegre sem distrair: curto, sem cor piscando e sem atrasar o toque |
+| 2026-12-27 | fotos | Sem ligação no mapa, vale a foto do lugar de mesmo nome a menos de 200 m no Wikidata | Conferido em três cidades: os pares eram o mesmo lugar ou o prédio dele |
+| 2026-12-27 | fotos | A imagem dos sites oficiais e a busca por nome no Commons não são usadas | Das 50 páginas testadas só 16 tinham imagem, algumas eram logotipo, links do Instagram vencem e nada indica licença; a busca por nome passa do limite de uso do Commons |
+| 2026-12-27 | painel | O site vem do OpenStreetMap, aparece só com o domínio e abre no navegador; sem site, a linha não aparece | O endereço completo pode ser longo, e o domínio diz para onde a pessoa vai |
+| 2026-12-27 | fotos | Lugar sem foto livre usa a imagem de compartilhamento do site oficial, com crédito e link; muda a decisão anterior de não usá-la | Pedido do dono do projeto. A imagem não traz licença: é o uso de uma prévia de link, e `FOTOS_DOS_SITES=false` desliga. Rever antes de publicar o app |
+| 2026-12-27 | fotos | A imagem do site só vale se a página citar o nome do lugar e ela for JPEG ou WebP, de 600x400 ou mais, nem quadrada nem faixa, sem "logo" no endereço | Em 105 sites de três cidades, a regra tirou todos os logotipos e deixou fotos do lugar |
+| 2026-12-27 | fotos | Mapillary, KartaView, Panoramax e a busca por nome no Commons e no Openverse ficam de fora | Foto de rua prova que foi tirada perto, não que mostra o lugar; as outras não responderam, não cobrem São Paulo ou trouxeram foto de outra coisa |
+| 2026-12-27 | fotos | O servidor só abre sites em endereço público, nas portas 80 e 443, com limite de tempo e de tamanho | O endereço vem do OpenStreetMap, que qualquer pessoa edita |
+| 2026-12-27 | roteiro | O roteiro é montado no aparelho, por regras, e não por inteligência artificial | Pedido do dono do projeto por algo gratuito; sem chave nem limite de uso, e só com lugares, horários e distâncias reais |
+| 2026-12-27 | roteiro | A folha de escolhas gera um pedido por escrito, que a conversa entende do mesmo jeito quando digitado | Um caminho só para os dois, e "tentar de novo" continua valendo |
+| 2026-12-27 | roteiro | Só entra lugar aberto durante toda a visita; sem horário informado, só na hora comum do tipo, com o aviso para conferir | A maioria dos lugares não informa horário, e o app não pode afirmar que está aberto |
+| 2026-12-27 | roteiro | Tempo de visita fixo por tipo, vezes o ritmo; caminhada pela linha reta com 30% a mais, a 75 m por minuto | Não há fonte gratuita para isso; a tela diz que os tempos são estimados |
+| 2026-12-27 | bolhas | Na falta de espaço, lugar com foto disputa a vaga como se estivesse quatro vezes mais perto; tamanho, direção e ordem seguem a distância real. Amplia o item 4 da spec | Pedido do dono do projeto: a maioria dos vizinhos não tem foto, e o mapa ficava só com ícones |
+| 2026-12-27 | fotos | Vizinhos do mesmo tipo, a menos de 150 m e com a mesma foto, viram um lugar só | O OpenStreetMap tem o MASP duas vezes, como museu e como prédio, e as duas bolhas apareciam lado a lado |
+| 2026-12-27 | configurações | Tela própria, aberta pela engrenagem no cabeçalho; a data e o local passaram para uma linha inteira embaixo | Pedido do dono do projeto; o Figma não tem essa tela |
+| 2026-12-27 | configurações | Lugares adultos começam escondidos em todo o app, inclusive na pesquisa, e ligar pede confirmação de 18 anos | O padrão precisa servir a qualquer idade; a confirmação é declarada, sem conferir documento |
+| 2026-12-27 | configurações | Adulto é casa de strip, casa de swing, cinema com idade mínima de 18 anos ou nome explícito; motéis e prostíbulos não entram nem com a opção ligada | Idade mínima sozinha marcaria bares comuns. Sem marcação no OpenStreetMap, resta o nome, que pode errar |
+| 2026-12-27 | configurações | Lugar adulto aparece sem foto | A imagem do site ou do Commons pode ser explícita |
+| 2026-12-27 | configurações | Sem "lugares sem foto", eles somem do mapa, do destaque, do assistente e do roteiro, mas a pesquisa ainda os encontra | A opção é sobre o que o app sugere; quem pesquisa já sabe o que quer |
+| 2026-12-27 | chatbot | Modelo aberto na Groq, e não o Gemini gratuito | O Google usa as conversas do plano gratuito e pede para não enviar dado pessoal; a memória da pessoa é dado pessoal |
+| 2026-12-27 | chatbot | O modelo entende e escolhe; busca, horários, trajetos e conferência ficam no código | O modelo inventaria lugar e hora; assim cada pedido gasta só 2 idas à cota |
+| 2026-12-27 | chatbot | Memória só no aparelho; dado sensível (orientação sexual, religião, saúde, política) só é guardado com o sim da pessoa | LGPD; o código confere por palavras o que o modelo não marcar |
+| 2026-12-27 | chatbot | Transitous e TomTom recebem a posição arredondada a cerca de 100 m; a Groq não a recebe | O trajeto não precisa da porta de casa |
+| 2026-12-27 | chatbot | Avaliações só por um link para o Google Maps | Não há fonte aberta, e o Google restringe guardar as dele |
+| 2026-12-27 | chatbot | `scripts/check_commits.py` não reconhece chaves da Groq (`gsk` + `_`); um teste do servidor procura por elas | O executor não pode mudar `scripts/`; fica o pedido |
+| 2026-12-27 | hospedagem | Servidor no plano gratuito do Render, descrito em `render.yaml` | Escolha de quem dirige o projeto; usa o `Dockerfile` que já existia e as chaves ficam no painel |
+| 2026-12-27 | hospedagem | O IP da pessoa vem de um cabeçalho só quando `CABECALHO_IP` diz qual | Atrás do Render todos teriam o mesmo IP; sem intermediário, qualquer um forjaria o cabeçalho |
+| 2026-12-27 | hospedagem | Até 20 pedidos de roteiro por IP em 24 h; depois, modo básico | A cota gratuita da Groq é uma só para todos |
+| 2026-12-27 | hospedagem | O app espera 75 s pela primeira resposta e avisa depois de 8 s | O servidor gratuito dorme e leva cerca de um minuto para acordar |
+| 2026-12-27 | paleta | Paleta de quatro azuis no lugar das cores do Figma; as categorias mantêm as cores próprias | Pedido do dono do projeto; em tons de azul, as categorias não se distinguiriam no mapa |
+| 2026-12-27 | paleta | O ícone do app e o do assistente são uma flecha com bolhas em volta, no lugar da estrela | Pedido do dono do projeto |
+| 2026-12-27 | inglês | O inglês é a língua principal; o português vale para aparelhos em português | Pedido do dono do projeto, para alcançar recrutadores de fora |
+| 2026-12-27 | inglês | `tr(inglês, português)` no lugar do `gen-l10n` do Flutter | Só duas línguas, e os textos do `domain`, que não pode importar Flutter, também precisam delas |
+| 2026-12-27 | inglês | No servidor, a língua fica na `Zone` do pedido | Pessoas de línguas diferentes são atendidas ao mesmo tempo |
+| 2026-12-27 | inglês | Código, erros da API e documentos internos continuam em português | Quem usa o app não os vê, e trocar tudo quebraria o contrato entre app e servidor |
+| 2026-12-27 | README | As capturas usam `FOTOS_DOS_SITES=false` | Só fotos de licença livre podem ir para o repositório |

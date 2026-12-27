@@ -1,7 +1,9 @@
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 
 final class FalhaPagina extends Falha {
-  const FalhaPagina() : super('Não foi possível abrir a página da foto.');
+  FalhaPagina()
+    : super(tr("Couldn't open the page.", 'Não foi possível abrir a página.'));
 }
 
 /// Abre uma página fora do app.

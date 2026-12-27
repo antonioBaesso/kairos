@@ -4,12 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/app/app.dart';
 import 'package:kairos/core/aleatorio.dart';
 import 'package:kairos/core/configuracao.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/features/assistente/application/conversa.dart';
+import 'package:kairos/features/assistente/application/memoria.dart';
 import 'package:kairos/features/assistente/domain/assistente.dart';
+import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
+import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
-import 'package:kairos/features/mapa/application/credito_da_foto.dart';
+import 'package:kairos/features/mapa/application/pagina_externa.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
 import 'package:kairos/features/mapa/data/fotos.dart';
@@ -24,7 +28,9 @@ import 'package:kairos/features/viagens/domain/viagem.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'assistente.dart';
 import 'falsos.dart';
+import 'preferencias.dart';
 
 /// Abre o app inteiro, sem tocar no aparelho nem na rede.
 Future<void> abrirApp(
@@ -39,9 +45,16 @@ Future<void> abrirApp(
   AppDeMapasFalso? mapas,
   NavegadorFalso? navegador,
   RepositorioViagens? viagens,
+  PreferenciasFalsas? preferencias,
   Assistente assistente = const RegrasLocais(),
+  Planejador planejador = const SemPlanejador(),
+  MemoriaFalsa? memoria,
   bool movimento = false,
+  Locale lingua = const Locale('pt', 'BR'),
 }) async {
+  tester.platformDispatcher.localesTestValue = [lingua];
+  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+  addTearDown(() => idiomaAtual = Idioma.portugues);
   // O tamanho padrão dos testes não é o de um celular
   if (tester.view.physicalSize == const Size(2400, 1800)) {
     usarTela(tester, const Size(390, 844), texto: _texto(tester));
@@ -70,10 +83,15 @@ Future<void> abrirApp(
         appDeMapasProvider.overrideWithValue(mapas ?? AppDeMapasFalso()),
         navegadorProvider.overrideWithValue(navegador ?? NavegadorFalso()),
         fotosProvider.overrideWithValue(fotos ?? abrirFoto),
+        repositorioPreferenciasProvider.overrideWithValue(
+          preferencias ?? PreferenciasFalsas(),
+        ),
         repositorioViagensProvider.overrideWithValue(
           viagens ?? ViagensFalsas(),
         ),
         assistenteProvider.overrideWithValue(assistente),
+        planejadorProvider.overrideWithValue(planejador),
+        repositorioMemoriaProvider.overrideWithValue(memoria ?? MemoriaFalsa()),
         imagensDoMapaProvider.overrideWithValue(imagens ?? ImagensFalsas()),
       ],
     ),

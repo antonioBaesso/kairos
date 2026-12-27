@@ -25,10 +25,12 @@ Map<String, Object?> pontoParaJson(PontoAgora atual) {
     'lng': p.local.lng,
     'endereco': p.endereco,
     'foto': p.foto,
+    'site': p.site,
     'creditoFoto': switch (p.creditoFoto) {
       null => null,
       final c => {'autor': c.autor, 'licenca': c.licenca, 'pagina': c.pagina},
     },
+    'adulto': p.adulto,
     'aberto': atual.aberto,
     'fusoMinutos': p.fusoMinutos ?? p.horario?.fusoMinutos,
     'horario': switch (p.horario) {

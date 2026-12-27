@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,7 +60,7 @@ class _CampoPerguntaState extends State<CampoPergunta> {
           children: [
             Expanded(
               child: Semantics(
-                label: 'Sua pergunta',
+                label: tr('Your question', 'Sua pergunta'),
                 child: TextField(
                   controller: _campo,
                   maxLength: Conversa.tamanhoDaMensagem,
@@ -81,7 +82,7 @@ class _CampoPerguntaState extends State<CampoPergunta> {
                   decoration: InputDecoration(
                     hint: ExcludeSemantics(
                       child: Text(
-                        'Pergunte algo',
+                        tr('Ask something', 'Pergunte algo'),
                         maxLines: _campo.text.isEmpty ? null : 1,
                         style: TextStyle(color: cores.textoSecundario),
                       ),
@@ -98,7 +99,7 @@ class _CampoPerguntaState extends State<CampoPergunta> {
             // Tocar em enviar não conta como tocar fora do campo
             TextFieldTapRegion(
               child: IconButton(
-                tooltip: 'Enviar',
+                tooltip: tr('Send', 'Enviar'),
                 style: IconButton.styleFrom(
                   foregroundColor: cores.acao,
                   minimumSize: const Size.square(alvoDeToque),

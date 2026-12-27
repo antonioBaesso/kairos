@@ -1,3 +1,4 @@
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/texto.dart';
 
 import '../domain/cidade.dart';
@@ -12,7 +13,12 @@ final class CidadesEmbutidas implements RepositorioCidades {
     final busca = simplificar(texto);
     return [
       for (final c in _cidades)
-        if (simplificar(c.nomeCompleto).contains(busca)) c,
+        // Quem usa o app numa língua pode digitar na outra
+        if ([
+          c,
+          _traduzida(c),
+        ].any((n) => simplificar(n.nomeCompleto).contains(busca)))
+          tr(_traduzida(c), c),
     ];
   }
 }
@@ -76,3 +82,27 @@ const _cidades = [
   Cidade('Santiago', 'Chile', Coordenada(-33.4489, -70.6693)),
   Cidade('Tóquio', 'Japão', Coordenada(35.6762, 139.6503)),
 ];
+
+/// Só as que mudam de nome, ou cujo país muda, em inglês.
+const _emIngles = {
+  'Lisboa': ('Lisbon', 'Portugal'),
+  'Amsterdã': ('Amsterdam', 'Netherlands'),
+  'Barcelona': ('Barcelona', 'Spain'),
+  'Berlim': ('Berlin', 'Germany'),
+  'Bogotá': ('Bogotá', 'Colombia'),
+  'Cidade do México': ('Mexico City', 'Mexico'),
+  'Lima': ('Lima', 'Peru'),
+  'Londres': ('London', 'United Kingdom'),
+  'Madri': ('Madrid', 'Spain'),
+  'Miami': ('Miami', 'United States'),
+  'Montevidéu': ('Montevideo', 'Uruguay'),
+  'Nova York': ('New York', 'United States'),
+  'Paris': ('Paris', 'France'),
+  'Roma': ('Rome', 'Italy'),
+  'Tóquio': ('Tokyo', 'Japan'),
+};
+
+Cidade _traduzida(Cidade c) => switch (_emIngles[c.nome]) {
+  (final nome, final regiao) => Cidade(nome, regiao, c.centro),
+  null => c,
+};

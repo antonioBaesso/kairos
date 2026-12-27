@@ -1,0 +1,58 @@
+import 'package:kairos/core/result.dart';
+import 'package:riverpod/riverpod.dart';
+
+import '../domain/plano.dart';
+
+final repositorioMemoriaProvider = Provider<RepositorioMemoria>(
+  (ref) => throw StateError('repositorioMemoriaProvider precisa ser injetado'),
+);
+
+final memoriaProvider = NotifierProvider<MemoriaDaPessoa, Memoria>(
+  MemoriaDaPessoa.new,
+);
+
+final class MemoriaDaPessoa extends Notifier<Memoria> {
+  late Future<void> _leitura;
+
+  /// Uma gravação por vez, para uma não apagar a outra.
+  Future<void> _fila = Future.value();
+
+  @override
+  Memoria build() {
+    // O estado inicial precisa existir antes de a leitura mudá-lo
+    _leitura = Future.microtask(() async {
+      final guardada = await ref.read(repositorioMemoriaProvider).ler();
+      if (ref.mounted) state = guardada;
+    });
+    return const Memoria();
+  }
+
+  /// A memória, depois de lida do aparelho.
+  Future<Memoria> pronta() async {
+    await _leitura;
+    return state;
+  }
+
+  Future<Result<void>> aprender(Iterable<String> gostos) =>
+      _mudar((m) => m.comGostos(gostos));
+
+  Future<Result<void>> esquecer(String gosto) =>
+      _mudar((m) => m.semGosto(gosto));
+
+  Future<Result<void>> preferir(Transporte? transporte) =>
+      _mudar((m) => m.comTransporte(transporte));
+
+  Future<Result<void>> esquecerTudo() => _mudar((_) => const Memoria());
+
+  /// Só muda a tela depois de gravar: o que aparece está mesmo guardado.
+  Future<Result<void>> _mudar(Memoria Function(Memoria) mudanca) {
+    final resultado = _fila.then((_) async {
+      final nova = mudanca(await pronta());
+      final gravou = await ref.read(repositorioMemoriaProvider).gravar(nova);
+      if (ref.mounted && gravou is Ok) state = nova;
+      return gravou;
+    });
+    _fila = resultado.then<void>((_) {}, onError: (_) {});
+    return resultado;
+  }
+}

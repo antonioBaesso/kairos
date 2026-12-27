@@ -23,7 +23,8 @@ final class ConsultaLugares {
     final uteis = [
       for (final p in palavras)
         if (!_ligacoes.contains(p) &&
-            !(soAbertos && (_abertos.contains(p) || p == 'agora')))
+            !(soAbertos &&
+                (_abertos.contains(p) || p == 'agora' || p == 'now')))
           p,
     ];
     if (uteis.isEmpty && !soAbertos) return null;
@@ -44,15 +45,39 @@ final class ConsultaLugares {
     );
   }
 
-  static const _abertos = {'aberto', 'aberta', 'abertos', 'abertas'};
-  static const _ligacoes = {'a', 'o', 'de', 'do', 'da', 'e', 'em', 'no', 'na'};
+  static const _abertos = {'aberto', 'aberta', 'abertos', 'abertas', 'open'};
+  static const _ligacoes = {
+    ...{'a', 'o', 'de', 'do', 'da', 'e', 'em', 'no', 'na'},
+    ...{'the', 'an', 'of', 'and', 'in', 'at', 'on'},
+  };
 }
 
+/// Nas duas línguas: a pessoa pode escrever em qualquer uma.
 const _sinonimos = {
-  Categoria.balada: ['balada', 'baladas', 'festa', 'festas', 'dancar'],
-  Categoria.bar: ['bar', 'bares', 'beber', 'drinques'],
-  Categoria.restaurante: ['restaurante', 'restaurantes', 'comer', 'comida'],
-  Categoria.cinema: ['cinema', 'cinemas', 'filme', 'filmes'],
+  Categoria.balada: [
+    ...['balada', 'baladas', 'festa', 'festas', 'dancar'],
+    ...[
+      'nightclub',
+      'nightclubs',
+      'club',
+      'clubs',
+      'party',
+      'dance',
+      'dancing',
+    ],
+  ],
+  Categoria.bar: [
+    ...['bar', 'bares', 'beber', 'drinques'],
+    ...['bars', 'pub', 'pubs', 'drink', 'drinks'],
+  ],
+  Categoria.restaurante: [
+    ...['restaurante', 'restaurantes', 'comer', 'comida'],
+    ...['restaurant', 'restaurants', 'eat', 'food', 'dinner', 'lunch'],
+  ],
+  Categoria.cinema: [
+    ...['cinema', 'cinemas', 'filme', 'filmes'],
+    ...['movie', 'movies', 'film', 'films'],
+  ],
   Categoria.turismo: [
     'ponto',
     'pontos',
@@ -60,6 +85,7 @@ const _sinonimos = {
     'turisticos',
     'passeio',
     'turismo',
+    ...['attraction', 'attractions', 'sights', 'sightseeing', 'landmark'],
   ],
 };
 
@@ -72,3 +98,7 @@ Set<Categoria> categoriasCitadas(String frase) {
       if (nomes.any(palavras.contains)) categoria,
   };
 }
+
+/// "hoje à noite", "tonight" ou "this evening".
+bool falaDaNoite(String frase) =>
+    simplificar(frase).contains(RegExp('noite|night|evening'));

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/campo_busca.dart';
@@ -89,7 +90,7 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
       key: _chaveDoCampo,
       controle: _campo,
       foco: _foco,
-      rotulo: 'Buscar lugares',
+      rotulo: tr('Search places', 'Buscar lugares'),
       aoDigitar: _pesquisa.digitar,
       aoConfirmar: _pesquisa.buscar,
     );
@@ -206,12 +207,12 @@ class _Atalhos extends StatelessWidget {
     scrollDirection: Axis.horizontal,
     child: Row(
       children: [
-        for (final (icone, texto) in const [
-          (Icones.relogio, 'Aberto agora'),
+        for (final (icone, texto) in [
+          (Icones.relogio, tr('Open now', 'Aberto agora')),
           (Icones.cinema, 'Cinema'),
-          (Icones.bar, 'Bares'),
-          (Icones.comida, 'Restaurantes'),
-          (Icones.musica, 'Baladas'),
+          (Icones.bar, tr('Bars', 'Bares')),
+          (Icones.comida, tr('Restaurants', 'Restaurantes')),
+          (Icones.musica, tr('Nightclubs', 'Baladas')),
         ])
           Padding(
             padding: const EdgeInsets.only(right: Espacos.xs),
@@ -281,9 +282,12 @@ class _Resultados extends StatelessWidget {
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
     final titulo = switch (lugares.length) {
-      0 => 'Nenhum lugar encontrado com "$busca".',
-      1 => '1 resultado',
-      final n => '$n resultados',
+      0 => tr(
+        'No places found for "$busca".',
+        'Nenhum lugar encontrado com "$busca".',
+      ),
+      1 => tr('1 result', '1 resultado'),
+      final n => tr('$n results', '$n resultados'),
     };
     return ListView(
       shrinkWrap: true,
@@ -306,7 +310,7 @@ class _Resultados extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: TextButton(
               onPressed: aoLimpar,
-              child: const Text('Ver todos os lugares'),
+              child: Text(tr('See all places', 'Ver todos os lugares')),
             ),
           ),
         for (final l in lugares) ItemLugar(l, key: ValueKey(l.id)),

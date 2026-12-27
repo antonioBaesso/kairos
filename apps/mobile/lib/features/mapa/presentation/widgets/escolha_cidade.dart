@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/campo_busca.dart';
 import 'package:kairos/core/widgets/icone.dart';
@@ -62,7 +63,7 @@ class _EscolhaCidadeState extends ConsumerState<EscolhaCidade> {
               // Continua o mesmo, e com o teclado, quando [topo] sai
               key: const ValueKey('campo'),
               controle: _campo,
-              rotulo: 'Buscar cidade',
+              rotulo: tr('Search for a city', 'Buscar cidade'),
               aoDigitar: ref.read(buscaCidadesProvider.notifier).buscar,
             ),
             if (cidades.isEmpty)
@@ -72,7 +73,10 @@ class _EscolhaCidadeState extends ConsumerState<EscolhaCidade> {
                   container: true,
                   liveRegion: true,
                   child: Text(
-                    'Nenhuma cidade encontrada com "$texto".',
+                    tr(
+                      'No city found for "$texto".',
+                      'Nenhuma cidade encontrada com "$texto".',
+                    ),
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ),

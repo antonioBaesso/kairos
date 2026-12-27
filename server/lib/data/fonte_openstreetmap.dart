@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
 import 'package:http/http.dart' as http;
 
+import '../core/idioma.dart';
 import '../core/log.dart';
 import '../core/relogio.dart';
 import '../core/result.dart';
@@ -10,16 +12,20 @@ import '../domain/coordenada.dart';
 import '../domain/fonte_pontos.dart';
 import '../domain/ponto.dart';
 import 'fotos_commons.dart';
+import 'fotos_por_perto.dart';
 import 'fuso.dart';
 import 'horario_osm.dart';
+import 'lugar_adulto.dart';
+import 'marcas_osm.dart';
 import 'pedido_externo.dart';
+import 'site_osm.dart';
 import 'texto_externo.dart';
 
 /// Um lugar e a referência à foto dele, se houver.
 typedef _Achado = ({Ponto ponto, String? foto});
 
 /// Lugares do OpenStreetMap, pela API pública Overpass, com fotos do Wikimedia
-/// Commons quando o mapa aponta uma.
+/// Commons quando o mapa aponta uma ou o Wikidata tem o mesmo lugar.
 final class FonteOpenStreetMap implements FontePontos {
   const FonteOpenStreetMap({
     required http.Client cliente,
@@ -41,13 +47,15 @@ final class FonteOpenStreetMap implements FontePontos {
   bool get demonstracao => false;
 
   @override
-  List<String> get atribuicoes => const [
-    '© colaboradores do OpenStreetMap',
-    'Fotos: Wikimedia Commons',
+  List<String> get atribuicoes => [
+    tr('© OpenStreetMap contributors', '© colaboradores do OpenStreetMap'),
+    tr('Photos: Wikimedia Commons', 'Fotos: Wikimedia Commons'),
   ];
 
   @override
   Future<Result<List<Ponto>>> buscar(Area area) async {
+    // Junto com os lugares, para não somar as duas esperas
+    final porPerto = FotosPorPerto.procurar(_cliente, area, registrar);
     try {
       final r = await pedirForaComPrazo(
         _cliente,
@@ -58,7 +66,9 @@ final class FonteOpenStreetMap implements FontePontos {
       );
       if (r.statusCode != 200) return _falhou('status ${r.statusCode}');
       return switch (_ler(jsonDecode(utf8.decode(r.bodyBytes)))) {
-        Ok(:final valor) => Ok(await _comFotos(valor, area.centro)),
+        Ok(:final valor) => Ok(
+          await _comFotos(valor, area.centro, await porPerto),
+        ),
         Erro(:final falha) => Erro(falha),
       };
     } on Exception catch (e) {
@@ -67,9 +77,14 @@ final class FonteOpenStreetMap implements FontePontos {
   }
 
   Future<List<Ponto>> _comFotos(
-    List<_Achado> achados,
+    List<_Achado> doMapa,
     Coordenada centro,
+    FotosPorPerto porPerto,
   ) async {
+    final achados = [
+      for (final (:ponto, :foto) in doMapa)
+        (ponto: ponto, foto: ponto.adulto ? null : foto ?? porPerto.de(ponto)),
+    ];
     final comReferencia = [
       for (final a in achados)
         if (a.foto case final foto?) (centro.distanciaAte(a.ponto.local), foto),
@@ -82,13 +97,41 @@ final class FonteOpenStreetMap implements FontePontos {
           ).procurar([
             for (final (_, foto) in comReferencia.take(_maximoDeFotos)) foto,
           ]);
-    return [
+    return _umPorFoto([
       for (final (:ponto, :foto) in achados)
         if (fotos[foto] case final livre?)
           ponto.comFoto(livre.endereco, livre.credito)
         else
           ponto,
-    ];
+    ]);
+  }
+
+  /// Vizinhos do mesmo tipo com a mesma foto são um lugar só, com dois nomes:
+  /// "Museu X" e "Museu X - Edifício Y". Fica o que tiver horário e, no
+  /// empate, o de nome mais curto.
+  static List<Ponto> _umPorFoto(List<Ponto> pontos) {
+    final unicos = <Ponto>[];
+    final porFoto = <String, List<int>>{};
+    for (final p in pontos) {
+      final foto = p.foto;
+      final iguais = foto == null ? const <int>[] : porFoto[foto] ??= [];
+      final i = iguais.firstWhereOrNull(
+        (i) =>
+            unicos[i].categoria == p.categoria &&
+            unicos[i].local.distanciaAte(p.local) < 150,
+      );
+      if (i == null) {
+        if (foto != null) iguais.add(unicos.length);
+        unicos.add(p);
+        continue;
+      }
+      final antes = unicos[i];
+      final melhor = (antes.horario == null) == (p.horario == null)
+          ? p.nome.length < antes.nome.length
+          : antes.horario == null;
+      if (melhor) unicos[i] = p;
+    }
+    return unicos;
   }
 
   Result<List<_Achado>> _ler(Object? json) {
@@ -134,7 +177,7 @@ final class FonteOpenStreetMap implements FontePontos {
     }) {
       final nome = textoExterno(marcas['name']);
       final categoria = _categoria(marcas);
-      final local = _local(json) ?? _local(json['center']);
+      final local = localOsm(json);
       if (nome == null || categoria == null || local == null) return null;
       final fuso = fusoEm(local, agora);
       final horario = marcas['opening_hours'];
@@ -143,47 +186,25 @@ final class FonteOpenStreetMap implements FontePontos {
         nome: nome,
         categoria: categoria,
         local: local,
-        endereco: _enderecoEscrito(marcas),
+        endereco: enderecoOsm(marcas),
+        site: siteOsm(marcas),
         horario: lerHorarioOsm(horario is String ? horario : null, fuso),
         fusoMinutos: fuso,
+        adulto: lugarAdulto(marcas),
       );
       return (ponto: ponto, foto: FotosDoCommons.referencia(marcas));
     }
     return null;
   }
 
-  static Coordenada? _local(Object? json) => switch (json) {
-    {'lat': final num lat, 'lon': final num lng}
-        when lat.abs() <= 90 && lng.abs() <= 180 =>
-      Coordenada(lat.toDouble(), lng.toDouble()),
-    _ => null,
-  };
-
   static Categoria? _categoria(Map<String, Object?> marcas) =>
       switch (marcas['amenity']) {
-        'nightclub' => Categoria.balada,
+        'nightclub' || 'stripclub' || 'swingerclub' => Categoria.balada,
         'bar' || 'pub' || 'biergarten' => Categoria.bar,
         'restaurant' => Categoria.restaurante,
         'cinema' => Categoria.cinema,
         _ => _turismo.contains(marcas['tourism']) ? Categoria.turismo : null,
       };
-
-  /// "Rua Augusta, 100 · Consolação, São Paulo", com o que houver.
-  static String? _enderecoEscrito(Map<String, Object?> marcas) {
-    String? junta(List<String> chaves) {
-      final partes = [for (final c in chaves) ?textoExterno(marcas['addr:$c'])];
-      return partes.isEmpty ? null : partes.join(', ');
-    }
-
-    final rua = marcas['addr:street'] == null
-        ? null
-        : junta(['street', 'housenumber']);
-    final partes = [
-      ?rua,
-      ?junta(['suburb', 'city']),
-    ];
-    return partes.isEmpty ? null : partes.join(' · ');
-  }
 
   Erro<T> _falhou<T>(String motivo) {
     registrar('OpenStreetMap: $motivo');
@@ -200,7 +221,7 @@ String consultaOverpass(Area area) {
       'nwr(around:${area.raioMetros},$lat,$lng)["name"]'
       '["$marca"~"^(${valores.join('|')})\$"];';
   return '[out:json][timeout:20][maxsize:67108864];('
-      '${em('amenity', [..._comida, 'cinema'])}'
+      '${em('amenity', [..._comida, 'cinema', ...casasAdultas])}'
       '${em('tourism', _turismo)}'
       ');out tags center qt;';
 }

@@ -28,6 +28,14 @@ void main() {
       ),
     );
     expect(info, isNot(contains('NSLocationAlways')));
+    expect(
+      File('ios/Runner/pt-BR.lproj/InfoPlist.strings').readAsStringSync(),
+      matches(r'NSLocationWhenInUseUsageDescription = "[^"]{20,}";'),
+    );
+    expect(
+      File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync(),
+      contains('InfoPlist.strings in Resources */,'),
+    );
   });
 
   test('nome próprio nos dois sistemas', () {
@@ -41,7 +49,7 @@ void main() {
     );
   });
 
-  test('ícone próprio: roxo do app, e no iOS sem transparência', () async {
+  test('ícone próprio: azul do app, e no iOS sem transparência', () async {
     const recursos = 'android/app/src/main/res';
     const ios = 'ios/Runner/Assets.xcassets/AppIcon.appiconset';
     Future<(int, int, int, int)> cor(String caminho) async {
@@ -60,16 +68,16 @@ void main() {
       );
     }
 
-    const roxo = (0x66, 0x3B, 0xC7, 0xFF);
+    const azul = (0x2D, 0x6B, 0x98, 0xFF);
     for (final d in const ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) {
-      expect(await cor('$recursos/mipmap-$d/ic_launcher.png'), roxo);
+      expect(await cor('$recursos/mipmap-$d/ic_launcher.png'), azul);
     }
     final conteudo = jsonDecode(
       File('$ios/Contents.json').readAsStringSync(),
     ) as Map<String, dynamic>;
     for (final imagem in conteudo['images'] as List) {
       final arquivo = '$ios/${(imagem as Map)['filename']}';
-      expect(await cor(arquivo), roxo, reason: arquivo);
+      expect(await cor(arquivo), azul, reason: arquivo);
       // Tipo de cor 2 do PNG: RGB, sem canal alfa, como a App Store exige
       expect(File(arquivo).readAsBytesSync()[25], 2, reason: arquivo);
     }
@@ -79,7 +87,7 @@ void main() {
     );
     expect(
       File('$recursos/values/colors.xml').readAsStringSync(),
-      contains('<color name="icone_fundo">#663BC7</color>'),
+      contains('<color name="icone_fundo">#2D6B98</color>'),
     );
   });
 

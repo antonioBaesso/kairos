@@ -2,10 +2,12 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
+import 'package:kairos/features/mapa/domain/horario.dart';
 import 'package:kairos/features/mapa/domain/layout_bolhas.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 
 const _centro = Coordenada(-23.5614, -46.6559);
+final _agora = DateTime.utc(2026, 12, 27, 15);
 const _tela = QuadroMapa(
   largura: 390,
   altura: 640,
@@ -13,8 +15,20 @@ const _tela = QuadroMapa(
   metrosPorPixel: 6,
 );
 
+final _sempre = Horario(
+  fusoMinutos: 0,
+  periodos: [for (var d = 1; d <= 7; d++) Periodo(dia: d, abre: 0, fecha: 0)],
+);
+const _nunca = Horario(fusoMinutos: 0, periodos: []);
+
 /// Lugar a [metros] do centro, na direção [graus].
-PontoInteresse _lugar(String id, double metros, double graus) {
+PontoInteresse _lugar(
+  String id,
+  double metros,
+  double graus, [
+  Horario? horario,
+  bool comFoto = false,
+]) {
   final rad = graus * pi / 180;
   final dLat = metros * cos(rad) / 111195;
   final dLng = metros * sin(rad) / (111195 * cos(_centro.lat * pi / 180));
@@ -23,11 +37,13 @@ PontoInteresse _lugar(String id, double metros, double graus) {
     nome: id,
     categoria: Categoria.bar,
     local: Coordenada(_centro.lat + dLat, _centro.lng + dLng),
+    horario: horario,
+    foto: comFoto ? Uri.parse('demo:bar') : null,
   );
 }
 
 LayoutBolhas _calcular(List<PontoInteresse> lugares, [QuadroMapa q = _tela]) =>
-    calcularLayout(lugares, centro: _centro, quadro: q);
+    calcularLayout(lugares, centro: _centro, agora: _agora, quadro: q);
 
 /// Diferença entre a direção na tela e a geográfica, em graus.
 double _desvio(Bolha b, [QuadroMapa q = _tela]) {
@@ -81,8 +97,61 @@ void main() {
     expect(d[1], greaterThan(d[2]));
     expect(d[0], lessThanOrEqualTo(112));
     expect(d[2], 56);
-    expect(_calcular([_lugar('aqui', 0, 0)]).bolhas.single.diametro, 112);
+    expect(
+      _calcular([_lugar('aqui', 0, 0, _sempre)]).bolhas.single.diametro,
+      112,
+    );
     expect(l.grupo, isNull);
+  });
+
+  test('à mesma distância: aberto > sem horário > fechado, e nunca some', () {
+    double tamanho(double metros, Horario? horario) =>
+        _calcular([_lugar('a', metros, 90, horario)]).bolhas.single.diametro;
+
+    for (final metros in [100.0, 900.0, 2000.0]) {
+      expect(tamanho(metros, _sempre), greaterThan(tamanho(metros, null)));
+      expect(tamanho(metros, null), greaterThan(tamanho(metros, _nunca)));
+      expect(tamanho(metros, _nunca), greaterThan(56));
+    }
+    // Perto e fechado perde para um pouco mais longe e aberto
+    expect(tamanho(900, _sempre), greaterThan(tamanho(100, _nunca)));
+    expect(tamanho(5000, _nunca), 56);
+    expect(tamanho(5000, _sempre), 56);
+  });
+
+  group('foto', () {
+    // Doze lugares lado a lado: não cabem todos
+    List<PontoInteresse> vizinhos({required bool longeTemFoto}) => [
+      for (var i = 0; i < 12; i++) _lugar('p$i', 300 + i * 10, i * 30),
+      _lugar('foto', 1000, 45, null, longeTemFoto),
+    ];
+
+    test('ganha a vaga de quem está um pouco mais perto', () {
+      bool virouBolha(bool comFoto) =>
+          _calcular(vizinhos(longeTemFoto: comFoto)).bolhas
+              .any((b) => b.lugar.id == 'foto');
+      expect(virouBolha(false), isFalse);
+      expect(virouBolha(true), isTrue);
+    });
+
+    test('não tira do mapa quem está bem mais perto', () {
+      final l = _calcular([
+        _lugar('aqui', 50, 0),
+        for (var i = 0; i < 20; i++) _lugar('f$i', 2500, i * 18, null, true),
+      ]);
+      expect(l.grupo, isNotNull);
+      expect(l.bolhas.first.lugar.id, 'aqui');
+    });
+
+    test('na mesma direção, quem está mais longe continua atrás', () {
+      final l = _calcular([
+        _lugar('perto', 500, 0),
+        _lugar('foto', 700, 0, null, true),
+      ]);
+      expect(l.bolhas.map((b) => b.lugar.id), ['perto', 'foto']);
+      _ordemNaReta(l.bolhas.first, l.bolhas.last, _tela, 'mesma reta');
+      _semSobreposicao(l);
+    });
   });
 
   test('com espaço, a bolha fica no lugar exato do mapa', () {
@@ -128,6 +197,7 @@ void main() {
     final grupo = calcularLayout(
       lugares,
       centro: _centro,
+      agora: _agora,
       partida: _lugar('longe', 2500, 0).local,
       quadro: _tela,
     ).grupo!;
@@ -154,6 +224,7 @@ void main() {
     final l = calcularLayout(
       [_lugar('a', 900, 0), _lugar('b', 2500, 0)],
       centro: _centro,
+      agora: _agora,
       partida: partida,
       quadro: _tela,
     );
@@ -244,6 +315,8 @@ void main() {
             'c$caso-$i',
             sorteio.nextDouble() * 4000,
             sorteio.nextDouble() * 360,
+            [null, _sempre, _nunca][i % 3],
+            i % 5 == 0,
           ),
       ];
       final q = quadros[caso % quadros.length];
@@ -299,7 +372,7 @@ void main() {
       return d.magnitude < (b.diametro + 38) / 2 + canto.raio - 0.1;
     });
     LayoutBolhas calcular(QuadroMapa q) =>
-        calcularLayout(lugares, centro: _centro, quadro: q);
+        calcularLayout(lugares, centro: _centro, agora: _agora, quadro: q);
     expect(cobre(calcular(com(null))), isTrue);
     final livre = calcular(com(canto));
     expect(cobre(livre), isFalse);

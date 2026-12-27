@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kairos/core/caminhos.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/aviso.dart';
 import 'package:kairos/core/widgets/icone.dart';
@@ -19,18 +20,20 @@ class TelaViagens extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final nova = FilledButton(
       onPressed: () => context.push(Caminhos.novaViagem),
-      child: const Text('Nova viagem'),
+      child: Text(tr('New trip', 'Nova viagem')),
     );
     return Pagina(
-      titulo: 'Minhas viagens',
+      titulo: tr('My trips', 'Minhas viagens'),
       child: ComViagens(
         construir: (viagens) => viagens.isEmpty
             ? Aviso(
                 icone: Icons.luggage_outlined,
-                titulo: 'Nenhuma viagem ainda',
-                texto:
-                    'Crie uma viagem e guarde nela os lugares que quer '
-                    'conhecer. Elas ficam guardadas no aparelho.',
+                titulo: tr('No trips yet', 'Nenhuma viagem ainda'),
+                texto: tr(
+                  'Create a trip and save the places you want to visit. Trips are stored on this device.',
+                  'Crie uma viagem e guarde nela os lugares que quer '
+                      'conhecer. Elas ficam guardadas no aparelho.',
+                ),
                 acao: nova,
               )
             : Column(
@@ -74,33 +77,34 @@ class ComViagens extends ConsumerWidget {
   final Widget Function(List<Viagem> viagens) construir;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => switch (ref.watch(
-    minhasViagensProvider,
-  )) {
-    ViagensCarregando() => const Center(
-      child: CircularProgressIndicator(semanticsLabel: 'Abrindo suas viagens'),
-    ),
-    ViagensProntas(:final viagens) => construir(viagens),
-    ViagensIndisponiveis(:final falha) => Aviso(
-      anunciar: true,
-      icone: Icons.error_outline,
-      titulo: 'Algo deu errado',
-      texto: falha.mensagem,
-      acao: FilledButton(
-        onPressed: ref.read(minhasViagensProvider.notifier).tentarDeNovo,
-        child: const Text('Tentar de novo'),
-      ),
-    ),
-  };
+  Widget build(BuildContext context, WidgetRef ref) =>
+      switch (ref.watch(minhasViagensProvider)) {
+        ViagensCarregando() => Center(
+          child: CircularProgressIndicator(
+            semanticsLabel: tr('Opening your trips', 'Abrindo suas viagens'),
+          ),
+        ),
+        ViagensProntas(:final viagens) => construir(viagens),
+        ViagensIndisponiveis(:final falha) => Aviso(
+          anunciar: true,
+          icone: Icons.error_outline,
+          titulo: tr('Something went wrong', 'Algo deu errado'),
+          texto: falha.mensagem,
+          acao: FilledButton(
+            onPressed: ref.read(minhasViagensProvider.notifier).tentarDeNovo,
+            child: Text(tr('Try again', 'Tentar de novo')),
+          ),
+        ),
+      };
 }
 
 class ViagemNaoEncontrada extends StatelessWidget {
   const ViagemNaoEncontrada({super.key});
 
   @override
-  Widget build(BuildContext context) => const Aviso(
+  Widget build(BuildContext context) => Aviso(
     icone: Icons.luggage_outlined,
-    titulo: 'Viagem não encontrada',
-    texto: 'Ela pode ter sido apagada.',
+    titulo: tr('Trip not found', 'Viagem não encontrada'),
+    texto: tr('It may have been deleted.', 'Ela pode ter sido apagada.'),
   );
 }

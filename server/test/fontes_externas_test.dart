@@ -32,12 +32,28 @@ http.Response gravada(String nome) => http.Response.bytes(
 http.Response json(Object corpo) =>
     http.Response.bytes(utf8.encode(jsonEncode(corpo)), 200);
 
+/// As fotos têm testes próprios; aqui o Wikidata não conhece lugar nenhum.
+final class _SemFotosPorPerto extends http.BaseClient {
+  _SemFotosPorPerto(this._cliente);
+
+  final http.Client _cliente;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest pedido) async =>
+      pedido.url.host == 'query.wikidata.org'
+      ? http.StreamedResponse(
+          Stream.value(utf8.encode('{"results": {"bindings": []}}')),
+          200,
+        )
+      : _cliente.send(pedido);
+}
+
 void main() {
   late List<String> log;
   setUp(() => log = []);
 
   FontePontos osm(http.Client cliente) => FonteOpenStreetMap(
-    cliente: cliente,
+    cliente: _SemFotosPorPerto(cliente),
     relogio: RelogioParado(),
     registrar: log.add,
   );

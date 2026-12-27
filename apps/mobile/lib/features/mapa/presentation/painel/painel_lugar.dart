@@ -1,11 +1,13 @@
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/folha.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:kairos/core/widgets/selo_demonstracao.dart';
+import 'package:kairos/core/widgets/surgir.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/como_chegar.dart';
@@ -19,7 +21,7 @@ import '../textos.dart';
 import '../widgets/foto_lugar.dart';
 import 'acao_extra.dart';
 import 'cartao_programacao.dart';
-import 'credito_foto.dart';
+import 'links_do_lugar.dart';
 
 Future<void> abrirPainel(
   BuildContext context,
@@ -137,7 +139,10 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                       const SizedBox(width: Espacos.xxs),
                       Expanded(
                         child: Text(
-                          'A ${distanciaCurta(metros)}',
+                          tr(
+                            '${distanciaCurta(metros)} away',
+                            'A ${distanciaCurta(metros)}',
+                          ),
                           semanticsLabel: distanciaFalada(metros),
                           style: secundario,
                         ),
@@ -146,24 +151,39 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                   ),
                 ],
                 const SizedBox(height: Espacos.md),
-                _Situacao(horario, agora),
+                Surgir(ordem: 0, child: _Situacao(horario, agora)),
                 const SizedBox(height: Espacos.md),
-                CartaoProgramacao(lugar, agora),
+                Surgir(ordem: 1, child: CartaoProgramacao(lugar, agora)),
                 const SizedBox(height: Espacos.md),
                 if (horario != null)
-                  _Linha(
-                    icone: Icones.relogio,
-                    rotulo: 'Horário de hoje',
-                    texto: horarioDeHoje(horario, agora),
+                  Surgir(
+                    ordem: 2,
+                    child: _Linha(
+                      icone: Icones.relogio,
+                      rotulo: tr("Today's hours", 'Horário de hoje'),
+                      texto: horarioDeHoje(horario, agora),
+                    ),
                   ),
-                _Linha(
-                  icone: Icones.pin,
-                  rotulo: 'Endereço',
-                  texto: lugar.endereco ?? 'Endereço não informado',
+                Surgir(
+                  ordem: 3,
+                  child: _Linha(
+                    icone: Icones.pin,
+                    rotulo: tr('Address', 'Endereço'),
+                    texto:
+                        lugar.endereco ??
+                        tr('Address not provided', 'Endereço não informado'),
+                  ),
                 ),
+                if (lugar.site case final site?)
+                  Surgir(ordem: 4, child: LinhaSite(site)),
+                // Um lugar fictício não existe lá
+                if (!ficticio) LinhaAvaliacoes(lugar),
                 if (fonte != null)
                   Text(
-                    'Atualizado às ${horaEscrita(fonte.atualizadoEm)}',
+                    tr(
+                      'Updated at ${horaEscrita(fonte.atualizadoEm)}',
+                      'Atualizado às ${horaEscrita(fonte.atualizadoEm)}',
+                    ),
                     style: secundario,
                   ),
               ],
@@ -340,7 +360,7 @@ class _BotaoComoChegar extends ConsumerWidget {
             child: FilledButton(
               onPressed: () =>
                   ref.read(comoChegarProvider.notifier).abrir(lugar),
-              child: const Text('Como chegar'),
+              child: Text(tr('Directions', 'Como chegar')),
             ),
           ),
           ?ref.watch(acaoExtraProvider)?.call(lugar, ficticio: ficticio),

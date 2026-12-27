@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/assistente/application/conversa.dart';
+import 'package:kairos/features/assistente/application/memoria.dart';
 import 'package:kairos/features/assistente/domain/assistente.dart';
+import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:riverpod/riverpod.dart';
 
 import '../../../apoio/assistente.dart';
@@ -36,6 +38,8 @@ void main() {
     container = ProviderContainer(
       overrides: [
         assistenteProvider.overrideWithValue(assistente),
+        planejadorProvider.overrideWithValue(const SemPlanejador()),
+        repositorioMemoriaProvider.overrideWithValue(MemoriaFalsa()),
         noMapaProvider.overrideWith((ref) => ref.watch(_mapa)),
         relogioProvider.overrideWithValue(RelogioParado(noiteDeDomingo)),
       ],

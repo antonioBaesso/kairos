@@ -1,6 +1,6 @@
 import 'package:collection/collection.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
-import 'package:kairos/core/texto.dart';
 import 'package:kairos/features/mapa/domain/agenda.dart';
 import 'package:kairos/features/mapa/domain/consulta_lugares.dart';
 import 'package:kairos/features/mapa/domain/horario.dart';
@@ -24,8 +24,11 @@ final class RegrasLocais implements Assistente {
 
   static Resposta sugerir(String mensagem, Contexto c) {
     if (c.lugares.isEmpty) {
-      return const Resposta(
-        texto: 'Ainda não há lugares carregados por aqui.',
+      return Resposta(
+        texto: tr(
+          'No places loaded around here yet.',
+          'Ainda não há lugares carregados por aqui.',
+        ),
         basica: true,
       );
     }
@@ -49,21 +52,26 @@ final class RegrasLocais implements Assistente {
         });
 
     final procurado = categorias.isEmpty
-        ? 'lugar'
-        : categorias.map((c) => c.nome.toLowerCase()).join(' ou ');
+        ? tr('place', 'lugar')
+        : categorias.map((c) => c.nome.toLowerCase()).join(tr(' or ', ' ou '));
     if (opcoes.isEmpty) {
       final fechados = _proximosAAbrir(c, categorias, momento);
       return Resposta(
         basica: true,
-        texto:
-            'Não encontrei $procurado aberto $quando por aqui.'
-            '${fechados.isEmpty ? '' : ' Veja quando abre:'}',
+        texto: tr(
+          'I couldn\'t find any $procurado open $quando around here.${fechados.isEmpty ? '' : ' See when they open:'}',
+          'Não encontrei $procurado aberto $quando por aqui.'
+              '${fechados.isEmpty ? '' : ' Veja quando abre:'}',
+        ),
         sugestoes: fechados,
       );
     }
     return Resposta(
       basica: true,
-      texto: 'Pelo horário e pela distância, veja estas opções:',
+      texto: tr(
+        'Based on opening hours and distance, check these out:',
+        'Pelo horário e pela distância, veja estas opções:',
+      ),
       sugestoes: [
         for (final o in opcoes.take(_maximo)) Sugestao(o.lugar, o.motivo),
       ],
@@ -93,7 +101,10 @@ final class RegrasLocais implements Assistente {
       for (final (:lugar, :abreEm) in fechados.take(_maximo))
         Sugestao(
           lugar,
-          'Abre ${quandoComeca(abreEm, c.agora, lugar.fusoMinutos)}.',
+          tr(
+            'Opens ${quandoComeca(abreEm, c.agora, lugar.fusoMinutos)}.',
+            'Abre ${quandoComeca(abreEm, c.agora, lugar.fusoMinutos)}.',
+          ),
         ),
     ];
   }
@@ -101,10 +112,13 @@ final class RegrasLocais implements Assistente {
   /// Quem pergunta de dia sobre a noite quer saber como estará às 20h.
   static (DateTime, String) _momento(String mensagem, DateTime agora) {
     final local = agora.toLocal();
-    final pedeNoite = simplificar(mensagem).contains('noite');
+    final pedeNoite = falaDaNoite(mensagem);
     return pedeNoite && local.hour >= 5 && local.hour < 18
-        ? (DateTime(local.year, local.month, local.day, 20), 'hoje à noite')
-        : (agora, 'agora');
+        ? (
+            DateTime(local.year, local.month, local.day, 20),
+            tr('tonight', 'hoje à noite'),
+          )
+        : (agora, tr('now', 'agora'));
   }
 
   /// Quanto maior a nota, melhor. Nulo para o que está fechado.
@@ -119,17 +133,29 @@ final class RegrasLocais implements Assistente {
     return switch (OQueFazer.em(l, em)) {
       Acontecendo(:final programacao) => (
         3,
-        '"${programacao.titulo}" acontece $quando.',
+        tr(
+          '"${programacao.titulo}" is on $quando.',
+          '"${programacao.titulo}" acontece $quando.',
+        ),
       ),
       EmBreve(:final programacao) => (
         programacao.inicio.difference(em) <= _logo ? 2 : 1,
-        '"${programacao.titulo}" começa '
-            '${quandoComeca(programacao.inicio, agora, l.fusoMinutos)}.',
+        tr(
+          '"${programacao.titulo}" starts ${quandoComeca(programacao.inicio, agora, l.fusoMinutos)}.',
+          '"${programacao.titulo}" começa '
+              '${quandoComeca(programacao.inicio, agora, l.fusoMinutos)}.',
+        ),
       ),
       SemProgramacao() =>
         situacao is Aberto
-            ? (1, 'Está aberto $quando.')
-            : (0, 'Fica por perto. O horário não foi informado.'),
+            ? (1, tr('Open $quando.', 'Está aberto $quando.'))
+            : (
+                0,
+                tr(
+                  'Close to you. Opening hours not provided.',
+                  'Fica por perto. O horário não foi informado.',
+                ),
+              ),
     };
   }
 }

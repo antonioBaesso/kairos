@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/campo_busca.dart';
 import 'package:kairos/core/widgets/folha.dart';
@@ -14,7 +15,7 @@ Future<Cidade?> escolherDestino(BuildContext context) async {
   Cidade? escolhida;
   await abrirFolha(
     context,
-    nome: 'Destino',
+    nome: tr('Destination', 'Destino'),
     mostrarNome: true,
     child: _Destinos((cidade) => escolhida = cidade),
   );
@@ -52,7 +53,7 @@ class _DestinosState extends ConsumerState<_Destinos> {
       children: [
         CampoBusca(
           controle: _campo,
-          rotulo: 'Buscar cidade',
+          rotulo: tr('Search for a city', 'Buscar cidade'),
           aoDigitar: ref.read(buscaDestinosProvider.notifier).buscar,
         ),
         const SizedBox(height: Espacos.sm),
@@ -60,7 +61,12 @@ class _DestinosState extends ConsumerState<_Destinos> {
           Semantics(
             container: true,
             liveRegion: true,
-            child: Text('Nenhuma cidade encontrada com "$texto".'),
+            child: Text(
+              tr(
+                'No city found for "$texto".',
+                'Nenhuma cidade encontrada com "$texto".',
+              ),
+            ),
           ),
         for (final c in cidades)
           Padding(

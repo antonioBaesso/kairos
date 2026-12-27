@@ -1,0 +1,186 @@
+import 'package:kairos/core/idioma.dart';
+import 'package:kairos/core/result.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
+
+import 'assistente.dart';
+
+enum Transporte {
+  publico('publico', 'Public transport', 'Transporte público'),
+  carro('carro', 'Car', 'Carro'),
+  aPe('a_pe', 'On foot', 'A pé');
+
+  const Transporte(this.codigo, this._ingles, this._portugues);
+
+  final String codigo;
+  final String _ingles;
+  final String _portugues;
+
+  String get nome => tr(_ingles, _portugues);
+
+  static Transporte? ler(Object? codigo) =>
+      values.where((t) => t.codigo == codigo).firstOrNull;
+}
+
+/// O que a pessoa contou de si. Fica só no aparelho.
+final class Memoria {
+  const Memoria({this.gostos = const [], this.transporte});
+
+  static const maximoDeGostos = 30;
+
+  /// Frases curtas, como "gosta de sushi", da mais antiga à mais nova.
+  final List<String> gostos;
+  final Transporte? transporte;
+
+  bool get vazia => gostos.isEmpty && transporte == null;
+
+  Memoria comGostos(Iterable<String> novos) {
+    final juntos = {...gostos, ...novos}.toList();
+    final sobra = juntos.length - maximoDeGostos;
+    return Memoria(
+      gostos: sobra > 0 ? juntos.sublist(sobra) : juntos,
+      transporte: transporte,
+    );
+  }
+
+  Memoria semGosto(String gosto) => Memoria(
+    gostos: [...gostos.where((g) => g != gosto)],
+    transporte: transporte,
+  );
+
+  Memoria comTransporte(Transporte? transporte) =>
+      Memoria(gostos: gostos, transporte: transporte);
+}
+
+final class FalhaMemoria extends Falha {
+  FalhaMemoria()
+    : super(
+        tr(
+          "Couldn't save on this device. Try again.",
+          'Não foi possível guardar no aparelho. Tente de novo.',
+        ),
+      );
+}
+
+abstract interface class RepositorioMemoria {
+  /// Vazia quando não há nada guardado ou não dá para ler.
+  Future<Memoria> ler();
+  Future<Result<void>> gravar(Memoria memoria);
+}
+
+/// Quem entra na lista só por ser sensível espera o sim da pessoa.
+typedef Aprendido = ({String texto, bool sensivel});
+
+final class Trajeto {
+  const Trajeto({
+    required this.modo,
+    required this.saida,
+    required this.chegada,
+    this.linhas = const [],
+    this.estimado = false,
+  });
+
+  final Transporte modo;
+  final DateTime saida;
+  final DateTime chegada;
+  final List<String> linhas;
+
+  /// Pela distância, sem horários nem trânsito.
+  final bool estimado;
+}
+
+final class ParadaDoPlano {
+  const ParadaDoPlano({
+    required this.lugar,
+    required this.chegada,
+    required this.saida,
+    required this.motivo,
+    required this.trajeto,
+  });
+
+  final PontoInteresse lugar;
+  final DateTime chegada;
+  final DateTime saida;
+  final String motivo;
+  final Trajeto trajeto;
+}
+
+/// O que a inteligência artificial respondeu: um roteiro, uma pergunta com
+/// opções ou só um texto.
+final class Plano {
+  const Plano({
+    required this.texto,
+    this.opcoes = const [],
+    this.paradas = const [],
+    this.volta,
+    this.aprendidos = const [],
+    this.transporte,
+  });
+
+  final String texto;
+  final List<String> opcoes;
+  final List<ParadaDoPlano> paradas;
+
+  /// Até o ponto de partida. Nulo quando não há como voltar.
+  final Trajeto? volta;
+  final List<Aprendido> aprendidos;
+
+  /// O que a pessoa acabou de dizer que prefere.
+  final Transporte? transporte;
+
+  /// Troca cada lugar pelo mesmo que está no mapa, que pode ter foto.
+  Plano comLugaresDe(List<PontoInteresse> noMapa) {
+    final porId = {for (final l in noMapa) l.id: l};
+    return Plano(
+      texto: texto,
+      opcoes: opcoes,
+      paradas: [
+        for (final p in paradas)
+          ParadaDoPlano(
+            lugar: porId[p.lugar.id] ?? p.lugar,
+            chegada: p.chegada,
+            saida: p.saida,
+            motivo: p.motivo,
+            trajeto: p.trajeto,
+          ),
+      ],
+      volta: volta,
+      aprendidos: aprendidos,
+      transporte: transporte,
+    );
+  }
+}
+
+typedef FalaAnterior = ({bool daPessoa, String texto});
+
+final class PedidoDePlano {
+  const PedidoDePlano({
+    required this.mensagem,
+    required this.contexto,
+    required this.memoria,
+    this.conversa = const [],
+    this.temRoteiro = false,
+    this.adultos = false,
+  });
+
+  final String mensagem;
+  final Contexto contexto;
+  final Memoria memoria;
+  final List<FalaAnterior> conversa;
+
+  /// Há um roteiro em [conversa] que pode ser ajustado.
+  final bool temRoteiro;
+  final bool adultos;
+}
+
+abstract interface class Planejador {
+  /// Nulo quando a inteligência artificial está desligada ou sem cota.
+  Future<Result<Plano?>> planejar(PedidoDePlano pedido);
+}
+
+/// Na demonstração, tudo sai das regras do app.
+final class SemPlanejador implements Planejador {
+  const SemPlanejador();
+
+  @override
+  Future<Result<Plano?>> planejar(PedidoDePlano pedido) async => const Ok(null);
+}

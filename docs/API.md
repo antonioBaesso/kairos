@@ -7,9 +7,13 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
 |---|---|
 | 400 | parâmetro ausente ou inválido; a mensagem diz qual |
 | 404 | endereço não existe |
-| 429 | mais de 60 pedidos por minuto do mesmo IP em `/v1`, ou de 10 em `/v1/assistente`; `Retry-After` diz quantos segundos esperar |
+| 429 | mais de 60 pedidos por minuto do mesmo IP em `/v1`, ou de 10 em `/v1/assistente` e `/v1/roteiro` somados; `Retry-After` diz quantos segundos esperar |
 | 500 | defeito no servidor, sem detalhes na resposta |
 | 503 | a fonte de lugares está fora do ar, há transmissões demais abertas ou o assistente não respondeu |
+
+**Língua.** Os textos feitos para a pessoa (perguntas, motivos, créditos, linhas de ônibus) seguem o cabeçalho
+`Accept-Language`: português para `pt`, inglês para todo o resto e quando ele falta. Os nomes dos campos, os códigos e as
+mensagens de erro não mudam.
 
 ## `GET /health`
 
@@ -38,7 +42,9 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
       "lng": -46.6565,
       "endereco": "Al. Santos · Bela Vista, São Paulo",
       "foto": "demo:bar",
+      "adulto": false,
       "creditoFoto": null,
+      "site": null,
       "aberto": true,
       "fusoMinutos": -180,
       "horario": {
@@ -70,10 +76,17 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
   mostrá-los junto da foto. `autor` só é `null` em foto de domínio público.
 - `horario.dia` vai de 1 (segunda) a 7 (domingo), na hora local do lugar. Se `fecha` não for maior que `abre`, o
   período termina no dia seguinte.
+- `adulto` verdadeiro indica lugar de conteúdo sexual, que vem sem foto: o app só o mostra a quem ligar essa opção.
 - `demonstracao` verdadeiro indica lugares fictícios: o app precisa mostrar o selo "Demonstração".
 - `atribuicoes` traz os créditos que o app precisa mostrar, um por fonte ligada.
-- As fotos vêm do Wikimedia Commons, só quando o OpenStreetMap aponta uma para o lugar. São procuradas para até 200
+- `site` é o endereço web do próprio lugar (`http` ou `https`), ou `null`.
+- As fotos vêm do Wikimedia Commons: a que o OpenStreetMap aponta ou, sem ela, a do lugar de mesmo nome a menos de
+  200 m no Wikidata. São procuradas para até 200
   lugares por região. Se o Wikimedia falhar, os lugares vêm sem foto.
+- Lugar sem foto livre e com site recebe a imagem que o próprio site publica para compartilhamento, com `licenca`
+  "Site oficial", o domínio em `autor` e o site em `pagina`. Ela é procurada depois da resposta: vem na consulta seguinte
+  ou no evento `mudanca`. Só vale se a página citar o nome do lugar e a imagem tiver formato, tamanho e proporção de
+  foto. `FOTOS_DOS_SITES=false` desliga.
 - Os lugares vêm do OpenStreetMap e ficam até 1 hora em memória (24 horas, se ele sair do ar). Com
   `TICKETMASTER_API_KEY`, os eventos das próximas 24 horas entram no lugar em que acontecem. A falha de uma fonte não
   esconde a outra. A situação de cada lugar é sempre calculada na hora da resposta.
@@ -101,7 +114,9 @@ Os mesmos parâmetros e erros de `/v1/pontos`. Responde em `text/event-stream` e
       "lng": -46.6565,
       "endereco": "Al. Santos · Bela Vista, São Paulo",
       "foto": "demo:bar",
+      "adulto": false,
       "creditoFoto": null,
+      "site": null,
       "aberto": false,
       "fusoMinutos": -180,
       "horario": {
@@ -162,3 +177,68 @@ acima aparecem só como `(rota desconhecida)`. A pergunta ao assistente também 
 
 Com a chave, a pergunta, a hora e os dados dos lugares pedidos, com a distância até eles, vão para a API da
 Anthropic. A coordenada não vai.
+
+## `POST /v1/roteiro`
+
+Conversa que monta um roteiro para a pessoa. O pedido:
+
+```json
+{
+  "mensagem": "Hoje quero fazer algo diferente",
+  "lat": -23.5614,
+  "lng": -46.6559,
+  "hora": "2026-12-27T13:00:00-03:00",
+  "gostos": ["gosta de sushi"],
+  "transporte": "publico",
+  "conversa": [{ "de": "pessoa", "texto": "Oi" }, { "de": "assistente", "texto": "Oi! Bora sair?" }],
+  "temRoteiro": false,
+  "adultos": false
+}
+```
+
+- `mensagem`, `lat`, `lng` e `hora`: como em `/v1/assistente`.
+- `gostos`: até 30 textos de 80 caracteres. O servidor não guarda nada: a memória fica no aparelho.
+- `transporte`: `publico`, `carro`, `a_pe` ou `null`. Sem ele, e se a pessoa não disser, a resposta é uma pergunta.
+- `conversa`: até 8 falas anteriores, de até 600 caracteres.
+- `temRoteiro`: há um roteiro em `conversa` que o pedido pode ajustar.
+- `adultos`: a pessoa ligou os lugares adultos nas configurações.
+
+A resposta:
+
+```json
+{
+  "modo": "roteiro",
+  "texto": "Um domingo de parque e sushi.",
+  "opcoes": [],
+  "paradas": [
+    {
+      "lugar": {
+        "id": "osm-w1", "nome": "Parque Ibirapuera", "categoria": "turismo", "lat": -23.5874, "lng": -46.6576,
+        "endereco": null, "foto": null, "site": null, "creditoFoto": null, "adulto": false, "aberto": null,
+        "fusoMinutos": -180, "horario": null, "programacao": []
+      },
+      "chegada": "2026-12-27T18:00:00.000Z",
+      "saida": "2026-12-27T20:00:00.000Z",
+      "motivo": "Verde para começar o dia de um jeito diferente.",
+      "trajeto": {
+        "modo": "publico", "saida": "2026-12-27T17:11:00.000Z", "chegada": "2026-12-27T18:00:00.000Z",
+        "linhas": ["Ônibus 6358-10"], "estimado": false
+      }
+    }
+  ],
+  "volta": null,
+  "aprendido": [{ "texto": "gosta de sushi", "sensivel": false }],
+  "transporte": null
+}
+```
+
+- `modo`: `roteiro`; `pergunta`, com `opcoes` para tocar; `conversa`, só com `texto`; ou `basico`, sem mais nada,
+  quando o servidor não tem a chave, a cota gratuita acabou ou o mesmo IP já fez 20 pedidos em 24 h.
+- `lugar` segue o formato de `/v1/pontos`. Só há lugares que existem na fonte.
+- `trajeto`: como chegar da parada anterior. `estimado` indica conta pela distância, sem horários nem trânsito.
+- `volta`: o trajeto até o ponto de partida; `null` quando não foi encontrado.
+- `aprendido`: gostos novos. O app só guarda os de `sensivel` verdadeiro depois do sim da pessoa.
+- `transporte`: o que a pessoa disse agora, para o app guardar.
+
+Para a Groq vão a mensagem, a conversa, os gostos, a hora e os lugares possíveis com a distância. A coordenada não vai.
+Para o Transitous e o TomTom vai a coordenada com 3 casas decimais, cerca de 100 metros. Nada disso é registrado.

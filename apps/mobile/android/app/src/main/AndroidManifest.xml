@@ -6,6 +6,7 @@
         android:label="Kairos"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:localeConfig="@xml/linguas"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/sem_copia">
         <activity

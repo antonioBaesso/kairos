@@ -1,18 +1,22 @@
 import 'package:collection/collection.dart';
+import 'package:kairos/core/idioma.dart';
 
 import 'coordenada.dart';
 import 'horario.dart';
 
 enum Categoria {
-  balada('Balada'),
-  bar('Bar'),
-  restaurante('Restaurante'),
-  cinema('Cinema'),
-  turismo('Ponto turístico');
+  balada('Nightclub', 'Balada'),
+  bar('Bar', 'Bar'),
+  restaurante('Restaurant', 'Restaurante'),
+  cinema('Cinema', 'Cinema'),
+  turismo('Attraction', 'Ponto turístico');
 
-  const Categoria(this.nome);
+  const Categoria(this._ingles, this._portugues);
 
-  final String nome;
+  final String _ingles;
+  final String _portugues;
+
+  String get nome => tr(_ingles, _portugues);
 }
 
 /// Evento ou sessão com hora marcada, informado pela fonte.
@@ -86,9 +90,11 @@ final class PontoInteresse {
     this.endereco,
     this.foto,
     this.creditoFoto,
+    this.site,
     this.horario,
     this._fusoMinutos,
     this.programacao = const [],
+    this.adulto = false,
   });
 
   final String id;
@@ -100,9 +106,15 @@ final class PontoInteresse {
   final String? endereco;
   final Uri? foto;
   final CreditoFoto? creditoFoto;
+
+  /// Endereço web do próprio lugar.
+  final Uri? site;
   final Horario? horario;
   final int? _fusoMinutos;
   final List<Programacao> programacao;
+
+  /// Lugar de conteúdo sexual, que só aparece para quem pedir.
+  final bool adulto;
 
   /// Diferença para UTC no lugar, em minutos. Nulo quando não é conhecida.
   int? get fusoMinutos => _fusoMinutos ?? horario?.fusoMinutos;
@@ -117,8 +129,10 @@ final class PontoInteresse {
       other.endereco == endereco &&
       other.foto == foto &&
       other.creditoFoto == creditoFoto &&
+      other.site == site &&
       other.horario == horario &&
       other.fusoMinutos == fusoMinutos &&
+      other.adulto == adulto &&
       const ListEquality<Programacao>().equals(other.programacao, programacao);
 
   @override
@@ -130,8 +144,10 @@ final class PontoInteresse {
     endereco,
     foto,
     creditoFoto,
+    site,
     horario,
     fusoMinutos,
+    adulto,
     Object.hashAll(programacao),
   );
 }

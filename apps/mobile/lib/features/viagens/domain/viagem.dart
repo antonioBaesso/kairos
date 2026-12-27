@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/cidade.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
@@ -39,14 +40,34 @@ final class Viagem {
     List<LugarGuardado> lugares = const [],
   }) {
     final limpo = nome.trim();
-    if (limpo.isEmpty) return const Erro(FalhaViagem('Dê um nome à viagem.'));
-    if (destino == null) return const Erro(FalhaViagem('Escolha o destino.'));
+    if (limpo.isEmpty) {
+      return Erro(
+        FalhaViagem(tr('Give the trip a name.', 'Dê um nome à viagem.')),
+      );
+    }
+    if (destino == null) {
+      return Erro(
+        FalhaViagem(tr('Choose a destination.', 'Escolha o destino.')),
+      );
+    }
     if (inicio == null || fim == null) {
-      return const Erro(FalhaViagem('Escolha as datas de ida e de volta.'));
+      return Erro(
+        FalhaViagem(
+          tr(
+            'Choose the start and end dates.',
+            'Escolha as datas de ida e de volta.',
+          ),
+        ),
+      );
     }
     if (compararDias(fim, inicio) < 0) {
-      return const Erro(
-        FalhaViagem('A volta não pode ser antes da ida. Confira as datas.'),
+      return Erro(
+        FalhaViagem(
+          tr(
+            "The end can't be before the start. Check the dates.",
+            'A volta não pode ser antes da ida. Confira as datas.',
+          ),
+        ),
       );
     }
     return Ok(
@@ -81,7 +102,7 @@ final class Viagem {
     final p = lugar.ponto;
     return destino.centro.distanciaAte(p.local) < _metrosDoCentro
         ? destino
-        : Cidade(p.nome, 'lugar guardado', p.local);
+        : Cidade(p.nome, tr('saved place', 'lugar guardado'), p.local);
   }
 
   Viagem comLugar(LugarGuardado lugar) =>
@@ -113,6 +134,7 @@ final class Viagem {
         endereco: l.endereco,
         foto: l.foto,
         creditoFoto: l.creditoFoto,
+        site: l.site,
       ),
       ficticio: lugar.ficticio,
     );

@@ -45,7 +45,7 @@ List<PontoInteresse> _lugares(List<Object?> json) {
   FormatException? erro;
   for (final item in json) {
     try {
-      lidos.add(_lugar(item));
+      lidos.add(lerLugar(item));
     } on FormatException catch (e) {
       erro = e;
     }
@@ -54,7 +54,8 @@ List<PontoInteresse> _lugares(List<Object?> json) {
   return lidos;
 }
 
-PontoInteresse _lugar(Object? json) {
+/// Lança [FormatException] se o lugar não seguir o contrato.
+PontoInteresse lerLugar(Object? json) {
   if (json
       case {
         'id': final String id,
@@ -78,12 +79,14 @@ PontoInteresse _lugar(Object? json) {
       endereco: endereco,
       foto: foto == null ? null : Uri.parse(foto),
       creditoFoto: _credito(json['creditoFoto']),
+      site: _site(json['site']),
       horario: horario == null ? null : _horario(horario),
       fusoMinutos: switch (json) {
         {'fusoMinutos': final int fuso} => fuso,
         _ => null,
       },
       programacao: programacao.map(_programacao).toList(),
+      adulto: json['adulto'] == true,
     );
   }
   throw const FormatException('lugar fora do contrato');
@@ -98,6 +101,16 @@ CreditoFoto? _credito(Object? json) => switch (json) {
     CreditoFoto(autor: autor, licenca: licenca, pagina: Uri.parse(pagina)),
   _ => null,
 };
+
+/// Só endereço web: qualquer outro abriria algo fora do navegador.
+Uri? _site(Object? json) {
+  final site = json is String ? Uri.tryParse(json) : null;
+  return site != null &&
+          (site.isScheme('https') || site.isScheme('http')) &&
+          site.host.isNotEmpty
+      ? site
+      : null;
+}
 
 Horario _horario(Object json) {
   if (json case {

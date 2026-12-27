@@ -1,3 +1,4 @@
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
@@ -36,7 +37,7 @@ class Pagina extends StatelessWidget {
                 child: Row(
                   children: [
                     IconButton(
-                      tooltip: 'Voltar',
+                      tooltip: tr('Back', 'Voltar'),
                       style: IconButton.styleFrom(
                         backgroundColor: cores.superficieDestaque,
                         minimumSize: const Size.square(alvoDeToque),

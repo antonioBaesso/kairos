@@ -125,9 +125,11 @@ final class Ponto {
     this.endereco,
     this.foto,
     this.creditoFoto,
+    this.site,
     this.horario,
     this.fusoMinutos,
     this.programacao = const [],
+    this.adulto = false,
   });
 
   final String id;
@@ -142,12 +144,18 @@ final class Ponto {
   /// Nulo quando a foto não pede crédito, como as de exemplo.
   final CreditoFoto? creditoFoto;
 
+  /// Endereço web do próprio lugar.
+  final String? site;
+
   /// Nulo quando a fonte não informa.
   final Horario? horario;
 
   /// Diferença para UTC no lugar, em minutos. Nulo quando não é conhecida.
   final int? fusoMinutos;
   final List<Programacao> programacao;
+
+  /// Lugar de conteúdo sexual, que o app só mostra a quem pedir.
+  final bool adulto;
 
   /// O mesmo lugar, sem a programação que já terminou.
   Ponto aPartirDe(DateTime agora) => comProgramacao([
@@ -173,9 +181,11 @@ final class Ponto {
     endereco: endereco,
     foto: foto,
     creditoFoto: creditoFoto,
+    site: site,
     horario: horario,
     fusoMinutos: fusoMinutos,
     programacao: programacao,
+    adulto: adulto,
   );
 
   /// O nome é igual, a menos de acentos e pontuação, e fica a uma quadra.
@@ -193,8 +203,10 @@ final class Ponto {
       other.endereco == endereco &&
       other.foto == foto &&
       other.creditoFoto == creditoFoto &&
+      other.site == site &&
       other.horario == horario &&
       other.fusoMinutos == fusoMinutos &&
+      other.adulto == adulto &&
       const ListEquality<Programacao>().equals(other.programacao, programacao);
 
   @override
@@ -206,8 +218,10 @@ final class Ponto {
     endereco,
     foto,
     creditoFoto,
+    site,
     horario,
     fusoMinutos,
+    adulto,
     Object.hashAll(programacao),
   );
 }

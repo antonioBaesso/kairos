@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'movimento.dart';
 
-/// Encolhe um pouco enquanto o dedo está em cima.
+/// Encolhe um pouco enquanto o dedo está em cima e volta com leveza.
 class EncolheAoTocar extends StatefulWidget {
   const EncolheAoTocar({required this.aoTocar, required this.child, super.key});
 
@@ -30,7 +30,8 @@ class _EncolheAoTocarState extends State<EncolheAoTocar> {
       scale: _tocando ? EncolheAoTocar.escala : 1,
       duration: semMovimento(context)
           ? Duration.zero
-          : const Duration(milliseconds: 120),
+          : Duration(milliseconds: _tocando ? 120 : 280),
+      curve: _tocando ? Curves.easeOut : Curves.easeOutBack,
       child: widget.child,
     ),
   );

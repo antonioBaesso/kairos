@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kairos/core/caminhos.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/folha.dart';
@@ -27,10 +28,14 @@ class BotaoGuardarEmViagem extends ConsumerWidget {
     };
     return TextButton.icon(
       icon: Icon(guardado ? Icons.bookmark : Icons.bookmark_border),
-      label: Text(guardado ? 'Guardado em viagem' : 'Guardar em viagem'),
+      label: Text(
+        guardado
+            ? tr('Saved to a trip', 'Guardado em viagem')
+            : tr('Save to a trip', 'Guardar em viagem'),
+      ),
       onPressed: () => abrirFolha(
         context,
-        nome: 'Guardar em viagem',
+        nome: tr('Save to a trip', 'Guardar em viagem'),
         mostrarNome: true,
         child: _Viagens((ponto: lugar, ficticio: ficticio)),
       ),
@@ -79,10 +84,13 @@ class _ViagensState extends ConsumerState<_Viagens> {
       ),
       children: [
         ...switch (estado) {
-          ViagensCarregando() => const [
+          ViagensCarregando() => [
             Center(
               child: CircularProgressIndicator(
-                semanticsLabel: 'Abrindo suas viagens',
+                semanticsLabel: tr(
+                  'Opening your trips',
+                  'Abrindo suas viagens',
+                ),
               ),
             ),
           ],
@@ -94,11 +102,17 @@ class _ViagensState extends ConsumerState<_Viagens> {
             ),
             TextButton(
               onPressed: _viagens.tentarDeNovo,
-              child: const Text('Tentar de novo'),
+              child: Text(tr('Try again', 'Tentar de novo')),
             ),
           ],
           ViagensProntas(viagens: []) => [
-            Text('Você ainda não criou viagens.', style: textos.bodyMedium),
+            Text(
+              tr(
+                "You haven't created any trips yet.",
+                'Você ainda não criou viagens.',
+              ),
+              style: textos.bodyMedium,
+            ),
           ],
           ViagensProntas(:final viagens) => [
             for (final v in viagens) _Opcao(v, widget.lugar.ponto, _marcar),
@@ -111,7 +125,7 @@ class _ViagensState extends ConsumerState<_Viagens> {
               final id = await context.push<String>(Caminhos.novaViagem);
               if (id != null) await _marcar(id, true);
             },
-            child: const Text('Nova viagem'),
+            child: Text(tr('New trip', 'Nova viagem')),
           ),
         ],
       ],

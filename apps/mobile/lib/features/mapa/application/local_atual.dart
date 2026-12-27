@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/visibilidade.dart';
 import 'package:riverpod/riverpod.dart';
@@ -50,14 +51,20 @@ final class LocalPronto extends EstadoLocal {
   final FalhaLocalizacao? falha;
 }
 
-const _gpsDesligado = FalhaLocalizacao(
+FalhaLocalizacao get _gpsDesligado => FalhaLocalizacao(
   MotivoSemLocalizacao.gpsDesligado,
-  'A localização do aparelho está desligada.',
+  tr(
+    'Location is turned off on this device.',
+    'A localização do aparelho está desligada.',
+  ),
 );
 
-const _negadaParaSempre = FalhaLocalizacao(
+FalhaLocalizacao get _negadaParaSempre => FalhaLocalizacao(
   MotivoSemLocalizacao.negadaParaSempre,
-  'A permissão de localização está bloqueada nos ajustes do aparelho.',
+  tr(
+    'Location permission is blocked in the device settings.',
+    'A permissão de localização está bloqueada nos ajustes do aparelho.',
+  ),
 );
 
 final class LocalAtual extends Notifier<EstadoLocal> {
@@ -114,11 +121,11 @@ final class LocalAtual extends Notifier<EstadoLocal> {
     if (!ref.mounted || pedido != _pedido) return;
 
     if (!ligado) {
-      state = const LocalEscolherCidade(_gpsDesligado);
+      state = LocalEscolherCidade(_gpsDesligado);
     } else if (permissao == PermissaoLocalizacao.concedida) {
       await irParaOndeEstou();
     } else if (permissao == PermissaoLocalizacao.negadaParaSempre) {
-      state = const LocalEscolherCidade(_negadaParaSempre);
+      state = LocalEscolherCidade(_negadaParaSempre);
     } else if (motivo == MotivoSemLocalizacao.gpsDesligado ||
         // O Android só informa o bloqueio na resposta a um pedido
         (motivo == MotivoSemLocalizacao.negadaParaSempre && _foiAosAjustes)) {
@@ -194,20 +201,23 @@ final class LocalAtual extends Notifier<EstadoLocal> {
     Future<PermissaoLocalizacao?> Function(ServicoLocalizacao) obterPermissao,
   ) async {
     if (!await servico.gpsLigado()) {
-      return const LocalEscolherCidade(_gpsDesligado);
+      return LocalEscolherCidade(_gpsDesligado);
     }
     switch (await obterPermissao(servico)) {
       case null:
-        return const LocalEscolherCidade(
+        return LocalEscolherCidade(
           FalhaLocalizacao(
             MotivoSemLocalizacao.negada,
-            'Sem a permissão, não dá para mostrar o que está perto de você.',
+            tr(
+              "Without permission, we can't show what is near you.",
+              'Sem a permissão, não dá para mostrar o que está perto de você.',
+            ),
           ),
         );
       case PermissaoLocalizacao.naoConcedida:
         return const LocalExplicarPermissao();
       case PermissaoLocalizacao.negadaParaSempre:
-        return const LocalEscolherCidade(_negadaParaSempre);
+        return LocalEscolherCidade(_negadaParaSempre);
       case PermissaoLocalizacao.concedida:
         return switch (await servico.posicaoAtual()) {
           Ok(:final valor) => LocalPronto(valor),

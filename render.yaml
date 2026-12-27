@@ -1,0 +1,20 @@
+# Servidor no plano gratuito do Render: https://render.com/docs/blueprint-spec
+# As chaves são pedidas no painel. Nunca escreva uma aqui.
+services:
+  - type: web
+    name: kairos
+    runtime: docker
+    plan: free
+    region: virginia
+    rootDir: server
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: TOMTOM_API_KEY
+        sync: false
+      # O Render fica atrás da Cloudflare, que escreve aqui o IP da pessoa
+      - key: CABECALHO_IP
+        value: CF-Connecting-IP
+      - key: FOTOS_DOS_SITES
+        value: "true"

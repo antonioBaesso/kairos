@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:collection/collection.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 
@@ -112,7 +113,7 @@ final class _Exemplo {
       nome: nome,
       categoria: categoria,
       local: onde,
-      endereco: movido ? 'Endereço de exemplo' : endereco,
+      endereco: movido ? tr('Sample address', 'Endereço de exemplo') : endereco,
       foto: foto == null ? null : Uri(scheme: 'demo', path: foto),
       horario: Horario(
         fusoMinutos: fuso,
@@ -146,20 +147,22 @@ final class _Exemplo {
   }
 }
 
-const _emSaoPaulo = [
+List<_Exemplo> get _emSaoPaulo => [
   _Exemplo(
     'demo-bar-do-patio',
     'Bar do Pátio',
     Categoria.bar,
-    Coordenada(-23.5601, -46.6565),
+    const Coordenada(-23.5601, -46.6565),
     'Al. Santos · Bela Vista, São Paulo',
     abre: 17 * 60,
     fecha: 0,
     foto: 'bar',
     evento: (
-      titulo: 'Jazz no pátio',
-      descricao:
-          'Trio ao vivo no pátio, com mesas ao ar livre e bons drinques.',
+      titulo: tr('Jazz on the patio', 'Jazz no pátio'),
+      descricao: tr(
+        'Live trio on the patio, with outdoor tables and good drinks.',
+        'Trio ao vivo no pátio, com mesas ao ar livre e bons drinques.',
+      ),
       inicio: 20 * 60,
       fim: 22 * 60,
     ),
@@ -168,16 +171,18 @@ const _emSaoPaulo = [
     'demo-casa-manjericao',
     'Casa Manjericão',
     Categoria.restaurante,
-    Coordenada(-23.5577, -46.6498),
+    const Coordenada(-23.5577, -46.6498),
     'R. Pamplona · Bela Vista, São Paulo',
     abre: 12 * 60,
     fecha: 23 * 60,
     foto: 'comida',
     evento: (
-      titulo: 'Jantar da casa',
-      descricao:
-          'Massas frescas, entradas para dividir e um cardápio que muda com a '
-          'estação.',
+      titulo: tr('House dinner', 'Jantar da casa'),
+      descricao: tr(
+        'Fresh pasta, starters to share and a menu that changes with the season.',
+        'Massas frescas, entradas para dividir e um cardápio que muda com a '
+            'estação.',
+      ),
       inicio: 19 * 60,
       fim: 23 * 60,
     ),
@@ -186,15 +191,17 @@ const _emSaoPaulo = [
     'demo-cine-aurora',
     'Cine Aurora',
     Categoria.cinema,
-    Coordenada(-23.5656, -46.6507),
+    const Coordenada(-23.5656, -46.6507),
     'R. Augusta · Consolação, São Paulo',
     abre: 14 * 60,
     fecha: 23 * 60 + 30,
     foto: 'cinema',
     evento: (
-      titulo: 'Sessão de cinema',
-      descricao:
-          'Uma sessão de filmes independentes em uma sala intimista de rua.',
+      titulo: tr('Film screening', 'Sessão de cinema'),
+      descricao: tr(
+        'An independent film in a cosy street cinema.',
+        'Uma sessão de filmes independentes em uma sala intimista de rua.',
+      ),
       inicio: 21 * 60,
       fim: 23 * 60,
     ),
@@ -203,14 +210,17 @@ const _emSaoPaulo = [
     'demo-subsolo',
     'Subsolo',
     Categoria.balada,
-    Coordenada(-23.5698, -46.6613),
+    const Coordenada(-23.5698, -46.6613),
     'R. Augusta · Consolação, São Paulo',
     abre: 23 * 60,
     fecha: 5 * 60,
     foto: 'balada',
     evento: (
-      titulo: 'Noite eletrônica',
-      descricao: 'DJs locais ocupam a pista com house e disco até a madrugada.',
+      titulo: tr('Electronic night', 'Noite eletrônica'),
+      descricao: tr(
+        'Local DJs fill the floor with house and disco until dawn.',
+        'DJs locais ocupam a pista com house e disco até a madrugada.',
+      ),
       inicio: 23 * 60,
       fim: 29 * 60,
     ),
@@ -219,28 +229,30 @@ const _emSaoPaulo = [
     'demo-mirante-da-vila',
     'Mirante da Vila',
     Categoria.turismo,
-    Coordenada(-23.5538, -46.6571),
+    const Coordenada(-23.5538, -46.6571),
     'Bela Vista, São Paulo',
     abre: 9 * 60,
     fecha: 18 * 60,
   ),
 ];
 
-const _noRio = [
+List<_Exemplo> get _noRio => [
   _Exemplo(
     'demo-bar-da-enseada',
     'Bar da Enseada',
     Categoria.bar,
-    Coordenada(-22.9478, -43.1857),
+    const Coordenada(-22.9478, -43.1857),
     'Praia de Botafogo · Rio de Janeiro',
     abre: 17 * 60,
     fecha: 60,
     foto: 'enseada',
     evento: (
-      titulo: 'Fim de tarde na Enseada',
-      descricao:
-          'Petiscos e drinques em um terraço, com vista para a baía de '
-          'Botafogo.',
+      titulo: tr('Sunset at the Enseada', 'Fim de tarde na Enseada'),
+      descricao: tr(
+        'Snacks and drinks on a terrace overlooking Botafogo bay.',
+        'Petiscos e drinques em um terraço, com vista para a baía de '
+            'Botafogo.',
+      ),
       inicio: 17 * 60,
       fim: 20 * 60,
     ),
@@ -249,16 +261,18 @@ const _noRio = [
     'demo-mesa-da-praia',
     'Mesa da Praia',
     Categoria.restaurante,
-    Coordenada(-22.9560, -43.1814),
+    const Coordenada(-22.9560, -43.1814),
     'Botafogo · Rio de Janeiro',
     abre: 12 * 60,
     fecha: 22 * 60,
     foto: 'praia',
     evento: (
-      titulo: 'Sabores da costa',
-      descricao:
-          'Peixe fresco e pratos brasileiros para dividir em um almoço sem '
-          'pressa.',
+      titulo: tr('Flavours of the coast', 'Sabores da costa'),
+      descricao: tr(
+        'Fresh fish and Brazilian dishes to share over an unhurried lunch.',
+        'Peixe fresco e pratos brasileiros para dividir em um almoço sem '
+            'pressa.',
+      ),
       inicio: 12 * 60,
       fim: 16 * 60,
     ),

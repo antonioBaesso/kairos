@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:collection/collection.dart';
 
 import 'coordenada.dart';
+import 'horario.dart';
 import 'ponto_interesse.dart';
 
 /// Parte da tela onde as bolhas podem ficar. O eixo y cresce para baixo.
@@ -49,9 +50,17 @@ final class Bolha {
   /// A partir desta distância, em metros, todas têm o menor tamanho.
   static const distanciaDoMenor = 3000.0;
 
-  static double diametroPara(double metros) {
-    final longe = min(metros / distanciaDoMenor, 1);
-    return maiorDiametro - (maiorDiametro - menorDiametro) * longe;
+  /// Cresce com a proximidade e com a disponibilidade: perto e aberto é a
+  /// maior. Nenhuma fica menor que [menorDiametro].
+  static double diametroPara(double metros, SituacaoHorario? situacao) {
+    final perto = 1 - min(metros / distanciaDoMenor, 1);
+    final disponivel = switch (situacao) {
+      Aberto() => 1.0,
+      // Pode estar aberto: some pouco, para não parecer fechado
+      null => 0.8,
+      Fechado() => 0.4,
+    };
+    return menorDiametro + (maiorDiametro - menorDiametro) * perto * disponivel;
   }
 
   final PontoInteresse lugar;
@@ -115,51 +124,87 @@ final class LayoutBolhas {
 ///
 /// Cada bolha só anda na reta que sai do centro: fica no ponto exato do mapa ou
 /// se afasta. Só se aproxima quando o ponto está fora da tela, e aí para na
-/// borda. O que não couber vai para um grupo. Os mais próximos têm prioridade.
+/// borda. O que não couber vai para um grupo. Os mais próximos têm prioridade, e
+/// quem tem foto passa na frente de quem não tem, até [_vantagemDaFoto].
 ///
-/// O tamanho depende da distância até [centro]. As retas saem de [partida], o
+/// O tamanho depende da distância até [centro] e de o lugar estar aberto em
+/// [agora]. As retas saem de [partida], o
 /// ponto do mapa que está na origem do quadro; em geral é o próprio centro.
 LayoutBolhas calcularLayout(
   Iterable<PontoInteresse> lugares, {
   required Coordenada centro,
+  required DateTime agora,
   required QuadroMapa quadro,
   Coordenada? partida,
 }) {
   final origem = partida ?? centro;
-  final ordenados = [for (final l in lugares) (l, origem.distanciaAte(l.local))]
-    ..sort(_maisPerto);
+  final porPrioridade = [
+    for (final l in lugares)
+      (
+        l,
+        origem.distanciaAte(l.local) / (l.foto == null ? 1 : _vantagemDaFoto),
+      ),
+  ]..sort(_maisPerto);
 
-  final bolhas = <Bolha>[];
-  final sobras = <PontoInteresse>[];
-  for (final (lugar, afastamento) in ordenados) {
+  Bolha? colocar(PontoInteresse lugar, List<Bolha> antes) {
     final distancia = centro.distanciaAte(lugar.local);
-    final diametro = Bolha.diametroPara(distancia);
-    final reta = _Reta.criar(
+    final diametro = Bolha.diametroPara(
+      distancia,
+      lugar.horario?.situacaoEm(agora),
+    );
+    final posicao = _Reta.criar(
       quadro,
-      bolhas,
+      antes,
       diametro: diametro,
       direcao: origem.direcaoAte(lugar.local) * pi / 180,
-    );
-    final posicao = reta?.aPartirDe(afastamento / quadro.metrosPorPixel);
-    if (posicao == null) {
-      sobras.add(lugar);
+    )?.aPartirDe(origem.distanciaAte(lugar.local) / quadro.metrosPorPixel);
+    return posicao == null
+        ? null
+        : Bolha(
+            lugar: lugar,
+            distancia: distancia,
+            diametro: diametro,
+            posicao: posicao,
+          );
+  }
+
+  /// [bolhas] com mais [lugar], refeitas dele em diante: quem está mais longe
+  /// fica atrás. Nulo se alguma deixar de caber.
+  List<Bolha>? incluir(PontoInteresse lugar, List<Bolha> bolhas) {
+    (PontoInteresse, double) medida(PontoInteresse l) =>
+        (l, origem.distanciaAte(l.local));
+    final novo = medida(lugar);
+    final i = bolhas.indexWhere((b) => _maisPerto(novo, medida(b.lugar)) < 0);
+    final perto = i < 0 ? bolhas : bolhas.sublist(0, i);
+    final longe = i < 0 ? const <Bolha>[] : bolhas.sublist(i);
+    final novas = [...perto];
+    for (final l in [lugar, for (final b in longe) b.lugar]) {
+      final bolha = colocar(l, novas);
+      if (bolha == null) return null;
+      novas.add(bolha);
+    }
+    return novas;
+  }
+
+  var bolhas = <Bolha>[];
+  final escolhidos = <PontoInteresse>[];
+  final sobras = <PontoInteresse>[];
+  for (final (lugar, _) in porPrioridade) {
+    if (incluir(lugar, bolhas) case final novas?) {
+      bolhas = novas;
+      escolhidos.add(lugar);
     } else {
-      bolhas.add(
-        Bolha(
-          lugar: lugar,
-          distancia: distancia,
-          diametro: diametro,
-          posicao: posicao,
-        ),
-      );
+      sobras.add(lugar);
     }
   }
   if (sobras.isEmpty) return LayoutBolhas(bolhas: bolhas);
 
-  // O grupo também precisa de espaço: se faltar, a bolha mais distante entra
+  // O grupo também precisa de espaço: se faltar, a última escolhida entra
   var posicaoGrupo = _vagaDoGrupo(quadro, bolhas);
   while (posicaoGrupo == null && bolhas.isNotEmpty) {
-    sobras.add(bolhas.removeLast().lugar);
+    final ultimo = escolhidos.removeLast();
+    bolhas.removeWhere((b) => b.lugar == ultimo);
+    sobras.add(ultimo);
     posicaoGrupo = _vagaDoGrupo(quadro, bolhas);
   }
   // Na lista, as distâncias escritas são até a pessoa, e a ordem as segue
@@ -174,6 +219,9 @@ LayoutBolhas calcularLayout(
     ),
   );
 }
+
+/// Um lugar com foto disputa espaço como se estivesse este tanto mais perto.
+const _vantagemDaFoto = 4;
 
 /// No empate decide o id, e não a ordem de chegada.
 int _maisPerto((PontoInteresse, double) a, (PontoInteresse, double) b) {

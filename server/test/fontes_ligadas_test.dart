@@ -10,6 +10,7 @@ import 'package:test/test.dart';
 import '../bin/fontes.dart';
 
 const _osm = 'overpass-api.de';
+const _fotos = 'query.wikidata.org';
 const _eventos = 'app.ticketmaster.com';
 
 void main() {
@@ -37,7 +38,7 @@ void main() {
   ]) {
     test('$nome, só o OpenStreetMap', () async {
       final (fonte, procurados) = await ligar(ambiente);
-      expect(procurados, {_osm});
+      expect(procurados, {_osm, _fotos});
       expect(fonte.atribuicoes, [
         contains('OpenStreetMap'),
         contains('Wikimedia Commons'),
@@ -48,7 +49,7 @@ void main() {
 
   test('com a chave, liga também os eventos', () async {
     final (fonte, procurados) = await ligar({'TICKETMASTER_API_KEY': 'x'});
-    expect(procurados, {_osm, _eventos});
+    expect(procurados, {_osm, _fotos, _eventos});
     expect(fonte.atribuicoes, contains(contains('Ticketmaster')));
   });
 

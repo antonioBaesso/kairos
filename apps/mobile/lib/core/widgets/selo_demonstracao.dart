@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../configuracao.dart';
@@ -29,7 +30,7 @@ class SeloDemonstracao extends ConsumerWidget {
           vertical: Espacos.xxs,
         ),
         child: Text(
-          'Demonstração',
+          tr('Demo', 'Demonstração'),
           style: Theme.of(context).textTheme.labelSmall
               ?.copyWith(color: cores.sobreSelo),
         ),

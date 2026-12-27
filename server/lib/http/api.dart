@@ -4,6 +4,7 @@ import 'package:shelf_router/shelf_router.dart';
 import '../application/acompanhar_pontos.dart';
 import '../application/buscar_pontos.dart';
 import '../application/perguntar.dart';
+import '../application/planejar.dart';
 import '../core/log.dart';
 import '../core/relogio.dart';
 import '../core/result.dart';
@@ -11,6 +12,7 @@ import 'consulta_pontos.dart';
 import 'intermediarios.dart';
 import 'json_pontos.dart';
 import 'pedido_assistente.dart';
+import 'pedido_roteiro.dart';
 import 'pontos_ao_vivo.dart';
 
 Handler criarApi({
@@ -19,15 +21,32 @@ Handler criarApi({
   required Perguntar perguntar,
   required Relogio relogio,
   required Registrar registrar,
+  Planejar? planejar,
   int pedidosPorMinuto = 60,
   int perguntasPorMinuto = 10,
+  int roteirosPorDia = 20,
   int transmissoesAbertas = 500,
+  String? cabecalhoIp,
 }) {
   final aoVivo = PontosAoVivo(
     buscarPontos: buscarPontos,
     acompanharPontos: acompanharPontos,
     registrar: registrar,
     maximo: transmissoesAbertas,
+  );
+  // Cada pergunta gasta a cota do modelo, por isso o limite é menor
+  final limitarPerguntas = limitarPorIp(
+    relogio: relogio,
+    cabecalhoIp: cabecalhoIp,
+    maximo: perguntasPorMinuto,
+  );
+  // A cota gratuita é de todos: ninguém a gasta sozinho
+  final limitarRoteiros = limitarPorIp(
+    relogio: relogio,
+    cabecalhoIp: cabecalhoIp,
+    maximo: roteirosPorDia,
+    janela: const Duration(days: 1),
+    aoPassar: () => respostaJson(200, {'modo': 'basico'}),
   );
   final v1 = Router(notFoundHandler: _naoEncontrado)
     ..get('/pontos', (Request pedido) async {
@@ -47,12 +66,13 @@ Handler criarApi({
     ..get('/pontos/stream', aoVivo.call)
     ..post(
       '/assistente',
-      // Cada pergunta custa dinheiro, por isso o limite é menor
-      const Pipeline()
-          .addMiddleware(
-            limitarPorIp(relogio: relogio, maximo: perguntasPorMinuto),
-          )
-          .addHandler((pedido) => _responder(pedido, perguntar)),
+      limitarPerguntas((pedido) => _responder(pedido, perguntar)),
+    )
+    ..post(
+      '/roteiro',
+      limitarPerguntas(
+        limitarRoteiros((pedido) => _planejar(pedido, planejar)),
+      ),
     );
 
   // /health fica fora do limite para não derrubar a verificação do servidor
@@ -62,7 +82,11 @@ Handler criarApi({
       '/v1/',
       const Pipeline()
           .addMiddleware(
-            limitarPorIp(relogio: relogio, maximo: pedidosPorMinuto),
+            limitarPorIp(
+              relogio: relogio,
+              cabecalhoIp: cabecalhoIp,
+              maximo: pedidosPorMinuto,
+            ),
           )
           .addHandler(v1.call),
     );
@@ -75,9 +99,11 @@ Handler criarApi({
             'GET /v1/pontos',
             'GET /v1/pontos/stream',
             'POST /v1/assistente',
+            'POST /v1/roteiro',
           },
         ),
       )
+      .addMiddleware(naLinguaDoPedido)
       .addHandler(rotas.call);
 }
 
@@ -102,6 +128,19 @@ Future<Response> _responder(Request pedido, Perguntar perguntar) async {
             for (final s in valor.sugestoes) {'id': s.id, 'motivo': s.motivo},
           ],
         }),
+      };
+  }
+}
+
+Future<Response> _planejar(Request pedido, Planejar? planejar) async {
+  switch (await lerPedidoDePlano(pedido)) {
+    case Erro(:final falha):
+      return respostaFalha(falha);
+    case Ok(:final valor):
+      return switch (await planejar?.call(valor) ?? const Ok(null)) {
+        Erro(:final falha) => respostaFalha(falha),
+        Ok(valor: null) => respostaJson(200, {'modo': 'basico'}),
+        Ok(valor: final plano?) => respostaJson(200, planoParaJson(plano)),
       };
   }
 }

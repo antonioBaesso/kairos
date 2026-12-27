@@ -322,6 +322,9 @@ void main() {
     expect(find.text('Buscando lugares…'), findsOneWidget);
     expect(find.byType(FlutterMap), findsOneWidget);
 
+    await tester.pump(const Duration(seconds: 8));
+    expect(find.textContaining('Acordando o servidor'), findsOneWidget);
+
     lugares.espera!.complete();
     await tester.pumpAndSettle();
     expect(find.text('Fora do ar.'), findsOneWidget);

@@ -1,3 +1,4 @@
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
@@ -14,6 +15,7 @@ class CabecalhoMapa extends StatelessWidget {
     this.dadosFicticios = false,
     this.volta,
     this.aoExplorar,
+    this.aoConfigurar,
     super.key,
   });
 
@@ -28,6 +30,7 @@ class CabecalhoMapa extends StatelessWidget {
 
   /// Abre a busca de cidade. Nulo quando ela já está na tela.
   final VoidCallback? aoExplorar;
+  final VoidCallback? aoConfigurar;
 
   @override
   Widget build(BuildContext context) {
@@ -67,26 +70,57 @@ class CabecalhoMapa extends StatelessWidget {
                 style: secundario?.copyWith(fontWeight: FontWeight.w600),
               ),
               if (atualizadoEm case final hora?)
-                Text('Atualizado às ${horaEscrita(hora)}', style: secundario),
+                Text(
+                  tr(
+                    'Updated at ${horaEscrita(hora)}',
+                    'Atualizado às ${horaEscrita(hora)}',
+                  ),
+                  style: secundario,
+                ),
             ],
           ),
         ),
       ],
     );
+    final acoes = [
+      if (aoConfigurar case final abrir?)
+        IconButton(
+          tooltip: tr('Settings', 'Configurações'),
+          style: IconButton.styleFrom(
+            foregroundColor: cores.acao,
+            minimumSize: const Size.square(alvoDeToque),
+          ),
+          onPressed: abrir,
+          icon: const Icon(Icons.settings_outlined),
+        ),
+      if (aoExplorar case final abrir?) _Explorar(abrir),
+    ];
     final conteudo = deitada
         ? Row(
             children: [
               Flexible(child: marca),
               const SizedBox(width: Espacos.md),
               Expanded(child: ondeEsta),
+              ?volta,
+              ...acoes,
             ],
           )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              marca,
+              Row(
+                children: [
+                  Expanded(child: marca),
+                  ...acoes,
+                ],
+              ),
               const SizedBox(height: Espacos.xxs),
-              ondeEsta,
+              Row(
+                children: [
+                  Expanded(child: ondeEsta),
+                  ?volta,
+                ],
+              ),
             ],
           );
     return ColoredBox(
@@ -100,13 +134,7 @@ class CabecalhoMapa extends StatelessWidget {
             Espacos.md,
             Espacos.sm,
           ),
-          child: Row(
-            children: [
-              Expanded(child: conteudo),
-              ?volta,
-              if (aoExplorar case final abrir?) _Explorar(abrir),
-            ],
-          ),
+          child: conteudo,
         ),
       ),
     );
@@ -116,7 +144,8 @@ class CabecalhoMapa extends StatelessWidget {
 class _Explorar extends StatelessWidget {
   const _Explorar(this.aoTocar);
 
-  static const _nome = 'Explorar outro lugar';
+  static String get _nome =>
+      tr('Explore somewhere else', 'Explorar outro lugar');
 
   final VoidCallback aoTocar;
 
@@ -150,7 +179,7 @@ class _Explorar extends StatelessWidget {
                 style: estilo,
                 onPressed: aoTocar,
                 icon: icone,
-                label: const Text('Explorar'),
+                label: Text(tr('Explore', 'Explorar')),
               ),
       ),
     );

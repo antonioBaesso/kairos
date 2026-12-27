@@ -1,3 +1,4 @@
+import '../core/idioma.dart';
 import '../core/result.dart';
 import '../domain/assistente.dart';
 import '../domain/coordenada.dart';
@@ -37,8 +38,13 @@ final class Perguntar {
         ];
     }
     if (lugares.isEmpty) {
-      return const Ok(
-        Resposta(texto: 'Não encontrei lugares carregados por aqui.'),
+      return Ok(
+        Resposta(
+          texto: tr(
+            "I couldn't find any loaded places around here.",
+            'Não encontrei lugares carregados por aqui.',
+          ),
+        ),
       );
     }
     final resultado = await assistente.responder(

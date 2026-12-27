@@ -6,11 +6,13 @@ import 'package:server/application/buscar_pontos.dart';
 import 'package:server/application/perguntar.dart';
 import 'package:server/core/log.dart';
 import 'package:server/core/relogio.dart';
+import 'package:server/data/cliente_publico.dart';
 import 'package:server/http/api.dart';
 import 'package:shelf/shelf_io.dart' as io;
 
 import 'assistente.dart';
 import 'fontes.dart';
+import 'roteiro.dart';
 
 Future<void> main() async {
   final porta = int.tryParse(Platform.environment['PORT'] ?? '8080');
@@ -26,6 +28,9 @@ Future<void> main() async {
     cliente,
     relogio,
     registrarNaSaida,
+    sites: Platform.environment['FOTOS_DOS_SITES'] == 'false'
+        ? null
+        : criarClientePublico(),
   );
   final buscarPontos = BuscarPontos(fonte: fonte, relogio: relogio);
   final assistente = criarAssistente(
@@ -33,12 +38,20 @@ Future<void> main() async {
     cliente,
     registrarNaSaida,
   );
+  final planejar = criarPlanejar(
+    Platform.environment,
+    cliente,
+    registrarNaSaida,
+  );
+  final cabecalhoIp = Platform.environment['CABECALHO_IP']?.trim() ?? '';
   final api = criarApi(
     buscarPontos: buscarPontos,
     acompanharPontos: AcompanharPontos(buscarPontos),
     perguntar: Perguntar(buscarPontos: buscarPontos, assistente: assistente),
     relogio: relogio,
     registrar: registrarNaSaida,
+    planejar: planejar,
+    cabecalhoIp: cabecalhoIp.isEmpty ? null : cabecalhoIp,
   );
   try {
     final servidor = await io.serve(api, InternetAddress.anyIPv4, porta);
@@ -52,6 +65,11 @@ Future<void> main() async {
       assistente == null
           ? 'Assistente no modo básico: sem ANTHROPIC_API_KEY'
           : 'Assistente com ${assistente.modelo}',
+    );
+    registrarNaSaida(
+      planejar == null
+          ? 'Chatbot de roteiros desligado: sem GROQ_API_KEY'
+          : 'Chatbot de roteiros ligado',
     );
   } on SocketException catch (e) {
     stderr.writeln('Não foi possível usar a porta $porta: ${e.message}');

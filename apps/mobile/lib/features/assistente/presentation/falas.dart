@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
@@ -26,11 +27,11 @@ class BalaoDaPessoa extends StatelessWidget {
       padding: const EdgeInsets.only(left: Espacos.xl),
       child: Align(
         alignment: Alignment.centerRight,
-        child: _Balao(
+        child: Balao(
           cor: cores.acao,
           child: Text(
             texto,
-            semanticsLabel: 'Você: $texto',
+            semanticsLabel: tr('You: $texto', 'Você: $texto'),
             style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: cores.sobreAcao),
           ),
@@ -53,7 +54,7 @@ class BalaoDaResposta extends ConsumerWidget {
     final secundario = textos.bodyMedium?.copyWith(
       color: cores.textoSecundario,
     );
-    return _Balao(
+    return Balao(
       cor: cores.superficieDestaque,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -85,8 +86,14 @@ class BalaoDaResposta extends ConsumerWidget {
             container: true,
             child: Text(
               resposta.basica
-                  ? 'Modo básico: por regras do app, sem inteligência artificial.'
-                  : 'Feito por inteligência artificial. Confira antes de ir.',
+                  ? tr(
+                      "Basic mode: the app's own rules, no artificial intelligence.",
+                      'Modo básico: por regras do app, sem inteligência artificial.',
+                    )
+                  : tr(
+                      'Made by artificial intelligence. Double-check before you go.',
+                      'Feito por inteligência artificial. Confira antes de ir.',
+                    ),
               style: secundario,
             ),
           ),
@@ -105,7 +112,7 @@ class BalaoDaFalha extends StatelessWidget {
   final VoidCallback? aoTentar;
 
   @override
-  Widget build(BuildContext context) => _Balao(
+  Widget build(BuildContext context) => Balao(
     cor: CoresApp.of(context).superficieDestaque,
     child: Wrap(
       spacing: Espacos.sm,
@@ -117,7 +124,10 @@ class BalaoDaFalha extends StatelessWidget {
           child: Text(mensagem, style: Theme.of(context).textTheme.bodyMedium),
         ),
         if (aoTentar case final tentar?)
-          TextButton(onPressed: tentar, child: const Text('Tentar de novo')),
+          TextButton(
+            onPressed: tentar,
+            child: Text(tr('Try again', 'Tentar de novo')),
+          ),
       ],
     ),
   );
@@ -131,7 +141,7 @@ class FalaPensando extends StatelessWidget {
     final cores = CoresApp.of(context);
     return Align(
       alignment: Alignment.centerLeft,
-      child: _Balao(
+      child: Balao(
         cor: cores.superficieDestaque,
         child: Semantics(
           container: true,
@@ -139,11 +149,11 @@ class FalaPensando extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icone(Icones.brilho, cor: cores.acao),
+              Icone(Icones.bolhas, cor: cores.acao),
               const SizedBox(width: Espacos.xs),
               Flexible(
                 child: Text(
-                  'Digitando…',
+                  tr('Typing…', 'Digitando…'),
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ),
@@ -155,8 +165,9 @@ class FalaPensando extends StatelessWidget {
   }
 }
 
-class _Balao extends StatelessWidget {
-  const _Balao({required this.cor, required this.child});
+/// Fundo arredondado de cada fala.
+class Balao extends StatelessWidget {
+  const Balao({required this.cor, required this.child, super.key});
 
   final Color cor;
   final Widget child;

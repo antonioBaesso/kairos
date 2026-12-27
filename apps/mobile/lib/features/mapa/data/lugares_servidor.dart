@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/pedido_http.dart';
 import 'package:kairos/core/result.dart';
 
@@ -17,7 +18,8 @@ final class LugaresServidor implements RepositorioLugares {
   final http.Client _cliente;
   final Uri _api;
 
-  /// Tempo máximo até o servidor começar a responder.
+  /// Hospedagem gratuita dorme sem uso e leva cerca de um minuto para acordar.
+  static const _esperaAcordar = Duration(seconds: 75);
   static const _espera = Duration(seconds: 10);
 
   /// O servidor dá sinal a cada 15 s; sem três deles, a conexão morreu.
@@ -65,8 +67,10 @@ final class LugaresServidor implements RepositorioLugares {
               'GET',
               _endereco('pontos/stream', centro),
               abortTrigger: desistir.future,
-            )..headers['accept'] = 'text/event-stream';
-            final r = await _cliente.send(pedido).timeout(_espera);
+            );
+            pedido.headers['accept'] = 'text/event-stream';
+            pedido.headers['accept-language'] = idiomaAtual.codigo;
+            final r = await _cliente.send(pedido).timeout(_esperaAcordar);
             if (!saida.hasListener) return;
             if (r.statusCode != 200) {
               encerrar();
@@ -116,14 +120,26 @@ final class LugaresServidor implements RepositorioLugares {
 
   static FalhaLugares _falhaDoStatus(int status) => FalhaLugares(
     status == 429
-        ? 'Muitos pedidos seguidos. Espere um pouco.'
-        : 'O serviço de lugares está fora do ar agora.',
+        ? tr(
+            'Too many requests in a row. Wait a moment.',
+            'Muitos pedidos seguidos. Espere um pouco.',
+          )
+        : tr(
+            'The places service is down right now.',
+            'O serviço de lugares está fora do ar agora.',
+          ),
   );
 
   static FalhaLugares _falhaDe(Exception erro) => FalhaLugares(switch (erro) {
-    TimeoutException() => 'A conexão demorou demais.',
-    FormatException() => 'O serviço de lugares respondeu algo inesperado.',
+    TimeoutException() => tr(
+      'The connection took too long.',
+      'A conexão demorou demais.',
+    ),
+    FormatException() => tr(
+      'The places service sent an unexpected answer.',
+      'O serviço de lugares respondeu algo inesperado.',
+    ),
     // Sem rede ou certificado recusado, como num Wi-Fi com página de entrada
-    _ => 'Sem conexão com a internet.',
+    _ => tr('No internet connection.', 'Sem conexão com a internet.'),
   });
 }

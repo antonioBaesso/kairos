@@ -1,6 +1,7 @@
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/configuracao.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/medida.dart';
@@ -8,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/coordenada.dart';
+import 'onda_do_centro.dart';
 
 /// De onde vêm as imagens do mapa. Os testes trocam para não usar a rede.
 final imagensDoMapaProvider = Provider.autoDispose<TileProvider>((ref) {
@@ -187,13 +189,7 @@ class _MarcadorCentro extends StatelessWidget {
       clipBehavior: Clip.none,
       alignment: Alignment.center,
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: cores.acao.withValues(alpha: 0.19),
-          ),
-          child: const SizedBox.square(dimension: 50),
-        ),
+        OndaDoCentro(cor: cores.acao.withValues(alpha: 0.19)),
         DecoratedBox(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
@@ -249,7 +245,13 @@ class _Creditos extends StatelessWidget {
         ),
         child: Text(
           // O mapa e os lugares podem ter o mesmo crédito
-          {'© colaboradores do OpenStreetMap', ...fontes}.join(' · '),
+          {
+            tr(
+              '© OpenStreetMap contributors',
+              '© colaboradores do OpenStreetMap',
+            ),
+            ...fontes,
+          }.join(' · '),
           style: Theme.of(context).textTheme.labelSmall
               ?.copyWith(color: cores.textoSecundario),
         ),

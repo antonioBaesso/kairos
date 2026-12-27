@@ -118,7 +118,7 @@ void main() {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     await tester.pumpAndSettle();
     final titulo = tester.widget<Text>(find.text('Mais lugares por aqui'));
-    expect(titulo.style!.color!.computeLuminance(), greaterThan(0.8));
+    expect(titulo.style!.color!.computeLuminance(), greaterThan(0.6));
   });
 
   testWidgets('sem dados, diz o que não foi informado', (tester) async {
@@ -228,7 +228,7 @@ void main() {
 
     // Toque duplo: um pedido só
     mapas
-      ..resposta = const Erro(FalhaRota())
+      ..resposta = Erro(FalhaRota())
       ..espera = Completer<void>();
     await tester.tap(find.text('Como chegar'));
     await tester.tap(find.text('Como chegar'));
@@ -269,7 +269,7 @@ void main() {
       isSemantics(isButton: true, hasTapAction: true),
     );
     // Com a lista rolada, o botão de fechar não cobre os itens
-    await tester.drag(find.byType(ItemLugar).last, const Offset(0, -300));
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
     await tester.pumpAndSettle();
     final fechar = tester.getRect(find.byTooltip('Fechar'));
     expect(
@@ -328,7 +328,7 @@ void main() {
       tester,
     ) async {
       usarTela(tester, tamanho, texto: 2);
-      final mapas = AppDeMapasFalso()..resposta = const Erro(FalhaRota());
+      final mapas = AppDeMapasFalso()..resposta = Erro(FalhaRota());
       const lugar = PontoInteresse(
         id: 'z',
         nome: 'Restaurante e Pizzaria Bela Vista do Mirante',

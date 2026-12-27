@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/widgets/icone.dart';
+import 'package:kairos/core/widgets/movimento.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/ponto_interesse.dart';
@@ -26,6 +27,8 @@ class FotoLugar extends ConsumerWidget {
   /// Aparece só com a foto; sem ela, o ícone grande já diz a categoria.
   final Widget? sobreFoto;
 
+  static const _surgir = Duration(milliseconds: 400);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cores = CoresApp.of(context);
@@ -49,8 +52,16 @@ class FotoLugar extends ConsumerWidget {
       frameBuilder: (_, imagem, quadro, imediata) => Stack(
         fit: StackFit.expand,
         children: [
-          if (quadro == null && !imediata) ColoredBox(color: cor) else imagem,
-          ?sobreFoto,
+          // O ícone fica até a foto surgir por cima
+          if (!imediata) semFoto,
+          AnimatedOpacity(
+            opacity: imediata || quadro != null ? 1 : 0,
+            duration: imediata || semMovimento(context)
+                ? Duration.zero
+                : _surgir,
+            child: imagem,
+          ),
+          if (imediata || quadro != null) ?sobreFoto,
         ],
       ),
       errorBuilder: (_, _, _) => semFoto,

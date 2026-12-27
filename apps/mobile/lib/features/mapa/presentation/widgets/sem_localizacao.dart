@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/aviso.dart';
@@ -17,20 +18,22 @@ class ExplicacaoPermissao extends ConsumerWidget {
     final local = ref.read(localAtualProvider.notifier);
     return Aviso(
       icone: Icons.near_me_outlined,
-      titulo: 'Veja o que está perto de você',
-      texto:
-          'O Kairos usa sua localização para mostrar os lugares ao seu redor. '
-          'Só com o app aberto, e ela não fica guardada.',
+      titulo: tr("See what's near you", 'Veja o que está perto de você'),
+      texto: tr(
+        'Kairos uses your location to show the places around you. Only while the app is open, and it is never stored.',
+        'O Kairos usa sua localização para mostrar os lugares ao seu redor. '
+            'Só com o app aberto, e ela não fica guardada.',
+      ),
       acao: Column(
         children: [
           FilledButton(
             onPressed: local.permitir,
-            child: const Text('Usar minha localização'),
+            child: Text(tr('Use my location', 'Usar minha localização')),
           ),
           const SizedBox(height: Espacos.xs),
           TextButton(
             onPressed: local.preferirCidade,
-            child: const Text('Escolher uma cidade'),
+            child: Text(tr('Choose a city', 'Escolher uma cidade')),
           ),
         ],
       ),
@@ -51,19 +54,19 @@ class SemLocalizacao extends ConsumerWidget {
     final local = ref.read(localAtualProvider.notifier);
     final (rotulo, acao) = switch (falha?.motivo) {
       MotivoSemLocalizacao.negadaParaSempre => (
-        'Abrir ajustes do app',
+        tr('Open app settings', 'Abrir ajustes do app'),
         local.abrirAjustes,
       ),
       MotivoSemLocalizacao.gpsDesligado => (
-        'Ligar a localização',
+        tr('Turn on location', 'Ligar a localização'),
         local.abrirAjustes,
       ),
       MotivoSemLocalizacao.semSinal => (
-        'Tentar de novo',
+        tr('Try again', 'Tentar de novo'),
         local.irParaOndeEstou,
       ),
       MotivoSemLocalizacao.negada ||
-      null => ('Usar minha localização', local.permitir),
+      null => (tr('Use my location', 'Usar minha localização'), local.permitir),
     };
     return EscolhaCidade(
       aoEscolher: local.escolherCidade,
@@ -73,7 +76,10 @@ class SemLocalizacao extends ConsumerWidget {
           Semantics(
             container: true,
             header: true,
-            child: Text('Escolha uma cidade', style: textos.titleLarge),
+            child: Text(
+              tr('Choose a city', 'Escolha uma cidade'),
+              style: textos.titleLarge,
+            ),
           ),
           if (falha case final falha?) ...[
             const SizedBox(height: Espacos.xs),
