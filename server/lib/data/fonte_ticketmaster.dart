@@ -34,6 +34,10 @@ final class FonteTicketmaster implements FontePontos {
   /// Até onde o app mostra a programação de um lugar.
   static const _antecedencia = Duration(hours: 24);
 
+  /// O que já começou pode ainda estar acontecendo. O que terminou, ou não diz
+  /// quando termina, é descartado na leitura.
+  static const _jaComecou = Duration(hours: 12);
+
   @override
   bool get demonstracao => false;
 
@@ -51,10 +55,10 @@ final class FonteTicketmaster implements FontePontos {
         'geoPoint': geohash(area.centro),
         'radius': '${(area.raioMetros / 1000).ceil()}',
         'unit': 'km',
-        'startDateTime': _instante(agora),
+        'startDateTime': _instante(agora.subtract(_jaComecou)),
         'endDateTime': _instante(agora.add(_antecedencia)),
         'sort': 'date,asc',
-        'size': '100',
+        'size': '200',
         'locale': '*',
       },
     );
@@ -89,8 +93,8 @@ final class FonteTicketmaster implements FontePontos {
     ]);
   }
 
-  /// O local com este único evento. Nulo sem hora marcada, sem lugar ou se
-  /// não vai acontecer.
+  /// O local com este único evento. Nulo sem hora marcada, sem lugar, se já
+  /// passou ou se não vai acontecer.
   static Ponto? _evento(Object? json, DateTime agora) {
     if (json case {
       'name': final Object? titulo,
@@ -110,6 +114,13 @@ final class FonteTicketmaster implements FontePontos {
           _naoAcontece(datas['status'])) {
         return null;
       }
+      final programacao = Programacao(
+        titulo: evento,
+        descricao: '',
+        inicio: inicio,
+        fim: _fim(datas['end']),
+      );
+      if (!programacao.aindaValeEm(agora)) return null;
       return Ponto(
         id: 'tm-$id',
         nome: nome,
@@ -117,14 +128,7 @@ final class FonteTicketmaster implements FontePontos {
         local: local,
         endereco: _endereco(lugar),
         fusoMinutos: fusoEm(local, agora),
-        programacao: [
-          Programacao(
-            titulo: evento,
-            descricao: '',
-            inicio: inicio,
-            fim: _fim(datas['end']),
-          ),
-        ],
+        programacao: [programacao],
       );
     }
     return null;

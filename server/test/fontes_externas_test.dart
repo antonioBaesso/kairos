@@ -179,10 +179,11 @@ void main() {
         'geoPoint': geohash(area.centro),
         'radius': '4',
         'unit': 'km',
-        'startDateTime': '2026-12-27T15:00:00Z',
+        // Doze horas antes: um show em andamento continua na lista
+        'startDateTime': '2026-12-27T03:00:00Z',
         'endDateTime': '2026-12-28T15:00:00Z',
         'sort': 'date,asc',
-        'size': '100',
+        'size': '200',
         'locale': '*',
       });
       final casa = pontos.single;
@@ -200,6 +201,43 @@ void main() {
           DateTime.utc(2026, 12, 30, 3),
         ),
       ]);
+    });
+
+    test('o que está acontecendo fica; o que já passou, não', () async {
+      Map<String, Object> evento(String titulo, String inicio, String? fim) => {
+        'name': titulo,
+        'dates': {
+          'start': {'dateTime': inicio},
+          if (fim != null) 'end': {'dateTime': fim},
+        },
+        '_embedded': {
+          'venues': [
+            {
+              'id': titulo,
+              'name': titulo,
+              'location': {'latitude': '-23.56', 'longitude': '-46.66'},
+            },
+          ],
+        },
+      };
+      // Agora são 15h
+      final pontos = await lugares(
+        eventos(
+          MockClient(
+            (_) async => json({
+              'page': {'totalElements': 3},
+              '_embedded': {
+                'events': [
+                  evento('já', '2026-12-27T13:00:00Z', '2026-12-27T17:00:00Z'),
+                  evento('fim', '2026-12-27T11:00:00Z', '2026-12-27T14:00:00Z'),
+                  evento('sem fim', '2026-12-27T14:00:00Z', null),
+                ],
+              },
+            }),
+          ),
+        ),
+      );
+      expect(pontos.map((p) => p.nome), ['já']);
     });
 
     test('sem eventos por perto, a lista é vazia', () async {
