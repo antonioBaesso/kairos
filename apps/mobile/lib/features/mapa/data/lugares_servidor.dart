@@ -135,7 +135,10 @@ final class LugaresServidor implements RepositorioLugares {
       'The connection took too long.',
       'A conexão demorou demais.',
     ),
-    FormatException() => 'O serviço de lugares respondeu algo inesperado.',
+    FormatException() => tr(
+      'The places service sent an unexpected answer.',
+      'O serviço de lugares respondeu algo inesperado.',
+    ),
     // Sem rede ou certificado recusado, como num Wi-Fi com página de entrada
     _ => tr('No internet connection.', 'Sem conexão com a internet.'),
   });

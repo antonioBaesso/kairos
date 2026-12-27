@@ -6,6 +6,7 @@ import 'package:kairos/features/assistente/domain/regras_locais.dart';
 import 'package:kairos/features/assistente/domain/roteiro.dart';
 import 'package:kairos/features/mapa/data/cidades_embutidas.dart';
 import 'package:kairos/features/mapa/domain/consulta_lugares.dart';
+import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/presentation/textos.dart';
 import 'package:kairos/features/viagens/presentation/textos_viagem.dart';
@@ -14,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import '../apoio/abrir_app.dart';
 import '../apoio/assistente.dart';
 import '../apoio/falsos.dart';
+import '../apoio/viagens.dart';
 
 const _ingles = Locale('en', 'US');
 
@@ -180,6 +182,20 @@ void main() {
       const cidades = CidadesEmbutidas();
       expect(cidades.buscar('lisbon').single.nomeCompleto, 'Lisbon, Portugal');
       expect(cidades.buscar('lisboa').single.nome, 'Lisbon');
+    });
+
+    test('lugar guardado longe do destino', () {
+      const lugar = PontoInteresse(
+        id: 'x',
+        nome: 'Pub',
+        categoria: Categoria.bar,
+        local: Coordenada(0, 0),
+      );
+      final viagem = criarViagem('v');
+      expect(
+        viagem.centroPara((ponto: lugar, ficticio: false)).nomeCompleto,
+        'Pub, saved place',
+      );
     });
 
     test('modo básico responde em inglês', () {

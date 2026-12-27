@@ -102,7 +102,7 @@ final class Viagem {
     final p = lugar.ponto;
     return destino.centro.distanciaAte(p.local) < _metrosDoCentro
         ? destino
-        : Cidade(p.nome, 'lugar guardado', p.local);
+        : Cidade(p.nome, tr('saved place', 'lugar guardado'), p.local);
   }
 
   Viagem comLugar(LugarGuardado lugar) =>

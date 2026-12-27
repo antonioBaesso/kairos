@@ -28,6 +28,14 @@ void main() {
       ),
     );
     expect(info, isNot(contains('NSLocationAlways')));
+    expect(
+      File('ios/Runner/pt-BR.lproj/InfoPlist.strings').readAsStringSync(),
+      matches(r'NSLocationWhenInUseUsageDescription = "[^"]{20,}";'),
+    );
+    expect(
+      File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync(),
+      contains('InfoPlist.strings in Resources */,'),
+    );
   });
 
   test('nome próprio nos dois sistemas', () {

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/data/lugares_servidor.dart';
 import 'package:kairos/features/mapa/domain/horario.dart';
@@ -107,6 +108,12 @@ void main() {
       final lugar = (r as Ok<LugaresProximos>).valor.lugares.single;
       expect(lugar.site, lido, reason: '$site');
     }
+  });
+
+  test('a falha também sai em inglês', () async {
+    idiomaAtual = Idioma.ingles;
+    addTearDown(() => idiomaAtual = Idioma.portugues);
+    expect(await falha((_) => json('{}')), contains('unexpected answer'));
   });
 
   test('coordenada impossível é recusada', () async {
