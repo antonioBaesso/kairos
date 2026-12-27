@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
+import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:kairos/core/widgets/pagina.dart';
 import 'package:kairos/core/widgets/selo_demonstracao.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/conversa.dart';
 import 'campo_pergunta.dart';
+import 'escolhas_roteiro.dart';
+import 'fala_roteiro.dart';
 import 'falas.dart';
 
 /// Conversa que sugere o que fazer por perto.
@@ -57,12 +60,19 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
     final itens = <Widget>[
       if (falas.isEmpty) ...[
         const _Apresentacao(),
+        LinhaToque(
+          icone: Icones.relogio,
+          titulo: 'Montar roteiro',
+          detalhe: 'Escolha o tempo, os lugares e o ritmo',
+          aoTocar: () => abrirEscolhasDoRoteiro(context),
+        ),
         _Exemplos(conversa.perguntar),
       ],
       for (final (i, fala) in falas.indexed)
         switch (fala) {
           FalaDaPessoa(:final texto) => BalaoDaPessoa(texto),
           FalaDoAssistente(:final resposta) => BalaoDaResposta(resposta),
+          FalaDoRoteiro(:final paradas) => BalaoDoRoteiro(paradas),
           FalaComFalha(:final falha) => BalaoDaFalha(
             falha.mensagem,
             aoTentar: i == falas.length - 1 ? conversa.tentarDeNovo : null,
@@ -72,6 +82,18 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
     ];
     return Pagina(
       titulo: 'Assistente',
+      acoes: [
+        // No começo, a linha grande já faz isso
+        if (falas.isNotEmpty)
+          IconButton(
+            tooltip: 'Montar roteiro',
+            style: IconButton.styleFrom(
+              minimumSize: const Size.square(alvoDeToque),
+            ),
+            icon: Icone(Icones.relogio, cor: CoresApp.of(context).acao),
+            onPressed: pensando ? null : () => abrirEscolhasDoRoteiro(context),
+          ),
+      ],
       child: Column(
         children: [
           Expanded(

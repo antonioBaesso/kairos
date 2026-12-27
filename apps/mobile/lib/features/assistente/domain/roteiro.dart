@@ -1,0 +1,251 @@
+import 'package:kairos/core/texto.dart';
+import 'package:kairos/features/mapa/domain/consulta_lugares.dart';
+import 'package:kairos/features/mapa/domain/coordenada.dart';
+import 'package:kairos/features/mapa/domain/horario.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
+
+import 'assistente.dart';
+
+enum Ritmo {
+  tranquilo('Tranquilo', 1.4),
+  equilibrado('Equilibrado', 1),
+  intenso('Intenso', 0.7);
+
+  const Ritmo(this.nome, this._demora);
+
+  final String nome;
+
+  /// Quanto a pessoa fica em cada lugar, em relação ao comum.
+  final double _demora;
+}
+
+/// O que a pessoa escolhe antes de montar um roteiro.
+final class PreferenciasRoteiro {
+  const PreferenciasRoteiro({
+    this.horas = 4,
+    this.km = 2,
+    this.ritmo = Ritmo.equilibrado,
+    this.tipos = const {},
+    this.aNoite = false,
+  });
+
+  final int horas;
+
+  /// Distância máxima do ponto de partida.
+  final int km;
+  final Ritmo ritmo;
+
+  /// Vazio aceita qualquer tipo.
+  final Set<Categoria> tipos;
+
+  /// Começa às 19h de hoje, e não agora.
+  final bool aNoite;
+
+  static const opcoesDeHoras = [2, 4, 6, 8];
+  static const opcoesDeKm = [1, 2, 3];
+
+  /// Entende "roteiro de 6 horas, tranquilo, com bar e cinema". Nulo se
+  /// [mensagem] não pede um roteiro. O que ela não disser fica no padrão.
+  static PreferenciasRoteiro? ler(String mensagem) {
+    final texto = simplificar(mensagem);
+    if (!RegExp(r'\b(roteiro|itinerario)s?\b').hasMatch(texto)) return null;
+    int? numero(String unidade, int maximo) {
+      // "às 19h" é a hora de começar, e não a duração
+      final n = RegExp('(?<!\\bas )\\b(\\d{1,2}) ?$unidade\\b')
+          .firstMatch(texto)?[1];
+      return n == null ? null : int.parse(n).clamp(1, maximo);
+    }
+
+    const padrao = PreferenciasRoteiro();
+    return PreferenciasRoteiro(
+      horas: numero('(?:h|horas?)', 12) ?? padrao.horas,
+      km: numero('km', opcoesDeKm.last) ?? padrao.km,
+      ritmo: texto.contains(RegExp('tranquil|calm'))
+          ? Ritmo.tranquilo
+          : texto.contains(RegExp('intens|corrid'))
+          ? Ritmo.intenso
+          : padrao.ritmo,
+      tipos: categoriasCitadas(mensagem),
+      aNoite: texto.contains('noite'),
+    );
+  }
+
+  /// O pedido por escrito, que [ler] entende de volta.
+  String get porEscrito => [
+    'Roteiro de $horas ${horas == 1 ? 'hora' : 'horas'}'
+        '${aNoite ? ' hoje à noite' : ''}',
+    'ritmo ${ritmo.nome.toLowerCase()}',
+    'até $km km',
+    if (tipos.isNotEmpty)
+      'com ${[for (final c in Categoria.values)
+        if (tipos.contains(c)) c.nome.toLowerCase()].join(' e ')}',
+  ].join(', ');
+
+  PreferenciasRoteiro com({
+    int? horas,
+    int? km,
+    Ritmo? ritmo,
+    Set<Categoria>? tipos,
+    bool? aNoite,
+  }) => PreferenciasRoteiro(
+    horas: horas ?? this.horas,
+    km: km ?? this.km,
+    ritmo: ritmo ?? this.ritmo,
+    tipos: tipos ?? this.tipos,
+    aNoite: aNoite ?? this.aNoite,
+  );
+}
+
+final class Parada {
+  const Parada({
+    required this.lugar,
+    required this.chegada,
+    required this.saida,
+    required this.minutosAPe,
+  });
+
+  /// Sempre um lugar que está no mapa.
+  final PontoInteresse lugar;
+  final DateTime chegada;
+  final DateTime saida;
+
+  /// Do ponto anterior até aqui, estimados.
+  final int minutosAPe;
+}
+
+/// Escolhe as paradas uma a uma: a melhor para a hora e o lugar em que a
+/// pessoa estará. Só entra quem estiver aberto durante toda a visita ou, sem
+/// horário informado, na hora em que o tipo de lugar costuma funcionar.
+List<Parada> montarRoteiro(PreferenciasRoteiro p, Contexto c) {
+  final comeco = _comeco(p, c.agora);
+  final fim = comeco.add(Duration(hours: p.horas));
+  final restantes = [
+    for (final l in c.lugares)
+      if ((p.tipos.isEmpty || p.tipos.contains(l.categoria)) &&
+          c.centro.distanciaAte(l.local) <= p.km * 1000)
+        l,
+  ];
+  final paradas = <Parada>[];
+  var (hora, onde) = (comeco, c.centro);
+  while (hora.isBefore(fim)) {
+    (Parada, double)? melhor;
+    for (final l in restantes) {
+      final parada = _visitar(l, onde, hora, p.ritmo);
+      if (parada.saida.isAfter(fim)) continue;
+      final custo = _custo(parada, paradas);
+      if (custo != null && (melhor == null || custo < melhor.$2)) {
+        melhor = (parada, custo);
+      }
+    }
+    if (melhor case (final parada, _)?) {
+      paradas.add(parada);
+      restantes.remove(parada.lugar);
+      (hora, onde) = (parada.saida, parada.lugar.local);
+    } else {
+      // Nada aberto ainda: talvez abra daqui a pouco
+      hora = hora.add(const Duration(minutes: 30));
+    }
+  }
+  return paradas;
+}
+
+DateTime _comeco(PreferenciasRoteiro p, DateTime agora) {
+  final local = agora.toLocal();
+  return p.aNoite && local.hour >= 5 && local.hour < 19
+      ? DateTime(local.year, local.month, local.day, 19)
+      : agora;
+}
+
+Parada _visitar(PontoInteresse l, Coordenada de, DateTime hora, Ritmo ritmo) {
+  // Ruas dão mais volta que a linha reta; 75 m por minuto é passo de passeio
+  final aPe = (de.distanciaAte(l.local) * 1.3 / 75).ceil();
+  final chegada = _emCinco(hora.add(Duration(minutes: aPe)));
+  final fica = _demora[l.categoria]! * ritmo._demora;
+  return Parada(
+    lugar: l,
+    chegada: chegada,
+    saida: chegada.add(Duration(minutes: (fica / 5).round() * 5)),
+    minutosAPe: aPe,
+  );
+}
+
+/// Em minutos, para somar com a caminhada: quanto menor, melhor. Nulo para
+/// quem não serve.
+double? _custo(Parada p, List<Parada> antes) {
+  final l = p.lugar;
+  final naHoraComum = _horaComum(p);
+  switch (l.horario?.situacaoEm(p.chegada)) {
+    case Fechado():
+      return null;
+    case Aberto(:final ate?) when ate.isBefore(p.saida):
+      return null;
+    case null when !naHoraComum:
+      return null;
+    case _:
+  }
+  var custo = p.minutosAPe.toDouble();
+  if (l.horario == null) custo += 10;
+  if (!naHoraComum) custo += 25;
+  for (final a in antes) {
+    if (a.lugar.categoria != l.categoria) continue;
+    // O mesmo museu pode estar no mapa duas vezes, como terreno e prédio
+    if (a.lugar.local.distanciaAte(l.local) < 60) return null;
+    if (l.categoria == Categoria.restaurante &&
+        p.chegada.difference(a.saida) < const Duration(hours: 3)) {
+      return null;
+    }
+    custo += a == antes.last ? 40 : 15;
+  }
+  return custo;
+}
+
+/// Tempo comum de visita, em minutos.
+const _demora = {
+  Categoria.balada: 120,
+  Categoria.bar: 60,
+  Categoria.restaurante: 75,
+  Categoria.cinema: 120,
+  Categoria.turismo: 60,
+};
+
+/// Quando cada tipo costuma receber gente, em horas do dia. Depois de 24 é a
+/// madrugada seguinte.
+const _comuns = {
+  Categoria.balada: [(22.0, 28.0)],
+  Categoria.bar: [(17.0, 25.0)],
+  Categoria.restaurante: [(11.5, 15.0), (18.5, 23.0)],
+  Categoria.cinema: [(13.0, 22.0)],
+  Categoria.turismo: [(9.0, 18.0)],
+};
+
+bool _horaComum(Parada p) {
+  double hora(DateTime instante) {
+    final local = switch (p.lugar.fusoMinutos) {
+      null => instante.toLocal(),
+      final fuso => instante.toUtc().add(Duration(minutes: fuso)),
+    };
+    return local.hour + local.minute / 60;
+  }
+
+  final chegada = hora(p.chegada);
+  final fica = p.saida.difference(p.chegada).inMinutes / 60;
+  return _comuns[p.lugar.categoria]!.any(
+    (c) => [chegada, chegada + 24].any(
+      // Metade da visita pode passar da hora
+      (h) => h >= c.$1 && h + fica / 2 <= c.$2,
+    ),
+  );
+}
+
+/// Para cima, em 5 minutos: "15:07" daria ideia de precisão que não existe.
+DateTime _emCinco(DateTime hora) {
+  final passou = Duration(
+    minutes: hora.minute % 5,
+    seconds: hora.second,
+    milliseconds: hora.millisecond,
+    microseconds: hora.microsecond,
+  );
+  return passou == Duration.zero
+      ? hora
+      : hora.add(const Duration(minutes: 5) - passou);
+}

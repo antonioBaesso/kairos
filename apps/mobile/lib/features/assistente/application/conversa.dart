@@ -5,6 +5,7 @@ import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:riverpod/riverpod.dart';
 
 import '../domain/assistente.dart';
+import '../domain/roteiro.dart';
 
 final assistenteProvider = Provider<Assistente>(
   (ref) => throw StateError('assistenteProvider precisa ser injetado'),
@@ -52,6 +53,13 @@ final class FalaDoAssistente extends Fala {
   final Resposta resposta;
 }
 
+final class FalaDoRoteiro extends Fala {
+  const FalaDoRoteiro(this.paradas);
+
+  /// Vazia quando nada coube no pedido.
+  final List<Parada> paradas;
+}
+
 /// Fica no lugar da resposta que não veio.
 final class FalaComFalha extends Fala {
   const FalaComFalha(this.falha);
@@ -94,32 +102,46 @@ final class Conversa extends Notifier<EstadoConversa> {
   Future<void> _responder(List<Fala> falas, String mensagem) async {
     final vez = _vez;
     state = EstadoConversa(falas: falas, pensando: true);
-    final mapa = ref.read(noMapaProvider);
-    final resultado = switch (mapa.centro) {
-      null => const Erro<Resposta>(
-        FalhaAssistente('Ainda não sei onde você está.'),
-      ),
-      final centro =>
-        await ref
-            .read(assistenteProvider)
-            .responder(
-              mensagem,
-              Contexto(
-                centro: centro,
-                agora: ref.read(relogioProvider).agora(),
-                lugares: mapa.lugares,
-              ),
-            ),
-    };
+    final resposta = await _respostaPara(mensagem);
     if (!ref.mounted || vez != _vez) return;
-    state = EstadoConversa(
-      falas: [
-        ...falas,
-        switch (resultado) {
-          Ok(:final valor) => FalaDoAssistente(valor),
-          Erro(:final falha) => FalaComFalha(falha),
-        },
-      ],
-    );
+    state = EstadoConversa(falas: [...falas, resposta]);
   }
+
+  Future<Fala> _respostaPara(String mensagem) async {
+    final mapa = ref.read(noMapaProvider);
+    final centro = mapa.centro;
+    if (centro == null) {
+      return const FalaComFalha(
+        FalhaAssistente('Ainda não sei onde você está.'),
+      );
+    }
+    final contexto = Contexto(
+      centro: centro,
+      agora: ref.read(relogioProvider).agora(),
+      lugares: mapa.lugares,
+    );
+    // O roteiro sai do aparelho: não gasta inteligência artificial
+    if (PreferenciasRoteiro.ler(mensagem) case final pedido?) {
+      return FalaDoRoteiro(montarRoteiro(pedido, contexto));
+    }
+    return switch (await ref
+        .read(assistenteProvider)
+        .responder(mensagem, contexto)) {
+      Ok(:final valor) => FalaDoAssistente(valor),
+      Erro(:final falha) => FalaComFalha(falha),
+    };
+  }
+}
+
+/// As últimas escolhas, para ajustar um roteiro sem começar do zero.
+final preferenciasRoteiroProvider =
+    NotifierProvider<EscolhasDoRoteiro, PreferenciasRoteiro>(
+      EscolhasDoRoteiro.new,
+    );
+
+final class EscolhasDoRoteiro extends Notifier<PreferenciasRoteiro> {
+  @override
+  PreferenciasRoteiro build() => const PreferenciasRoteiro();
+
+  void mudar(PreferenciasRoteiro novas) => state = novas;
 }

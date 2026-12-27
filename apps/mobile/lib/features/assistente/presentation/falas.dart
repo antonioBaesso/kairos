@@ -26,7 +26,7 @@ class BalaoDaPessoa extends StatelessWidget {
       padding: const EdgeInsets.only(left: Espacos.xl),
       child: Align(
         alignment: Alignment.centerRight,
-        child: _Balao(
+        child: Balao(
           cor: cores.acao,
           child: Text(
             texto,
@@ -53,7 +53,7 @@ class BalaoDaResposta extends ConsumerWidget {
     final secundario = textos.bodyMedium?.copyWith(
       color: cores.textoSecundario,
     );
-    return _Balao(
+    return Balao(
       cor: cores.superficieDestaque,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -105,7 +105,7 @@ class BalaoDaFalha extends StatelessWidget {
   final VoidCallback? aoTentar;
 
   @override
-  Widget build(BuildContext context) => _Balao(
+  Widget build(BuildContext context) => Balao(
     cor: CoresApp.of(context).superficieDestaque,
     child: Wrap(
       spacing: Espacos.sm,
@@ -131,7 +131,7 @@ class FalaPensando extends StatelessWidget {
     final cores = CoresApp.of(context);
     return Align(
       alignment: Alignment.centerLeft,
-      child: _Balao(
+      child: Balao(
         cor: cores.superficieDestaque,
         child: Semantics(
           container: true,
@@ -155,8 +155,9 @@ class FalaPensando extends StatelessWidget {
   }
 }
 
-class _Balao extends StatelessWidget {
-  const _Balao({required this.cor, required this.child});
+/// Fundo arredondado de cada fala.
+class Balao extends StatelessWidget {
+  const Balao({required this.cor, required this.child, super.key});
 
   final Color cor;
   final Widget child;
