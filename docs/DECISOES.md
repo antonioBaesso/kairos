@@ -28,3 +28,6 @@
 | 2026-12-27 | T05 | As fotos de exemplo vieram do arquivo do Figma | A origem e a licença não estão registradas lá; confirmar antes de tornar o repositório público |
 | 2026-12-27 | T05 | Em tela deitada com texto a 200% os lugares podem ir todos para o grupo "+N" | Não há altura para bolha e rótulo; o grupo lê os nomes e, na T06, abre a lista |
 | 2026-12-27 | T05 | Um lugar malformado ainda recusa a resposta inteira do servidor | Só há dados do nosso servidor por enquanto; rever na T11, com fontes reais |
+| 2026-12-27 | T06 | "O que fazer agora" mostra também o que começa nas próximas 24 horas, sempre com "Começa…" e a hora | É programação informada pela fonte; ajuda quem planeja a noite sem fingir que já está acontecendo |
+| 2026-12-27 | T06 | "Como chegar" tenta o app de mapas do aparelho e, se não houver, o Google Maps no navegador | Funciona sem chave e sem prender a pessoa a um app |
+| 2026-12-27 | T06 | Tocar em "+N" abre a lista dos lugares que não couberam | Sem isso eles seriam inalcançáveis em telas pequenas |
