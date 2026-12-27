@@ -45,6 +45,12 @@ final class Horario {
     return const Fechado();
   }
 
+  /// Períodos que começam hoje, na data do lugar.
+  List<Periodo> deHoje(DateTime agora) {
+    final dia = agora.toUtc().add(Duration(minutes: fusoMinutos)).weekday;
+    return periodos.where((p) => p.dia == dia).sortedBy<num>((p) => p.abre);
+  }
+
   /// Trechos em UTC de ontem até a semana que vem, em ordem e já emendados.
   List<({DateTime inicio, DateTime fim})> _trechosPertoDe(DateTime instante) {
     final fuso = Duration(minutes: fusoMinutos);

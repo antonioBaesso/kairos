@@ -32,3 +32,72 @@ String lugarFalado(PontoInteresse lugar, double metros, DateTime agora) => [
     null => 'horário não informado',
   },
 ].join(', ');
+
+/// Como a situação aparece na tela: "Aberto até 22:00".
+String situacaoEscrita(Horario? horario, DateTime agora) {
+  if (horario == null) return 'Horário não informado';
+  final fuso = horario.fusoMinutos;
+  return switch (horario.situacaoEm(agora)) {
+    Aberto(ate: null) => 'Aberto 24 horas',
+    Aberto(:final ate?) => 'Aberto até ${horaEscrita(ate, fuso)}',
+    Fechado(abreEm: null) => 'Fechado',
+    Fechado(:final abreEm?) => 'Fechado, abre ${_quando(abreEm, agora, fuso)}',
+  };
+}
+
+/// Horário de hoje: "12:00 às 15:00 e 19:00 às 23:00".
+String horarioDeHoje(Horario horario, DateTime agora) {
+  final hoje = horario.deHoje(agora);
+  if (hoje.isEmpty) return 'Hoje não abre';
+  return hoje
+      .map(
+        (p) => p.abre == 0 && p.fecha % (24 * 60) == 0
+            ? '24 horas'
+            : '${_minutos(p.abre)} às ${_minutos(p.fecha)}',
+      )
+      .join(' e ');
+}
+
+/// "20:00" na hora do lugar ou, se ela não for conhecida, na do aparelho.
+String horaEscrita(DateTime instante, [int? fusoMinutos]) {
+  final local = _local(instante, fusoMinutos);
+  return _minutos(local.hour * 60 + local.minute);
+}
+
+/// Quando algo começa: "hoje às 20:00", "amanhã às 9:00", "sexta às 22:00".
+String quandoComeca(DateTime inicio, DateTime agora, [int? fusoMinutos]) =>
+    _quando(inicio, agora, fusoMinutos);
+
+String _quando(DateTime instante, DateTime agora, int? fuso) {
+  final (a, b) = (_local(agora, fuso), _local(instante, fuso));
+  final dias = DateTime.utc(
+    b.year,
+    b.month,
+    b.day,
+  ).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+  final dia = switch (dias) {
+    0 => 'hoje',
+    1 => 'amanhã',
+    _ => _semana[b.weekday - 1],
+  };
+  return '$dia às ${horaEscrita(instante, fuso)}';
+}
+
+const _semana = [
+  'segunda',
+  'terça',
+  'quarta',
+  'quinta',
+  'sexta',
+  'sábado',
+  'domingo',
+];
+
+DateTime _local(DateTime instante, int? fuso) => fuso == null
+    ? instante.toLocal()
+    : instante.toUtc().add(Duration(minutes: fuso));
+
+String _minutos(int total) {
+  final minutos = (total % 60).toString().padLeft(2, '0');
+  return '${total ~/ 60 % 24}:$minutos';
+}
