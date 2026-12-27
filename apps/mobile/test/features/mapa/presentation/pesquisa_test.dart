@@ -3,9 +3,11 @@ import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
 import 'package:kairos/features/mapa/presentation/bolhas/bolha_lugar.dart';
+import 'package:kairos/features/mapa/presentation/painel/lista_lugares.dart';
 import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
 import 'package:kairos/features/mapa/presentation/pesquisa/cartao_destaque.dart';
 import 'package:kairos/features/mapa/presentation/pesquisa/painel_pesquisa.dart';
+import 'package:kairos/features/mapa/presentation/widgets/cabecalho_mapa.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../apoio/abrir_app.dart';
@@ -131,9 +133,132 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getRect(campo).bottom, closeTo(antes.bottom - 300, 1));
     expect(tester.getCenter(find.text('Você')), voce);
-    await buscar(tester, 'a');
+    await buscar(tester, 'bar');
+    expect(naLista('Bar do Pátio'), findsOneWidget);
     expect(tester.takeException(), isNull);
     expect(tester.getRect(find.byType(PainelPesquisa)).top, greaterThan(0));
+  });
+
+  testWidgets('tocar no mapa fecha o teclado; abrir um lugar também', (
+    tester,
+  ) async {
+    await abrirApp(tester);
+    bool focado() => tester.widget<TextField>(campo).focusNode!.hasFocus;
+    await tester.tap(campo);
+    await tester.pumpAndSettle();
+    expect(focado(), isTrue);
+    await tester.tapAt(tester.getCenter(find.text('Você')));
+    await tester.pumpAndSettle();
+    expect(focado(), isFalse);
+
+    await buscar(tester, 'patio');
+    expect(focado(), isTrue);
+    await tester.tap(naLista('Bar do Pátio'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(PainelLugar), findsNothing);
+    expect(focado(), isFalse);
+    expect(naLista('Bar do Pátio'), findsOneWidget);
+  });
+
+  testWidgets('o atalho escolhido fica marcado e dá para trocar por outro', (
+    tester,
+  ) async {
+    final leitor = tester.ensureSemantics();
+    await abrirApp(tester);
+    await tester.tap(campo);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bares'));
+    await tester.pumpAndSettle();
+    final bares = find.widgetWithText(TextButton, 'Bares');
+    final cinema = find.widgetWithText(TextButton, 'Cinema');
+    expect(tester.getSemantics(bares), isSemantics(isSelected: true));
+    expect(tester.getSemantics(cinema), isSemantics(isSelected: false));
+
+    await tester.tap(cinema);
+    await tester.pumpAndSettle();
+    expect(naLista('Cine Aurora'), findsOneWidget);
+    expect(naLista('Bar do Pátio'), findsNothing);
+    expect(tester.getSemantics(cinema), isSemantics(isSelected: true));
+
+    await tester.tap(cinema);
+    await tester.pumpAndSettle();
+    expect(naLista('Cine Aurora'), findsNothing);
+    leitor.dispose();
+  });
+
+  testWidgets('o leitor de tela sabe o que é o campo, vazio ou escrito', (
+    tester,
+  ) async {
+    final leitor = tester.ensureSemantics();
+    await abrirApp(tester);
+    final rotulado = isSemantics(label: 'Buscar lugares', isTextField: true);
+    expect(tester.getSemantics(campo), rotulado);
+    await buscar(tester, 'bar');
+    expect(tester.getSemantics(campo), rotulado);
+    leitor.dispose();
+  });
+
+  testWidgets('com o teclado aberto, o aviso continua à vista', (tester) async {
+    final lugares = LugaresFalsos()
+      ..resposta = const Erro(FalhaLugares('Sem conexão com a internet.'));
+    for (final tela in const [Size(390, 844), Size(844, 390)]) {
+      usarTela(tester, tela);
+      await abrirApp(tester, lugares: lugares);
+      const teclado = 200.0;
+      tester.view.viewInsets = const FakeViewPadding(bottom: teclado);
+      await buscar(tester, 'bar');
+      final aviso = find.text('Sem conexão com a internet.');
+      expect(aviso.hitTestable(), findsOneWidget, reason: '$tela');
+      expect(
+        tester.getRect(aviso).bottom,
+        lessThan(tela.height - teclado),
+        reason: '$tela',
+      );
+    }
+  });
+
+  testWidgets('deitada com teclado, cabe um resultado abaixo do cabeçalho', (
+    tester,
+  ) async {
+    usarTela(tester, const Size(844, 390));
+    await abrirApp(tester);
+    await tester.tap(campo);
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(campo).focusNode!.hasFocus, isTrue);
+    await buscar(tester, 'patio');
+    final painel = tester.getRect(find.byType(PainelPesquisa));
+    final cabecalho = tester.getRect(find.byType(CabecalhoMapa));
+    expect(painel.top, greaterThanOrEqualTo(cabecalho.bottom));
+    final item = tester.getRect(
+      find.descendant(
+        of: find.byType(PainelPesquisa),
+        matching: find.byType(ItemLugar),
+      ),
+    );
+    expect(item.top, greaterThanOrEqualTo(painel.top));
+    expect(item.bottom, lessThanOrEqualTo(painel.bottom + Espacos.xs));
+  });
+
+  testWidgets('deitada, a pesquisa desvia do recorte da câmera', (
+    tester,
+  ) async {
+    usarTela(tester, const Size(844, 390));
+    tester.view.padding = const FakeViewPadding(left: 47, right: 47);
+    tester.view.viewPadding = const FakeViewPadding(left: 47, right: 47);
+    await abrirApp(tester);
+    expect(tester.getRect(campo).left, 47 + Espacos.md);
+    await buscar(tester, 'cinema');
+    expect(tester.getRect(find.byType(ItemLugar)).left, 47 + Espacos.md);
+    // A pessoa fica no meio do que a pesquisa não cobre
+    final painel = tester.getRect(find.byType(PainelPesquisa));
+    expect(
+      tester.getCenter(find.text('Você')).dx,
+      closeTo((painel.right + 844) / 2, 1),
+    );
   });
 
   testWidgets('o destaque mostra o que acontece agora e abre o lugar', (

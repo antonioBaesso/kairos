@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/tema/medidas.dart';
@@ -125,14 +127,32 @@ class _MapaState extends ConsumerState<_Mapa> {
     final tela = MediaQuery.sizeOf(context);
     // Com a tela deitada, a pesquisa embaixo não deixaria espaço para o mapa
     final aoLado = tela.height < _alturaMinima && tela.width > tela.height;
-    final larguraPesquisa = tela.width * (aoLado ? 0.4 : 1);
+    final recortes = MediaQuery.paddingOf(context);
+    final larguraPesquisa = aoLado
+        ? tela.width * 0.4 + recortes.left
+        : tela.width;
+    // Entre o cabeçalho e o teclado, deitada, só cabe uma linha
+    final emLinha = aoLado && teclado > 0;
+    // Com texto grande em tela pequena, a busca passa por cima do cabeçalho:
+    // sem isso não sobraria onde escrever
+    final escala = MediaQuery.textScalerOf(context).scale(1);
+    final acimaDoTeclado = tela.height - teclado;
+    final alturaPesquisa = math.min(
+      acimaDoTeclado,
+      math.max(
+        acimaDoTeclado - _alturaCabecalho,
+        (emLinha ? 60 : 100) * escala + Espacos.lg,
+      ),
+    );
     // O teclado cobre o mapa sem empurrá-lo
     final margens = EdgeInsets.only(
       left: aoLado ? larguraPesquisa : 0,
       top: _alturaCabecalho,
       bottom: aoLado
           ? MediaQuery.viewPaddingOf(context).bottom
-          : _alturaPesquisa,
+          // Com o teclado, a pesquisa deixa de reservar a borda de baixo
+          : _alturaPesquisa +
+                (teclado > 0 ? MediaQuery.viewPaddingOf(context).bottom : 0),
     );
     return Stack(
       children: [
@@ -184,20 +204,31 @@ class _MapaState extends ConsumerState<_Mapa> {
         ),
         Positioned(
           left: margens.left + Espacos.md,
-          right: Espacos.md,
-          bottom: margens.bottom + _alturaCreditos + Espacos.md,
+          right: Espacos.md + recortes.right,
+          bottom: margens.bottom + _alturaCreditos + Espacos.md + teclado,
           child: Medida(
             aoMudar: (altura) => setState(() => _alturaRecado = altura),
-            child: const Center(heightFactor: 1, child: RecadoLugares()),
+            child: Center(
+              heightFactor: 1,
+              // Em linha, o recado aparece dentro da pesquisa
+              child: emLinha ? null : const RecadoLugares(),
+            ),
           ),
         ),
         Positioned(
           left: 0,
-          width: larguraPesquisa,
+          width: emLinha ? tela.width : larguraPesquisa,
           bottom: teclado,
           child: Medida(
             aoMudar: (altura) => setState(() => _alturaPesquisa = altura),
-            child: const PainelPesquisa(),
+            child: MediaQuery.removePadding(
+              context: context,
+              removeRight: aoLado && !emLinha,
+              child: PainelPesquisa(
+                alturaMaxima: alturaPesquisa,
+                lista: emLinha ? Axis.horizontal : Axis.vertical,
+              ),
+            ),
           ),
         ),
       ],

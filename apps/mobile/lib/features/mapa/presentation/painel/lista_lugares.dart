@@ -46,7 +46,12 @@ class ItemLugar extends ConsumerWidget {
     };
     final agora = ref.watch(agoraProvider);
     final metros = centro?.distanciaAte(lugar.local);
-    void abrir() => abrirPainel(context, lugar);
+    void abrir() {
+      // Senão o teclado volta quando o painel fecha
+      FocusManager.instance.primaryFocus?.unfocus();
+      abrirPainel(context, lugar);
+    }
+
     return Padding(
       padding: const EdgeInsets.only(bottom: Espacos.xs),
       child: Semantics(
@@ -60,10 +65,9 @@ class ItemLugar extends ConsumerWidget {
           borderRadius: BorderRadius.circular(Cantos.campo),
           clipBehavior: Clip.antiAlias,
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: Espacos.xs,
-              vertical: Espacos.xxs,
-            ),
+            minTileHeight: Tamanhos.linhaDeLugar,
+            minVerticalPadding: Espacos.xxs,
+            contentPadding: const EdgeInsets.symmetric(horizontal: Espacos.xs),
             leading: ClipRRect(
               borderRadius: BorderRadius.circular(Cantos.etiqueta),
               child: SizedBox.square(

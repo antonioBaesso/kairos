@@ -45,3 +45,6 @@
 | 2026-12-27 | T08 | "Aberto agora" deixa de fora quem não informa o horário | Dizer que está aberto sem saber seria inventar |
 | 2026-12-27 | T08 | Com a tela deitada, a pesquisa fica à esquerda e o mapa usa o resto | Embaixo, não sobraria altura para as bolhas |
 | 2026-12-27 | T08 | O cartão de destaque some em tela baixa ou com texto grande | O mapa é o principal; o mesmo conteúdo está no painel do lugar |
+| 2026-12-27 | T08 | Deitada com o teclado aberto, os resultados ficam ao lado do campo | Entre o cabeçalho e o teclado cabe uma linha só; empilhado, nenhum resultado aparecia inteiro |
+| 2026-12-27 | T08 | Cantos do campo e do painel seguem o `DESIGN.md` (16 e 24), não os 26 e 28 do Figma | São medidas usadas no app inteiro; mudar só aqui destoaria do resto |
+| 2026-12-27 | T08 | O cartão "Agora" embaixo do mapa vem do Figma, não dos critérios da tarefa | Usa só programação informada pela fonte e some quando não há nenhuma |

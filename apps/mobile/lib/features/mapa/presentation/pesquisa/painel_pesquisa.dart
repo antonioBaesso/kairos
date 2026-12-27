@@ -8,12 +8,23 @@ import 'package:material_ui/material_ui.dart';
 import '../../application/pesquisa.dart';
 import '../../domain/ponto_interesse.dart';
 import '../painel/lista_lugares.dart';
+import '../widgets/recado_lugares.dart';
 import 'cartao_destaque.dart';
 
 /// Barra de pesquisa embaixo do mapa. Sobe com o teclado; os resultados ficam
-/// logo acima do campo.
+/// logo acima do campo ou, com a tela deitada e o teclado aberto, ao lado.
 class PainelPesquisa extends ConsumerStatefulWidget {
-  const PainelPesquisa({super.key});
+  const PainelPesquisa({
+    required this.alturaMaxima,
+    this.lista = Axis.vertical,
+    super.key,
+  });
+
+  /// O que sobra entre o cabeçalho e o teclado.
+  final double alturaMaxima;
+
+  /// Onde ficam os resultados: acima do campo ou ao lado dele.
+  final Axis lista;
 
   @override
   ConsumerState<PainelPesquisa> createState() => _PainelPesquisaState();
@@ -23,8 +34,14 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
   /// Em altura menor que esta, com texto a 100%, o destaque não cabe.
   static const _alturaDoDestaque = 640;
 
+  /// Em altura menor que esta, os atalhos dão lugar aos resultados.
+  static const _alturaDosAtalhos = 300;
+
   final _campo = TextEditingController();
   final _foco = FocusNode();
+
+  /// Mantém o campo, e com ele o teclado, quando a lista muda de lado.
+  final _chaveDoCampo = GlobalKey();
 
   Pesquisa get _pesquisa => ref.read(pesquisaProvider.notifier);
 
@@ -36,6 +53,7 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
   }
 
   void _atalho(String texto) {
+    if (texto == _campo.text) return _sair();
     _campo.text = texto;
     _foco.unfocus();
     _pesquisa.buscar(texto);
@@ -56,55 +74,102 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
     final tela = MediaQuery.sizeOf(context).height;
     final teclado = MediaQuery.viewInsetsOf(context).bottom;
     final escala = MediaQuery.textScalerOf(context).scale(1);
+    final aoLado = widget.lista == Axis.horizontal;
+    final recortes = MediaQuery.paddingOf(context);
+    final campo = CampoBusca(
+      key: _chaveDoCampo,
+      controle: _campo,
+      foco: _foco,
+      rotulo: 'Buscar lugares',
+      aoDigitar: _pesquisa.digitar,
+      aoConfirmar: _pesquisa.buscar,
+    );
     return ListenableBuilder(
       listenable: Listenable.merge([_foco, _campo]),
       builder: (context, _) {
         final buscando = _foco.hasFocus || _campo.text.isNotEmpty;
+        final atalhos = _Atalhos(_atalho, escolhido: _campo.text);
+        final resultados = encontrados == null
+            ? null
+            : _Resultados(encontrados, busca: buscado, aoLimpar: _sair);
         return PopScope(
           canPop: !buscando,
           onPopInvokedWithResult: (saiu, _) {
             if (!saiu) _sair();
           },
-          child: Material(
-            color: cores.painel,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(Cantos.painel),
-            ),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                Espacos.md,
-                Espacos.sm,
-                Espacos.md,
-                Espacos.sm +
-                    (teclado > 0 ? 0 : MediaQuery.paddingOf(context).bottom),
+          // Tocar no painel não é tocar fora do campo: o teclado continua
+          child: TextFieldTapRegion(
+            child: Material(
+              color: cores.painel,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(Cantos.painel),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (encontrados != null)
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: (tela - teclado) * 0.4,
-                      ),
-                      child: _Resultados(
-                        encontrados,
-                        busca: buscado,
-                        aoLimpar: _sair,
-                      ),
-                    )
-                  else if (buscando)
-                    _Atalhos(_atalho)
-                  else if (tela / escala >= _alturaDoDestaque)
-                    const CartaoDestaque(),
-                  CampoBusca(
-                    controle: _campo,
-                    foco: _foco,
-                    rotulo: 'Buscar lugares',
-                    aoDigitar: _pesquisa.digitar,
-                    aoConfirmar: _pesquisa.buscar,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: widget.alturaMaxima),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    Espacos.md + recortes.left,
+                    aoLado ? Espacos.xs : Espacos.sm,
+                    Espacos.md + recortes.right,
+                    aoLado
+                        ? Espacos.xs
+                        : Espacos.sm + (teclado > 0 ? 0 : recortes.bottom),
                   ),
-                ],
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeLeft: true,
+                    removeRight: true,
+                    child: aoLado
+                        ? Row(
+                            children: [
+                              Expanded(flex: 2, child: campo),
+                              const SizedBox(width: Espacos.md),
+                              Expanded(
+                                flex: 3,
+                                child:
+                                    resultados ??
+                                    (_campo.text.isEmpty
+                                        ? atalhos
+                                        : const SingleChildScrollView(
+                                            child: RecadoLugares(),
+                                          )),
+                              ),
+                            ],
+                          )
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (resultados != null)
+                                Flexible(
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      maxHeight: (tela - teclado) * 0.4,
+                                    ),
+                                    child: resultados,
+                                  ),
+                                )
+                              else if (!buscando &&
+                                  tela / escala >= _alturaDoDestaque)
+                                const CartaoDestaque(),
+                              if (buscando &&
+                                  widget.alturaMaxima / escala >=
+                                      (resultados == null
+                                          ? _alturaDosAtalhos / 3
+                                          : _alturaDosAtalhos))
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: Espacos.xs,
+                                  ),
+                                  child: atalhos,
+                                )
+                              else if (resultados != null)
+                                const SizedBox(height: Espacos.xs),
+                              campo,
+                            ],
+                          ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -115,45 +180,70 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
 }
 
 class _Atalhos extends StatelessWidget {
-  const _Atalhos(this.aoEscolher);
+  const _Atalhos(this.aoEscolher, {required this.escolhido});
 
   final ValueChanged<String> aoEscolher;
+  final String escolhido;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      children: [
+        for (final (icone, texto) in const [
+          (Icones.relogio, 'Aberto agora'),
+          (Icones.cinema, 'Cinema'),
+          (Icones.bar, 'Bares'),
+          (Icones.comida, 'Restaurantes'),
+          (Icones.musica, 'Baladas'),
+        ])
+          Padding(
+            padding: const EdgeInsets.only(right: Espacos.xs),
+            child: _Atalho(
+              icone: icone,
+              texto: texto,
+              ativo: texto == escolhido,
+              aoTocar: () => aoEscolher(texto),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+class _Atalho extends StatelessWidget {
+  const _Atalho({
+    required this.icone,
+    required this.texto,
+    required this.ativo,
+    required this.aoTocar,
+  });
+
+  final Icones icone;
+  final String texto;
+  final bool ativo;
+  final VoidCallback aoTocar;
 
   @override
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Espacos.xs),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (final (icone, texto) in const [
-              (Icones.relogio, 'Aberto agora'),
-              (Icones.cinema, 'Cinema'),
-              (Icones.bar, 'Bares'),
-              (Icones.comida, 'Restaurantes'),
-              (Icones.musica, 'Baladas'),
-            ])
-              Padding(
-                padding: const EdgeInsets.only(right: Espacos.xs),
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(
-                    backgroundColor: cores.painelCartao,
-                    foregroundColor: cores.acao,
-                    minimumSize: const Size(alvoDeToque, alvoDeToque),
-                    shape: const StadiumBorder(),
-                  ),
-                  icon: Icone(
-                    icone,
-                    cor: cores.acao,
-                    tamanho: Tamanhos.iconePequeno,
-                  ),
-                  label: Text(texto),
-                  onPressed: () => aoEscolher(texto),
-                ),
-              ),
-          ],
+    final frente = ativo ? cores.sobreAcao : cores.acao;
+    return MergeSemantics(
+      child: Semantics(
+        selected: ativo,
+        child: TextButton.icon(
+          style: TextButton.styleFrom(
+            backgroundColor: ativo ? cores.acao : cores.painelCartao,
+            foregroundColor: frente,
+            minimumSize: const Size(alvoDeToque, alvoDeToque),
+            padding: const EdgeInsets.symmetric(horizontal: Espacos.md),
+            shape: const StadiumBorder(),
+          ),
+          icon: ativo
+              ? Icon(Icons.check, color: frente, size: Tamanhos.iconePequeno)
+              : Icone(icone, cor: frente, tamanho: Tamanhos.iconePequeno),
+          label: Text(texto),
+          onPressed: aoTocar,
         ),
       ),
     );
@@ -181,7 +271,7 @@ class _Resultados extends StatelessWidget {
     };
     return ListView(
       shrinkWrap: true,
-      padding: const EdgeInsets.only(bottom: Espacos.xs),
+      padding: EdgeInsets.zero,
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: Espacos.xs),

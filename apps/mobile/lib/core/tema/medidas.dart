@@ -20,6 +20,7 @@ abstract final class Tamanhos {
   static const double iconeMedio = 22;
   static const double iconeGrande = 64;
   static const double miniatura = 50;
+  static const double linhaDeLugar = 64;
   static const double alturaFoto = 212;
 }
 

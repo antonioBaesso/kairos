@@ -17,6 +17,8 @@ class CampoBusca extends StatelessWidget {
   final TextEditingController controle;
   final String rotulo;
   final ValueChanged<String> aoDigitar;
+
+  /// Com ele, tocar fora do campo fecha o teclado.
   final FocusNode? foco;
   final ValueChanged<String>? aoConfirmar;
 
@@ -30,33 +32,36 @@ class CampoBusca extends StatelessWidget {
         );
     return ListenableBuilder(
       listenable: controle,
-      builder: (context, _) => TextField(
-        controller: controle,
-        focusNode: foco,
-        onChanged: aoDigitar,
-        onSubmitted: aoConfirmar,
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          label: Text(rotulo),
-          floatingLabelBehavior: FloatingLabelBehavior.auto,
-          filled: true,
-          fillColor: cores.painelItem,
-          prefixIcon: Padding(
-            padding: const EdgeInsets.all(Espacos.sm),
-            child: Icone(Icones.busca, cor: cores.acao),
+      builder: (context, _) => Semantics(
+        label: rotulo,
+        child: TextField(
+          controller: controle,
+          focusNode: foco,
+          onChanged: aoDigitar,
+          onSubmitted: aoConfirmar,
+          onTapOutside: (_) => foco?.unfocus(),
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hint: ExcludeSemantics(child: Text(rotulo)),
+            filled: true,
+            fillColor: cores.painelItem,
+            prefixIcon: Padding(
+              padding: const EdgeInsets.all(Espacos.sm),
+              child: Icone(Icones.busca, cor: cores.acao),
+            ),
+            suffixIcon: controle.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'Limpar busca',
+                    icon: const Icon(Icons.close),
+                    onPressed: () {
+                      controle.clear();
+                      aoDigitar('');
+                    },
+                  ),
+            enabledBorder: borda(cores.acao.withValues(alpha: 0.4)),
+            focusedBorder: borda(cores.acao, 2),
           ),
-          suffixIcon: controle.text.isEmpty
-              ? null
-              : IconButton(
-                  tooltip: 'Limpar busca',
-                  icon: const Icon(Icons.close),
-                  onPressed: () {
-                    controle.clear();
-                    aoDigitar('');
-                  },
-                ),
-          enabledBorder: borda(cores.acao.withValues(alpha: 0.4)),
-          focusedBorder: borda(cores.acao, 2),
         ),
       ),
     );
