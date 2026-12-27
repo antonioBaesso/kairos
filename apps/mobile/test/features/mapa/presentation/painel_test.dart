@@ -1,17 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter/semantics.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/widgets/encolhe_ao_tocar.dart';
-import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
+import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
 import 'package:kairos/features/mapa/domain/horario.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/domain/rotas_externas.dart';
 import 'package:kairos/features/mapa/presentation/painel/lista_lugares.dart';
 import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
+import 'package:kairos/features/mapa/presentation/textos.dart';
 import 'package:kairos/features/mapa/presentation/widgets/foto_lugar.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -161,12 +161,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(noPainel('Rua Velha'), findsOneWidget);
 
-    lugares.resposta = LugaresFalsos([lugar('Rua Nova')]).resposta;
-    ProviderScope.containerOf(tester.element(painel))
-        .read(lugaresNoMapaProvider.notifier)
-        .tentarDeNovo();
-    await tester.pumpAndSettle();
+    Future<void> chegou(int minutos, {bool saiu = false}) async {
+      lugares.emitir(
+        LugaresMudaram(
+          alterados: [if (!saiu) lugar('Rua Nova')],
+          removidos: {if (saiu) 'x'},
+          atualizadoEm: noiteDeDomingo.add(Duration(minutes: minutos)),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final hora = horaEscrita(noiteDeDomingo.add(const Duration(minutes: 5)));
+    await chegou(5);
     expect(noPainel('Rua Nova'), findsOneWidget);
+    expect(noPainel('Atualizado às $hora'), findsOneWidget);
+
+    // Saiu da lista: ficam os últimos dados, com a hora deles
+    await chegou(9, saiu: true);
+    expect(noPainel('Rua Nova'), findsOneWidget);
+    expect(noPainel('Atualizado às $hora'), findsOneWidget);
   });
 
   testWidgets('"Como chegar" abre o app de mapas; a falha vira mensagem', (
@@ -286,17 +300,19 @@ void main() {
     ) async {
       usarTela(tester, tamanho, texto: 2);
       final mapas = AppDeMapasFalso()..resposta = const Erro(FalhaRota());
-      await abrirApp(tester, mapas: mapas);
-      abrirPainel(
-        tester.element(find.byType(Scaffold).first),
-        const PontoInteresse(
-          id: 'z',
-          nome: 'Restaurante e Pizzaria Bela Vista do Mirante',
-          categoria: Categoria.turismo,
-          local: Coordenada(-23.56, -46.65),
-          endereco: 'Avenida Brigadeiro Luís Antônio, 1234, Bela Vista',
-        ),
+      const lugar = PontoInteresse(
+        id: 'z',
+        nome: 'Restaurante e Pizzaria Bela Vista do Mirante',
+        categoria: Categoria.turismo,
+        local: Coordenada(-23.56, -46.65),
+        endereco: 'Avenida Brigadeiro Luís Antônio, 1234, Bela Vista',
       );
+      await abrirApp(
+        tester,
+        mapas: mapas,
+        lugares: LugaresFalsos(const [lugar]),
+      );
+      abrirPainel(tester.element(find.byType(Scaffold).first), lugar);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Como chegar'));
       await tester.pumpAndSettle();

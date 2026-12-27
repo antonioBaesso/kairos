@@ -4,21 +4,30 @@ import 'package:kairos/core/widgets/icone.dart';
 import 'package:kairos/core/widgets/selo_demonstracao.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../textos.dart';
+
 /// Nome do app, selo de demonstração e o local mostrado no mapa.
 class CabecalhoMapa extends StatelessWidget {
   const CabecalhoMapa({
     required this.local,
+    this.atualizadoEm,
     this.dadosFicticios = false,
     super.key,
   });
 
   final String local;
+
+  /// Nulo enquanto não há dados.
+  final DateTime? atualizadoEm;
   final bool dadosFicticios;
 
   @override
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
     final textos = Theme.of(context).textTheme;
+    final secundario = textos.bodyMedium?.copyWith(
+      color: cores.textoSecundario,
+    );
     // Deitada, a tela é baixa: tudo numa linha deixa mais espaço ao mapa
     final deitada = MediaQuery.orientationOf(context) == Orientation.landscape;
     final marca = Wrap(
@@ -42,12 +51,16 @@ class CabecalhoMapa extends StatelessWidget {
         Icone(Icones.pin, cor: cores.acao, tamanho: 16),
         const SizedBox(width: Espacos.xxs),
         Expanded(
-          child: Text(
-            local,
-            style: textos.bodyMedium?.copyWith(
-              color: cores.textoSecundario,
-              fontWeight: FontWeight.w600,
-            ),
+          child: Wrap(
+            spacing: Espacos.xs,
+            children: [
+              Text(
+                local,
+                style: secundario?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              if (atualizadoEm case final hora?)
+                Text('Atualizado às ${horaEscrita(hora)}', style: secundario),
+            ],
           ),
         ),
       ],

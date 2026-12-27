@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/app/app.dart';
+import 'package:kairos/core/aleatorio.dart';
 import 'package:kairos/core/configuracao.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
@@ -22,6 +23,7 @@ Future<void> abrirApp(
   ImagensFalsas? imagens,
   LugaresFalsos? lugares,
   DateTime? agora,
+  Relogio? relogioDoTeste,
   ImageProvider Function(Uri)? fotos,
   AppDeMapasFalso? mapas,
   bool movimento = false,
@@ -30,7 +32,7 @@ Future<void> abrirApp(
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       FakeAccessibilityFeatures(disableAnimations: !movimento);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-  final relogio = RelogioParado(agora ?? noiteDeDomingo);
+  final relogio = relogioDoTeste ?? RelogioParado(agora ?? noiteDeDomingo);
   await tester.pumpWidget(
     raizDoApp(
       Configuracao.validar(
@@ -43,6 +45,7 @@ Future<void> abrirApp(
           localizacao ?? LocalizacaoFalsa(),
         ),
         relogioProvider.overrideWithValue(relogio),
+        aleatorioProvider.overrideWithValue(const AcasoFixo(1)),
         repositorioLugaresProvider.overrideWithValue(
           lugares ?? (demo ? LugaresDemonstracao(relogio) : LugaresFalsos()),
         ),
@@ -54,6 +57,8 @@ Future<void> abrirApp(
   );
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
+  // O recado de carregando sai, e o mapa ganha o espaço dele
+  await tester.pump();
 }
 
 void usarTela(WidgetTester tester, Size tamanho, {double texto = 1}) {

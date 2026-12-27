@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:kairos/core/configuracao.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
+import 'package:kairos/core/visibilidade.dart';
 import 'package:kairos/core/widgets/aviso.dart';
 import 'package:kairos/features/mapa/application/busca_cidades.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
@@ -76,11 +77,34 @@ Widget raizDoApp(
   ),
 };
 
-class KairosApp extends ConsumerWidget {
+class KairosApp extends ConsumerStatefulWidget {
   const KairosApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<KairosApp> createState() => _KairosAppState();
+}
+
+class _KairosAppState extends ConsumerState<KairosApp> {
+  late final AppLifecycleListener _ciclo;
+
+  @override
+  void initState() {
+    super.initState();
+    final visivel = ref.read(appVisivelProvider.notifier);
+    _ciclo = AppLifecycleListener(
+      onShow: visivel.apareceu,
+      onHide: visivel.sumiu,
+    );
+  }
+
+  @override
+  void dispose() {
+    _ciclo.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Kairos',
       debugShowCheckedModeBanner: false,

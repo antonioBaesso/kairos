@@ -44,7 +44,7 @@ class ItemLugar extends ConsumerWidget {
       LocalPronto(:final centro) => centro,
       _ => null,
     };
-    final agora = ref.watch(relogioProvider).agora();
+    final agora = ref.watch(agoraProvider);
     final metros = centro?.distanciaAte(lugar.local);
     void abrir() => abrirPainel(context, lugar);
     return Padding(

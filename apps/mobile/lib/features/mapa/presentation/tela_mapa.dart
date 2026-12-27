@@ -98,6 +98,7 @@ class _Mapa extends ConsumerStatefulWidget {
 class _MapaState extends ConsumerState<_Mapa> {
   double _alturaCabecalho = 0;
   double _alturaCreditos = 0;
+  double _alturaRecado = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -124,13 +125,20 @@ class _MapaState extends ConsumerState<_Mapa> {
                 CamadaBolhas(
                   lugares: dados.lugares,
                   centro: widget.centro,
-                  agora: ref.watch(relogioProvider).agora(),
+                  agora: ref.watch(agoraProvider),
                   aoTocar: (lugar) => abrirPainel(context, lugar),
                   aoTocarGrupo: (lugares) => abrirLista(context, lugares),
-                  // O crédito do mapa fica embaixo das bolhas
+                  // O crédito do mapa e o recado ficam embaixo das bolhas
                   margens:
                       margens +
-                      EdgeInsets.only(bottom: _alturaCreditos + Espacos.xs),
+                      EdgeInsets.only(
+                        bottom:
+                            _alturaCreditos +
+                            Espacos.xs +
+                            (_alturaRecado > 0
+                                ? _alturaRecado + Espacos.xs
+                                : 0),
+                      ),
                 ),
             ],
           ),
@@ -143,6 +151,7 @@ class _MapaState extends ConsumerState<_Mapa> {
             aoMudar: (altura) => setState(() => _alturaCabecalho = altura),
             child: CabecalhoMapa(
               local: widget.cidade?.nomeCompleto ?? 'Perto de você',
+              atualizadoEm: dados?.atualizadoEm,
               dadosFicticios: dados?.demonstracao ?? false,
             ),
           ),
@@ -151,7 +160,10 @@ class _MapaState extends ConsumerState<_Mapa> {
           left: Espacos.md,
           right: Espacos.md,
           bottom: margens.bottom + _alturaCreditos + Espacos.md,
-          child: const Center(child: RecadoLugares()),
+          child: Medida(
+            aoMudar: (altura) => setState(() => _alturaRecado = altura),
+            child: const Center(heightFactor: 1, child: RecadoLugares()),
+          ),
         ),
       ],
     );

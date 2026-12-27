@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:collection/collection.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 
@@ -19,9 +22,30 @@ final class LugaresDemonstracao implements RepositorioLugares {
   static const _saoPaulo = Coordenada(-23.5614, -46.6559);
   static const _rio = Coordenada(-22.9511, -43.1809);
   static const _alcance = 10000.0;
+  static const _entreConferencias = Duration(seconds: 15);
 
   @override
-  Future<Result<LugaresProximos>> buscar(Coordenada centro) async {
+  Future<Result<LugaresProximos>> buscar(Coordenada centro) async =>
+      Ok(_emVoltaDe(centro));
+
+  @override
+  Stream<Result<NovidadeLugares>> acompanhar(Coordenada centro) =>
+      Stream.multi((saida) {
+        var antes = _emVoltaDe(centro);
+        saida.add(Ok(ListaCompleta(antes)));
+        final conferencias = Timer.periodic(_entreConferencias, (_) {
+          final agora = _emVoltaDe(centro);
+          final igual = const ListEquality<PontoInteresse>().equals(
+            agora.lugares,
+            antes.lugares,
+          );
+          antes = agora;
+          saida.add(Ok(igual ? const NadaMudou() : ListaCompleta(agora)));
+        });
+        saida.onCancel = conferencias.cancel;
+      });
+
+  LugaresProximos _emVoltaDe(Coordenada centro) {
     final agora = _relogio.agora().toUtc();
     bool perto(Coordenada? c) => c != null && c.distanciaAte(centro) < _alcance;
 
@@ -37,12 +61,10 @@ final class LugaresDemonstracao implements RepositorioLugares {
           e.lugar(agora, de: _saoPaulo, para: _outroPonto),
       ];
     }
-    return Ok(
-      LugaresProximos(
-        lugares: lugares,
-        atualizadoEm: agora,
-        demonstracao: true,
-      ),
+    return LugaresProximos(
+      lugares: lugares,
+      atualizadoEm: agora,
+      demonstracao: true,
     );
   }
 }

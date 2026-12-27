@@ -11,6 +11,7 @@ import '../../application/como_chegar.dart';
 import '../../application/local_atual.dart';
 import '../../application/lugares_no_mapa.dart';
 import '../../domain/horario.dart';
+import '../../domain/lugares_proximos.dart';
 import '../../domain/ponto_interesse.dart';
 import '../bolhas/aparencia_categoria.dart';
 import '../textos.dart';
@@ -22,28 +23,44 @@ Future<void> abrirPainel(BuildContext context, PontoInteresse lugar) =>
     abrirFolha(context, nome: lugar.nome, child: PainelLugar(lugar));
 
 /// Tudo o que se sabe do lugar. Acompanha as atualizações enquanto está aberto.
-class PainelLugar extends ConsumerWidget {
+class PainelLugar extends ConsumerStatefulWidget {
   const PainelLugar(this.inicial, {super.key});
 
-  /// Como o lugar estava ao abrir; vale se ele sair da lista.
+  /// Como o lugar estava ao abrir.
   final PontoInteresse inicial;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PainelLugar> createState() => _PainelLugarState();
+}
+
+class _PainelLugarState extends ConsumerState<PainelLugar> {
+  late PontoInteresse _lugar = widget.inicial;
+
+  /// De quando é [_lugar]. Se ele sair da lista, continua a hora em que foi
+  /// visto pela última vez.
+  LugaresProximos? _fonte;
+
+  @override
+  Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
     final textos = Theme.of(context).textTheme;
     final dados = switch (ref.watch(lugaresNoMapaProvider)) {
       LugaresProntos(:final dados) => dados,
       _ => null,
     };
-    final lugar =
-        dados?.lugares.firstWhereOrNull((l) => l.id == inicial.id) ?? inicial;
+    final atual = dados?.lugares.firstWhereOrNull((l) => l.id == _lugar.id);
+    if (atual != null) {
+      _lugar = atual;
+      _fonte = dados;
+    }
+    final lugar = _lugar;
+    final fonte = _fonte;
     final centro = switch (ref.watch(localAtualProvider)) {
       LocalPronto(:final centro) => centro,
       _ => null,
     };
     final metros = centro?.distanciaAte(lugar.local);
-    final agora = ref.watch(relogioProvider).agora();
+    final agora = ref.watch(agoraProvider);
     final horario = lugar.horario;
     final secundario = textos.bodyMedium?.copyWith(
       color: cores.textoSecundario,
@@ -79,7 +96,7 @@ class PainelLugar extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: Espacos.md),
-                SeloDemonstracao(dadosFicticios: dados?.demonstracao ?? false),
+                SeloDemonstracao(dadosFicticios: fonte?.demonstracao ?? false),
                 const SizedBox(height: Espacos.xs),
                 Semantics(
                   header: true,
@@ -125,9 +142,9 @@ class PainelLugar extends ConsumerWidget {
                   rotulo: 'Endereço',
                   texto: lugar.endereco ?? 'Endereço não informado',
                 ),
-                if (dados != null)
+                if (fonte != null)
                   Text(
-                    'Atualizado às ${horaEscrita(dados.atualizadoEm)}',
+                    'Atualizado às ${horaEscrita(fonte.atualizadoEm)}',
                     style: secundario,
                   ),
               ],

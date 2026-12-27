@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
+import 'package:kairos/features/mapa/data/lugares_demonstracao.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/localizacao.dart';
 import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
@@ -34,9 +36,44 @@ final class LugaresFalsos implements RepositorioLugares {
 
   Result<LugaresProximos> resposta;
 
+  /// O que a conexão ao vivo responde, quando difere da consulta.
+  Result<LugaresProximos>? aoVivo;
+
   /// Quando existe, a resposta só chega depois de completado.
   Completer<void>? espera;
   final pedidos = <Coordenada>[];
+
+  /// Conexões abertas agora, e onde cada uma começou.
+  final conexoes = <MultiStreamController<Result<NovidadeLugares>>>[];
+  final conectadosEm = <Coordenada>[];
+
+  void emitir(NovidadeLugares novidade) => conexoes.last.add(Ok(novidade));
+
+  /// Derruba a conexão, por uma falha ou porque o servidor encerrou.
+  void derrubar([FalhaLugares? falha]) {
+    final conexao = conexoes.last;
+    if (falha != null) conexao.add(Erro(falha));
+    conexao.close();
+  }
+
+  /// A lista completa ao conectar; em caso de erro, cai em seguida.
+  @override
+  Stream<Result<NovidadeLugares>> acompanhar(Coordenada centro) =>
+      Stream.multi((conexao) async {
+        conectadosEm.add(centro);
+        conexoes.add(conexao);
+        conexao.onCancel = () => conexoes.remove(conexao);
+        final agora = aoVivo ?? resposta;
+        await espera?.future;
+        if (!conexao.hasListener) return;
+        switch (agora) {
+          case Ok(:final valor):
+            conexao.add(Ok(ListaCompleta(valor)));
+          case Erro(:final falha):
+            conexao.add(Erro(falha));
+            await conexao.close();
+        }
+      });
 
   @override
   Future<Result<LugaresProximos>> buscar(Coordenada centro) async {
@@ -45,6 +82,33 @@ final class LugaresFalsos implements RepositorioLugares {
     await espera?.future;
     return agora;
   }
+}
+
+/// Hora que anda com o tempo falso do teste.
+final class RelogioDoTeste implements Relogio {
+  RelogioDoTeste(this.inicio, this.passou);
+
+  final DateTime inicio;
+  final Duration Function() passou;
+
+  @override
+  DateTime agora() => inicio.add(passou());
+}
+
+/// Sorteia sempre [valor], de 0 a 1.
+final class AcasoFixo implements Random {
+  const AcasoFixo(this.valor);
+
+  final double valor;
+
+  @override
+  double nextDouble() => valor;
+
+  @override
+  bool nextBool() => valor >= 0.5;
+
+  @override
+  int nextInt(int max) => (valor * max).floor();
 }
 
 final class AppDeMapasFalso implements AppDeMapas {
@@ -131,3 +195,10 @@ final Uint8List _pixel = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGA'
   'WjR9awAAAABJRU5ErkJggg==',
 );
+
+/// Os lugares de demonstração em volta de [ondeEstou].
+Future<List<PontoInteresse>> exemplos() async {
+  final r = await LugaresDemonstracao(RelogioParado(noiteDeDomingo))
+      .buscar(ondeEstou);
+  return (r as Ok<LugaresProximos>).valor.lugares;
+}

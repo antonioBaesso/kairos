@@ -4,8 +4,10 @@ import 'package:kairos/core/tema/medidas.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/lugares_no_mapa.dart';
+import '../textos.dart';
 
-/// Carregando, vazio ou erro, sem esconder o mapa. Some quando há lugares.
+/// Carregando, vazio, erro ou sem conexão, sem esconder o mapa. Some quando
+/// há lugares em dia.
 class RecadoLugares extends ConsumerWidget {
   const RecadoLugares({super.key});
 
@@ -15,6 +17,12 @@ class RecadoLugares extends ConsumerWidget {
       lugaresNoMapaProvider,
     )) {
       LugaresCarregando() => ('Buscando lugares…', true, false),
+      LugaresProntos(:final dados, :final aviso?) => (
+        '${aviso.mensagem} '
+            'Mostrando os lugares das ${horaEscrita(dados.atualizadoEm)}.',
+        false,
+        false,
+      ),
       LugaresProntos(:final dados) when dados.lugares.isEmpty => (
         'Nenhum lugar encontrado por aqui.',
         false,

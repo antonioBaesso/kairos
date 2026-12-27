@@ -22,6 +22,22 @@ LugaresProximos lerLugares(Object? json) {
   throw const FormatException('resposta fora do contrato');
 }
 
+/// Lê o evento `mudanca` de `/v1/pontos/stream`.
+LugaresMudaram lerMudanca(Object? json) {
+  if (json case {
+    'atualizadoEm': final String atualizadoEm,
+    'alterados': final List<Object?> alterados,
+    'removidos': final List<Object?> removidos,
+  }) {
+    return LugaresMudaram(
+      alterados: alterados.map(_lugar).toList(),
+      removidos: removidos.whereType<String>().toSet(),
+      atualizadoEm: DateTime.parse(atualizadoEm).toUtc(),
+    );
+  }
+  throw const FormatException('mudança fora do contrato');
+}
+
 PontoInteresse _lugar(Object? json) {
   if (json
       case {

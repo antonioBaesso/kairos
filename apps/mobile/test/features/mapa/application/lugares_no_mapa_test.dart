@@ -38,14 +38,14 @@ void main() {
   test('busca em volta de onde a pessoa está', () async {
     final lugares = LugaresFalsos(const [bar]);
     await iniciar(lugares);
-    expect(lugares.pedidos, [ondeEstou]);
+    expect(lugares.conectadosEm, [ondeEstou]);
     expect((estado() as LugaresProntos).dados.lugares, const [bar]);
   });
 
   test('sem local, não pede nada', () async {
     final lugares = LugaresFalsos();
     await iniciar(lugares, LocalizacaoFalsa(ligado: false));
-    expect(lugares.pedidos, isEmpty);
+    expect(lugares.conectadosEm, isEmpty);
   });
 
   test('falha fica visível e dá para tentar de novo', () async {
@@ -68,8 +68,8 @@ void main() {
     final antiga = lugares.espera!;
 
     final rio = const CidadesEmbutidas().buscar('rio de janeiro').single;
-    container.read(localAtualProvider.notifier).escolherCidade(rio);
     lugares.espera = Completer<void>();
+    container.read(localAtualProvider.notifier).escolherCidade(rio);
     await pumpEventQueue();
     antiga.complete();
     await pumpEventQueue();
@@ -78,6 +78,6 @@ void main() {
     lugares.espera!.complete();
     await pumpEventQueue();
     expect(estado(), isA<LugaresProntos>());
-    expect(lugares.pedidos, [ondeEstou, rio.centro]);
+    expect(lugares.conectadosEm, [ondeEstou, rio.centro]);
   });
 }

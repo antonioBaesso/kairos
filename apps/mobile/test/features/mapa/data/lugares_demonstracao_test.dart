@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/data/lugares_demonstracao.dart';
@@ -22,6 +23,31 @@ void main() {
 
   Future<LugaresProximos> buscar(Coordenada c) async =>
       (await fonte.buscar(c) as Ok<LugaresProximos>).valor;
+
+  test('acompanhando, avisa quando o dia muda a programação', () {
+    fakeAsync((async) {
+      final recebidas = <NovidadeLugares>[];
+      final escuta =
+          LugaresDemonstracao(
+                RelogioDoTeste(
+                  // 23h59 em São Paulo
+                  DateTime.utc(2026, 12, 28, 2, 59),
+                  () => async.elapsed,
+                ),
+              )
+              .acompanhar(ondeEstou)
+              .listen((r) => recebidas.add((r as Ok<NovidadeLugares>).valor));
+      async.elapse(const Duration(seconds: 45));
+      expect(recebidas.first, isA<ListaCompleta>());
+      expect(recebidas.skip(1), everyElement(isA<NadaMudou>()));
+      expect(recebidas, hasLength(4));
+      async.elapse(const Duration(seconds: 15));
+      expect(recebidas.last, isA<ListaCompleta>());
+
+      escuta.cancel();
+      expect(async.pendingTimers, isEmpty);
+    });
+  });
 
   test('sempre se identifica como demonstração', () async {
     for (final c in [ondeEstou, rio, lisboa]) {

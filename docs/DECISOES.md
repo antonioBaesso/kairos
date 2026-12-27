@@ -34,3 +34,9 @@
 | 2026-12-27 | T06 | O detalhe do lugar é uma folha que sobe, não a tela cheia do Figma; "5 min a pé" não entra | docs/DESIGN.md pede que o painel suba; o tempo a pé seria estimativa, e a spec só aceita fatos |
 | 2026-12-27 | T06 | No escuro, os cartões dentro do painel usam a cor de fundo | O painel já usa a cor de superfície; com a mesma cor eles sumiriam |
 | 2026-12-27 | T06 | O nome do lugar no painel cresce no máximo 50% com o texto do aparelho | Já parte de 32; crescendo mais, partiria palavras ao meio em telas estreitas |
+| 2026-12-27 | T07 | O servidor confere a fonte a cada 15 s por conexão e limita a 500 transmissões | Mostra que a conexão está viva e impede que alguém esgote o servidor abrindo muitas |
+| 2026-12-27 | T07 | `aberto` vai no JSON, mas o app recalcula pelo horário | A mudança é visível para quem lê a API, e a tela continua certa sem conexão |
+| 2026-12-27 | T07 | A consulta periódica, a cada 30 s, começa na terceira queda seguida, ou já na primeira se não há dados | Uma oscilação curta se resolve só reconectando |
+| 2026-12-27 | T07 | Com o app fora da tela, conexão e localização são desligadas | A spec proíbe localização em segundo plano; também poupa bateria |
+| 2026-12-27 | T07 | Os lugares são buscados de novo quando a pessoa anda 300 m; o mapa a segue, menos se ela o arrastou | As bolhas mudam a cada passo sem repetir a busca nem tirar o mapa de onde a pessoa está olhando |
+| 2026-12-27 | T07 | Os testes carregam a fonte Inter | A fonte padrão dos testes é mais larga e fazia as medidas não valerem para a tela real |
