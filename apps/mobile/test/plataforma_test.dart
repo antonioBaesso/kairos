@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kairos/app/tema/cores.dart';
 
 void main() {
   test('Android pede localização só com o app em uso', () {
@@ -79,6 +80,41 @@ void main() {
     expect(
       File('$recursos/values/colors.xml').readAsStringSync(),
       contains('<color name="icone_fundo">#663BC7</color>'),
+    );
+  });
+
+  test('a abertura tem a cor de fundo do app nos dois temas', () {
+    String ler(String caminho) => File(caminho).readAsStringSync();
+    String hex(Color cor) =>
+        cor.toARGB32().toRadixString(16).substring(2).toUpperCase();
+    final (clara, escura) = (hex(coresClaras.fundo), hex(coresEscuras.fundo));
+
+    const recursos = 'android/app/src/main/res';
+    for (final (pasta, cor) in [('values', clara), ('values-night', escura)]) {
+      expect(
+        ler('$recursos/$pasta/colors.xml'),
+        contains('<color name="abertura">#$cor</color>'),
+      );
+      expect(ler('$recursos/$pasta/styles.xml'), contains('@color/abertura'));
+    }
+
+    const ios = 'ios/Runner';
+    expect(
+      ler('$ios/Base.lproj/LaunchScreen.storyboard'),
+      contains('<color key="backgroundColor" name="Abertura"/>'),
+    );
+    final cores = jsonDecode(
+      ler('$ios/Assets.xcassets/Abertura.colorset/Contents.json'),
+    ) as Map<String, dynamic>;
+    expect(
+      [
+        for (final item in (cores['colors'] as List).cast<Map>())
+          [
+            for (final canal in const ['red', 'green', 'blue'])
+              ((item['color'] as Map)['components'] as Map)[canal],
+          ].join().replaceAll('0x', ''),
+      ],
+      [clara, escura],
     );
   });
 }
