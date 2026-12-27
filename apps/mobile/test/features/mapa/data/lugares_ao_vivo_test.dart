@@ -25,10 +25,12 @@ void main() {
   late StreamController<List<int>> corpo;
   late List<Result<NovidadeLugares>> recebidas;
   late bool terminou;
+  late bool abortado;
   late Uri pedida;
   setUp(() {
     recebidas = [];
     terminou = false;
+    abortado = false;
     corpo = StreamController();
   });
 
@@ -39,6 +41,7 @@ void main() {
   }) {
     final cliente = MockClient.streaming((pedido, _) async {
       pedida = pedido.url;
+      (pedido as http.Abortable).abortTrigger!.then((_) => abortado = true);
       if (demora > Duration.zero) await Future<void>.delayed(demora);
       if (falha != null) throw falha;
       return http.StreamedResponse(corpo.stream, status);
@@ -126,58 +129,56 @@ void main() {
     });
   });
 
-  group('pela rede, sem resposta do servidor,', () {
-    late ServerSocket servidor;
-    late Stream<void> fechadas;
-    setUp(() async {
-      // Os testes do Flutter trocam o HTTP por um que recusa tudo
-      final antes = HttpOverrides.current;
-      HttpOverrides.global = null;
-      addTearDown(() => HttpOverrides.global = antes);
-      final saida = StreamController<void>();
-      servidor = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-      servidor.listen(
-        (s) => s.listen(
-          (_) {},
-          onDone: () {
-            s.destroy();
-            saida.add(null);
-          },
-          onError: (_) => saida.add(null),
-        ),
-      );
-      fechadas = saida.stream;
-      addTearDown(servidor.close);
+  test('sem resposta em 10 s, falha e aborta o pedido', () {
+    fakeAsync((async) {
+      acompanhar(demora: const Duration(seconds: 12));
+      async.elapse(const Duration(seconds: 9));
+      expect(abortado, isFalse);
+      async.elapse(const Duration(seconds: 1));
+      expect(mensagem(), contains('demorou'));
+      expect(terminou, isTrue);
+      expect(abortado, isTrue);
+      async.elapse(const Duration(seconds: 2));
+      expect(recebidas, hasLength(1));
     });
+  });
 
-    LugaresServidor repositorio(Duration espera) {
-      final cliente = http.Client();
-      addTearDown(cliente.close);
-      return LugaresServidor(
-        cliente,
-        Uri.parse('http://127.0.0.1:${servidor.port}'),
-        espera: espera,
-      );
-    }
-
-    test('o fim do prazo fecha o soquete', () async {
-      final r = await repositorio(const Duration(milliseconds: 50))
-          .acompanhar(ondeEstou)
-          .toList();
-      expect(
-        (r.single as Erro<NovidadeLugares>).falha.mensagem,
-        contains('demorou'),
-      );
-      await expectLater(fechadas, emits(null));
+  test('desistir antes da resposta aborta o pedido', () {
+    fakeAsync((async) {
+      final escuta = acompanhar(demora: const Duration(seconds: 12));
+      async.elapse(const Duration(seconds: 3));
+      escuta.cancel();
+      async.elapse(const Duration(seconds: 20));
+      expect(abortado, isTrue);
+      expect(recebidas, isEmpty);
+      expect(async.pendingTimers, isEmpty);
     });
+  });
 
-    test('desistir fecha o soquete', () async {
-      final escuta = repositorio(const Duration(minutes: 1))
-          .acompanhar(ondeEstou)
-          .listen((_) {});
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      await escuta.cancel();
-      await expectLater(fechadas, emits(null));
-    });
+  test('pela rede, desistir fecha o soquete', () async {
+    // Os testes do Flutter trocam o HTTP por um que recusa tudo
+    final antes = HttpOverrides.current;
+    HttpOverrides.global = null;
+    addTearDown(() => HttpOverrides.global = antes);
+    final servidor = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(servidor.close);
+    final cliente = http.Client();
+    addTearDown(cliente.close);
+    final escuta = LugaresServidor(
+      cliente,
+      Uri.parse('http://127.0.0.1:${servidor.port}'),
+    ).acompanhar(ondeEstou).listen((_) {});
+    final soquete = await servidor.first;
+    final fechou = Completer<void>();
+    final pediu = Completer<void>();
+    soquete.listen(
+      (_) => pediu.isCompleted ? null : pediu.complete(),
+      onDone: fechou.complete,
+      onError: (_) {},
+    );
+    await pediu.future;
+    await escuta.cancel();
+    await expectLater(fechou.future, completes);
+    soquete.destroy();
   });
 }

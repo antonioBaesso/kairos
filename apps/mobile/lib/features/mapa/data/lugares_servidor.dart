@@ -11,17 +11,13 @@ import 'sse.dart';
 
 /// Busca e acompanha os lugares no servidor do Kairos.
 final class LugaresServidor implements RepositorioLugares {
-  const LugaresServidor(
-    this._cliente,
-    this._api, {
-    this.espera = const Duration(seconds: 10),
-  });
+  const LugaresServidor(this._cliente, this._api);
 
   final http.Client _cliente;
   final Uri _api;
 
   /// Tempo máximo até o servidor começar a responder.
-  final Duration espera;
+  static const _espera = Duration(seconds: 10);
 
   /// O servidor dá sinal a cada 15 s; sem três deles, a conexão morreu.
   static const _silencio = Duration(seconds: 45);
@@ -29,7 +25,9 @@ final class LugaresServidor implements RepositorioLugares {
   @override
   Future<Result<LugaresProximos>> buscar(Coordenada centro) async {
     try {
-      final r = await _cliente.get(_endereco('pontos', centro)).timeout(espera);
+      final r = await _cliente
+          .get(_endereco('pontos', centro))
+          .timeout(_espera);
       return r.statusCode == 200
           ? Ok(lerLugares(jsonDecode(utf8.decode(r.bodyBytes))))
           : Erro(_falhaDoStatus(r.statusCode));
@@ -64,7 +62,7 @@ final class LugaresServidor implements RepositorioLugares {
               _endereco('pontos/stream', centro),
               abortTrigger: desistir.future,
             )..headers['accept'] = 'text/event-stream';
-            final r = await _cliente.send(pedido).timeout(espera);
+            final r = await _cliente.send(pedido).timeout(_espera);
             if (!saida.hasListener) return;
             if (r.statusCode != 200) {
               encerrar();
