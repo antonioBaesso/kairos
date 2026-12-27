@@ -13,6 +13,7 @@ import 'package:kairos/features/assistente/presentation/botao_assistente.dart';
 import 'package:kairos/features/assistente/presentation/falas.dart';
 import 'package:kairos/features/mapa/application/busca_cidades.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
+import 'package:kairos/features/mapa/application/credito_da_foto.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
 import 'package:kairos/features/mapa/data/app_de_mapas_aparelho.dart';
@@ -21,6 +22,7 @@ import 'package:kairos/features/mapa/data/fotos.dart';
 import 'package:kairos/features/mapa/data/localizacao_aparelho.dart';
 import 'package:kairos/features/mapa/data/lugares_demonstracao.dart';
 import 'package:kairos/features/mapa/data/lugares_servidor.dart';
+import 'package:kairos/features/mapa/data/navegador_aparelho.dart';
 import 'package:kairos/features/mapa/presentation/botao_flutuante.dart';
 import 'package:kairos/features/mapa/presentation/painel/acao_extra.dart';
 import 'package:kairos/features/mapa/presentation/painel/lista_lugares.dart';
@@ -42,6 +44,7 @@ List<Override> _aparelhoReal(Configuracao configuracao) => [
     (ref) => LocalizacaoAparelho(ref.watch(relogioProvider)),
   ),
   appDeMapasProvider.overrideWithValue(const AppDeMapasAparelho()),
+  navegadorProvider.overrideWithValue(const NavegadorAparelho()),
   fotosProvider.overrideWithValue(abrirFoto),
   repositorioViagensProvider.overrideWith(
     (ref) => ViagensNoAparelho(SharedPreferencesAsync()),

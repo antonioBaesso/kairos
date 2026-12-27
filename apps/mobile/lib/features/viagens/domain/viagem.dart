@@ -112,6 +112,7 @@ final class Viagem {
         local: l.local,
         endereco: l.endereco,
         foto: l.foto,
+        creditoFoto: l.creditoFoto,
       ),
       ficticio: lugar.ficticio,
     );

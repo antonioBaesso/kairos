@@ -39,4 +39,5 @@ gerar o APK, veja [docs/COMO_RODAR.md](docs/COMO_RODAR.md).
 
 ## Créditos
 
-Mapa e lugares: © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright). Fonte: Inter.
+Mapa e lugares: © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright). Fotos dos lugares reais:
+[Wikimedia Commons](https://commons.wikimedia.org), com autor e licença no painel de cada lugar. Fonte: Inter.

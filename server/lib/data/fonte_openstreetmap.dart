@@ -9,12 +9,17 @@ import '../core/texto.dart';
 import '../domain/coordenada.dart';
 import '../domain/fonte_pontos.dart';
 import '../domain/ponto.dart';
+import 'fotos_commons.dart';
 import 'fuso.dart';
 import 'horario_osm.dart';
 import 'pedido_externo.dart';
 import 'texto_externo.dart';
 
-/// Lugares do OpenStreetMap, pela API pública Overpass.
+/// Um lugar e a referência à foto dele, se houver.
+typedef _Achado = ({Ponto ponto, String? foto});
+
+/// Lugares do OpenStreetMap, pela API pública Overpass, com fotos do Wikimedia
+/// Commons quando o mapa aponta uma.
 final class FonteOpenStreetMap implements FontePontos {
   const FonteOpenStreetMap({
     required http.Client cliente,
@@ -29,11 +34,17 @@ final class FonteOpenStreetMap implements FontePontos {
   static final _endereco = Uri.https('overpass-api.de', '/api/interpreter');
   static const _prazo = Duration(seconds: 25);
 
+  /// As fotos são procuradas só para os mais próximos do centro.
+  static const _maximoDeFotos = 200;
+
   @override
   bool get demonstracao => false;
 
   @override
-  List<String> get atribuicoes => const ['© colaboradores do OpenStreetMap'];
+  List<String> get atribuicoes => const [
+    '© colaboradores do OpenStreetMap',
+    'Fotos: Wikimedia Commons',
+  ];
 
   @override
   Future<Result<List<Ponto>>> buscar(Area area) async {
@@ -46,13 +57,41 @@ final class FonteOpenStreetMap implements FontePontos {
         formulario: {'data': consultaOverpass(area)},
       );
       if (r.statusCode != 200) return _falhou('status ${r.statusCode}');
-      return _ler(jsonDecode(utf8.decode(r.bodyBytes)));
+      return switch (_ler(jsonDecode(utf8.decode(r.bodyBytes)))) {
+        Ok(:final valor) => Ok(await _comFotos(valor, area.centro)),
+        Erro(:final falha) => Erro(falha),
+      };
     } on Exception catch (e) {
       return _falhou(motivoDaFalha(e));
     }
   }
 
-  Result<List<Ponto>> _ler(Object? json) {
+  Future<List<Ponto>> _comFotos(
+    List<_Achado> achados,
+    Coordenada centro,
+  ) async {
+    final comReferencia = [
+      for (final a in achados)
+        if (a.foto case final foto?) (centro.distanciaAte(a.ponto.local), foto),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    final fotos = comReferencia.isEmpty
+        ? const <String, FotoLivre>{}
+        : await FotosDoCommons(
+            cliente: _cliente,
+            registrar: registrar,
+          ).procurar([
+            for (final (_, foto) in comReferencia.take(_maximoDeFotos)) foto,
+          ]);
+    return [
+      for (final (:ponto, :foto) in achados)
+        if (fotos[foto] case final livre?)
+          ponto.comFoto(livre.endereco, livre.credito)
+        else
+          ponto,
+    ];
+  }
+
+  Result<List<_Achado>> _ler(Object? json) {
     if (json case {'elements': final List<Object?> elementos}) {
       // Consulta interrompida responde 200, com a lista pela metade
       if (json case {'remark': final String aviso}
@@ -66,23 +105,28 @@ final class FonteOpenStreetMap implements FontePontos {
   }
 
   /// Um museu pode estar no mapa como terreno e como prédio. Fica o que tiver
-  /// horário.
-  static List<Ponto> _semRepetidos(List<Ponto> pontos) {
-    final porNome = <String, List<Ponto>>{};
-    for (final p in pontos) {
-      final iguais = porNome[simplificar(p.nome)] ??= [];
-      final i = iguais.indexWhere(p.mesmoLugarQue);
+  /// horário, com a foto de qualquer um deles.
+  static List<_Achado> _semRepetidos(List<_Achado> achados) {
+    final porNome = <String, List<_Achado>>{};
+    for (final a in achados) {
+      final iguais = porNome[simplificar(a.ponto.nome)] ??= [];
+      final i = iguais.indexWhere((b) => a.ponto.mesmoLugarQue(b.ponto));
       if (i < 0) {
-        iguais.add(p);
-      } else if (iguais[i].horario == null && p.horario != null) {
-        iguais[i] = p;
+        iguais.add(a);
+      } else {
+        final b = iguais[i];
+        final trocar = b.ponto.horario == null && a.ponto.horario != null;
+        iguais[i] = (
+          ponto: trocar ? a.ponto : b.ponto,
+          foto: trocar ? a.foto ?? b.foto : b.foto ?? a.foto,
+        );
       }
     }
     return [for (final iguais in porNome.values) ...iguais];
   }
 
   /// Nulo quando falta o essencial: sem nome ou posição, não há o que mostrar.
-  static Ponto? _ponto(Object? json, DateTime agora) {
+  static _Achado? _ponto(Object? json, DateTime agora) {
     if (json case {
       'type': final String tipo,
       'id': final int id,
@@ -94,7 +138,7 @@ final class FonteOpenStreetMap implements FontePontos {
       if (nome == null || categoria == null || local == null) return null;
       final fuso = fusoEm(local, agora);
       final horario = marcas['opening_hours'];
-      return Ponto(
+      final ponto = Ponto(
         id: 'osm-${tipo[0]}$id',
         nome: nome,
         categoria: categoria,
@@ -103,6 +147,7 @@ final class FonteOpenStreetMap implements FontePontos {
         horario: lerHorarioOsm(horario is String ? horario : null, fuso),
         fusoMinutos: fuso,
       );
+      return (ponto: ponto, foto: FotosDoCommons.referencia(marcas));
     }
     return null;
   }
@@ -140,7 +185,7 @@ final class FonteOpenStreetMap implements FontePontos {
     return partes.isEmpty ? null : partes.join(' · ');
   }
 
-  Erro<List<Ponto>> _falhou(String motivo) {
+  Erro<T> _falhou<T>(String motivo) {
     registrar('OpenStreetMap: $motivo');
     return const Erro(FonteIndisponivel('a fonte de lugares está fora do ar'));
   }

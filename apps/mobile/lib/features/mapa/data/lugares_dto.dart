@@ -77,6 +77,7 @@ PontoInteresse _lugar(Object? json) {
       local: Coordenada(lat.toDouble(), lng.toDouble()),
       endereco: endereco,
       foto: foto == null ? null : Uri.parse(foto),
+      creditoFoto: _credito(json['creditoFoto']),
       horario: horario == null ? null : _horario(horario),
       fusoMinutos: switch (json) {
         {'fusoMinutos': final int fuso} => fuso,
@@ -87,6 +88,16 @@ PontoInteresse _lugar(Object? json) {
   }
   throw const FormatException('lugar fora do contrato');
 }
+
+CreditoFoto? _credito(Object? json) => switch (json) {
+  {
+    'autor': final String? autor,
+    'licenca': final String licenca,
+    'pagina': final String pagina,
+  } =>
+    CreditoFoto(autor: autor, licenca: licenca, pagina: Uri.parse(pagina)),
+  _ => null,
+};
 
 Horario _horario(Object json) {
   if (json case {

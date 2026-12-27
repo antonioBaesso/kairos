@@ -90,6 +90,32 @@ final class Programacao {
   int get hashCode => Object.hash(titulo, descricao, inicio, fim);
 }
 
+/// O que a licença da foto pede para mostrar junto dela.
+final class CreditoFoto {
+  const CreditoFoto({
+    required this.autor,
+    required this.licenca,
+    required this.pagina,
+  });
+
+  /// Nulo só em foto de domínio público.
+  final String? autor;
+  final String licenca;
+
+  /// Onde a foto foi publicada.
+  final String pagina;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CreditoFoto &&
+      other.autor == autor &&
+      other.licenca == licenca &&
+      other.pagina == pagina;
+
+  @override
+  int get hashCode => Object.hash(autor, licenca, pagina);
+}
+
 final class Ponto {
   const Ponto({
     required this.id,
@@ -98,6 +124,7 @@ final class Ponto {
     required this.local,
     this.endereco,
     this.foto,
+    this.creditoFoto,
     this.horario,
     this.fusoMinutos,
     this.programacao = const [],
@@ -112,6 +139,9 @@ final class Ponto {
   /// Endereço web ou `demo:<nome>`, imagem de exemplo que o app já traz.
   final String? foto;
 
+  /// Nulo quando a foto não pede crédito, como as de exemplo.
+  final CreditoFoto? creditoFoto;
+
   /// Nulo quando a fonte não informa.
   final Horario? horario;
 
@@ -125,13 +155,24 @@ final class Ponto {
       if (p.aindaValeEm(agora)) p,
   ]);
 
-  Ponto comProgramacao(List<Programacao> programacao) => Ponto(
+  Ponto comProgramacao(List<Programacao> programacao) =>
+      _com(foto, creditoFoto, programacao);
+
+  Ponto comFoto(String foto, CreditoFoto credito) =>
+      _com(foto, credito, programacao);
+
+  Ponto _com(
+    String? foto,
+    CreditoFoto? creditoFoto,
+    List<Programacao> programacao,
+  ) => Ponto(
     id: id,
     nome: nome,
     categoria: categoria,
     local: local,
     endereco: endereco,
     foto: foto,
+    creditoFoto: creditoFoto,
     horario: horario,
     fusoMinutos: fusoMinutos,
     programacao: programacao,
@@ -151,6 +192,7 @@ final class Ponto {
       other.local == local &&
       other.endereco == endereco &&
       other.foto == foto &&
+      other.creditoFoto == creditoFoto &&
       other.horario == horario &&
       other.fusoMinutos == fusoMinutos &&
       const ListEquality<Programacao>().equals(other.programacao, programacao);
@@ -163,6 +205,7 @@ final class Ponto {
     local,
     endereco,
     foto,
+    creditoFoto,
     horario,
     fusoMinutos,
     Object.hashAll(programacao),

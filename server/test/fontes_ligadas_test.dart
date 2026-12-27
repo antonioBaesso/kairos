@@ -38,7 +38,10 @@ void main() {
     test('$nome, só o OpenStreetMap', () async {
       final (fonte, procurados) = await ligar(ambiente);
       expect(procurados, {_osm});
-      expect(fonte.atribuicoes, [contains('OpenStreetMap')]);
+      expect(fonte.atribuicoes, [
+        contains('OpenStreetMap'),
+        contains('Wikimedia Commons'),
+      ]);
       expect(fonte.demonstracao, isFalse);
     });
   }
@@ -46,7 +49,7 @@ void main() {
   test('com a chave, liga também os eventos', () async {
     final (fonte, procurados) = await ligar({'TICKETMASTER_API_KEY': 'x'});
     expect(procurados, {_osm, _eventos});
-    expect(fonte.atribuicoes, hasLength(2));
+    expect(fonte.atribuicoes, contains(contains('Ticketmaster')));
   });
 
   test('DEMO=true usa os exemplos e não procura fonte nenhuma', () async {
