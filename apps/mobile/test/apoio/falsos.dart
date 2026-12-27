@@ -10,6 +10,7 @@ import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/localizacao.dart';
 import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
+import 'package:kairos/features/mapa/domain/rotas_externas.dart';
 
 const ondeEstou = Coordenada(-23.5614, -46.6559);
 
@@ -43,6 +44,17 @@ final class LugaresFalsos implements RepositorioLugares {
     final agora = resposta;
     await espera?.future;
     return agora;
+  }
+}
+
+final class AppDeMapasFalso implements AppDeMapas {
+  Result<void> resposta = const Ok(null);
+  final pedidos = <String>[];
+
+  @override
+  Future<Result<void>> comoChegar(PontoInteresse lugar) async {
+    pedidos.add(lugar.id);
+    return resposta;
   }
 }
 

@@ -1,0 +1,68 @@
+import 'package:kairos/core/tema/cores_app.dart';
+import 'package:kairos/core/tema/medidas.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../domain/agenda.dart';
+import '../../domain/ponto_interesse.dart';
+import '../textos.dart';
+
+/// "O que fazer agora": só fatos informados pela fonte.
+class CartaoProgramacao extends StatelessWidget {
+  const CartaoProgramacao(this.lugar, this.agora, {super.key});
+
+  final PontoInteresse lugar;
+  final DateTime agora;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = CoresApp.of(context);
+    final textos = Theme.of(context).textTheme;
+    final fuso = lugar.horario?.fusoMinutos;
+    final (quando, programacao) = switch (OQueFazer.em(lugar, agora)) {
+      Acontecendo(programacao: final p) => (
+        'Agora, até ${horaEscrita(p.fim, fuso)}',
+        p,
+      ),
+      EmBreve(programacao: final p) => (
+        'Começa ${quandoComeca(p.inicio, agora, fuso)}',
+        p,
+      ),
+      SemProgramacao() => (null, null),
+    };
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(Espacos.md),
+      decoration: BoxDecoration(
+        color: cores.superficieDestaque,
+        borderRadius: BorderRadius.circular(Cantos.painel),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              'O que fazer agora',
+              style: textos.labelSmall?.copyWith(color: cores.textoSecundario),
+            ),
+          ),
+          const SizedBox(height: Espacos.xxs),
+          if (programacao == null || quando == null)
+            Text('Sem programação informada', style: textos.bodyMedium)
+          else ...[
+            Text(programacao.titulo, style: textos.titleLarge),
+            Text(
+              quando,
+              style: textos.bodyMedium?.copyWith(
+                color: cores.acao,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: Espacos.xs),
+            Text(programacao.descricao, style: textos.bodyMedium),
+          ],
+        ],
+      ),
+    );
+  }
+}

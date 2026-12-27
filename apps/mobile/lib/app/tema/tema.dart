@@ -57,6 +57,15 @@ ThemeData _montar(CoresApp cores, Brightness brilho) {
       scrolledUnderElevation: 0,
       centerTitle: false,
     ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: cores.fundo,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(Cantos.painel),
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(alvoDeToque, alvoDeToque),

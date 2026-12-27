@@ -9,6 +9,8 @@ import '../application/lugares_no_mapa.dart';
 import '../domain/cidade.dart';
 import '../domain/coordenada.dart';
 import 'bolhas/camada_bolhas.dart';
+import 'painel/lista_lugares.dart';
+import 'painel/painel_lugar.dart';
 import 'widgets/cabecalho_mapa.dart';
 import 'widgets/mapa_base.dart';
 import 'widgets/recado_lugares.dart';
@@ -123,6 +125,8 @@ class _MapaState extends ConsumerState<_Mapa> {
                   lugares: dados.lugares,
                   centro: widget.centro,
                   agora: ref.watch(relogioProvider).agora(),
+                  aoTocar: (lugar) => abrirPainel(context, lugar),
+                  aoTocarGrupo: (lugares) => abrirLista(context, lugares),
                   // O crédito do mapa fica embaixo das bolhas
                   margens:
                       margens +

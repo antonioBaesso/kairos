@@ -1,0 +1,278 @@
+import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/relogio.dart';
+import 'package:kairos/core/tema/cores_app.dart';
+import 'package:kairos/core/tema/medidas.dart';
+import 'package:kairos/core/widgets/icone.dart';
+import 'package:kairos/core/widgets/selo_demonstracao.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../application/como_chegar.dart';
+import '../../application/local_atual.dart';
+import '../../application/lugares_no_mapa.dart';
+import '../../domain/horario.dart';
+import '../../domain/ponto_interesse.dart';
+import '../bolhas/aparencia_categoria.dart';
+import '../textos.dart';
+import '../widgets/foto_lugar.dart';
+import 'cartao_programacao.dart';
+import 'folha.dart';
+
+Future<void> abrirPainel(BuildContext context, PontoInteresse lugar) =>
+    abrirFolha(context, PainelLugar(lugar));
+
+/// Tudo o que se sabe do lugar. Acompanha as atualizações enquanto está aberto.
+class PainelLugar extends ConsumerWidget {
+  const PainelLugar(this.inicial, {super.key});
+
+  /// Como o lugar estava ao abrir; vale se ele sair da lista.
+  final PontoInteresse inicial;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cores = CoresApp.of(context);
+    final textos = Theme.of(context).textTheme;
+    final dados = switch (ref.watch(lugaresNoMapaProvider)) {
+      LugaresProntos(:final dados) => dados,
+      _ => null,
+    };
+    final lugar =
+        dados?.lugares.firstWhereOrNull((l) => l.id == inicial.id) ?? inicial;
+    final centro = switch (ref.watch(localAtualProvider)) {
+      LocalPronto(:final centro) => centro,
+      _ => null,
+    };
+    final agora = ref.watch(relogioProvider).agora();
+    final horario = lugar.horario;
+    final secundario = textos.bodyMedium?.copyWith(
+      color: cores.textoSecundario,
+    );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(Espacos.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(Cantos.foto),
+                  child: SizedBox(
+                    height: 212,
+                    width: double.infinity,
+                    child: FotoLugar(lugar, tamanhoIcone: 64),
+                  ),
+                ),
+                const SizedBox(height: Espacos.md),
+                Wrap(
+                  spacing: Espacos.xs,
+                  runSpacing: Espacos.xs,
+                  children: [
+                    _Categoria(lugar.categoria),
+                    SeloDemonstracao(
+                      dadosFicticios: dados?.demonstracao ?? false,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Espacos.xs),
+                Semantics(
+                  header: true,
+                  child: Text(lugar.nome, style: textos.headlineMedium),
+                ),
+                if (centro != null) ...[
+                  const SizedBox(height: Espacos.xxs),
+                  Text(
+                    'A ${distanciaCurta(centro.distanciaAte(lugar.local))}',
+                    style: secundario,
+                  ),
+                ],
+                const SizedBox(height: Espacos.md),
+                _Situacao(horario, agora),
+                const SizedBox(height: Espacos.md),
+                CartaoProgramacao(lugar, agora),
+                const SizedBox(height: Espacos.md),
+                if (horario != null)
+                  _Linha(
+                    icone: Icones.relogio,
+                    rotulo: 'Horário de hoje',
+                    texto: horarioDeHoje(horario, agora),
+                  ),
+                _Linha(
+                  icone: Icones.pin,
+                  rotulo: 'Endereço',
+                  texto: lugar.endereco ?? 'Endereço não informado',
+                ),
+                if (dados != null)
+                  Text(
+                    'Atualizado às ${horaEscrita(dados.atualizadoEm)}',
+                    style: secundario,
+                  ),
+              ],
+            ),
+          ),
+        ),
+        _BotaoComoChegar(lugar),
+      ],
+    );
+  }
+}
+
+class _Categoria extends StatelessWidget {
+  const _Categoria(this.categoria);
+
+  final Categoria categoria;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = CoresApp.of(context);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: categoria.cor(cores),
+        shape: const StadiumBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Espacos.sm,
+          vertical: Espacos.xxs,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icone(categoria.icone, cor: cores.sobreCategoria, tamanho: 14),
+            const SizedBox(width: Espacos.xxs),
+            Flexible(
+              child: Text(
+                categoria.nome,
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(color: cores.sobreCategoria),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Situacao extends StatelessWidget {
+  const _Situacao(this.horario, this.agora);
+
+  final Horario? horario;
+  final DateTime agora;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = CoresApp.of(context);
+    final aberto = horario?.situacaoEm(agora) is Aberto;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: aberto ? cores.selo : cores.superficieDestaque,
+        borderRadius: BorderRadius.circular(Cantos.campo),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Espacos.sm,
+          vertical: Espacos.xs,
+        ),
+        child: Text(
+          situacaoEscrita(horario, agora),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: aberto ? cores.sobreSelo : cores.texto,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Linha extends StatelessWidget {
+  const _Linha({
+    required this.icone,
+    required this.rotulo,
+    required this.texto,
+  });
+
+  final Icones icone;
+  final String rotulo;
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = CoresApp.of(context);
+    final textos = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Espacos.md),
+      child: MergeSemantics(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icone(icone, cor: cores.acao),
+            const SizedBox(width: Espacos.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    rotulo,
+                    style: textos.labelSmall?.copyWith(
+                      color: cores.textoSecundario,
+                    ),
+                  ),
+                  Text(texto, style: textos.bodyMedium),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BotaoComoChegar extends ConsumerWidget {
+  const _BotaoComoChegar(this.lugar);
+
+  final PontoInteresse lugar;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final falha = ref.watch(comoChegarProvider);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Espacos.md,
+        Espacos.xs,
+        Espacos.md,
+        Espacos.md,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (falha != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Espacos.xs),
+              child: Semantics(
+                container: true,
+                liveRegion: true,
+                child: Text(
+                  falha.mensagem,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+            ),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () =>
+                  ref.read(comoChegarProvider.notifier).abrir(lugar),
+              child: const Text('Como chegar'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

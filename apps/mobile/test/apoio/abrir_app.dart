@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/app/app.dart';
 import 'package:kairos/core/configuracao.dart';
 import 'package:kairos/core/relogio.dart';
+import 'package:kairos/features/mapa/application/como_chegar.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
 import 'package:kairos/features/mapa/data/fotos.dart';
@@ -22,6 +23,7 @@ Future<void> abrirApp(
   LugaresFalsos? lugares,
   DateTime? agora,
   ImageProvider Function(Uri)? fotos,
+  AppDeMapasFalso? mapas,
   bool movimento = false,
 }) async {
   // As bolhas balançam sem parar; parado é o padrão para os testes terminarem
@@ -44,6 +46,7 @@ Future<void> abrirApp(
         repositorioLugaresProvider.overrideWithValue(
           lugares ?? (demo ? LugaresDemonstracao(relogio) : LugaresFalsos()),
         ),
+        appDeMapasProvider.overrideWithValue(mapas ?? AppDeMapasFalso()),
         fotosProvider.overrideWithValue(fotos ?? abrirFoto),
         imagensDoMapaProvider.overrideWithValue(imagens ?? ImagensFalsas()),
       ],

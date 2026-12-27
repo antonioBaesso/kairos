@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
+import 'package:kairos/core/widgets/encolhe_ao_tocar.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,6 +21,8 @@ class CamadaBolhas extends StatelessWidget {
     required this.lugares,
     required this.centro,
     required this.agora,
+    required this.aoTocar,
+    required this.aoTocarGrupo,
     this.margens = EdgeInsets.zero,
     super.key,
   });
@@ -29,6 +32,9 @@ class CamadaBolhas extends StatelessWidget {
   /// De onde as distâncias são medidas.
   final Coordenada centro;
   final DateTime agora;
+
+  final ValueChanged<PontoInteresse> aoTocar;
+  final ValueChanged<List<PontoInteresse>> aoTocarGrupo;
 
   /// Partes da tela cobertas por outros elementos.
   final EdgeInsets margens;
@@ -110,11 +116,17 @@ class CamadaBolhas extends StatelessWidget {
                   diametro: b.diametro,
                   largura: b.diametro + _alturaRotulo * escala,
                   agora: agora,
+                  aoTocar: () => aoTocar(b.lugar),
                 ),
               ),
             ),
           if (layout.grupo case final g?)
-            posicionar('grupo', g.posicao, Bolha.menorDiametro, _Grupo(g)),
+            posicionar(
+              'grupo',
+              g.posicao,
+              Bolha.menorDiametro,
+              _Grupo(g, aoTocar: () => aoTocarGrupo(g.lugares)),
+            ),
         ],
       ),
     );
@@ -131,6 +143,7 @@ class _BolhaComRotulo extends StatelessWidget {
     required this.diametro,
     required this.largura,
     required this.agora,
+    required this.aoTocar,
   });
 
   final PontoInteresse lugar;
@@ -138,40 +151,46 @@ class _BolhaComRotulo extends StatelessWidget {
   final double diametro;
   final double largura;
   final DateTime agora;
+  final VoidCallback aoTocar;
 
   @override
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
     return Semantics(
       container: true,
+      button: true,
+      onTap: aoTocar,
       label: lugarFalado(lugar, metros, agora),
       excludeSemantics: true,
-      child: Column(
-        children: [
-          SizedBox.square(dimension: diametro, child: BolhaLugar(lugar)),
-          const SizedBox(height: Espacos.xxs / 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            // Encolhe até 80% e só então abrevia; o nome inteiro está no
-            // painel e no leitor de tela
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: largura / 0.8),
-              child: _Etiqueta(
-                lugar.nome,
-                fundo: cores.texto,
-                cor: cores.fundo,
+      child: EncolheAoTocar(
+        aoTocar: aoTocar,
+        child: Column(
+          children: [
+            SizedBox.square(dimension: diametro, child: BolhaLugar(lugar)),
+            const SizedBox(height: Espacos.xxs / 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              // Encolhe até 80% e só então abrevia; o nome inteiro está no
+              // painel e no leitor de tela
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: largura / 0.8),
+                child: _Etiqueta(
+                  lugar.nome,
+                  fundo: cores.texto,
+                  cor: cores.fundo,
+                ),
               ),
             ),
-          ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: _Etiqueta(
-              distanciaCurta(metros),
-              fundo: cores.superficie,
-              cor: cores.textoSecundario,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: _Etiqueta(
+                distanciaCurta(metros),
+                fundo: cores.superficie,
+                cor: cores.textoSecundario,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -200,9 +219,10 @@ class _Etiqueta extends StatelessWidget {
 }
 
 class _Grupo extends StatelessWidget {
-  const _Grupo(this.grupo);
+  const _Grupo(this.grupo, {required this.aoTocar});
 
   final GrupoBolhas grupo;
+  final VoidCallback aoTocar;
 
   @override
   Widget build(BuildContext context) {
@@ -210,28 +230,33 @@ class _Grupo extends StatelessWidget {
     final n = grupo.lugares.length;
     return Semantics(
       container: true,
+      button: true,
+      onTap: aoTocar,
       label:
           '${n == 1 ? 'Mais 1 lugar' : 'Mais $n lugares'}: '
           '${grupo.lugares.map((l) => l.nome).join(', ')}',
       excludeSemantics: true,
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: cores.acao,
-            border: Border.all(color: cores.pelicula, width: Espacos.xxs),
-          ),
-          child: SizedBox.square(
-            dimension: Bolha.menorDiametro,
-            child: Padding(
-              padding: const EdgeInsets.all(Espacos.xs),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  grupo.rotulo,
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(color: cores.sobreAcao),
+      child: EncolheAoTocar(
+        aoTocar: aoTocar,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: cores.acao,
+              border: Border.all(color: cores.pelicula, width: Espacos.xxs),
+            ),
+            child: SizedBox.square(
+              dimension: Bolha.menorDiametro,
+              child: Padding(
+                padding: const EdgeInsets.all(Espacos.xs),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    grupo.rotulo,
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(color: cores.sobreAcao),
+                  ),
                 ),
               ),
             ),
