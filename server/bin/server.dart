@@ -43,6 +43,7 @@ Future<void> main() async {
     cliente,
     registrarNaSaida,
   );
+  final cabecalhoIp = Platform.environment['CABECALHO_IP']?.trim() ?? '';
   final api = criarApi(
     buscarPontos: buscarPontos,
     acompanharPontos: AcompanharPontos(buscarPontos),
@@ -50,6 +51,7 @@ Future<void> main() async {
     relogio: relogio,
     registrar: registrarNaSaida,
     planejar: planejar,
+    cabecalhoIp: cabecalhoIp.isEmpty ? null : cabecalhoIp,
   );
   try {
     final servidor = await io.serve(api, InternetAddress.anyIPv4, porta);

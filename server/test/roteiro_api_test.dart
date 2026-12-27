@@ -19,6 +19,12 @@ import '../bin/roteiro.dart';
 import 'assistente_test.dart' show exemplos;
 import 'planejar_test.dart' show BuscaFalsa, ModeloFalso, as, lugar;
 
+class _RelogioFalso implements Relogio {
+  DateTime hora = DateTime.utc(2026, 12, 27, 18);
+  @override
+  DateTime agora() => hora;
+}
+
 void main() {
   final certo = exemplos().firstWhere((e) => e.containsKey('gostos'));
   final resposta = exemplos().firstWhere((e) => e['modo'] == 'roteiro');
@@ -54,6 +60,45 @@ void main() {
       jsonDecode(await r.readAsString()) as Map<String, Object?>,
     );
   }
+
+  test('quem gasta a parte do dia fica no modo básico', () async {
+    final relogio = _RelogioFalso();
+    final buscar = BuscarPontos(
+      fonte: FonteDemonstracao(relogio),
+      relogio: relogio,
+    );
+    final modelo = ModeloFalso()
+      ..entendido = const Entendido(acao: Acao.conversa, texto: 'Oi!');
+    final api = criarApi(
+      buscarPontos: buscar,
+      acompanharPontos: AcompanharPontos(buscar),
+      perguntar: Perguntar(buscarPontos: buscar, assistente: null),
+      relogio: relogio,
+      registrar: log.add,
+      roteirosPorDia: 1,
+      planejar: Planejar(
+        planejador: modelo,
+        busca: BuscaFalsa(),
+        trajetos: const {},
+      ),
+    );
+    Future<Object?> modo() async {
+      final r = await api(
+        Request(
+          'POST',
+          Uri.parse('http://teste/v1/roteiro'),
+          body: jsonEncode(certo),
+        ),
+      );
+      expect(r.statusCode, 200);
+      return (jsonDecode(await r.readAsString()) as Map)['modo'];
+    }
+
+    expect(await modo(), 'roteiro');
+    expect(await modo(), 'basico');
+    relogio.hora = relogio.hora.add(const Duration(days: 1));
+    expect(await modo(), 'roteiro');
+  });
 
   test('sem chave, modo básico', () async {
     final (status, corpo) = await pedir(certo);

@@ -56,7 +56,7 @@ void main() {
   late RelogioFalso relogio;
   late List<String> log;
 
-  Handler api({FontePontos? fonte, int limite = 60}) {
+  Handler api({String? cabecalhoIp, FontePontos? fonte, int limite = 60}) {
     final buscar = BuscarPontos(
       fonte: fonte ?? FonteDemonstracao(relogio),
       relogio: relogio,
@@ -68,6 +68,7 @@ void main() {
       relogio: relogio,
       registrar: log.add,
       pedidosPorMinuto: limite,
+      cabecalhoIp: cabecalhoIp,
     );
   }
 
@@ -75,11 +76,13 @@ void main() {
     Handler h,
     String caminho, {
     String ip = '203.0.113.1',
+    Map<String, String>? cabecalhos,
   }) async {
     final r = await h(
       Request(
         'GET',
         Uri.parse('http://teste$caminho'),
+        headers: cabecalhos,
         context: {'shelf.io.connection_info': Conexao(ip)},
       ),
     );
@@ -212,6 +215,27 @@ void main() {
     expect(await status('203.0.113.1'), 200);
     expect(await status('203.0.113.1'), 429);
     expect(await status('203.0.113.2'), 200);
+  });
+
+  test('atrás de um intermediário, vale o IP que ele informa', () async {
+    Future<int> status(Handler h, String informado) async => (await pedir(
+      h,
+      '/v1/pontos?$paulista',
+      cabecalhos: {'cf-connecting-ip': informado},
+    )).$1.statusCode;
+
+    final h = api(limite: 1, cabecalhoIp: 'CF-Connecting-IP');
+    expect(await status(h, '198.51.100.1'), 200);
+    expect(await status(h, '198.51.100.1'), 429);
+    expect(await status(h, '198.51.100.2'), 200);
+    // O que não é um IP não abre uma contagem nova
+    expect(await status(h, 'x'), 200);
+    expect(await status(h, 'y'), 429);
+
+    // Sem intermediário, qualquer um escreveria o cabeçalho
+    final direto = api(limite: 1);
+    expect(await status(direto, '198.51.100.1'), 200);
+    expect(await status(direto, '198.51.100.2'), 429);
   });
 
   test('coordenadas não aparecem no log, nem quando há erro', () async {

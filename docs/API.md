@@ -229,7 +229,7 @@ A resposta:
 ```
 
 - `modo`: `roteiro`; `pergunta`, com `opcoes` para tocar; `conversa`, só com `texto`; ou `basico`, sem mais nada,
-  quando o servidor não tem a chave ou a cota gratuita acabou.
+  quando o servidor não tem a chave, a cota gratuita acabou ou o mesmo IP já fez 20 pedidos em 24 h.
 - `lugar` segue o formato de `/v1/pontos`. Só há lugares que existem na fonte.
 - `trajeto`: como chegar da parada anterior. `estimado` indica conta pela distância, sem horários nem trânsito.
 - `volta`: o trajeto até o ponto de partida; `null` quando não foi encontrado.

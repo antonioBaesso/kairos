@@ -24,7 +24,9 @@ Handler criarApi({
   Planejar? planejar,
   int pedidosPorMinuto = 60,
   int perguntasPorMinuto = 10,
+  int roteirosPorDia = 20,
   int transmissoesAbertas = 500,
+  String? cabecalhoIp,
 }) {
   final aoVivo = PontosAoVivo(
     buscarPontos: buscarPontos,
@@ -35,7 +37,16 @@ Handler criarApi({
   // Cada pergunta gasta a cota do modelo, por isso o limite é menor
   final limitarPerguntas = limitarPorIp(
     relogio: relogio,
+    cabecalhoIp: cabecalhoIp,
     maximo: perguntasPorMinuto,
+  );
+  // A cota gratuita é de todos: ninguém a gasta sozinho
+  final limitarRoteiros = limitarPorIp(
+    relogio: relogio,
+    cabecalhoIp: cabecalhoIp,
+    maximo: roteirosPorDia,
+    janela: const Duration(days: 1),
+    aoPassar: () => respostaJson(200, {'modo': 'basico'}),
   );
   final v1 = Router(notFoundHandler: _naoEncontrado)
     ..get('/pontos', (Request pedido) async {
@@ -59,7 +70,9 @@ Handler criarApi({
     )
     ..post(
       '/roteiro',
-      limitarPerguntas((pedido) => _planejar(pedido, planejar)),
+      limitarPerguntas(
+        limitarRoteiros((pedido) => _planejar(pedido, planejar)),
+      ),
     );
 
   // /health fica fora do limite para não derrubar a verificação do servidor
@@ -69,7 +82,11 @@ Handler criarApi({
       '/v1/',
       const Pipeline()
           .addMiddleware(
-            limitarPorIp(relogio: relogio, maximo: pedidosPorMinuto),
+            limitarPorIp(
+              relogio: relogio,
+              cabecalhoIp: cabecalhoIp,
+              maximo: pedidosPorMinuto,
+            ),
           )
           .addHandler(v1.call),
     );

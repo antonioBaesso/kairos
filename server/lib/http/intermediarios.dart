@@ -47,9 +47,25 @@ Middleware registrarPedidos(
   };
 };
 
-/// Limita os pedidos de cada IP por janela de tempo.
+/// Quem fez o pedido. Atrás de um intermediário a conexão é sempre a dele, e o
+/// endereço da pessoa vem no [cabecalho] que ele escreve.
+String ipDoPedido(Request pedido, String? cabecalho) {
+  final informado = cabecalho == null
+      ? null
+      : InternetAddress.tryParse(pedido.headers[cabecalho]?.trim() ?? '');
+  if (informado != null) return informado.address;
+  final conexao = pedido.context['shelf.io.connection_info'];
+  return conexao is HttpConnectionInfo
+      ? conexao.remoteAddress.address
+      : 'desconhecido';
+}
+
+/// Limita os pedidos de cada IP por janela de tempo. Quem passa recebe 429 ou,
+/// se houver, a resposta de [aoPassar].
 Middleware limitarPorIp({
   required Relogio relogio,
+  String? cabecalhoIp,
+  Response Function()? aoPassar,
   int maximo = 60,
   Duration janela = const Duration(minutes: 1),
 }) {
@@ -57,12 +73,10 @@ Middleware limitarPorIp({
   return (proximo) => (pedido) {
     final agora = relogio.agora();
     contagens.removeWhere((_, c) => agora.difference(c.inicio) >= janela);
-    final conexao = pedido.context['shelf.io.connection_info'];
-    final ip = conexao is HttpConnectionInfo
-        ? conexao.remoteAddress.address
-        : 'desconhecido';
+    final ip = ipDoPedido(pedido, cabecalhoIp);
     final atual = contagens[ip] ?? (inicio: agora, total: 0);
     if (atual.total >= maximo) {
+      if (aoPassar != null) return aoPassar();
       final resta = janela - agora.difference(atual.inicio);
       return respostaErro(
         429,
