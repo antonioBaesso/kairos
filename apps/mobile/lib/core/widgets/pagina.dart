@@ -1,6 +1,7 @@
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
+import 'package:kairos/core/widgets/teclado.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Tela com botão de voltar e título no alto, fora do mapa.
@@ -16,21 +17,15 @@ class Pagina extends StatelessWidget {
   final Widget child;
   final List<Widget> acoes;
 
-  static const _alturaMinima = 360;
-
   @override
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
-    // Com pouca altura acima do teclado, o que a pessoa digita vem primeiro
-    final teclado = MediaQuery.viewInsetsOf(context).bottom;
-    final recolhido =
-        teclado > 0 &&
-        MediaQuery.sizeOf(context).height - teclado < _alturaMinima;
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            if (!recolhido)
+            // Com pouca altura, o que a pessoa digita vem primeiro
+            if (!poucaAlturaAcimaDoTeclado(context))
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   Espacos.md,

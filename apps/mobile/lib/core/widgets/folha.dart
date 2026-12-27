@@ -1,6 +1,7 @@
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/movimento.dart';
+import 'package:kairos/core/widgets/teclado.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Folha que sobe de baixo, com botão de fechar sempre à vista. Fundo e
@@ -31,28 +32,30 @@ Future<void> abrirFolha(
           ? Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    Espacos.md,
-                    Espacos.md,
-                    Espacos.md,
-                    Espacos.xs,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            nome,
-                            style: Theme.of(context).textTheme.titleLarge,
+                // Com pouca altura, o que a pessoa digita vem primeiro
+                if (!poucaAlturaAcimaDoTeclado(context))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Espacos.md,
+                      Espacos.md,
+                      Espacos.md,
+                      Espacos.xs,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              nome,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
                           ),
                         ),
-                      ),
-                      const _Fechar(),
-                    ],
+                        const _Fechar(),
+                      ],
+                    ),
                   ),
-                ),
                 Flexible(child: child),
               ],
             )

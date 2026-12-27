@@ -85,6 +85,8 @@ ThemeData _montar(CoresApp cores, Brightness brilho) {
     ),
     datePickerTheme: DatePickerThemeData(
       backgroundColor: cores.painel,
+      // No tamanho padrão, a data é cortada com a tela deitada
+      headerHeadlineStyle: textos.titleLarge,
       shape: _cantosDoPainel,
     ),
     filledButtonTheme: FilledButtonThemeData(

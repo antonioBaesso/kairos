@@ -317,6 +317,43 @@ void main() {
     expect(find.text('Dê um nome à viagem.'), findsNothing);
   });
 
+  // Medidas de um celular deitado, com o teclado do Android
+  for (final texto in const [1.0, 2.0]) {
+    testWidgets('deitado a ${texto}x: destino e datas com o teclado', (
+      tester,
+    ) async {
+      usarTela(tester, const Size(915, 411), texto: texto);
+      await abrirApp(tester, viagens: ViagensFalsas());
+      await abrirViagens(tester);
+      await tocar(tester, find.text('Nova viagem'));
+      final nome = find.byType(TextField);
+      await tester.enterText(nome, 'Recife');
+      await tocar(tester, find.text('Destino'));
+      await tester.enterText(find.byType(TextField).last, 'recife');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 262);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final cidade = find.descendant(
+        of: find.byType(LinhaToque),
+        matching: find.text('Recife'),
+      );
+      expect(tester.getRect(cidade.last).top, lessThan(411 - 262));
+      await tester.tap(cidade.last);
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+
+      await tocar(tester, find.text('Ida'));
+      esperarTextoInteiro(tester);
+      expect(find.byType(CalendarDatePicker), findsOneWidget);
+      // Sem o lápis, que abriria o teclado sobre o campo
+      expect(find.byIcon(Icons.edit_outlined), findsNothing);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      // O teclado não volta sozinho para o nome
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+  }
+
   testWidgets('texto a 200% em tela pequena cabe em todas as telas', (
     tester,
   ) async {

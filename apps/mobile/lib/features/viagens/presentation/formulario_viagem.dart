@@ -54,6 +54,10 @@ class _FormularioState extends ConsumerState<_Formulario> {
   late Cidade? _destino = widget.atual?.destino;
   late Dia? _inicio = widget.atual?.inicio;
   late Dia? _fim = widget.atual?.fim;
+
+  /// Acima disto, os números não cabem no calendário.
+  static const _maiorTexto = 1.3;
+
   String? _erro;
   bool _salvando = false;
 
@@ -76,13 +80,26 @@ class _FormularioState extends ConsumerState<_Formulario> {
     final hoje = ref.read(relogioProvider).agora().toLocal();
     final inicial = atual ?? _inicio;
     final primeiro = DateTime(hoje.year - 1);
+    final tela = MediaQuery.sizeOf(context);
+    // Deitado, o teclado não deixaria espaço para digitar a data
+    final soCalendario = tela.height < 480 && tela.width > tela.height;
+    // Senão o teclado voltaria ao fechar
+    FocusManager.instance.primaryFocus?.unfocus();
     final escolhido = await showDatePicker(
       context: context,
       helpText: titulo,
       // Com texto grande, os números do calendário não cabem
-      initialEntryMode: MediaQuery.textScalerOf(context).scale(1) > 1.3
+      initialEntryMode: soCalendario
+          ? DatePickerEntryMode.calendarOnly
+          : MediaQuery.textScalerOf(context).scale(1) > _maiorTexto
           ? DatePickerEntryMode.input
           : DatePickerEntryMode.calendar,
+      builder: (context, janela) => soCalendario
+          ? MediaQuery.withClampedTextScaling(
+              maxScaleFactor: _maiorTexto,
+              child: janela!,
+            )
+          : janela!,
       initialDate: inicial == null
           ? hoje
           : DateTime(inicial.ano, inicial.mes, inicial.dia),
@@ -150,6 +167,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
           titulo: 'Destino',
           detalhe: _destino?.nomeCompleto ?? 'Escolher cidade',
           aoTocar: () async {
+            FocusManager.instance.primaryFocus?.unfocus();
             final cidade = await escolherDestino(context);
             if (cidade != null) _mudar(() => _destino = cidade);
           },
