@@ -51,3 +51,5 @@
 | 2026-12-27 | T09 | As viagens ficam nas preferências do app, atrás de um contrato, e fora da cópia do Android na nuvem | São poucas e pequenas; a spec pede dados locais, e a cópia as levaria para fora do aparelho |
 | 2026-12-27 | T09 | O lugar guardado não leva horário nem programação | Envelheceriam; ao abrir pelo mapa, vêm atualizados |
 | 2026-12-27 | T09 | A tela só muda depois que a viagem foi gravada | Mostrar como salvo o que não foi salvo enganaria a pessoa |
+| 2026-12-27 | T09 | "Explorar" é uma pílula no alto do mapa, onde o Figma a põe; com texto grande vira só o ícone | A palavra ajuda a entender, mas com texto grande empurraria o nome do local |
+| 2026-12-27 | T09 | A busca de cidade usa a lista que já vem no app | Funciona sem conexão e não envia a terceiros para onde a pessoa pensa em ir |

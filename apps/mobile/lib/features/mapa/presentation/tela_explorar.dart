@@ -1,0 +1,47 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kairos/core/caminhos.dart';
+import 'package:kairos/core/tema/cores_app.dart';
+import 'package:kairos/core/tema/medidas.dart';
+import 'package:kairos/core/widgets/pagina.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../application/local_atual.dart';
+import 'widgets/escolha_cidade.dart';
+
+/// Busca de cidade: escolher leva o mapa para lá.
+class TelaExplorar extends ConsumerWidget {
+  const TelaExplorar({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cores = CoresApp.of(context);
+    final textos = Theme.of(context).textTheme;
+    return Pagina(
+      titulo: 'Explorar outro lugar',
+      child: EscolhaCidade(
+        aoEscolher: (cidade) {
+          ref.read(localAtualProvider.notifier).escolherCidade(cidade);
+          context.go(Caminhos.mapa);
+        },
+        topo: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.5,
+                child: Text('Pra onde vamos?', style: textos.headlineMedium),
+              ),
+            ),
+            const SizedBox(height: Espacos.xs),
+            Text(
+              'Veja o que tem em outra cidade.',
+              style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

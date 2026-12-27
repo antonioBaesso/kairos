@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kairos/core/caminhos.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/medida.dart';
@@ -199,6 +201,7 @@ class _MapaState extends ConsumerState<_Mapa> {
                   (widget.emDia ? 'Perto de você' : 'Sua última posição'),
               atualizadoEm: dados?.atualizadoEm,
               dadosFicticios: dados?.demonstracao ?? false,
+              aoExplorar: () => context.push(Caminhos.explorar),
             ),
           ),
         ),

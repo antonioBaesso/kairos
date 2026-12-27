@@ -79,6 +79,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
+    await tester.pumpAndSettle();
     esperarNoMeio(tester, const Coordenada(-22.9511, -43.1809));
     expect(find.text('Rio de Janeiro, RJ'), findsOneWidget);
     expect(find.text('Você'), findsNothing);

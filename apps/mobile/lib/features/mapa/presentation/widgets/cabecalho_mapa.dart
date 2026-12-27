@@ -12,6 +12,7 @@ class CabecalhoMapa extends StatelessWidget {
     required this.local,
     this.atualizadoEm,
     this.dadosFicticios = false,
+    this.aoExplorar,
     super.key,
   });
 
@@ -20,6 +21,9 @@ class CabecalhoMapa extends StatelessWidget {
   /// Nulo enquanto não há dados.
   final DateTime? atualizadoEm;
   final bool dadosFicticios;
+
+  /// Abre a busca de cidade. Nulo quando ela já está na tela.
+  final VoidCallback? aoExplorar;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +69,22 @@ class CabecalhoMapa extends StatelessWidget {
         ),
       ],
     );
+    final conteudo = deitada
+        ? Row(
+            children: [
+              Flexible(child: marca),
+              const SizedBox(width: Espacos.md),
+              Expanded(child: ondeEsta),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              marca,
+              const SizedBox(height: Espacos.xxs),
+              ondeEsta,
+            ],
+          );
     return ColoredBox(
       color: cores.fundo,
       child: SafeArea(
@@ -76,23 +96,57 @@ class CabecalhoMapa extends StatelessWidget {
             Espacos.md,
             Espacos.sm,
           ),
-          child: deitada
-              ? Row(
-                  children: [
-                    Flexible(child: marca),
-                    const SizedBox(width: Espacos.md),
-                    Expanded(child: ondeEsta),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    marca,
-                    const SizedBox(height: Espacos.xxs),
-                    ondeEsta,
-                  ],
-                ),
+          child: Row(
+            children: [
+              Expanded(child: conteudo),
+              if (aoExplorar case final abrir?) _Explorar(abrir),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _Explorar extends StatelessWidget {
+  const _Explorar(this.aoTocar);
+
+  static const _nome = 'Explorar outro lugar';
+
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = CoresApp.of(context);
+    final icone = Icone(
+      Icones.aviao,
+      cor: cores.acao,
+      tamanho: Tamanhos.iconePequeno,
+    );
+    final estilo = TextButton.styleFrom(
+      backgroundColor: cores.painelCartao,
+      foregroundColor: cores.acao,
+      minimumSize: const Size.square(alvoDeToque),
+      shape: const StadiumBorder(),
+    );
+    // Com texto grande, a palavra tomaria o lugar do nome do local
+    final grande = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    return Semantics(
+      container: true,
+      button: true,
+      label: _nome,
+      onTap: aoTocar,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: _nome,
+        child: grande
+            ? TextButton(style: estilo, onPressed: aoTocar, child: icone)
+            : TextButton.icon(
+                style: estilo,
+                onPressed: aoTocar,
+                icon: icone,
+                label: const Text('Explorar'),
+              ),
       ),
     );
   }

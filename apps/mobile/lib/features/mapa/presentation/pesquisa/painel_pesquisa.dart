@@ -5,6 +5,7 @@ import 'package:kairos/core/widgets/campo_busca.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../application/local_atual.dart';
 import '../../application/pesquisa.dart';
 import '../../domain/ponto_interesse.dart';
 import '../painel/lista_lugares.dart';
@@ -69,6 +70,9 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
     final encontrados = ref.watch(encontradosProvider);
+    final emOutraCidade = ref.watch(
+      localAtualProvider.select((l) => l is LocalPronto && l.cidade != null),
+    );
     // O do campo pode já ser outro, ainda não buscado
     final buscado = ref.watch(pesquisaProvider)?.texto ?? '';
     final tela = MediaQuery.sizeOf(context).height;
@@ -140,6 +144,23 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              if (!buscando && emOutraCidade)
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: TextButton.icon(
+                                    style: TextButton.styleFrom(
+                                      minimumSize: const Size(
+                                        alvoDeToque,
+                                        alvoDeToque,
+                                      ),
+                                    ),
+                                    icon: Icone(Icones.voltar, cor: cores.acao),
+                                    label: const Text('Voltar para onde estou'),
+                                    onPressed: ref
+                                        .read(localAtualProvider.notifier)
+                                        .irParaOndeEstou,
+                                  ),
+                                ),
                               if (resultados != null)
                                 Flexible(
                                   child: ConstrainedBox(
