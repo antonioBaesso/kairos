@@ -30,12 +30,44 @@ void main() {
     expect(c.tileUrl, 'https://mapa.exemplo.com/{z}/{x}/{y}.png');
   });
 
+  test('aceita chave e subdomínio no endereço do mapa', () {
+    const mapa = 'https://{s}.m.com:8443/{z}/{x}/{y}{r}.png?key=abc';
+
+    final c = _ok(Configuracao.validar(demo: true, apiUrl: '', tileUrl: mapa));
+
+    expect(c.tileUrl, mapa);
+  });
+
   for (final (nome, demo, api, tile, trecho) in [
     ('servidor ausente fora da demonstração', false, '', null, 'API_URL'),
     ('servidor sem http', true, 'ftp://exemplo.com', null, 'API_URL'),
     ('servidor com espaço', true, 'https://a b', null, 'API_URL'),
     ('servidor com espaço no fim', true, 'https://a.com ', null, 'API_URL'),
     ('servidor sem host', true, 'exemplo', null, 'API_URL'),
+    (
+      'servidor com porta inválida',
+      true,
+      'https://a.com:99999',
+      null,
+      'API_URL',
+    ),
+    ('servidor com porta zero', true, 'https://a.com:0', null, 'API_URL'),
+    ('servidor com consulta', true, 'https://a.com?x=1', null, 'API_URL'),
+    ('servidor com fragmento', true, 'https://a.com#x', null, 'API_URL'),
+    (
+      'mapa com marcador desconhecido',
+      true,
+      '',
+      'https://m.com/{z}/{x}/{y}?key={k}',
+      'TILE_URL',
+    ),
+    (
+      'mapa com porta inválida',
+      true,
+      '',
+      'https://m.com:99999/{z}/{x}/{y}',
+      'TILE_URL',
+    ),
     ('mapa sem coordenadas', true, '', 'https://m.com/mapa.png', 'TILE_URL'),
     ('mapa sem http', true, '', 'm/{z}/{x}/{y}', 'TILE_URL'),
   ]) {

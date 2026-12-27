@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod/riverpod.dart';
 
 import 'result.dart';
 
@@ -20,14 +20,21 @@ final class Configuracao {
   /// Modelo do endereço das imagens do mapa, com `{z}`, `{x}` e `{y}`.
   final String tileUrl;
 
-  static Result<Configuracao> doAmbiente() => validar(
-    demo: const bool.fromEnvironment('DEMO', defaultValue: true),
-    apiUrl: const String.fromEnvironment('API_URL'),
-    tileUrl: const String.fromEnvironment(
-      'TILE_URL',
-      defaultValue: tileUrlPadrao,
-    ),
-  );
+  static Result<Configuracao> doAmbiente() {
+    // bool.fromEnvironment trocaria um valor errado pelo padrão, sem avisar
+    const demo = String.fromEnvironment('DEMO', defaultValue: 'true');
+    if (demo != 'true' && demo != 'false') {
+      return const Erro(FalhaConfiguracao('DEMO precisa ser true ou false.'));
+    }
+    return validar(
+      demo: demo == 'true',
+      apiUrl: const String.fromEnvironment('API_URL'),
+      tileUrl: const String.fromEnvironment(
+        'TILE_URL',
+        defaultValue: tileUrlPadrao,
+      ),
+    );
+  }
 
   static Result<Configuracao> validar({
     required bool demo,
@@ -39,18 +46,19 @@ final class Configuracao {
         FalhaConfiguracao('Informe API_URL para usar o app com DEMO=false.'),
       );
     }
-    if (apiUrl.isNotEmpty && !_enderecoWeb(apiUrl)) {
+    if (apiUrl.isNotEmpty && !_enderecoDoServidor(apiUrl)) {
       return const Erro(
         FalhaConfiguracao(
-          'API_URL precisa ser um endereço http ou https completo.',
+          'API_URL precisa ser um endereço http ou https completo, '
+          'sem "?" nem "#".',
         ),
       );
     }
-    final temCoordenadas = ['{z}', '{x}', '{y}'].every(tileUrl.contains);
-    if (!temCoordenadas || !_enderecoWeb(tileUrl)) {
+    if (!_enderecoDoMapa(tileUrl)) {
       return const Erro(
         FalhaConfiguracao(
-          'TILE_URL precisa ser um endereço http ou https com {z}, {x} e {y}.',
+          'TILE_URL precisa ser um endereço http ou https com {z}, {x} e {y}. '
+          'Além deles, só {s}, {r} e {d} são aceitos.',
         ),
       );
     }
@@ -63,12 +71,27 @@ final class Configuracao {
     );
   }
 
+  static bool _enderecoDoServidor(String texto) =>
+      _enderecoWeb(texto) && !texto.contains(RegExp('[?#]'));
+
+  static bool _enderecoDoMapa(String texto) {
+    final marcadores = {
+      for (final m in RegExp('{([^{}]*)}').allMatches(texto)) m[1],
+    };
+    return marcadores.containsAll(const ['z', 'x', 'y']) &&
+        // Os que o flutter_map preenche; com outro, nenhuma imagem carrega
+        const {'z', 'x', 'y', 's', 'r', 'd'}.containsAll(marcadores) &&
+        _enderecoWeb(texto);
+  }
+
   static bool _enderecoWeb(String texto) {
     final uri = Uri.tryParse(texto);
     return uri != null &&
         !texto.contains(RegExp(r'\s')) &&
         (uri.isScheme('http') || uri.isScheme('https')) &&
-        uri.host.isNotEmpty;
+        uri.host.isNotEmpty &&
+        uri.port > 0 &&
+        uri.port <= 65535;
   }
 }
 
