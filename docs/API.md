@@ -9,7 +9,7 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
 | 404 | endereço não existe |
 | 429 | mais de 60 pedidos por minuto do mesmo IP em `/v1`, ou de 10 em `/v1/assistente`; `Retry-After` diz quantos segundos esperar |
 | 500 | defeito no servidor, sem detalhes na resposta |
-| 503 | a fonte de lugares está fora do ar há transmissões demais abertas ou o assistente não respondeu |
+| 503 | a fonte de lugares está fora do ar, há transmissões demais abertas ou o assistente não respondeu |
 
 ## `GET /health`
 

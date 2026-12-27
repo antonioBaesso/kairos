@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show HandshakeException;
 
 import 'package:fake_async/fake_async.dart';
 import 'package:http/http.dart' as http;
@@ -175,11 +176,16 @@ void main() {
     });
   }
 
-  test('sem rede vira falha', () async {
-    final r = await criar((_) async => throw http.ClientException('sem rede'))
-        .responder(pergunta);
-    expect(r, isA<Erro<Resposta>>());
-  });
+  for (final erro in [
+    http.ClientException('sem rede'),
+    const HandshakeException('certificado recusado'),
+  ]) {
+    test('${erro.runtimeType} vira falha', () async {
+      final r = await criar((_) async => throw erro).responder(pergunta);
+      expect((r as Erro).falha, isA<AssistenteIndisponivel>());
+      expect(log, ['assistente: sem conexão']);
+    });
+  }
 
   test('sobrecarga: espera o que a API pede e tenta mais uma vez', () {
     fakeAsync((async) {

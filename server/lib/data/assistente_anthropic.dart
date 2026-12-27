@@ -78,10 +78,11 @@ Regras:
       return _ler(jsonDecode(utf8.decode(r.bodyBytes)));
     } on TimeoutException {
       return _falhou('demorou demais');
-    } on http.ClientException {
-      return _falhou('sem conexão');
     } on FormatException {
       return _falhou('resposta fora do formato');
+    } on Exception {
+      // Sem rede, conexão cortada ou certificado recusado
+      return _falhou('sem conexão');
     } finally {
       desistir.complete();
     }
