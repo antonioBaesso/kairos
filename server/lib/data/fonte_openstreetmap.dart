@@ -65,12 +65,18 @@ final class FonteOpenStreetMap implements FontePontos {
     return _falhou('resposta fora do formato');
   }
 
-  /// Um museu pode estar no mapa como terreno e como prédio.
+  /// Um museu pode estar no mapa como terreno e como prédio. Fica o que tiver
+  /// horário.
   static List<Ponto> _semRepetidos(List<Ponto> pontos) {
     final porNome = <String, List<Ponto>>{};
     for (final p in pontos) {
       final iguais = porNome[simplificar(p.nome)] ??= [];
-      if (!iguais.any(p.mesmoLugarQue)) iguais.add(p);
+      final i = iguais.indexWhere(p.mesmoLugarQue);
+      if (i < 0) {
+        iguais.add(p);
+      } else if (iguais[i].horario == null && p.horario != null) {
+        iguais[i] = p;
+      }
     }
     return [for (final iguais in porNome.values) ...iguais];
   }

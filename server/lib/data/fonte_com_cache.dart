@@ -41,6 +41,8 @@ final class FonteComCache implements FontePontos {
   /// Do centro do quadrado até o canto, no equador, onde ele é maior.
   static const _metrosDeFolga = 800;
 
+  static const _passoDoRaio = 1000;
+
   final _guardados = <(int, int, int), _Guardado>{};
 
   @override
@@ -53,7 +55,9 @@ final class FonteComCache implements FontePontos {
   Future<Result<List<Ponto>>> buscar(Area area) {
     final linha = (area.centro.lat / _grausPorLado).round();
     final coluna = (area.centro.lng / _grausPorLado).round();
-    final chave = (linha, coluna, area.raioMetros);
+    // Sem isso, cada metro a mais no raio seria um pedido novo
+    final raio = (area.raioMetros / _passoDoRaio).ceil() * _passoDoRaio;
+    final chave = (linha, coluna, raio);
     // Volta para o fim da fila: sai primeiro quem está há mais tempo sem uso
     final g = _guardados.remove(chave) ?? _Guardado();
     _guardados[chave] = g;
@@ -76,7 +80,7 @@ final class FonteComCache implements FontePontos {
           _arredondar(linha * _grausPorLado, 90),
           _arredondar(coluna * _grausPorLado, 180),
         ),
-        raioMetros: area.raioMetros + _metrosDeFolga,
+        raioMetros: raio + _metrosDeFolga,
       ),
     );
     return busca

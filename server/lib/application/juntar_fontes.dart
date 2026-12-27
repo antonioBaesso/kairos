@@ -1,4 +1,7 @@
+import 'package:collection/collection.dart';
+
 import '../core/result.dart';
+import '../core/texto.dart';
 import '../domain/fonte_pontos.dart';
 import '../domain/ponto.dart';
 
@@ -36,16 +39,24 @@ final class JuntarFontes implements FontePontos {
 
   /// O mesmo lugar em duas fontes vira um só, com a programação das duas.
   static void _somar(List<Ponto> juntos, List<Ponto> novos) {
-    final anteriores = juntos.length;
+    if (juntos.isEmpty) return juntos.addAll(novos);
+    // Só entre fontes diferentes, e só com quem tem o mesmo nome: uma cidade
+    // tem milhares de lugares, e isto roda a cada consulta
+    final porNome = <String, List<int>>{};
+    for (final (i, p) in juntos.indexed) {
+      (porNome[simplificar(p.nome)] ??= []).add(i);
+    }
     for (final novo in novos) {
-      final i = juntos.indexWhere(novo.mesmoLugarQue);
-      if (i >= 0 && i < anteriores) {
+      final i = porNome[simplificar(novo.nome)]?.firstWhereOrNull(
+        (i) => novo.mesmoLugarQue(juntos[i]),
+      );
+      if (i == null) {
+        juntos.add(novo);
+      } else {
         juntos[i] = juntos[i].comProgramacao([
           ...juntos[i].programacao,
           ...novo.programacao,
         ]);
-      } else {
-        juntos.add(novo);
       }
     }
   }

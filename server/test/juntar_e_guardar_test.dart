@@ -115,6 +115,17 @@ void main() {
       ]);
     });
 
+    test('homônimos vizinhos da mesma fonte continuam separados', () async {
+      final a = ponto('a', nome: 'Bar');
+      final b = ponto('b', nome: 'Bar', norte: 0.0005);
+      final um = await JuntarFontes([
+        FonteFalsa(Ok([a, b])),
+      ]).buscar(area);
+      expect((um as Ok<List<Ponto>>).valor, [a, b]);
+      final dois = await juntar(Ok([ponto('c')]), Ok([a, b]));
+      expect((dois as Ok<List<Ponto>>).valor.skip(1), [a, b]);
+    });
+
     test('mostra o crédito de todas', () {
       final juntas = JuntarFontes([
         FonteFalsa(falhou, 'A'),
@@ -165,6 +176,16 @@ void main() {
           pedida.raioMetros,
           greaterThan(3000 + pedida.centro.distanciaAte(canto)),
         );
+      });
+    });
+
+    test('raios parecidos usam a mesma resposta', () {
+      fakeAsync((async) {
+        final cache = FonteComCache(fonte, RelogioDoTeste(async));
+        for (final raio in const [2001, 2500, 3000]) {
+          pedir(async, cache, Area(centro: centro, raioMetros: raio));
+        }
+        expect(fonte.areas.single.raioMetros, greaterThan(3000));
       });
     });
 
