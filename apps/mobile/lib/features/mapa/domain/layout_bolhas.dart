@@ -1,0 +1,255 @@
+import 'dart:math';
+
+import 'package:collection/collection.dart';
+
+import 'coordenada.dart';
+import 'ponto_interesse.dart';
+
+/// Parte da tela onde as bolhas podem ficar. O eixo y cresce para baixo.
+final class QuadroMapa {
+  const QuadroMapa({
+    required this.largura,
+    required this.altura,
+    required this.origem,
+    required this.metrosPorPixel,
+    this.alturaRotulo = 38,
+  });
+
+  final double largura;
+  final double altura;
+
+  /// Onde o centro (o usuário) aparece.
+  final Point<double> origem;
+  final double metrosPorPixel;
+
+  /// Espaço para o nome e a distância abaixo de cada bolha.
+  final double alturaRotulo;
+}
+
+final class Bolha {
+  const Bolha({
+    required this.lugar,
+    required this.distancia,
+    required this.diametro,
+    required this.posicao,
+  });
+
+  static const menorDiametro = 56.0;
+  static const maiorDiametro = 112.0;
+
+  /// A partir desta distância, em metros, todas têm o menor tamanho.
+  static const distanciaDoMenor = 3000.0;
+
+  static double diametroPara(double metros) {
+    final longe = min(metros / distanciaDoMenor, 1);
+    return maiorDiametro - (maiorDiametro - menorDiametro) * longe;
+  }
+
+  final PontoInteresse lugar;
+
+  /// Metros até o centro.
+  final double distancia;
+  final double diametro;
+
+  /// Centro da bolha na tela.
+  final Point<double> posicao;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Bolha &&
+      other.lugar == lugar &&
+      other.distancia == distancia &&
+      other.diametro == diametro &&
+      other.posicao == posicao;
+
+  @override
+  int get hashCode => Object.hash(lugar, distancia, diametro, posicao);
+}
+
+/// Lugares que não couberam, do mais perto ao mais longe.
+final class GrupoBolhas {
+  const GrupoBolhas({required this.lugares, required this.posicao});
+
+  final List<PontoInteresse> lugares;
+  final Point<double> posicao;
+
+  String get rotulo => '+${lugares.length}';
+
+  @override
+  bool operator ==(Object other) =>
+      other is GrupoBolhas &&
+      other.posicao == posicao &&
+      const ListEquality<PontoInteresse>().equals(other.lugares, lugares);
+
+  @override
+  int get hashCode => Object.hash(posicao, Object.hashAll(lugares));
+}
+
+final class LayoutBolhas {
+  const LayoutBolhas({required this.bolhas, this.grupo});
+
+  /// Da mais perto à mais longe.
+  final List<Bolha> bolhas;
+  final GrupoBolhas? grupo;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LayoutBolhas &&
+      other.grupo == grupo &&
+      const ListEquality<Bolha>().equals(other.bolhas, bolhas);
+
+  @override
+  int get hashCode => Object.hash(Object.hashAll(bolhas), grupo);
+}
+
+/// Posiciona os lugares ao redor do centro, cada um na direção geográfica real.
+///
+/// Cada bolha só anda na reta que sai do centro: primeiro tenta o ponto exato
+/// do mapa, depois se afasta e, se não der, se aproxima. O que não couber vai
+/// para um grupo. Os mais próximos têm prioridade.
+LayoutBolhas calcularLayout(
+  Iterable<PontoInteresse> lugares, {
+  required Coordenada centro,
+  required QuadroMapa quadro,
+}) {
+  final ordenados = [for (final l in lugares) (l, centro.distanciaAte(l.local))]
+    ..sort((a, b) {
+      final porDistancia = a.$2.compareTo(b.$2);
+      return porDistancia != 0 ? porDistancia : a.$1.id.compareTo(b.$1.id);
+    });
+
+  final bolhas = <Bolha>[];
+  final sobras = <PontoInteresse>[];
+  for (final (lugar, distancia) in ordenados) {
+    final diametro = Bolha.diametroPara(distancia);
+    final posicao = _encaixar(
+      quadro,
+      bolhas,
+      diametro: diametro,
+      direcao: centro.direcaoAte(lugar.local) * pi / 180,
+      desejado: distancia / quadro.metrosPorPixel,
+    );
+    if (posicao == null) {
+      sobras.add(lugar);
+    } else {
+      bolhas.add(
+        Bolha(
+          lugar: lugar,
+          distancia: distancia,
+          diametro: diametro,
+          posicao: posicao,
+        ),
+      );
+    }
+  }
+  if (sobras.isEmpty) return LayoutBolhas(bolhas: bolhas);
+
+  // O grupo também precisa de espaço: se faltar, a bolha mais distante entra
+  var posicaoGrupo = _vagaDoGrupo(quadro, bolhas);
+  while (posicaoGrupo == null && bolhas.isNotEmpty) {
+    sobras.add(bolhas.removeLast().lugar);
+    posicaoGrupo = _vagaDoGrupo(quadro, bolhas);
+  }
+  final naOrdem = {for (final (i, o) in ordenados.indexed) o.$1.id: i};
+  sobras.sort((a, b) => naOrdem[a.id]!.compareTo(naOrdem[b.id]!));
+  return LayoutBolhas(
+    bolhas: bolhas,
+    grupo: GrupoBolhas(
+      lugares: sobras,
+      posicao: posicaoGrupo ?? Point(quadro.largura / 2, quadro.altura / 2),
+    ),
+  );
+}
+
+/// Diâmetro reservado para o marcador "Você".
+const _diametroUsuario = 44.0;
+const _folga = 0.01;
+
+/// Procura lugar para o grupo a partir da borda de baixo, girando a tela toda.
+Point<double>? _vagaDoGrupo(QuadroMapa quadro, List<Bolha> bolhas) {
+  for (var graus = 0; graus < 360; graus += 10) {
+    final vaga = _encaixar(
+      quadro,
+      bolhas,
+      diametro: Bolha.menorDiametro,
+      direcao: (180 + graus) * pi / 180,
+      desejado: double.infinity,
+    );
+    if (vaga != null) return vaga;
+  }
+  return null;
+}
+
+/// Ponto livre mais adequado na reta que sai da origem em [direcao], ou nulo.
+///
+/// Cada bolha ocupa um círculo que inclui o rótulo. Como o rótulo desloca todos
+/// os círculos igualmente, basta comparar os centros das bolhas.
+Point<double>? _encaixar(
+  QuadroMapa quadro,
+  List<Bolha> bolhas, {
+  required double diametro,
+  required double direcao,
+  required double desejado,
+}) {
+  final dx = sin(direcao), dy = -cos(direcao);
+  final limite = _limiteNaReta(quadro, diametro, dx, dy);
+  if (limite == null) return null;
+
+  double raio(double d) => (d + quadro.alturaRotulo) / 2;
+  // Trechos da reta em que haveria sobreposição
+  final proibidos = <(double, double)>[];
+  void proibir(Point<double> outro, double diametroOutro) {
+    final soma = raio(diametro) + raio(diametroOutro) + _folga;
+    final proximo = outro.x * dx + outro.y * dy;
+    final resto =
+        proximo * proximo -
+        (outro.x * outro.x + outro.y * outro.y) +
+        soma * soma;
+    if (resto <= 0) return;
+    final meio = sqrt(resto);
+    proibidos.add((proximo - meio, proximo + meio));
+  }
+
+  proibir(const Point(0, 0), _diametroUsuario);
+  for (final b in bolhas) {
+    proibir(b.posicao - quadro.origem, b.diametro);
+  }
+
+  final alvo = min(desejado, limite);
+  final r = _livre(proibidos, alvo, limite);
+  return r == null
+      ? null
+      : Point(quadro.origem.x + dx * r, quadro.origem.y + dy * r);
+}
+
+double? _livre(List<(double, double)> proibidos, double alvo, double limite) {
+  final ordem = [...proibidos]..sort((a, b) => a.$1.compareTo(b.$1));
+  var r = alvo;
+  for (final (inicio, fim) in ordem) {
+    if (r > inicio && r < fim) r = fim;
+  }
+  if (r <= limite) return r;
+
+  r = alvo;
+  ordem.sort((a, b) => b.$2.compareTo(a.$2));
+  for (final (inicio, fim) in ordem) {
+    if (r > inicio && r < fim) r = inicio;
+  }
+  return r >= 0 ? r : null;
+}
+
+/// Até onde o centro da bolha pode ir sem que ela saia do quadro.
+double? _limiteNaReta(QuadroMapa q, double diametro, double dx, double dy) {
+  final lateral = (diametro + q.alturaRotulo) / 2;
+  final esquerda = lateral, direita = q.largura - lateral;
+  final topo = diametro / 2;
+  final base = q.altura - diametro / 2 - q.alturaRotulo;
+  final o = q.origem;
+  if (o.x < esquerda || o.x > direita || o.y < topo || o.y > base) return null;
+  var limite = double.infinity;
+  if (dx > 1e-9) limite = min(limite, (direita - o.x) / dx);
+  if (dx < -1e-9) limite = min(limite, (esquerda - o.x) / dx);
+  if (dy > 1e-9) limite = min(limite, (base - o.y) / dy);
+  if (dy < -1e-9) limite = min(limite, (topo - o.y) / dy);
+  return limite;
+}
