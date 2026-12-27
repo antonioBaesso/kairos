@@ -33,6 +33,8 @@ void main() {
   for (final (nome, demo, api, tile, trecho) in [
     ('servidor ausente fora da demonstração', false, '', null, 'API_URL'),
     ('servidor sem http', true, 'ftp://exemplo.com', null, 'API_URL'),
+    ('servidor com espaço', true, 'https://a b', null, 'API_URL'),
+    ('servidor com espaço no fim', true, 'https://a.com ', null, 'API_URL'),
     ('servidor sem host', true, 'exemplo', null, 'API_URL'),
     ('mapa sem coordenadas', true, '', 'https://m.com/mapa.png', 'TILE_URL'),
     ('mapa sem http', true, '', 'm/{z}/{x}/{y}', 'TILE_URL'),

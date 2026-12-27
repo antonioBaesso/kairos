@@ -66,6 +66,7 @@ final class Configuracao {
   static bool _enderecoWeb(String texto) {
     final uri = Uri.tryParse(texto);
     return uri != null &&
+        !texto.contains(RegExp(r'\s')) &&
         (uri.isScheme('http') || uri.isScheme('https')) &&
         uri.host.isNotEmpty;
   }
