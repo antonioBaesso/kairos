@@ -1,4 +1,5 @@
 import 'package:flutter/rendering.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/app/app.dart';
 import 'package:kairos/core/aleatorio.dart';
@@ -9,8 +10,12 @@ import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
 import 'package:kairos/features/mapa/data/fotos.dart';
 import 'package:kairos/features/mapa/data/lugares_demonstracao.dart';
+import 'package:kairos/features/mapa/domain/coordenada.dart';
+import 'package:kairos/features/mapa/presentation/pesquisa/painel_pesquisa.dart';
+import 'package:kairos/features/mapa/presentation/widgets/cabecalho_mapa.dart';
 import 'package:kairos/features/mapa/presentation/widgets/foto_lugar.dart';
 import 'package:kairos/features/mapa/presentation/widgets/mapa_base.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'falsos.dart';
@@ -28,6 +33,10 @@ Future<void> abrirApp(
   AppDeMapasFalso? mapas,
   bool movimento = false,
 }) async {
+  // O tamanho padrão dos testes não é o de um celular
+  if (tester.view.physicalSize == const Size(2400, 1800)) {
+    usarTela(tester, const Size(390, 844), texto: _texto(tester));
+  }
   // As bolhas balançam sem parar; parado é o padrão para os testes terminarem
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       FakeAccessibilityFeatures(disableAnimations: !movimento);
@@ -61,12 +70,24 @@ Future<void> abrirApp(
   await tester.pump();
 }
 
+double _texto(WidgetTester tester) => tester.platformDispatcher.textScaleFactor;
+
 void usarTela(WidgetTester tester, Size tamanho, {double texto = 1}) {
   tester.view.physicalSize = tamanho;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = texto;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+}
+
+/// [ponto] está no meio do mapa que sobra entre o cabeçalho e a pesquisa.
+void esperarNoMeio(WidgetTester tester, Coordenada ponto) {
+  final onde = MapCamera.of(tester.element(find.byType(MarkerLayer)))
+      .latLngToScreenOffset(LatLng(ponto.lat, ponto.lng));
+  final cabecalho = tester.getRect(find.byType(CabecalhoMapa));
+  final pesquisa = tester.getRect(find.byType(PainelPesquisa));
+  expect(onde.dx, closeTo(cabecalho.center.dx, 1));
+  expect(onde.dy, closeTo((cabecalho.bottom + pesquisa.top) / 2, 1));
 }
 
 /// Nenhum erro de layout, nenhum texto cortado nem saindo pela lateral.

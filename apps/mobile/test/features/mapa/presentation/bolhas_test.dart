@@ -275,8 +275,14 @@ void main() {
     // 11 a 200%, encolhido no máximo a 80%
     expect(tester.getRect(nome).height, greaterThan(18));
     final credito = tester.getRect(find.textContaining('OpenStreetMap'));
-    for (final texto in ['Bar do Zé', '600 m']) {
-      expect(tester.getRect(find.text(texto)).overlaps(credito), isFalse);
+    // O segundo lugar pode virar grupo, se não couber
+    final textos = find.descendant(
+      of: find.byType(CamadaBolhas),
+      matching: find.byType(Text),
+    );
+    expect(textos, findsAtLeast(3));
+    for (var i = 0; i < textos.evaluate().length; i++) {
+      expect(tester.getRect(textos.at(i)).overlaps(credito), isFalse);
     }
   });
 

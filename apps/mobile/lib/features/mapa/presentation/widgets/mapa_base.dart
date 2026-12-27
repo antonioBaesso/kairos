@@ -56,20 +56,34 @@ class _MapaBaseState extends ConsumerState<MapaBase> {
 
   LatLng get _centro => LatLng(widget.centro.lat, widget.centro.lng);
 
+  /// Do meio da tela ao meio da parte livre do mapa.
+  static Offset _desvio(EdgeInsets margens) => Offset(
+    (margens.left - margens.right) / 2,
+    (margens.top - margens.bottom) / 2,
+  );
+
   @override
   void didUpdateWidget(MapaBase anterior) {
     super.didUpdateWidget(anterior);
-    if (anterior.centro == widget.centro) return;
+    final mudou =
+        anterior.centro != widget.centro || anterior.margens != widget.margens;
+    if (!mudou) return;
     final camera = _controle.camera;
-    final antes = LatLng(anterior.centro.lat, anterior.centro.lng);
-    if (anterior.centro.distanciaAte(widget.centro) > _outroLugar) {
-      _controle.move(_centro, _zoomInicial);
-    } else if ((camera.latLngToScreenOffset(antes) -
-                camera.nonRotatedSize.center(Offset.zero))
-            .distance <
-        1) {
-      // Segue quem anda, a menos que a pessoa tenha arrastado o mapa
-      _controle.move(_centro, camera.zoom);
+    final antes = camera.latLngToScreenOffset(
+      LatLng(anterior.centro.lat, anterior.centro.lng),
+    );
+    final meio =
+        camera.nonRotatedSize.center(Offset.zero) + _desvio(anterior.margens);
+    // Se a pessoa arrastou o mapa, ele fica onde ela deixou
+    final noMeio = (antes - meio).distance < 1;
+    final outroLugar =
+        anterior.centro.distanciaAte(widget.centro) > _outroLugar;
+    if (outroLugar || noMeio) {
+      _controle.move(
+        _centro,
+        outroLugar ? _zoomInicial : camera.zoom,
+        offset: _desvio(widget.margens),
+      );
     }
   }
 
@@ -122,7 +136,7 @@ class _MapaBaseState extends ConsumerState<MapaBase> {
           ),
         ),
         Positioned(
-          left: Espacos.xs,
+          left: widget.margens.left + Espacos.xs,
           bottom: widget.margens.bottom + Espacos.xs,
           right: Espacos.xs,
           child: Align(

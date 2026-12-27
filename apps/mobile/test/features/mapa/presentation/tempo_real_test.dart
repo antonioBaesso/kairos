@@ -91,7 +91,10 @@ void main() {
     }
 
     await andar(100);
-    expect(camera().center.latitude, closeTo(ondeEstou.lat + 0.0009, 1e-5));
+    esperarNoMeio(
+      tester,
+      Coordenada(ondeEstou.lat + 100 / 111195, ondeEstou.lng),
+    );
 
     await tester.drag(find.byType(FlutterMap), const Offset(60, 80));
     await tester.pumpAndSettle();

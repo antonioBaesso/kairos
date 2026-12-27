@@ -6,11 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../application/local_atual.dart';
 import '../application/lugares_no_mapa.dart';
+import '../application/pesquisa.dart';
 import '../domain/cidade.dart';
 import '../domain/coordenada.dart';
 import 'bolhas/camada_bolhas.dart';
 import 'painel/lista_lugares.dart';
 import 'painel/painel_lugar.dart';
+import 'pesquisa/painel_pesquisa.dart';
 import 'widgets/cabecalho_mapa.dart';
 import 'widgets/mapa_base.dart';
 import 'widgets/recado_lugares.dart';
@@ -45,6 +47,8 @@ class _TelaMapaState extends ConsumerState<TelaMapa> {
   Widget build(BuildContext context) {
     final estado = ref.watch(localAtualProvider);
     return Scaffold(
+      // Sobre o mapa, só a barra de pesquisa sobe com o teclado
+      resizeToAvoidBottomInset: estado is! LocalPronto,
       body: switch (estado) {
         LocalPronto(:final centro, :final cidade, :final falha) => _Mapa(
           centro: centro,
@@ -104,9 +108,12 @@ class _Mapa extends ConsumerStatefulWidget {
 }
 
 class _MapaState extends ConsumerState<_Mapa> {
+  static const _alturaMinima = 480;
+
   double _alturaCabecalho = 0;
   double _alturaCreditos = 0;
   double _alturaRecado = 0;
+  double _alturaPesquisa = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -114,9 +121,18 @@ class _MapaState extends ConsumerState<_Mapa> {
       LugaresProntos(:final dados) => dados,
       _ => null,
     };
+    final teclado = MediaQuery.viewInsetsOf(context).bottom;
+    final tela = MediaQuery.sizeOf(context);
+    // Com a tela deitada, a pesquisa embaixo não deixaria espaço para o mapa
+    final aoLado = tela.height < _alturaMinima && tela.width > tela.height;
+    final larguraPesquisa = tela.width * (aoLado ? 0.4 : 1);
+    // O teclado cobre o mapa sem empurrá-lo
     final margens = EdgeInsets.only(
+      left: aoLado ? larguraPesquisa : 0,
       top: _alturaCabecalho,
-      bottom: MediaQuery.paddingOf(context).bottom,
+      bottom: aoLado
+          ? MediaQuery.viewPaddingOf(context).bottom
+          : _alturaPesquisa,
     );
     return Stack(
       children: [
@@ -131,7 +147,7 @@ class _MapaState extends ConsumerState<_Mapa> {
             camadas: [
               if (dados != null)
                 CamadaBolhas(
-                  lugares: dados.lugares,
+                  lugares: ref.watch(encontradosProvider) ?? dados.lugares,
                   centro: widget.centro,
                   agora: ref.watch(agoraProvider),
                   aoTocar: (lugar) => abrirPainel(context, lugar),
@@ -167,12 +183,21 @@ class _MapaState extends ConsumerState<_Mapa> {
           ),
         ),
         Positioned(
-          left: Espacos.md,
+          left: margens.left + Espacos.md,
           right: Espacos.md,
           bottom: margens.bottom + _alturaCreditos + Espacos.md,
           child: Medida(
             aoMudar: (altura) => setState(() => _alturaRecado = altura),
             child: const Center(heightFactor: 1, child: RecadoLugares()),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          width: larguraPesquisa,
+          bottom: teclado,
+          child: Medida(
+            aoMudar: (altura) => setState(() => _alturaPesquisa = altura),
+            child: const PainelPesquisa(),
           ),
         ),
       ],

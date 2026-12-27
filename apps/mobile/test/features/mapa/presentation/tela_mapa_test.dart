@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/features/mapa/application/busca_cidades.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
+import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/localizacao.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,9 +14,6 @@ import '../../../apoio/abrir_app.dart';
 import '../../../apoio/falsos.dart';
 
 void main() {
-  MapCamera camera(WidgetTester tester) =>
-      MapCamera.of(tester.element(find.byType(MarkerLayer)));
-
   testWidgets('mapa em tela cheia, pessoa no centro e crédito visível', (
     tester,
   ) async {
@@ -24,8 +22,7 @@ void main() {
 
     final tela = tester.getRect(find.byType(Scaffold));
     expect(tester.getRect(find.byType(FlutterMap)), tela);
-    expect(camera(tester).center.latitude, ondeEstou.lat);
-    expect(camera(tester).center.longitude, ondeEstou.lng);
+    esperarNoMeio(tester, ondeEstou);
     expect(find.text('Você'), findsOneWidget);
     expect(
       find.text('© colaboradores do OpenStreetMap').hitTestable(),
@@ -69,7 +66,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(camera(tester).center.latitude, closeTo(-22.9511, 1e-6));
+    esperarNoMeio(tester, const Coordenada(-22.9511, -43.1809));
     expect(find.text('Rio de Janeiro, RJ'), findsOneWidget);
     expect(find.text('Você'), findsNothing);
   });
@@ -159,7 +156,7 @@ void main() {
     container.read(localAtualProvider.notifier).escolherCidade(rio);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(camera(tester).center.latitude, closeTo(rio.centro.lat, 1e-6));
+    esperarNoMeio(tester, rio.centro);
     expect(find.text('Rio de Janeiro, RJ'), findsOneWidget);
   });
 
