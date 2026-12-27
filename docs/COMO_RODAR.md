@@ -27,7 +27,7 @@ Ou com Docker:
 
 ```bash
 docker build -t kairos-servidor server
-docker run --rm -p 8080:8080 kairos-servidor
+docker run --init --rm -p 8080:8080 kairos-servidor
 ```
 
 `curl http://localhost:8080/health` deve responder `{"status":"ok"}`.

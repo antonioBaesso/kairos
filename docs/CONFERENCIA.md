@@ -7,10 +7,10 @@ testes comuns (`app/percurso_test.dart`).
 | # | Item | Teste |
 |---|---|---|
 | 1 | Mapa em tela cheia, pessoa no centro | `mapa/presentation/tela_mapa_test.dart`: "mapa em tela cheia, pessoa no centro e crédito visível" |
-| 2 | Bolhas com foto e película | `mapa/presentation/bolhas_test.dart`: "demonstração mostra os lugares com foto e selo", "película e ícone; sem foto, cor e ícone grande" |
+| 2 | Bolhas com foto e película | `mapa/presentation/bolhas_test.dart`: "demonstração mostra os lugares com foto e selo", "película e ícone; sem foto, cor e ícone grande" (ressalva abaixo) |
 | 3 | Cinco categorias | `mapa/domain/consulta_lugares_test.dart`; `app/tema_test.dart`: "as cores de categoria valem nos dois temas"; `servidor: fontes_externas_test.dart`: "lê a resposta gravada" |
 | 4 | Tamanho pela distância, direção real, sem sobrepor, grupo "+N" | `mapa/domain/layout_bolhas_test.dart`: "mais perto é maior, entre 56 e 112", "200 conjuntos: sem sobreposição, na direção certa, determinístico", "o que não cabe vira um grupo com todos os excedentes" |
-| 5 | Flutuam; param com "reduzir movimento" | `mapa/presentation/bolhas_test.dart`: "as bolhas balançam até 4 dp, sem reconstruir o mapa", "com 'reduzir movimento' do $sistema, ficam paradas" |
+| 5 | Flutuam; param com "reduzir movimento" | `mapa/presentation/bolhas_test.dart`: "as bolhas balançam até 4 dp, sem reconstruir o mapa", `com "reduzir movimento" do $sistema, ficam paradas` |
 | 6 | Painel do lugar e "Como chegar" | `mapa/presentation/painel_test.dart`: "tocar na bolha abre o painel com todos os campos"; `mapa/data/app_de_mapas_aparelho_test.dart` |
 | 7 | Atualiza sem recarregar | `mapa/application/tempo_real_test.dart`: "aplica as mudanças sem voltar a carregar"; `mapa/presentation/tempo_real_test.dart`: "em demonstração, o relógio abre e fecha os lugares", "o mapa segue quem anda, menos se a pessoa o arrastou"; `servidor: pontos_ao_vivo_test.dart` |
 | 8 | "O que fazer agora" só com fatos | `mapa/domain/agenda_test.dart`: "sem hora de término, só vale até começar"; `mapa/presentation/painel_test.dart`: "sem dados, diz o que não foi informado"; `servidor: horario_osm_test.dart` |
@@ -34,11 +34,11 @@ Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`,
 
 ## Feito com ressalva
 
+- **Item 2.** Só os lugares de demonstração têm foto. **Nenhum lugar real tem:** os do OpenStreetMap e do Ticketmaster
+  aparecem com a cor e o ícone da categoria.
 - **Item 9.** Se o OpenStreetMap sair do ar, o servidor usa a lista das últimas 24 horas. A hora na tela é a da última
   consulta ao servidor, não a da lista.
 - **Item 11.** A busca de cidade usa uma lista de 57 cidades que vem no app, não qualquer cidade do mundo.
-- **Fotos.** Só os lugares de demonstração e os do Ticketmaster têm foto. Os do OpenStreetMap aparecem com a cor e o
-  ícone da categoria.
 
 ## Não comprovado
 

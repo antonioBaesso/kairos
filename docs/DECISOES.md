@@ -83,3 +83,4 @@
 | 2026-12-27 | T12 | O ícone é uma bolha com o brilho do assistente, no roxo do Figma | O Figma não tem ícone, e a bolha é a ideia central do app |
 | 2026-12-27 | T12 | O percurso usa localização, imagens do mapa e viagens falsas, no emulador e nos testes comuns | Não depende de internet nem mexe nos dados do aparelho |
 | 2026-12-27 | T12 | O APK de `--release` usa a assinatura de desenvolvimento | Publicar nas lojas está fora desta versão |
+| 2026-12-27 | T12 | Lugares do Ticketmaster também aparecem sem foto | Sem chave não deu para conferir as imagens nem as regras de uso delas |
