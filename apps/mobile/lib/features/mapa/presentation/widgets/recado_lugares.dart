@@ -3,17 +3,18 @@ import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../application/local_atual.dart';
 import '../../application/lugares_no_mapa.dart';
 import '../textos.dart';
 
-/// Carregando, vazio, erro ou sem conexão, sem esconder o mapa. Some quando
-/// há lugares em dia.
+/// Carregando, vazio, erro, sem conexão ou sem localização, sem esconder o
+/// mapa. Some quando está tudo em dia.
 class RecadoLugares extends ConsumerWidget {
   const RecadoLugares({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (texto, carregando, erro) = switch (ref.watch(
+    final (lugares, carregando, erro) = switch (ref.watch(
       lugaresNoMapaProvider,
     )) {
       LugaresCarregando() => ('Buscando lugares…', true, false),
@@ -31,7 +32,13 @@ class RecadoLugares extends ConsumerWidget {
       LugaresProntos() => (null, false, false),
       LugaresIndisponiveis(:final falha) => (falha.mensagem, false, true),
     };
-    if (texto == null) return const SizedBox.shrink();
+    final semLocal = switch (ref.watch(localAtualProvider)) {
+      LocalPronto(:final falha?) =>
+        '${falha.mensagem} Mostrando sua última posição.',
+      _ => null,
+    };
+    final texto = [?semLocal, ?lugares].join('\n');
+    if (texto.isEmpty) return const SizedBox.shrink();
     final cores = CoresApp.of(context);
     return Semantics(
       liveRegion: true,

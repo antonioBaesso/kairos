@@ -46,9 +46,10 @@ class _TelaMapaState extends ConsumerState<TelaMapa> {
     final estado = ref.watch(localAtualProvider);
     return Scaffold(
       body: switch (estado) {
-        LocalPronto(:final centro, :final cidade) => _Mapa(
+        LocalPronto(:final centro, :final cidade, :final falha) => _Mapa(
           centro: centro,
           cidade: cidade,
+          emDia: falha == null,
         ),
         LocalProcurando() => _ComCabecalho(
           local: 'Procurando sua localização…',
@@ -86,10 +87,17 @@ class _TelaMapaState extends ConsumerState<TelaMapa> {
 }
 
 class _Mapa extends ConsumerStatefulWidget {
-  const _Mapa({required this.centro, required this.cidade});
+  const _Mapa({
+    required this.centro,
+    required this.cidade,
+    required this.emDia,
+  });
 
   final Coordenada centro;
   final Cidade? cidade;
+
+  /// Falso quando [centro] é a última posição conhecida, não a atual.
+  final bool emDia;
 
   @override
   ConsumerState<_Mapa> createState() => _MapaState();
@@ -150,7 +158,9 @@ class _MapaState extends ConsumerState<_Mapa> {
           child: Medida(
             aoMudar: (altura) => setState(() => _alturaCabecalho = altura),
             child: CabecalhoMapa(
-              local: widget.cidade?.nomeCompleto ?? 'Perto de você',
+              local:
+                  widget.cidade?.nomeCompleto ??
+                  (widget.emDia ? 'Perto de você' : 'Sua última posição'),
               atualizadoEm: dados?.atualizadoEm,
               dadosFicticios: dados?.demonstracao ?? false,
             ),

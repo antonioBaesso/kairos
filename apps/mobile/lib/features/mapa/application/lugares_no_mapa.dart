@@ -59,11 +59,16 @@ final class LugaresNoMapa extends Notifier<EstadoLugares> {
   Coordenada? _centro;
   int _falhas = 0;
 
-  /// Muda a cada recomeço, para descartar resposta que chegou tarde.
-  int _vez = 0;
   StreamSubscription<Result<NovidadeLugares>>? _escuta;
   Timer? _reconexao;
   Timer? _consultas;
+
+  /// Muda a cada recomeço.
+  int _vez = 0;
+
+  /// Diferença entre o relógio do servidor e o do aparelho. Sem ela, a hora da
+  /// atualização saltaria num aparelho fora de hora.
+  Duration _adiantado = Duration.zero;
 
   @override
   EstadoLugares build() {
@@ -132,12 +137,15 @@ final class LugaresNoMapa extends Notifier<EstadoLugares> {
     // A lista chega logo ao conectar: sozinha, não prova que a conexão dura
     if (novidade is! ListaCompleta) _falhas = 0;
     final atual = _dados;
+    final agora = ref.read(relogioProvider).agora();
     final novos = switch (novidade) {
       ListaCompleta(:final dados) => dados,
       final LugaresMudaram m => atual?.com(m),
-      NadaMudou() => atual?.conferidos(ref.read(relogioProvider).agora()),
+      NadaMudou() => atual?.conferidos(agora.add(_adiantado)),
     };
-    if (novos != null) state = LugaresProntos(novos);
+    if (novos == null) return;
+    _adiantado = novos.atualizadoEm.difference(agora);
+    state = LugaresProntos(novos);
   }
 
   /// [falha] é nula quando o servidor encerrou a conexão normalmente.
@@ -158,12 +166,12 @@ final class LugaresNoMapa extends Notifier<EstadoLugares> {
   }
 
   Future<void> _consultar() async {
-    final vez = _vez;
+    final consultas = _consultas;
     final centro = _centro;
     if (centro == null) return;
     final resposta = await ref.read(repositorioLugaresProvider).buscar(centro);
     // Descarta se o centro mudou ou se a conexão voltou nesse meio-tempo
-    if (vez != _vez || _consultas == null) return;
+    if (!identical(consultas, _consultas)) return;
     final dados = _dados;
     state = switch (resposta) {
       Ok(:final valor) => LugaresProntos(valor),

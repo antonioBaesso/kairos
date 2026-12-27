@@ -40,3 +40,4 @@
 | 2026-12-27 | T07 | Com o app fora da tela, conexão e localização são desligadas | A spec proíbe localização em segundo plano; também poupa bateria |
 | 2026-12-27 | T07 | Os lugares são buscados de novo quando a pessoa anda 300 m; o mapa a segue, menos se ela o arrastou | As bolhas mudam a cada passo sem repetir a busca nem tirar o mapa de onde a pessoa está olhando |
 | 2026-12-27 | T07 | Os testes carregam a fonte Inter | A fonte padrão dos testes é mais larga e fazia as medidas não valerem para a tela real |
+| 2026-12-27 | T07 | Se a localização falha durante o uso, o mapa fica na última posição, avisa e tenta de novo a cada 15 s | No Android, religar o GPS não retoma o acompanhamento; sair do mapa por isso perderia o que a pessoa estava vendo |

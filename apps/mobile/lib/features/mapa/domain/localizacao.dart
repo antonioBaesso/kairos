@@ -30,8 +30,8 @@ abstract interface class ServicoLocalizacao {
   Future<PermissaoLocalizacao> pedirPermissao();
   Future<Result<Coordenada>> posicaoAtual();
 
-  /// Cada posição nova enquanto a pessoa anda. Termina se o sinal acabar.
-  Stream<Coordenada> acompanhar();
+  /// Cada posição nova enquanto a pessoa anda. Uma falha encerra.
+  Stream<Result<Coordenada>> acompanhar();
   Future<void> abrirAjustesDoApp();
   Future<void> abrirAjustesDeLocalizacao();
 }

@@ -11,12 +11,17 @@ import 'sse.dart';
 
 /// Busca e acompanha os lugares no servidor do Kairos.
 final class LugaresServidor implements RepositorioLugares {
-  const LugaresServidor(this._cliente, this._api);
+  const LugaresServidor(
+    this._cliente,
+    this._api, {
+    this.espera = const Duration(seconds: 10),
+  });
 
   final http.Client _cliente;
   final Uri _api;
 
-  static const _espera = Duration(seconds: 10);
+  /// Tempo máximo até o servidor começar a responder.
+  final Duration espera;
 
   /// O servidor dá sinal a cada 15 s; sem três deles, a conexão morreu.
   static const _silencio = Duration(seconds: 45);
@@ -24,9 +29,7 @@ final class LugaresServidor implements RepositorioLugares {
   @override
   Future<Result<LugaresProximos>> buscar(Coordenada centro) async {
     try {
-      final r = await _cliente
-          .get(_endereco('pontos', centro))
-          .timeout(_espera);
+      final r = await _cliente.get(_endereco('pontos', centro)).timeout(espera);
       return r.statusCode == 200
           ? Ok(lerLugares(jsonDecode(utf8.decode(r.bodyBytes))))
           : Erro(_falhaDoStatus(r.statusCode));
@@ -36,59 +39,62 @@ final class LugaresServidor implements RepositorioLugares {
   }
 
   @override
-  Stream<Result<NovidadeLugares>> acompanhar(Coordenada centro) => Stream.multi(
-    (saida) {
-      StreamSubscription<EventoSse>? escuta;
-      void falhar(Object erro) {
-        if (erro is! Exception) throw erro;
-        escuta?.cancel();
-        saida
-          ..add(Erro(_falhaDe(erro)))
-          ..close();
-      }
-
-      Future<void> abrir() async {
-        try {
-          final pedido = http.Request('GET', _endereco('pontos/stream', centro))
-            ..headers['accept'] = 'text/event-stream';
-          final r = await _cliente.send(pedido).timeout(_espera);
-          if (!saida.hasListener) {
-            await r.stream.listen(null).cancel();
-            return;
-          }
-          if (r.statusCode != 200) {
-            await r.stream.listen(null).cancel();
-            saida.add(Erro(_falhaDoStatus(r.statusCode)));
-            await saida.close();
-            return;
-          }
-          escuta = lerSse(r.stream)
-              .timeout(_silencio)
-              .listen(
-                (evento) {
-                  try {
-                    if (_ler(evento) case final novidade?) {
-                      saida.add(Ok(novidade));
-                    }
-                  } on FormatException catch (e) {
-                    falhar(e);
-                  }
-                },
-                onError: falhar,
-                onDone: saida.close,
-              );
-        } on Exception catch (e) {
-          if (saida.hasListener) falhar(e);
+  Stream<Result<NovidadeLugares>> acompanhar(Coordenada centro) =>
+      Stream.multi((saida) {
+        StreamSubscription<EventoSse>? escuta;
+        final desistir = Completer<void>();
+        // Fecha o soquete mesmo que a resposta ainda não tenha chegado
+        void encerrar() {
+          if (!desistir.isCompleted) desistir.complete();
+          escuta?.cancel();
         }
-      }
 
-      saida.onCancel = () {
-        // Sem devolver o Future: o fim não espera o soquete fechar
-        escuta?.cancel();
-      };
-      abrir();
-    },
-  );
+        void falhar(Object erro) {
+          if (erro is! Exception) throw erro;
+          encerrar();
+          saida
+            ..add(Erro(_falhaDe(erro)))
+            ..close();
+        }
+
+        Future<void> abrir() async {
+          try {
+            final pedido = http.AbortableRequest(
+              'GET',
+              _endereco('pontos/stream', centro),
+              abortTrigger: desistir.future,
+            )..headers['accept'] = 'text/event-stream';
+            final r = await _cliente.send(pedido).timeout(espera);
+            if (!saida.hasListener) return;
+            if (r.statusCode != 200) {
+              encerrar();
+              saida.add(Erro(_falhaDoStatus(r.statusCode)));
+              await saida.close();
+              return;
+            }
+            escuta = lerSse(r.stream)
+                .timeout(_silencio)
+                .listen(
+                  (evento) {
+                    try {
+                      if (_ler(evento) case final novidade?) {
+                        saida.add(Ok(novidade));
+                      }
+                    } on FormatException catch (e) {
+                      falhar(e);
+                    }
+                  },
+                  onError: falhar,
+                  onDone: saida.close,
+                );
+          } on Exception catch (e) {
+            if (saida.hasListener) falhar(e);
+          }
+        }
+
+        saida.onCancel = encerrar;
+        abrir();
+      });
 
   Uri _endereco(String recurso, Coordenada centro) {
     final base = _api.path.endsWith('/') ? _api.path : '${_api.path}/';

@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
+import 'package:kairos/features/mapa/domain/localizacao.dart';
 import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
 import 'package:kairos/features/mapa/presentation/bolhas/bolha_lugar.dart';
 import 'package:kairos/features/mapa/presentation/bolhas/camada_bolhas.dart';
@@ -83,7 +84,7 @@ void main() {
         MapCamera.of(tester.element(find.byType(CamadaBolhas)));
     Future<void> andar(double metros) async {
       local.passos.add(
-        Coordenada(ondeEstou.lat + metros / 111195, ondeEstou.lng),
+        Ok(Coordenada(ondeEstou.lat + metros / 111195, ondeEstou.lng)),
       );
       await tester.pump();
       await tester.pump();
@@ -97,6 +98,35 @@ void main() {
     final arrastado = camera().center;
     await andar(200);
     expect(camera().center, arrastado);
+  });
+
+  testWidgets('GPS desligado durante o uso: avisa e mantém o mapa', (
+    tester,
+  ) async {
+    final local = LocalizacaoFalsa();
+    await abrirApp(tester, localizacao: local);
+    const aviso =
+        'A localização do aparelho está desligada. '
+        'Mostrando sua última posição.';
+    local.passos.add(
+      const Erro(
+        FalhaLocalizacao(
+          MotivoSemLocalizacao.gpsDesligado,
+          'A localização do aparelho está desligada.',
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(aviso), findsOneWidget);
+    expect(find.text('Sua última posição'), findsOneWidget);
+    expect(find.byType(BolhaLugar), findsWidgets);
+
+    local.passos.add(const Ok(ondeEstou));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(aviso), findsNothing);
+    expect(find.text('Perto de você'), findsOneWidget);
   });
 
   testWidgets('no fundo, desliga a conexão; ao voltar, religa', (tester) async {

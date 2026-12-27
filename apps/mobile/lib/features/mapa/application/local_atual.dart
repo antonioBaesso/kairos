@@ -39,12 +39,15 @@ final class LocalEscolherCidade extends EstadoLocal {
 }
 
 final class LocalPronto extends EstadoLocal {
-  const LocalPronto(this.centro, {this.cidade});
+  const LocalPronto(this.centro, {this.cidade, this.falha});
 
   final Coordenada centro;
 
   /// Nula quando [centro] é onde a pessoa está.
   final Cidade? cidade;
+
+  /// Presente quando não dá para seguir a pessoa: [centro] é a última posição.
+  final FalhaLocalizacao? falha;
 }
 
 const _gpsDesligado = FalhaLocalizacao(
@@ -61,7 +64,10 @@ final class LocalAtual extends Notifier<EstadoLocal> {
   /// Muda a cada pedido, para descartar resposta que chegou tarde.
   int _pedido = 0;
   bool _foiAosAjustes = false;
-  StreamSubscription<Coordenada>? _passos;
+  static const _tentarSeguir = Duration(seconds: 15);
+
+  StreamSubscription<Result<Coordenada>>? _passos;
+  Timer? _espera;
 
   @override
   EstadoLocal build() {
@@ -151,14 +157,31 @@ final class LocalAtual extends Notifier<EstadoLocal> {
   void _seguir() {
     _pararDeSeguir();
     if (!_ondeEstou || !ref.read(appVisivelProvider)) return;
-    _passos = ref.read(servicoLocalizacaoProvider).acompanhar().listen((onde) {
-      if (_ondeEstou) state = LocalPronto(onde);
-    });
+    _passos = ref.read(servicoLocalizacaoProvider).acompanhar().listen(
+      (passo) {
+        final antes = state;
+        if (antes is! LocalPronto) return;
+        state = switch (passo) {
+          Ok(:final valor) => LocalPronto(valor),
+          Erro(:final falha) => LocalPronto(
+            antes.centro,
+            falha: _comMotivo(falha),
+          ),
+        };
+      },
+      // A localização pode voltar sem o app sair da tela
+      onDone: () => _espera = Timer(_tentarSeguir, _seguir),
+    );
   }
+
+  static FalhaLocalizacao _comMotivo(Falha falha) => falha is FalhaLocalizacao
+      ? falha
+      : FalhaLocalizacao(MotivoSemLocalizacao.semSinal, falha.mensagem);
 
   void _pararDeSeguir() {
     _passos?.cancel();
     _passos = null;
+    _espera?.cancel();
   }
 
   bool get _ondeEstou => switch (state) {
@@ -188,12 +211,7 @@ final class LocalAtual extends Notifier<EstadoLocal> {
       case PermissaoLocalizacao.concedida:
         return switch (await servico.posicaoAtual()) {
           Ok(:final valor) => LocalPronto(valor),
-          Erro(falha: final FalhaLocalizacao falha) => LocalEscolherCidade(
-            falha,
-          ),
-          Erro(:final falha) => LocalEscolherCidade(
-            FalhaLocalizacao(MotivoSemLocalizacao.semSinal, falha.mensagem),
-          ),
+          Erro(:final falha) => LocalEscolherCidade(_comMotivo(falha)),
         };
     }
   }

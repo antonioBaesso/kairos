@@ -94,20 +94,33 @@ void main() {
     }
   });
 
-  test('acompanha quem anda; perder o sinal não vira erro', () async {
-    final recebidas = <Coordenada>[];
+  test('acompanha quem anda', () async {
+    final recebidas = <Result<Coordenada>>[];
     final escuta = servico.acompanhar().listen(recebidas.add);
     plataforma.passos.add(_posicao(_agora));
     await pumpEventQueue();
-    plataforma.passos.addError(const LocationServiceDisabledException());
-    plataforma.passos.add(_posicao(_agora));
-    await pumpEventQueue();
-    expect(recebidas, hasLength(2));
-    expect(recebidas.first, const Coordenada(-23.5, -46.6));
+    expect(
+      (recebidas.single as Ok<Coordenada>).valor,
+      const Coordenada(-23.5, -46.6),
+    );
     expect(plataforma.ajustes!.distanceFilter, 20);
-
     await escuta.cancel();
     expect(plataforma.passos.hasListener, isFalse);
+  });
+
+  test('ao seguir, cada problema vira uma falha e encerra', () async {
+    for (final (erro, motivo) in const [
+      (LocationServiceDisabledException(), MotivoSemLocalizacao.gpsDesligado),
+      (PermissionDeniedException('não'), MotivoSemLocalizacao.negada),
+      (PositionUpdateException('sinal'), MotivoSemLocalizacao.semSinal),
+    ]) {
+      plataforma.passos = StreamController();
+      final recebidas = servico.acompanhar().toList();
+      plataforma.passos.addError(erro);
+      final falha = ((await recebidas).single as Erro<Coordenada>).falha;
+      expect((falha as FalhaLocalizacao).motivo, motivo);
+      expect(plataforma.passos.hasListener, isFalse);
+    }
   });
 
   test('no Android não usa o serviço que abre outro diálogo', () async {

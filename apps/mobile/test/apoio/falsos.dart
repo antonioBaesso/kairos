@@ -165,10 +165,15 @@ final class LocalizacaoFalsa implements ServicoLocalizacao {
   }
 
   /// Posições enquanto a pessoa anda.
-  final passos = StreamController<Coordenada>.broadcast();
+  final passos = StreamController<Result<Coordenada>>.broadcast();
+
+  /// Enquanto existir, acompanhar falha assim.
+  FalhaLocalizacao? falhaAoSeguir;
 
   @override
-  Stream<Coordenada> acompanhar() => passos.stream;
+  Stream<Result<Coordenada>> acompanhar() => falhaAoSeguir == null
+      ? passos.stream
+      : Stream.value(Erro(falhaAoSeguir!));
 
   @override
   Future<void> abrirAjustesDoApp() async => chamadas.add('ajustes do app');

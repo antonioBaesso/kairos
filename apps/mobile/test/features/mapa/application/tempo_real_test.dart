@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/aleatorio.dart';
@@ -6,7 +8,9 @@ import 'package:kairos/core/result.dart';
 import 'package:kairos/core/visibilidade.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
+import 'package:kairos/features/mapa/domain/cidade.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
+import 'package:kairos/features/mapa/domain/localizacao.dart';
 import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:riverpod/riverpod.dart';
@@ -20,6 +24,8 @@ PontoInteresse _lugar(String id, {String? endereco}) => PontoInteresse(
   local: ondeEstou,
   endereco: endereco,
 );
+
+const _rio = Cidade('Rio de Janeiro', 'RJ', Coordenada(-22.9511, -43.1809));
 
 const _semRede = FalhaLugares('Sem conexão com a internet.');
 
@@ -158,6 +164,55 @@ void main() {
     });
   });
 
+  test('consulta que responde tarde não apaga o que a conexão trouxe', () {
+    comTempoFalso((async) {
+      lugares
+        ..aoVivo = const Erro(_semRede)
+        ..derrubar(_semRede);
+      async.elapse(const Duration(seconds: 32));
+      expect(lugares.pedidos, hasLength(1));
+      // A segunda consulta sai e fica esperando a resposta
+      final espera = lugares.espera = Completer<void>();
+      async.elapse(const Duration(seconds: 2));
+      expect(lugares.pedidos, hasLength(2));
+
+      lugares
+        ..espera = null
+        ..aoVivo = Ok(
+          LugaresProximos(
+            lugares: [_lugar('do Rio')],
+            atualizadoEm: noiteDeDomingo,
+            demonstracao: false,
+          ),
+        );
+      container.read(localAtualProvider.notifier).escolherCidade(_rio);
+      async.elapse(const Duration(seconds: 61));
+      espera.complete();
+      async.flushMicrotasks();
+      expect(prontos().dados.lugares, [_lugar('do Rio')]);
+    });
+  });
+
+  test('aparelho fora de hora: a atualização segue a hora do servidor', () {
+    comTempoFalso((async) {
+      final servidor = noiteDeDomingo.add(const Duration(hours: 1));
+      lugares.emitir(
+        LugaresMudaram(
+          alterados: [_lugar('c')],
+          removidos: const {},
+          atualizadoEm: servidor,
+        ),
+      );
+      async.elapse(const Duration(minutes: 1));
+      lugares.emitir(const NadaMudou());
+      async.flushMicrotasks();
+      expect(
+        prontos().dados.atualizadoEm,
+        servidor.add(const Duration(minutes: 1)),
+      );
+    });
+  });
+
   test('conexão que cai logo após a lista não zera a espera', () {
     comTempoFalso((async) {
       final antes = lugares.conectadosEm.length;
@@ -202,7 +257,7 @@ void main() {
     comTempoFalso((async) {
       Coordenada norte(double metros) =>
           Coordenada(ondeEstou.lat + metros / 111195, ondeEstou.lng);
-      local.passos.add(norte(100));
+      local.passos.add(Ok(norte(100)));
       async.flushMicrotasks();
       expect(
         (container.read(localAtualProvider) as LocalPronto).centro,
@@ -210,15 +265,53 @@ void main() {
       );
       expect(lugares.conectadosEm, hasLength(1));
 
-      local.passos.add(norte(400));
+      local.passos.add(Ok(norte(400)));
       async.flushMicrotasks();
       expect(lugares.conectadosEm, [ondeEstou, norte(400)]);
       expect(estados, everyElement(isA<LugaresProntos>()));
 
-      local.passos.add(norte(9000));
+      local.passos.add(Ok(norte(9000)));
       async.flushMicrotasks();
       expect(estados.whereType<LugaresCarregando>(), hasLength(1));
       expect(estado(), isA<LugaresProntos>());
+    });
+  });
+
+  test('GPS desligado: guarda a última posição e volta a seguir sozinho', () {
+    comTempoFalso((async) {
+      LocalPronto pronto() => container.read(localAtualProvider) as LocalPronto;
+      const desligado = FalhaLocalizacao(
+        MotivoSemLocalizacao.gpsDesligado,
+        'desligada',
+      );
+      local.falhaAoSeguir = desligado;
+      final visivel = container.read(appVisivelProvider.notifier)
+        ..sumiu()
+        ..apareceu();
+      async.flushMicrotasks();
+      expect(pronto().centro, ondeEstou);
+      expect(pronto().falha, desligado);
+
+      async.elapse(const Duration(seconds: 20));
+      expect(pronto().falha, desligado);
+      local.falhaAoSeguir = null;
+      async.elapse(const Duration(seconds: 15));
+      const novo = Coordenada(-23.5615, -46.6559);
+      local.passos.add(const Ok(novo));
+      async.flushMicrotasks();
+      expect(pronto().centro, novo);
+      expect(pronto().falha, isNull);
+
+      // Escondido ou em outra cidade, não fica tentando
+      local.falhaAoSeguir = desligado;
+      visivel
+        ..sumiu()
+        ..apareceu();
+      async.flushMicrotasks();
+      container.read(localAtualProvider.notifier).escolherCidade(_rio);
+      async.elapse(const Duration(seconds: 30));
+      expect(pronto().falha, isNull);
+      expect(pronto().cidade, _rio);
     });
   });
 }

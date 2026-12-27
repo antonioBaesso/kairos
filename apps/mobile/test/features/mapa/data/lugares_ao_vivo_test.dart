@@ -126,17 +126,58 @@ void main() {
     });
   });
 
-  test('desistir antes de conectar fecha a resposta que chega depois', () {
-    fakeAsync((async) {
-      corpo = StreamController();
-      var fechada = false;
-      corpo.onCancel = () => fechada = true;
-      final escuta = acompanhar(demora: const Duration(seconds: 3));
-      async.elapse(const Duration(seconds: 1));
-      escuta.cancel();
-      async.elapse(const Duration(seconds: 3));
-      expect(fechada, isTrue);
-      expect(recebidas, isEmpty);
+  group('pela rede, sem resposta do servidor,', () {
+    late ServerSocket servidor;
+    late Stream<void> fechadas;
+    setUp(() async {
+      // Os testes do Flutter trocam o HTTP por um que recusa tudo
+      final antes = HttpOverrides.current;
+      HttpOverrides.global = null;
+      addTearDown(() => HttpOverrides.global = antes);
+      final saida = StreamController<void>();
+      servidor = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      servidor.listen(
+        (s) => s.listen(
+          (_) {},
+          onDone: () {
+            s.destroy();
+            saida.add(null);
+          },
+          onError: (_) => saida.add(null),
+        ),
+      );
+      fechadas = saida.stream;
+      addTearDown(servidor.close);
+    });
+
+    LugaresServidor repositorio(Duration espera) {
+      final cliente = http.Client();
+      addTearDown(cliente.close);
+      return LugaresServidor(
+        cliente,
+        Uri.parse('http://127.0.0.1:${servidor.port}'),
+        espera: espera,
+      );
+    }
+
+    test('o fim do prazo fecha o soquete', () async {
+      final r = await repositorio(const Duration(milliseconds: 50))
+          .acompanhar(ondeEstou)
+          .toList();
+      expect(
+        (r.single as Erro<NovidadeLugares>).falha.mensagem,
+        contains('demorou'),
+      );
+      await expectLater(fechadas, emits(null));
+    });
+
+    test('desistir fecha o soquete', () async {
+      final escuta = repositorio(const Duration(minutes: 1))
+          .acompanhar(ondeEstou)
+          .listen((_) {});
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await escuta.cancel();
+      await expectLater(fechadas, emits(null));
     });
   });
 }

@@ -8,6 +8,16 @@ import 'package:kairos/core/result.dart';
 import '../domain/coordenada.dart';
 import '../domain/localizacao.dart';
 
+const _desligado = FalhaLocalizacao(
+  MotivoSemLocalizacao.gpsDesligado,
+  'A localização do aparelho está desligada.',
+);
+
+const _semSinal = FalhaLocalizacao(
+  MotivoSemLocalizacao.semSinal,
+  'Não conseguimos encontrar sua localização agora.',
+);
+
 const _negada = FalhaLocalizacao(
   MotivoSemLocalizacao.negada,
   'Sem a permissão, não dá para mostrar o que está perto de você.',
@@ -58,12 +68,7 @@ final class LocalizacaoAparelho implements ServicoLocalizacao {
       );
       return Ok(Coordenada(p.latitude, p.longitude));
     } on LocationServiceDisabledException {
-      return const Erro(
-        FalhaLocalizacao(
-          MotivoSemLocalizacao.gpsDesligado,
-          'A localização do aparelho está desligada.',
-        ),
-      );
+      return const Erro(_desligado);
     } on PermissionDeniedException {
       return const Erro(_negada);
     } on TimeoutException {
@@ -74,18 +79,32 @@ final class LocalizacaoAparelho implements ServicoLocalizacao {
   }
 
   @override
-  Stream<Coordenada> acompanhar() =>
+  Stream<Result<Coordenada>> acompanhar() =>
       Geolocator.getPositionStream(
-            locationSettings: _semGoogle
-                ? AndroidSettings(
-                    forceLocationManager: true,
-                    distanceFilter: _passo,
-                  )
-                : const LocationSettings(distanceFilter: _passo),
-          )
-          .map((p) => Coordenada(p.latitude, p.longitude))
-          // GPS desligado ou permissão retirada: fica a última posição
-          .handleError((_) {}, test: (e) => e is Exception);
+        locationSettings: _semGoogle
+            ? AndroidSettings(
+                forceLocationManager: true,
+                distanceFilter: _passo,
+              )
+            : const LocationSettings(distanceFilter: _passo),
+      ).transform(
+        StreamTransformer.fromHandlers(
+          handleData: (p, saida) =>
+              saida.add(Ok(Coordenada(p.latitude, p.longitude))),
+          handleError: (erro, pilha, saida) {
+            if (erro is! Exception) return saida.addError(erro, pilha);
+            saida
+              ..add(
+                Erro(switch (erro) {
+                  LocationServiceDisabledException() => _desligado,
+                  PermissionDeniedException() => _negada,
+                  _ => _semSinal,
+                }),
+              )
+              ..close();
+          },
+        ),
+      );
 
   /// Sem sinal agora: serve a última posição, se for recente.
   Future<Result<Coordenada>> _ultimaPosicao() async {
@@ -101,12 +120,7 @@ final class LocalizacaoAparelho implements ServicoLocalizacao {
         _relogio.agora().difference(ultima.timestamp) <= _validade) {
       return Ok(Coordenada(ultima.latitude, ultima.longitude));
     }
-    return const Erro(
-      FalhaLocalizacao(
-        MotivoSemLocalizacao.semSinal,
-        'Não conseguimos encontrar sua localização agora.',
-      ),
-    );
+    return const Erro(_semSinal);
   }
 
   @override
