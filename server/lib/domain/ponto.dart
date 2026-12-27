@@ -129,6 +129,7 @@ final class Ponto {
     this.horario,
     this.fusoMinutos,
     this.programacao = const [],
+    this.adulto = false,
   });
 
   final String id;
@@ -152,6 +153,9 @@ final class Ponto {
   /// Diferença para UTC no lugar, em minutos. Nulo quando não é conhecida.
   final int? fusoMinutos;
   final List<Programacao> programacao;
+
+  /// Lugar de conteúdo sexual, que o app só mostra a quem pedir.
+  final bool adulto;
 
   /// O mesmo lugar, sem a programação que já terminou.
   Ponto aPartirDe(DateTime agora) => comProgramacao([
@@ -181,6 +185,7 @@ final class Ponto {
     horario: horario,
     fusoMinutos: fusoMinutos,
     programacao: programacao,
+    adulto: adulto,
   );
 
   /// O nome é igual, a menos de acentos e pontuação, e fica a uma quadra.
@@ -201,6 +206,7 @@ final class Ponto {
       other.site == site &&
       other.horario == horario &&
       other.fusoMinutos == fusoMinutos &&
+      other.adulto == adulto &&
       const ListEquality<Programacao>().equals(other.programacao, programacao);
 
   @override
@@ -215,6 +221,7 @@ final class Ponto {
     site,
     horario,
     fusoMinutos,
+    adulto,
     Object.hashAll(programacao),
   );
 }

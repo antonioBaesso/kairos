@@ -14,6 +14,7 @@ import 'fotos_commons.dart';
 import 'fotos_por_perto.dart';
 import 'fuso.dart';
 import 'horario_osm.dart';
+import 'lugar_adulto.dart';
 import 'pedido_externo.dart';
 import 'site_osm.dart';
 import 'texto_externo.dart';
@@ -80,7 +81,7 @@ final class FonteOpenStreetMap implements FontePontos {
   ) async {
     final achados = [
       for (final (:ponto, :foto) in doMapa)
-        (ponto: ponto, foto: foto ?? porPerto.de(ponto)),
+        (ponto: ponto, foto: ponto.adulto ? null : foto ?? porPerto.de(ponto)),
     ];
     final comReferencia = [
       for (final a in achados)
@@ -187,6 +188,7 @@ final class FonteOpenStreetMap implements FontePontos {
         site: siteOsm(marcas),
         horario: lerHorarioOsm(horario is String ? horario : null, fuso),
         fusoMinutos: fuso,
+        adulto: lugarAdulto(marcas),
       );
       return (ponto: ponto, foto: FotosDoCommons.referencia(marcas));
     }
@@ -202,7 +204,7 @@ final class FonteOpenStreetMap implements FontePontos {
 
   static Categoria? _categoria(Map<String, Object?> marcas) =>
       switch (marcas['amenity']) {
-        'nightclub' => Categoria.balada,
+        'nightclub' || 'stripclub' || 'swingerclub' => Categoria.balada,
         'bar' || 'pub' || 'biergarten' => Categoria.bar,
         'restaurant' => Categoria.restaurante,
         'cinema' => Categoria.cinema,
@@ -241,7 +243,7 @@ String consultaOverpass(Area area) {
       'nwr(around:${area.raioMetros},$lat,$lng)["name"]'
       '["$marca"~"^(${valores.join('|')})\$"];';
   return '[out:json][timeout:20][maxsize:67108864];('
-      '${em('amenity', [..._comida, 'cinema'])}'
+      '${em('amenity', [..._comida, 'cinema', ...casasAdultas])}'
       '${em('tourism', _turismo)}'
       ');out tags center qt;';
 }

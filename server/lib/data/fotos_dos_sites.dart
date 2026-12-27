@@ -69,7 +69,8 @@ final class FotosDosSites implements FontePontos {
   }
 
   static _Pedido? _pedido(Ponto p) => switch (p.site) {
-    final site? when p.foto == null => (site: site, nome: p.nome),
+    // A imagem de um site adulto pode ser explícita
+    final site? when p.foto == null && !p.adulto => (site: site, nome: p.nome),
     _ => null,
   };
 
