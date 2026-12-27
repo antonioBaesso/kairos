@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:fake_async/fake_async.dart';
 import 'package:server/application/acompanhar_pontos.dart';
 import 'package:server/application/buscar_pontos.dart';
+import 'package:server/application/perguntar.dart';
 import 'package:server/core/relogio.dart';
 import 'package:server/core/result.dart';
 import 'package:server/data/fonte_demonstracao.dart';
@@ -71,6 +72,7 @@ void main() {
     return criarApi(
       buscarPontos: buscar,
       acompanharPontos: AcompanharPontos(buscar, intervalo: intervalo),
+      perguntar: Perguntar(buscarPontos: buscar, assistente: null),
       relogio: relogio,
       registrar: log.add,
       transmissoesAbertas: transmissoes,

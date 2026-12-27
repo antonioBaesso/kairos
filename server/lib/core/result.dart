@@ -30,3 +30,7 @@ final class PedidoInvalido extends Falha {
 final class FonteIndisponivel extends Falha {
   const FonteIndisponivel(super.mensagem);
 }
+
+final class AssistenteIndisponivel extends Falha {
+  const AssistenteIndisponivel(super.mensagem);
+}

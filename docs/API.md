@@ -7,9 +7,9 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
 |---|---|
 | 400 | parâmetro ausente ou inválido; a mensagem diz qual |
 | 404 | endereço não existe |
-| 429 | mais de 60 pedidos por minuto do mesmo IP em `/v1`; `Retry-After` diz quantos segundos esperar |
+| 429 | mais de 60 pedidos por minuto do mesmo IP em `/v1`, ou de 10 em `/v1/assistente`; `Retry-After` diz quantos segundos esperar |
 | 500 | defeito no servidor, sem detalhes na resposta |
-| 503 | a fonte de lugares está fora do ar ou há transmissões demais abertas |
+| 503 | a fonte de lugares está fora do ar há transmissões demais abertas ou o assistente não respondeu |
 
 ## `GET /health`
 
@@ -105,7 +105,47 @@ Os mesmos parâmetros e erros de `/v1/pontos`. Responde em `text/event-stream` e
 `alterados` traz os lugares inteiros, novos ou modificados. Se a fonte sair do ar, o servidor encerra a transmissão;
 quem escuta reconecta, com espera crescente.
 
+## `POST /v1/assistente`
+
+Sugere o que fazer. O pedido:
+
+```json
+{
+  "mensagem": "O que fazer hoje à noite?",
+  "lat": -23.5614,
+  "lng": -46.6559,
+  "hora": "2026-12-27T20:30:00-03:00",
+  "ids": ["demo-bar-do-patio", "demo-cine-aurora"]
+}
+```
+
+- `mensagem`: de 1 a 500 caracteres. Cada pergunta é independente das anteriores.
+- `lat` e `lng`: o centro do mapa.
+- `hora`: a do aparelho, com o fuso.
+- `ids`: até 100 lugares carregados no app. O servidor busca os dados deles na própria fonte e ignora os que não
+  conhece; nome ou descrição mandados pelo app não são aceitos.
+
+A resposta:
+
+```json
+{
+  "modo": "ia",
+  "texto": "Tem música ao vivo pertinho de você.",
+  "sugestoes": [
+    { "id": "demo-bar-do-patio", "motivo": "Jazz no pátio até as 22:00." }
+  ]
+}
+```
+
+`sugestoes` só traz ids do pedido, sem repetir, no máximo 4. Pode vir vazia.
+
+Sem `ANTHROPIC_API_KEY`, a resposta é `{"modo": "basico"}`: o app usa as regras locais dele e se identifica como modo
+básico.
+
 ## Privacidade
 
 O log guarda rota, status e duração. A consulta, onde vai a coordenada, nunca é registrada; pedidos fora das rotas
-acima aparecem só como `(rota desconhecida)`.
+acima aparecem só como `(rota desconhecida)`. A pergunta ao assistente também não é registrada.
+
+Com a chave, a pergunta, a hora e os dados dos lugares pedidos, com a distância até eles, vão para a API da
+Anthropic. A coordenada não vai.

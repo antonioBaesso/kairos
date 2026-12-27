@@ -18,7 +18,7 @@ Response respostaErro(int status, String mensagem) =>
 
 Response respostaFalha(Falha falha) => respostaErro(switch (falha) {
   PedidoInvalido() => 400,
-  FonteIndisponivel() => 503,
+  FonteIndisponivel() || AssistenteIndisponivel() => 503,
 }, falha.mensagem);
 
 /// Registra método, caminho, status e duração. A consulta fica de fora porque

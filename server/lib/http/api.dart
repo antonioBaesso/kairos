@@ -3,20 +3,24 @@ import 'package:shelf_router/shelf_router.dart';
 
 import '../application/acompanhar_pontos.dart';
 import '../application/buscar_pontos.dart';
+import '../application/perguntar.dart';
 import '../core/log.dart';
 import '../core/relogio.dart';
 import '../core/result.dart';
 import 'consulta_pontos.dart';
 import 'intermediarios.dart';
 import 'json_pontos.dart';
+import 'pedido_assistente.dart';
 import 'pontos_ao_vivo.dart';
 
 Handler criarApi({
   required BuscarPontos buscarPontos,
   required AcompanharPontos acompanharPontos,
+  required Perguntar perguntar,
   required Relogio relogio,
   required Registrar registrar,
   int pedidosPorMinuto = 60,
+  int perguntasPorMinuto = 10,
   int transmissoesAbertas = 500,
 }) {
   final aoVivo = PontosAoVivo(
@@ -40,7 +44,16 @@ Handler criarApi({
           };
       }
     })
-    ..get('/pontos/stream', aoVivo.call);
+    ..get('/pontos/stream', aoVivo.call)
+    ..post(
+      '/assistente',
+      // Cada pergunta custa dinheiro, por isso o limite é menor
+      const Pipeline()
+          .addMiddleware(
+            limitarPorIp(relogio: relogio, maximo: perguntasPorMinuto),
+          )
+          .addHandler((pedido) => _responder(pedido, perguntar)),
+    );
 
   // /health fica fora do limite para não derrubar a verificação do servidor
   final rotas = Router(notFoundHandler: _naoEncontrado)
@@ -57,10 +70,40 @@ Handler criarApi({
       .addMiddleware(
         registrarPedidos(
           registrar,
-          rotas: {'GET /health', 'GET /v1/pontos', 'GET /v1/pontos/stream'},
+          rotas: {
+            'GET /health',
+            'GET /v1/pontos',
+            'GET /v1/pontos/stream',
+            'POST /v1/assistente',
+          },
         ),
       )
       .addHandler(rotas.call);
+}
+
+Future<Response> _responder(Request pedido, Perguntar perguntar) async {
+  switch (await PedidoAssistente.ler(pedido)) {
+    case Erro(:final falha):
+      return respostaFalha(falha);
+    case Ok(valor: final p):
+      final resultado = await perguntar(
+        mensagem: p.mensagem,
+        area: p.area,
+        momento: p.momento,
+        ids: p.ids,
+      );
+      return switch (resultado) {
+        Erro(:final falha) => respostaFalha(falha),
+        Ok(valor: null) => respostaJson(200, {'modo': 'basico'}),
+        Ok(:final valor?) => respostaJson(200, {
+          'modo': 'ia',
+          'texto': valor.texto,
+          'sugestoes': [
+            for (final s in valor.sugestoes) {'id': s.id, 'motivo': s.motivo},
+          ],
+        }),
+      };
+  }
 }
 
 Response _naoEncontrado(Request _) =>

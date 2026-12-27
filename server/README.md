@@ -5,3 +5,9 @@ PORT=8080 dart run bin/server.dart
 ```
 
 O contrato está em [`docs/API.md`](../docs/API.md).
+
+| Variável | Para quê |
+|---|---|
+| `PORT` | porta; padrão 8080 |
+| `ANTHROPIC_API_KEY` | liga a IA do assistente; sem ela, o app responde no modo básico |
+| `CHAT_MODEL` | modelo da Anthropic, a partir da geração 5; padrão `claude-haiku-5-5` |
