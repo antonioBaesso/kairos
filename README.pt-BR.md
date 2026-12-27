@@ -15,6 +15,10 @@ O roteiro vem da IA de verdade, no servidor hospedado. Só a espera pela respost
 
 </div>
 
+## De onde veio a ideia
+
+Eu estava viajando em São Paulo e queria um jeito mais simples de descobrir o que fazer e onde, sem uma busca no Google para cada dúvida. O Kairos junta isso em um só lugar: o que há por perto, o que está aberto e como chegar.
+
 ## O que ele faz
 
 - **Bolhas vivas.** Bares, restaurantes, cinemas, baladas e pontos turísticos reais flutuam ao seu redor. Quanto mais perto, maior a bolha. Elas param quando o aparelho pede menos movimento.

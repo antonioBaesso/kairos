@@ -20,6 +20,10 @@ The itinerary comes from the live AI, running on the hosted server. Only the wai
 
 </div>
 
+## Where the idea came from
+
+I was travelling in São Paulo and wanted a simpler way to find out what to do and where, without a separate Google search for every question. Kairos brings it together: what is nearby, what is open and how to get there.
+
 ## What it does
 
 - **Living bubbles.** Real bars, restaurants, cinemas, nightclubs and attractions float around you. The closer the place, the bigger the bubble. They stop moving when the phone asks for reduced motion.
