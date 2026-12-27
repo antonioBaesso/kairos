@@ -43,7 +43,7 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
   static const _alturaDosAtalhos = 300;
 
   /// Em altura menor que esta, só cabe o campo.
-  static const _alturaSoDosAtalhos = 120;
+  static const _alturaSoDosAtalhos = 150;
 
   final _campo = TextEditingController();
   final _foco = FocusNode();

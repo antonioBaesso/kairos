@@ -97,4 +97,27 @@ void main() {
       );
     });
   }
+
+  testWidgets('tela pequena com teclado, em outra cidade: o campo cabe', (
+    tester,
+  ) async {
+    for (final (topo, teclado) in const [(24.0, 260.0), (0.0, 260.0)]) {
+      usarTela(tester, const Size(320, 568));
+      tester.view.padding = FakeViewPadding(top: topo);
+      tester.view.viewPadding = FakeViewPadding(top: topo);
+      await abrirApp(tester);
+      final campo = find.byType(TextField);
+      ProviderScope.containerOf(tester.element(campo))
+          .read(localAtualProvider.notifier)
+          .escolherCidade(rio);
+      await tester.pumpAndSettle();
+      await tester.tap(campo);
+      tester.view.viewInsets = FakeViewPadding(bottom: teclado);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(tester.getRect(campo).bottom, lessThanOrEqualTo(568 - teclado));
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
 }
