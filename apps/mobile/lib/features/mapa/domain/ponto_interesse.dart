@@ -90,6 +90,7 @@ final class PontoInteresse {
     this.horario,
     this._fusoMinutos,
     this.programacao = const [],
+    this.adulto = false,
   });
 
   final String id;
@@ -108,6 +109,9 @@ final class PontoInteresse {
   final int? _fusoMinutos;
   final List<Programacao> programacao;
 
+  /// Lugar de conteúdo sexual, que só aparece para quem pedir.
+  final bool adulto;
+
   /// Diferença para UTC no lugar, em minutos. Nulo quando não é conhecida.
   int? get fusoMinutos => _fusoMinutos ?? horario?.fusoMinutos;
 
@@ -124,6 +128,7 @@ final class PontoInteresse {
       other.site == site &&
       other.horario == horario &&
       other.fusoMinutos == fusoMinutos &&
+      other.adulto == adulto &&
       const ListEquality<Programacao>().equals(other.programacao, programacao);
 
   @override
@@ -138,6 +143,7 @@ final class PontoInteresse {
     site,
     horario,
     fusoMinutos,
+    adulto,
     Object.hashAll(programacao),
   );
 }

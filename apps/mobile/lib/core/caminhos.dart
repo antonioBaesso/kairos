@@ -3,6 +3,7 @@ abstract final class Caminhos {
   static const mapa = '/';
   static const explorar = '/explorar';
   static const assistente = '/assistente';
+  static const configuracoes = '/configuracoes';
   static const viagens = '/viagens';
   static const novaViagem = '/viagens/nova';
 

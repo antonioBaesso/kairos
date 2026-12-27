@@ -73,6 +73,7 @@ Map<String, Object?> _escreverViagem(Viagem v) => {
         'endereco': l.endereco,
         'foto': l.foto?.toString(),
         if (l.site case final site?) 'site': '$site',
+        if (l.adulto) 'adulto': true,
         if (l.creditoFoto case final c?)
           'creditoFoto': {
             'autor': c.autor,
@@ -144,6 +145,7 @@ LugarGuardado _lerLugar(Object? json) {
       foto: foto == null ? null : Uri.parse(foto),
       creditoFoto: _credito(json['creditoFoto']),
       site: _site(json['site']),
+      adulto: json['adulto'] == true,
     );
     return (ponto: ponto, ficticio: ficticio);
   }

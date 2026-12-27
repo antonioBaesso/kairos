@@ -85,6 +85,7 @@ PontoInteresse _lugar(Object? json) {
         _ => null,
       },
       programacao: programacao.map(_programacao).toList(),
+      adulto: json['adulto'] == true,
     );
   }
   throw const FormatException('lugar fora do contrato');

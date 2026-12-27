@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../application/local_atual.dart';
 import '../../application/lugares_no_mapa.dart';
+import '../../application/lugares_visiveis.dart';
 import '../textos.dart';
 
 /// Carregando, vazio, erro, sem conexão ou sem localização, sem esconder o
@@ -29,6 +30,9 @@ class RecadoLugares extends ConsumerWidget {
         false,
         false,
       ),
+      LugaresProntos()
+          when ref.watch(lugaresSugeridosProvider)?.lugares.isEmpty ?? false =>
+        ('Suas configurações escondem todos os lugares daqui.', false, false),
       LugaresProntos() => (null, false, false),
       LugaresIndisponiveis(:final falha) => (falha.mensagem, false, true),
     };

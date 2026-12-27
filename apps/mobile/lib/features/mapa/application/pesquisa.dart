@@ -8,7 +8,7 @@ import '../domain/consulta_lugares.dart';
 import '../domain/destaque.dart';
 import '../domain/ponto_interesse.dart';
 import 'local_atual.dart';
-import 'lugares_no_mapa.dart';
+import 'lugares_visiveis.dart';
 
 /// A busca em uso. Nula sem busca. Acaba quando a barra sai da tela.
 final pesquisaProvider =
@@ -23,7 +23,7 @@ final encontradosProvider = Provider.autoDispose<List<PontoInteresse>?>((ref) {
   final consulta = ref.watch(pesquisaProvider);
   if (consulta == null) return null;
   final centro = ref.watch(_centroProvider);
-  final lugares = ref.watch(_lugaresProvider);
+  final lugares = ref.watch(lugaresPermitidosProvider)?.lugares;
   if (centro == null || lugares == null) return null;
   final agora = ref.watch(agoraProvider);
   return lugares
@@ -33,7 +33,7 @@ final encontradosProvider = Provider.autoDispose<List<PontoInteresse>?>((ref) {
 
 final destaqueProvider = Provider<Destaque?>((ref) {
   final centro = ref.watch(_centroProvider);
-  final lugares = ref.watch(_lugaresProvider);
+  final lugares = ref.watch(lugaresSugeridosProvider)?.lugares;
   if (centro == null || lugares == null) return null;
   return destaqueEm(lugares, centro, ref.watch(agoraProvider));
 });
@@ -41,13 +41,6 @@ final destaqueProvider = Provider<Destaque?>((ref) {
 final _centroProvider = Provider(
   (ref) => switch (ref.watch(localAtualProvider)) {
     LocalPronto(:final centro) => centro,
-    _ => null,
-  },
-);
-
-final _lugaresProvider = Provider<List<PontoInteresse>?>(
-  (ref) => switch (ref.watch(lugaresNoMapaProvider)) {
-    LugaresProntos(:final dados) => dados.lugares,
     _ => null,
   },
 );

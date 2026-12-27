@@ -108,3 +108,8 @@
 | 2026-12-27 | roteiro | Tempo de visita fixo por tipo, vezes o ritmo; caminhada pela linha reta com 30% a mais, a 75 m por minuto | Não há fonte gratuita para isso; a tela diz que os tempos são estimados |
 | 2026-12-27 | bolhas | Na falta de espaço, lugar com foto disputa a vaga como se estivesse quatro vezes mais perto; tamanho, direção e ordem seguem a distância real. Amplia o item 4 da spec | Pedido do dono do projeto: a maioria dos vizinhos não tem foto, e o mapa ficava só com ícones |
 | 2026-12-27 | fotos | Vizinhos do mesmo tipo, a menos de 150 m e com a mesma foto, viram um lugar só | O OpenStreetMap tem o MASP duas vezes, como museu e como prédio, e as duas bolhas apareciam lado a lado |
+| 2026-12-27 | configurações | Tela própria, aberta pela engrenagem no cabeçalho; a data e o local passaram para uma linha inteira embaixo | Pedido do dono do projeto; o Figma não tem essa tela |
+| 2026-12-27 | configurações | Lugares adultos começam escondidos em todo o app, inclusive na pesquisa, e ligar pede confirmação de 18 anos | O padrão precisa servir a qualquer idade; a confirmação é declarada, sem conferir documento |
+| 2026-12-27 | configurações | Adulto é casa de strip, casa de swing, cinema com idade mínima de 18 anos ou nome explícito; motéis e prostíbulos não entram nem com a opção ligada | Idade mínima sozinha marcaria bares comuns. Sem marcação no OpenStreetMap, resta o nome, que pode errar |
+| 2026-12-27 | configurações | Lugar adulto aparece sem foto | A imagem do site ou do Commons pode ser explícita |
+| 2026-12-27 | configurações | Sem "lugares sem foto", eles somem do mapa, do destaque, do assistente e do roteiro, mas a pesquisa ainda os encontra | A opção é sobre o que o app sugere; quem pesquisa já sabe o que quer |

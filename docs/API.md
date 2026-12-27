@@ -38,6 +38,7 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
       "lng": -46.6565,
       "endereco": "Al. Santos · Bela Vista, São Paulo",
       "foto": "demo:bar",
+      "adulto": false,
       "creditoFoto": null,
       "site": null,
       "aberto": true,
@@ -71,6 +72,7 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
   mostrá-los junto da foto. `autor` só é `null` em foto de domínio público.
 - `horario.dia` vai de 1 (segunda) a 7 (domingo), na hora local do lugar. Se `fecha` não for maior que `abre`, o
   período termina no dia seguinte.
+- `adulto` verdadeiro indica lugar de conteúdo sexual, que vem sem foto: o app só o mostra a quem ligar essa opção.
 - `demonstracao` verdadeiro indica lugares fictícios: o app precisa mostrar o selo "Demonstração".
 - `atribuicoes` traz os créditos que o app precisa mostrar, um por fonte ligada.
 - `site` é o endereço web do próprio lugar (`http` ou `https`), ou `null`.
@@ -108,6 +110,7 @@ Os mesmos parâmetros e erros de `/v1/pontos`. Responde em `text/event-stream` e
       "lng": -46.6565,
       "endereco": "Al. Santos · Bela Vista, São Paulo",
       "foto": "demo:bar",
+      "adulto": false,
       "creditoFoto": null,
       "site": null,
       "aberto": false,

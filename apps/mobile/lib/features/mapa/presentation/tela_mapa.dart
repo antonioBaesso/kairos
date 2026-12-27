@@ -9,7 +9,7 @@ import 'package:kairos/core/widgets/medida.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/local_atual.dart';
-import '../application/lugares_no_mapa.dart';
+import '../application/lugares_visiveis.dart';
 import '../application/pesquisa.dart';
 import '../domain/cidade.dart';
 import '../domain/coordenada.dart';
@@ -127,10 +127,7 @@ class _MapaState extends ConsumerState<_Mapa> {
 
   @override
   Widget build(BuildContext context) {
-    final dados = switch (ref.watch(lugaresNoMapaProvider)) {
-      LugaresProntos(:final dados) => dados,
-      _ => null,
-    };
+    final dados = ref.watch(lugaresSugeridosProvider);
     final teclado = MediaQuery.viewInsetsOf(context).bottom;
     final tela = MediaQuery.sizeOf(context);
     // Com a tela deitada, a pesquisa embaixo não deixaria espaço para o mapa
@@ -232,6 +229,7 @@ class _MapaState extends ConsumerState<_Mapa> {
               volta: emOutraCidade && voltaNoCabecalho
                   ? const VoltarParaOndeEstou(soIcone: true)
                   : null,
+              aoConfigurar: () => context.push(Caminhos.configuracoes),
               aoExplorar: () => context.push(Caminhos.explorar),
             ),
           ),

@@ -35,6 +35,10 @@ final class LugaresProximos {
   /// A mesma lista, conferida em [hora].
   LugaresProximos conferidos(DateTime hora) => _com(hora, lugares);
 
+  /// A mesma lista, sem os lugares que [aceita] recusa.
+  LugaresProximos somente(bool Function(PontoInteresse) aceita) =>
+      _com(atualizadoEm, lugares.where(aceita).toList());
+
   LugaresProximos _com(DateTime hora, List<PontoInteresse> lista) =>
       LugaresProximos(
         lugares: lista,

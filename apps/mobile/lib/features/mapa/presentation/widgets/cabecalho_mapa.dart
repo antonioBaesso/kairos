@@ -14,6 +14,7 @@ class CabecalhoMapa extends StatelessWidget {
     this.dadosFicticios = false,
     this.volta,
     this.aoExplorar,
+    this.aoConfigurar,
     super.key,
   });
 
@@ -28,6 +29,7 @@ class CabecalhoMapa extends StatelessWidget {
 
   /// Abre a busca de cidade. Nulo quando ela já está na tela.
   final VoidCallback? aoExplorar;
+  final VoidCallback? aoConfigurar;
 
   @override
   Widget build(BuildContext context) {
@@ -73,20 +75,45 @@ class CabecalhoMapa extends StatelessWidget {
         ),
       ],
     );
+    final acoes = [
+      if (aoConfigurar case final abrir?)
+        IconButton(
+          tooltip: 'Configurações',
+          style: IconButton.styleFrom(
+            foregroundColor: cores.acao,
+            minimumSize: const Size.square(alvoDeToque),
+          ),
+          onPressed: abrir,
+          icon: const Icon(Icons.settings_outlined),
+        ),
+      if (aoExplorar case final abrir?) _Explorar(abrir),
+    ];
     final conteudo = deitada
         ? Row(
             children: [
               Flexible(child: marca),
               const SizedBox(width: Espacos.md),
               Expanded(child: ondeEsta),
+              ?volta,
+              ...acoes,
             ],
           )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              marca,
+              Row(
+                children: [
+                  Expanded(child: marca),
+                  ...acoes,
+                ],
+              ),
               const SizedBox(height: Espacos.xxs),
-              ondeEsta,
+              Row(
+                children: [
+                  Expanded(child: ondeEsta),
+                  ?volta,
+                ],
+              ),
             ],
           );
     return ColoredBox(
@@ -100,13 +127,7 @@ class CabecalhoMapa extends StatelessWidget {
             Espacos.md,
             Espacos.sm,
           ),
-          child: Row(
-            children: [
-              Expanded(child: conteudo),
-              ?volta,
-              if (aoExplorar case final abrir?) _Explorar(abrir),
-            ],
-          ),
+          child: conteudo,
         ),
       ),
     );

@@ -8,6 +8,7 @@ import 'package:kairos/core/relogio.dart';
 import 'package:kairos/features/assistente/application/conversa.dart';
 import 'package:kairos/features/assistente/domain/assistente.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
+import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
 import 'package:kairos/features/mapa/application/pagina_externa.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
@@ -25,6 +26,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'falsos.dart';
+import 'preferencias.dart';
 
 /// Abre o app inteiro, sem tocar no aparelho nem na rede.
 Future<void> abrirApp(
@@ -39,6 +41,7 @@ Future<void> abrirApp(
   AppDeMapasFalso? mapas,
   NavegadorFalso? navegador,
   RepositorioViagens? viagens,
+  PreferenciasFalsas? preferencias,
   Assistente assistente = const RegrasLocais(),
   bool movimento = false,
 }) async {
@@ -70,6 +73,9 @@ Future<void> abrirApp(
         appDeMapasProvider.overrideWithValue(mapas ?? AppDeMapasFalso()),
         navegadorProvider.overrideWithValue(navegador ?? NavegadorFalso()),
         fotosProvider.overrideWithValue(fotos ?? abrirFoto),
+        repositorioPreferenciasProvider.overrideWithValue(
+          preferencias ?? PreferenciasFalsas(),
+        ),
         repositorioViagensProvider.overrideWithValue(
           viagens ?? ViagensFalsas(),
         ),

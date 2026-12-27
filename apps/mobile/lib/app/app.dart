@@ -11,11 +11,14 @@ import 'package:kairos/features/assistente/data/assistente_servidor.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
 import 'package:kairos/features/assistente/presentation/botao_assistente.dart';
 import 'package:kairos/features/assistente/presentation/falas.dart';
+import 'package:kairos/features/configuracoes/application/preferencias.dart';
+import 'package:kairos/features/configuracoes/data/preferencias_no_aparelho.dart';
 import 'package:kairos/features/mapa/application/busca_cidades.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
 import 'package:kairos/features/mapa/application/pagina_externa.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
+import 'package:kairos/features/mapa/application/lugares_visiveis.dart';
 import 'package:kairos/features/mapa/data/app_de_mapas_aparelho.dart';
 import 'package:kairos/features/mapa/data/cidades_embutidas.dart';
 import 'package:kairos/features/mapa/data/fotos.dart';
@@ -49,6 +52,9 @@ List<Override> _aparelhoReal(Configuracao configuracao) => [
   repositorioViagensProvider.overrideWith(
     (ref) => ViagensNoAparelho(SharedPreferencesAsync()),
   ),
+  repositorioPreferenciasProvider.overrideWith(
+    (ref) => PreferenciasNoAparelho(SharedPreferencesAsync()),
+  ),
   if (configuracao.demo) ...[
     repositorioLugaresProvider.overrideWith(
       (ref) => LugaresDemonstracao(ref.watch(relogioProvider)),
@@ -76,10 +82,7 @@ NoMapa _noMapa(Ref ref) {
     LocalPronto(:final centro, :final cidade) => (centro, cidade?.nome),
     _ => (null, null),
   };
-  final dados = switch (ref.watch(lugaresNoMapaProvider)) {
-    LugaresProntos(:final dados) => dados,
-    _ => null,
-  };
+  final dados = ref.watch(lugaresSugeridosProvider);
   return (
     centro: centro,
     cidade: cidade,
@@ -103,6 +106,9 @@ Widget raizDoApp(
       acaoExtraProvider.overrideWithValue(BotaoGuardarEmViagem.new),
       botaoFlutuanteProvider.overrideWithValue(const BotaoAssistente()),
       noMapaProvider.overrideWith(_noMapa),
+      filtroLugaresProvider.overrideWith(
+        (ref) => ref.watch(preferenciasProvider),
+      ),
       itemDoLugarProvider.overrideWithValue(ItemLugar.new),
       ...aparelho(valor),
     ],
