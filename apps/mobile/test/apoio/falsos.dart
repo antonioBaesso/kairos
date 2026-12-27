@@ -49,11 +49,15 @@ final class LugaresFalsos implements RepositorioLugares {
 
 final class AppDeMapasFalso implements AppDeMapas {
   Result<void> resposta = const Ok(null);
+
+  /// Quando existe, a resposta só chega depois de completado.
+  Completer<void>? espera;
   final pedidos = <String>[];
 
   @override
   Future<Result<void>> comoChegar(PontoInteresse lugar) async {
     pedidos.add(lugar.id);
+    await espera?.future;
     return resposta;
   }
 }

@@ -14,13 +14,22 @@ final comoChegarProvider = NotifierProvider.autoDispose<ComoChegar, Falha?>(
 );
 
 final class ComoChegar extends Notifier<Falha?> {
+  bool _abrindo = false;
+
   @override
-  Falha? build() => null;
+  Falha? build() {
+    _abrindo = false;
+    return null;
+  }
 
   Future<void> abrir(PontoInteresse lugar) async {
+    // Um toque repetido não abre o mapa duas vezes
+    if (_abrindo) return;
+    _abrindo = true;
     state = null;
     final r = await ref.read(appDeMapasProvider).comoChegar(lugar);
     if (!ref.mounted) return;
+    _abrindo = false;
     state = switch (r) {
       Ok() => null,
       Erro(:final falha) => falha,
