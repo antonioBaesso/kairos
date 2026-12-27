@@ -1,4 +1,4 @@
-# rolê.
+# Kairos
 
 Aplicativo mobile para descobrir bares, restaurantes, cinemas e baladas por perto, feito em Flutter para Android e iOS a partir de um design no Figma.
 
@@ -10,7 +10,7 @@ Aplicativo mobile para descobrir bares, restaurantes, cinemas e baladas por pert
 - **Detalhe do lugar:** distância, horário, programação e endereço
 - **Busca:** por nome ou categoria
 - **Planejar viagem:** explorar outra cidade
-- **Chat Rolê:** sugestões a partir de perguntas prontas
+- **Assistente:** sugestões a partir de perguntas prontas
 
 ## Tecnologias
 
