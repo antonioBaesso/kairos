@@ -6,6 +6,14 @@
 
 Um mapa vivo dos lugares ao seu redor e um assistente que transforma poucas palavras em um roteiro que funciona de verdade.
 
+[![CI](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml)
+![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-app_e_servidor-2D6B98?logo=dart&logoColor=white)
+![Testes](https://img.shields.io/badge/testes_automatizados-605-2D6B98)
+![Arquitetura](https://img.shields.io/badge/Clean_Architecture-verificada_por_script-262C37)
+
+Feito com o Claude Code como par de programação, sob a minha direção. [Veja a minha parte](#como-foi-feito-e-a-minha-parte).
+
 **[LinkedIn](https://www.linkedin.com/in/antonio-lorival-baesso/)** · [Read in English](README.md)
 
 <img src="docs/media/kairos.gif" width="300" alt="Gravação da tela: bolhas flutuando no mapa, um lugar aberto e a IA montando jantar e bar a partir de uma frase">
@@ -34,24 +42,72 @@ Eu estava viajando em São Paulo e queria um jeito mais simples de descobrir o q
 
 ## Uma IA que não consegue inventar um lugar
 
-O modelo entende o pedido e escolhe entre opções reais. O código busca os lugares, confere os horários, calcula os trajetos e descarta o que não estava na lista.
+Modelos de linguagem são bons em entender pessoas e ruins em saber se um bar está aberto. Por isso, cada lado faz só o que sabe fazer bem:
 
+```mermaid
+flowchart LR
+    U["'Algo diferente hoje à noite'"] --> M1["O modelo entende<br>o pedido"]
+    M1 --> C["O código busca<br>lugares reais"]
+    C --> H1{{"Gancho: tira os fechados<br>e os adultos"}}
+    H1 --> M2["O modelo escolhe entre<br>as opções reais"]
+    M2 --> H2{{"Gancho: descarta o que<br>não está na lista"}}
+    H2 --> P["O código põe horários,<br>trajetos e a volta"]
+    M1 -.-> S{{"Gancho: gosto sensível?<br>Pergunta antes de guardar"}}
+    S -.-> D[("Memória, só<br>no celular")]
+```
+
+- O modelo responde em um esquema JSON estrito e só pode escolher entre os IDs que recebe. Horários e trajetos são calculados pelo código.
 - **A memória é da pessoa.** Os gostos ficam no celular e podem ser apagados um a um. Os sensíveis, como religião, saúde ou orientação sexual, só são guardados depois de um sim.
-- **A posição nunca chega ao modelo.** Os serviços de transporte a recebem arredondada a cerca de 100 m.
-- **Sem IA, continua funcionando.** Sem chave ou sem cota, o app responde pelas próprias regras e avisa na tela.
+- **A posição exata nunca chega ao modelo.** Os serviços de transporte a recebem arredondada a cerca de 100 m.
+- **Sem IA, continua funcionando.** Sem chave, sem cota ou sem IA, o app responde pelas próprias regras e avisa na tela.
 
 ## Arquitetura
 
-App em Flutter e servidor em Dart no mesmo repositório, os dois em Clean Architecture. Um script reprova qualquer import entre camadas fora da regra. Os diagramas e as decisões estão no [README em inglês](README.md#architecture), e os detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+Um repositório com o app em Flutter e o servidor em Dart. Os dois seguem Clean Architecture, organizada por funcionalidade no app.
+
+```mermaid
+flowchart TB
+    subgraph App["App Flutter (Android e iOS)"]
+        P["presentation<br>telas, widgets, view models"] --> A["application<br>casos de uso"]
+        A --> DO["domain<br>regras puras e contratos"]
+        DA["data<br>HTTP, armazenamento, sensores"] --> DO
+    end
+    subgraph Server["Servidor Dart (shelf)"]
+        HT["http<br>validação, limites, tempo real"] --> SA["application"]
+        SA --> SD["domain"]
+        SDA["data<br>um adaptador por fonte"] --> SD
+    end
+    DA <-->|"JSON e server-sent events"| HT
+    SDA --> OSM["OpenStreetMap<br>Wikimedia Commons"]
+    SDA --> TR["Transitous<br>TomTom"]
+    SDA --> AI["Groq<br>modelo de pesos abertos"]
+```
+
+| Decisão | Por quê |
+|---|---|
+| Regras de camada conferidas por script | Um import na direção errada reprova o build, e a arquitetura não se desgasta |
+| Chaves só no servidor | Nada secreto pode ser extraído do app |
+| Server-sent events, com consulta periódica de reserva | O mapa se atualiza sozinho, mesmo em redes ruins |
+| Fontes atrás de um contrato | Trocar o OpenStreetMap ou o provedor de IA não mexe em nenhuma tela |
+| Falhas esperadas são valores (`Result`) | Todo erro tem tela e teste, e exceção significa defeito |
+| Relógio, localização e rede injetados | Os testes não usam a internet nem esperam o tempo real |
 
 **Tecnologias:** Flutter, Riverpod, go_router, flutter_map, shelf, Docker e GitHub Actions.
 
-## Segurança e qualidade
+## Segurança e privacidade
 
-- As chaves ficam só no servidor, e um gancho de commit procura segredos antes de cada registro.
-- Limite de pedidos por pessoa, validação de toda entrada e coordenadas fora dos logs.
-- **605 testes automáticos:** 406 no app e 199 no servidor. Cobertura mínima de 80% nas regras de negócio.
+- As chaves ficam em variáveis de ambiente do servidor. Um gancho de commit procura segredos antes de cada registro.
+- Limite de pedidos por pessoa, limite de tamanho e validação estrita de toda entrada.
+- Texto vindo de fontes externas é tratado como dado, nunca como instrução para o modelo.
+- As coordenadas não vão para os logs nem ficam guardadas no servidor.
+- A busca de fotos em sites é protegida contra acesso a redes internas.
+
+## Qualidade
+
+- **605 testes automatizados:** 406 no app e 199 no servidor.
+- Cobertura mínima de 80% nas regras de negócio, exigida pelo build.
 - Acessibilidade testada: texto a 200% em tela pequena, leitor de tela, contraste e menos movimento.
+- Um só comando, `./scripts/verify.sh full`, confere formato, análise, arquitetura, testes e cobertura, gera o APK, percorre o app no emulador e liga o servidor.
 
 ## Como foi feito, e a minha parte
 
@@ -65,9 +121,17 @@ Fiz o Kairos como prova de conceito, com o [Claude Code](https://claude.com/clau
 - As decisões: dados abertos reais em vez de conteúdo inventado, IA gratuita, memória pessoal no aparelho, hospedagem
 - Os testes no emulador, apontando o que não estava bom até ficar certo
 
+**O que este projeto mostra sobre como eu trabalho**
+
+- Levo uma ideia do esboço a um app testado, com servidor próprio.
+- Trato a IA como uma ferramenta que precisa de limites, testes e revisão, tanto na construção quanto dentro do produto.
+- Registro as decisões: [mais de cem](docs/DECISOES.md), cada uma com o motivo.
+
 ## Como rodar
 
-Demonstração, sem servidor nem chave (lugares fictícios, com selo na tela):
+Você precisa do [Flutter](https://docs.flutter.dev/get-started/install) 3.50 ou mais novo.
+
+**Demonstração, sem servidor nem chave** (lugares fictícios, com selo na tela):
 
 ```bash
 cd apps/mobile
@@ -75,7 +139,24 @@ flutter pub get
 flutter run
 ```
 
-Lugares reais, IA, Render, APK e iOS: [docs/COMO_RODAR.md](docs/COMO_RODAR.md).
+**Com lugares reais**, ainda sem chave:
+
+```bash
+# terminal 1
+cd server
+dart pub get
+dart run bin/server.dart
+
+# terminal 2, emulador Android
+cd apps/mobile
+flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080
+```
+
+**Com IA:** crie uma chave gratuita em [console.groq.com](https://console.groq.com/) e defina `GROQ_API_KEY` no servidor. O [`.env.example`](.env.example) lista todas as opções.
+
+**Na internet:** o [`render.yaml`](render.yaml) descreve uma publicação gratuita no Render.
+
+Guias detalhados: [como rodar](docs/COMO_RODAR.md), [API](docs/API.md), [arquitetura](docs/ARQUITETURA.md), [especificação](docs/SPEC.md), [requisitos e seus testes](docs/CONFERENCIA.md).
 
 ## Limites
 
@@ -83,7 +164,13 @@ Lugares reais, IA, Render, APK e iOS: [docs/COMO_RODAR.md](docs/COMO_RODAR.md).
 - Horários e fotos dependem do que os voluntários puseram no OpenStreetMap; muitos lugares não têm nenhum dos dois.
 - Depende de serviços gratuitos com cota. É uma prova de conceito, não está pronto para muita gente.
 
-O código está sob a [licença MIT](LICENSE). Os créditos dos dados, das fotos e da fonte estão no [README em inglês](README.md#license-and-credits).
+## Licença e créditos
+
+O código está sob a [licença MIT](LICENSE). As [fotos de demonstração](apps/mobile/assets/exemplos/LICENSE.md) são CC0 ou feitas para este projeto, e a fonte Inter usa a [SIL Open Font License](apps/mobile/assets/fontes/LICENSE.txt).
+
+Mapa e lugares © [colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright). Consultas pelos servidores públicos Overpass da FOSSGIS e do [Private.coffee](https://overpass.private.coffee/). Transporte público pelo [Transitous](https://transitous.org/sources). Tempos de carro pela [TomTom](https://developer.tomtom.com/).
+
+Fotos das imagens acima, do Wikimedia Commons: [Theatro Municipal](https://commons.wikimedia.org/wiki/File:Teatro_Municipal_de_S%C3%A3o_Paulo_8.jpg) e [Catedral da Sé](https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9,_S%C3%A3o_Paulo.jpg) por Wilfredo Rodríguez (CC0), [Shopping Light](https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_Alexandre_Mackenzie_34.jpg) por Felixrm (CC BY-SA 4.0), [Mirante do Vale](https://commons.wikimedia.org/wiki/File:Mirante_do_vale_Building(by_felipe_mostarda).JPG) por Felipe Mostarda (CC BY 3.0), [Espaço Itaú](https://commons.wikimedia.org/wiki/File:Espa%C3%A7o_Ita%C3%BA_Augusta_-_Decora%C3%A7%C3%A3o_do_teto.jpg) por Ajmcbarreto (CC BY-SA 4.0), [Catedral da Sé na gravação](https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9_13.Nov.2022.jpg) por Geovana li malike (CC BY-SA 4.0), [Museu Judaico](https://commons.wikimedia.org/wiki/File:Museu_Judaico.jpg) por Lucas Landin (CC BY-SA 4.0), [Reserva Cultural](https://commons.wikimedia.org/wiki/File:Entrada_do_Reserva_Cultural_(3389172409).jpg) por CPFL Cultura (CC BY 2.0). Também nos vídeos de apresentação: [Cinesystem Botafogo](https://commons.wikimedia.org/wiki/File:Cine_Unibanco_Arteplex.jpg) por Boaventuravinicius (CC BY-SA 4.0) e [Kinoplex Rio Sul](https://commons.wikimedia.org/wiki/File:Kinoplex_Rio_Sul_05_Captura_de_tela_2026-07-28_161459.png) por Canal Cris e Panda (CC BY 4.0). Recortadas em círculos pelo app. Essas fotos mantêm as próprias licenças; a licença MIT não as cobre.
 
 ---
 
