@@ -9,4 +9,4 @@
 | 2026-12-27 | T02 | O servidor tem só a fonte de demonstração, com lugares fictícios em São Paulo e no Rio | As fontes reais são da T11 |
 | 2026-12-27 | T02 | Fonte fora do ar responde 503, e não lista vazia | O app precisa diferenciar "não há lugares" de "não consegui consultar" |
 | 2026-12-27 | T02 | O limite por IP usa o endereço da conexão e ignora `X-Forwarded-For` | O cabeçalho pode ser forjado; atrás de um proxy será preciso configurar quais são confiáveis |
-| 2026-12-27 | T02 | `server/analysis_options.yaml` não foi criado; vale o da raiz | O arquivo é protegido pelo harness. O dono pode criá-lo com o conteúdo de `scripts/comecar.sh` |
+| 2026-12-27 | T02 | `server/analysis_options.yaml` não foi criado, então o servidor tem a análise padrão do Dart, sem as regras de lint | O arquivo é protegido pelo harness, e o da raiz depende de `flutter_lints`, que o servidor não tem. O dono pode criá-lo com o conteúdo de `scripts/comecar.sh` |
