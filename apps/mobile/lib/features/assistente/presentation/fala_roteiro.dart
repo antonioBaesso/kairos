@@ -106,7 +106,7 @@ class BalaoDoRoteiro extends ConsumerWidget {
 
   static String _detalhe(Parada p) => [
     p.minutosAPe <= 1
-        ? tr('Right next to you', 'Ao lado')
+        ? tr('Right next door', 'Ao lado')
         : tr(
             'About ${p.minutosAPe} min on foot',
             'Cerca de ${p.minutosAPe} min a pé',
