@@ -6,6 +6,11 @@ import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/visibilidade.dart';
 import 'package:kairos/core/widgets/aviso.dart';
+import 'package:kairos/features/assistente/application/conversa.dart';
+import 'package:kairos/features/assistente/data/assistente_servidor.dart';
+import 'package:kairos/features/assistente/domain/regras_locais.dart';
+import 'package:kairos/features/assistente/presentation/botao_assistente.dart';
+import 'package:kairos/features/assistente/presentation/falas.dart';
 import 'package:kairos/features/mapa/application/busca_cidades.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
@@ -16,7 +21,9 @@ import 'package:kairos/features/mapa/data/fotos.dart';
 import 'package:kairos/features/mapa/data/localizacao_aparelho.dart';
 import 'package:kairos/features/mapa/data/lugares_demonstracao.dart';
 import 'package:kairos/features/mapa/data/lugares_servidor.dart';
+import 'package:kairos/features/mapa/presentation/botao_flutuante.dart';
 import 'package:kairos/features/mapa/presentation/painel/acao_extra.dart';
+import 'package:kairos/features/mapa/presentation/painel/lista_lugares.dart';
 import 'package:kairos/features/mapa/presentation/widgets/foto_lugar.dart';
 import 'package:kairos/features/viagens/application/busca_destinos.dart';
 import 'package:kairos/features/viagens/application/minhas_viagens.dart';
@@ -39,17 +46,44 @@ List<Override> _aparelhoReal(Configuracao configuracao) => [
   repositorioViagensProvider.overrideWith(
     (ref) => ViagensNoAparelho(SharedPreferencesAsync()),
   ),
-  if (configuracao.demo)
+  if (configuracao.demo) ...[
     repositorioLugaresProvider.overrideWith(
       (ref) => LugaresDemonstracao(ref.watch(relogioProvider)),
-    )
-  else if (configuracao.apiUrl case final api?)
-    repositorioLugaresProvider.overrideWith((ref) {
-      final cliente = http.Client();
-      ref.onDispose(cliente.close);
-      return LugaresServidor(cliente, api);
-    }),
+    ),
+    assistenteProvider.overrideWithValue(const RegrasLocais()),
+  ] else if (configuracao.apiUrl case final api?) ...[
+    repositorioLugaresProvider.overrideWith(
+      (ref) => LugaresServidor(_cliente(ref), api),
+    ),
+    assistenteProvider.overrideWith(
+      (ref) => AssistenteServidor(_cliente(ref), api),
+    ),
+  ],
 ];
+
+http.Client _cliente(Ref ref) {
+  final cliente = http.Client();
+  ref.onDispose(cliente.close);
+  return cliente;
+}
+
+/// O que o assistente precisa saber do mapa.
+NoMapa _noMapa(Ref ref) {
+  final (centro, cidade) = switch (ref.watch(localAtualProvider)) {
+    LocalPronto(:final centro, :final cidade) => (centro, cidade?.nome),
+    _ => (null, null),
+  };
+  final dados = switch (ref.watch(lugaresNoMapaProvider)) {
+    LugaresProntos(:final dados) => dados,
+    _ => null,
+  };
+  return (
+    centro: centro,
+    cidade: cidade,
+    lugares: dados?.lugares ?? const [],
+    demonstracao: dados?.demonstracao ?? false,
+  );
+}
 
 /// Monta o app com as dependências, ou explica o que falta na configuração.
 ///
@@ -64,6 +98,9 @@ Widget raizDoApp(
       repositorioCidadesProvider.overrideWithValue(const CidadesEmbutidas()),
       destinosProvider.overrideWithValue(const CidadesEmbutidas()),
       acaoExtraProvider.overrideWithValue(BotaoGuardarEmViagem.new),
+      botaoFlutuanteProvider.overrideWithValue(const BotaoAssistente()),
+      noMapaProvider.overrideWith(_noMapa),
+      itemDoLugarProvider.overrideWithValue(ItemLugar.new),
       ...aparelho(valor),
     ],
     child: const KairosApp(),

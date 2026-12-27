@@ -61,3 +61,10 @@
 | 2026-12-27 | T09 | Explorar não tem os cartões "Destino sugerido" e "Sua cidade atual" do Figma | A SPEC não pede sugestão de destino, e o nome da cidade atual exigiria um serviço que traduz a coordenada |
 | 2026-12-27 | T09 | Em outra cidade, a busca continua na tela e a volta fica acima dela ou no cabeçalho | No Figma a volta ocupa o lugar da busca, mas ela também serve na cidade escolhida |
 | 2026-12-27 | T09 | Com texto acima de 130%, a data é digitada em vez de escolhida no calendário | Os números do calendário ficam cortados |
+| 2026-12-27 | T10 | As regras do modo básico ficam só no app; sem chave, o servidor responde `"modo": "basico"` | O app já precisa delas na demonstração, sem servidor; duas cópias acabariam diferentes |
+| 2026-12-27 | T10 | Cada pergunta é independente, sem mandar a conversa anterior | É o que o contrato da tarefa pede; custa menos e envia menos dados da pessoa |
+| 2026-12-27 | T10 | A coordenada não vai para a API da Anthropic, só a distância até cada lugar | O modelo não precisa dela |
+| 2026-12-27 | T10 | Até 10 perguntas por minuto de cada IP | Cada pergunta com IA custa dinheiro |
+| 2026-12-27 | T10 | A API da Anthropic é chamada por HTTP | Não há biblioteca oficial para Dart |
+| 2026-12-27 | T10 | A conversa é uma tela, e não uma folha sobre o mapa como no Figma | Com teclado e texto grande, a folha não deixaria ver as respostas |
+| 2026-12-27 | T10 | O botão do assistente some enquanto há pesquisa ou teclado | O mapa que sobra é pequeno, e ele taparia as bolhas encontradas |

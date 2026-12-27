@@ -5,6 +5,9 @@ import 'package:kairos/app/app.dart';
 import 'package:kairos/core/aleatorio.dart';
 import 'package:kairos/core/configuracao.dart';
 import 'package:kairos/core/relogio.dart';
+import 'package:kairos/features/assistente/application/conversa.dart';
+import 'package:kairos/features/assistente/domain/assistente.dart';
+import 'package:kairos/features/assistente/domain/regras_locais.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
@@ -34,6 +37,7 @@ Future<void> abrirApp(
   ImageProvider Function(Uri)? fotos,
   AppDeMapasFalso? mapas,
   RepositorioViagens? viagens,
+  Assistente assistente = const RegrasLocais(),
   bool movimento = false,
 }) async {
   // O tamanho padrão dos testes não é o de um celular
@@ -66,6 +70,7 @@ Future<void> abrirApp(
         repositorioViagensProvider.overrideWithValue(
           viagens ?? ViagensFalsas(),
         ),
+        assistenteProvider.overrideWithValue(assistente),
         imagensDoMapaProvider.overrideWithValue(imagens ?? ImagensFalsas()),
       ],
     ),

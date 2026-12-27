@@ -46,18 +46,29 @@ final class ConsultaLugares {
 
   static const _abertos = {'aberto', 'aberta', 'abertos', 'abertas'};
   static const _ligacoes = {'a', 'o', 'de', 'do', 'da', 'e', 'em', 'no', 'na'};
-  static const _sinonimos = {
-    Categoria.balada: ['balada', 'baladas', 'festa', 'festas', 'dancar'],
-    Categoria.bar: ['bar', 'bares', 'beber', 'drinques'],
-    Categoria.restaurante: ['restaurante', 'restaurantes', 'comer', 'comida'],
-    Categoria.cinema: ['cinema', 'cinemas', 'filme', 'filmes'],
-    Categoria.turismo: [
-      'ponto',
-      'pontos',
-      'turistico',
-      'turisticos',
-      'passeio',
-      'turismo',
-    ],
+}
+
+const _sinonimos = {
+  Categoria.balada: ['balada', 'baladas', 'festa', 'festas', 'dancar'],
+  Categoria.bar: ['bar', 'bares', 'beber', 'drinques'],
+  Categoria.restaurante: ['restaurante', 'restaurantes', 'comer', 'comida'],
+  Categoria.cinema: ['cinema', 'cinemas', 'filme', 'filmes'],
+  Categoria.turismo: [
+    'ponto',
+    'pontos',
+    'turistico',
+    'turisticos',
+    'passeio',
+    'turismo',
+  ],
+};
+
+/// As categorias que uma frase menciona: "onde comer uma pizza?" fala de
+/// restaurante. Vazio quando ela não diz.
+Set<Categoria> categoriasCitadas(String frase) {
+  final palavras = simplificar(frase).split(RegExp('[^a-z0-9]+')).toSet();
+  return {
+    for (final MapEntry(key: categoria, value: nomes) in _sinonimos.entries)
+      if (nomes.any(palavras.contains)) categoria,
   };
 }

@@ -1,0 +1,154 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/tema/cores_app.dart';
+import 'package:kairos/core/tema/medidas.dart';
+import 'package:kairos/core/widgets/icone.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/assistente.dart';
+
+/// Linha com foto e dados do lugar que abre o painel dele. Ligada em `app/`.
+final itemDoLugarProvider = Provider<Widget Function(PontoInteresse)>(
+  (ref) => throw StateError('itemDoLugarProvider precisa ser injetado'),
+);
+
+class BalaoDaPessoa extends StatelessWidget {
+  const BalaoDaPessoa(this.texto, {super.key});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = CoresApp.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(left: Espacos.xl),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: _Balao(
+          cor: cores.acao,
+          child: Text(
+            texto,
+            semanticsLabel: 'Você: $texto',
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: cores.sobreAcao),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class BalaoDaResposta extends ConsumerWidget {
+  const BalaoDaResposta(this.resposta, {super.key});
+
+  final Resposta resposta;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cores = CoresApp.of(context);
+    final textos = Theme.of(context).textTheme;
+    final item = ref.watch(itemDoLugarProvider);
+    final secundario = textos.bodyMedium?.copyWith(
+      color: cores.textoSecundario,
+    );
+    return _Balao(
+      cor: cores.superficieDestaque,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Text(resposta.texto, style: textos.bodyMedium),
+          ),
+          for (final s in resposta.sugestoes) ...[
+            const SizedBox(height: Espacos.sm),
+            Text(s.motivo, style: secundario),
+            const SizedBox(height: Espacos.xxs),
+            item(s.lugar),
+          ],
+          const SizedBox(height: Espacos.xs),
+          Text(
+            resposta.basica
+                ? 'Modo básico: por regras do app, sem inteligência artificial.'
+                : 'Feito por inteligência artificial. Confira antes de ir.',
+            style: secundario,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class BalaoDaFalha extends StatelessWidget {
+  const BalaoDaFalha(this.mensagem, {this.aoTentar, super.key});
+
+  final String mensagem;
+
+  /// Nulo quando já houve outra pergunta depois desta.
+  final VoidCallback? aoTentar;
+
+  @override
+  Widget build(BuildContext context) => _Balao(
+    cor: CoresApp.of(context).superficieDestaque,
+    child: Wrap(
+      spacing: Espacos.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Semantics(
+          container: true,
+          liveRegion: true,
+          child: Text(mensagem, style: Theme.of(context).textTheme.bodyMedium),
+        ),
+        if (aoTentar case final tentar?)
+          TextButton(onPressed: tentar, child: const Text('Tentar de novo')),
+      ],
+    ),
+  );
+}
+
+class FalaPensando extends StatelessWidget {
+  const FalaPensando({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = CoresApp.of(context);
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: _Balao(
+        cor: cores.superficieDestaque,
+        child: Semantics(
+          container: true,
+          liveRegion: true,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icone(Icones.brilho, cor: cores.acao),
+              const SizedBox(width: Espacos.xs),
+              Flexible(
+                child: Text(
+                  'Digitando…',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Balao extends StatelessWidget {
+  const _Balao({required this.cor, required this.child});
+
+  final Color cor;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: cor,
+    borderRadius: BorderRadius.circular(Cantos.campo),
+    child: Padding(padding: const EdgeInsets.all(Espacos.sm), child: child),
+  );
+}
