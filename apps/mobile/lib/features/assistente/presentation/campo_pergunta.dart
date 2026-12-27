@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +24,12 @@ class _CampoPerguntaState extends State<CampoPergunta> {
     _campo.dispose();
     super.dispose();
   }
+
+  /// `maxLength` conta um emoji como 1, e o servidor conta mais.
+  static final _cabeNoServidor = TextInputFormatter.withFunction(
+    (antes, depois) =>
+        depois.text.length <= Conversa.tamanhoDaMensagem ? depois : antes,
+  );
 
   bool get _pode => widget.livre && _campo.text.trim().isNotEmpty;
 
@@ -56,10 +63,13 @@ class _CampoPerguntaState extends State<CampoPergunta> {
                 child: TextField(
                   controller: _campo,
                   maxLength: Conversa.tamanhoDaMensagem,
+                  inputFormatters: [_cabeNoServidor],
                   minLines: 1,
                   maxLines: 3,
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.send,
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
                   // Enviar não fecha o teclado: a conversa continua
                   onEditingComplete: _enviar,
                   decoration: InputDecoration(
@@ -67,6 +77,7 @@ class _CampoPerguntaState extends State<CampoPergunta> {
                       child: Text(
                         'Pergunte algo',
                         maxLines: _campo.text.isEmpty ? null : 1,
+                        style: TextStyle(color: cores.textoSecundario),
                       ),
                     ),
                     counterText: '',
@@ -78,14 +89,17 @@ class _CampoPerguntaState extends State<CampoPergunta> {
                 ),
               ),
             ),
-            IconButton(
-              tooltip: 'Enviar',
-              style: IconButton.styleFrom(
-                foregroundColor: cores.acao,
-                minimumSize: const Size.square(alvoDeToque),
+            // Tocar em enviar não conta como tocar fora do campo
+            TextFieldTapRegion(
+              child: IconButton(
+                tooltip: 'Enviar',
+                style: IconButton.styleFrom(
+                  foregroundColor: cores.acao,
+                  minimumSize: const Size.square(alvoDeToque),
+                ),
+                icon: const Icon(Icons.send),
+                onPressed: _pode ? _enviar : null,
               ),
-              icon: const Icon(Icons.send),
-              onPressed: _pode ? _enviar : null,
             ),
           ],
         ),

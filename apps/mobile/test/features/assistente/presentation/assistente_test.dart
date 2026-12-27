@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/assistente/domain/assistente.dart';
 import 'package:kairos/features/assistente/presentation/tela_assistente.dart';
+import 'package:kairos/features/mapa/domain/coordenada.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/presentation/bolhas/bolha_lugar.dart';
 import 'package:kairos/features/mapa/presentation/painel/lista_lugares.dart';
 import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
@@ -12,6 +14,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../apoio/abrir_app.dart';
 import '../../../apoio/assistente.dart';
 import '../../../apoio/viagens.dart';
+
+const mirante = PontoInteresse(
+  id: 'mirante',
+  nome: 'Mirante do Arpoador',
+  categoria: Categoria.turismo,
+  local: Coordenada(-22.9889, -43.1925),
+);
 
 void main() {
   final botao = find.byTooltip('Perguntar ao assistente');
@@ -39,6 +48,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Modo básico'), findsOneWidget);
+    expect(find.text('Demonstração').hitTestable(), findsOneWidget);
     final itens = find.byType(ItemLugar);
     expect(itens, findsNWidgets(3));
     await tester.ensureVisible(itens.first);
@@ -109,7 +119,78 @@ void main() {
       tester.getSemantics(find.text('Certo.')),
       isSemantics(isLiveRegion: true, label: 'Certo.'),
     );
+
+    // Cada motivo é lido logo antes do lugar dele
+    assistente.resposta = Ok(
+      Resposta(
+        texto: 'Duas ideias:',
+        basica: false,
+        sugestoes: [
+          Sugestao(enseada, 'Fica na praia.'),
+          Sugestao(mirante, 'Tem pôr do sol.'),
+        ],
+      ),
+    );
+    await perguntar(tester, 'mais');
+    await tester.pumpAndSettle();
+    final lidos = [
+      for (final n in tester.semantics.simulatedAccessibilityTraversal())
+        n.label,
+    ];
+    final ordem = [
+      'Duas ideias:',
+      'Fica na praia.',
+      enseada.nome,
+      'Tem pôr do sol.',
+      mirante.nome,
+      'Feito por',
+    ].map((t) => lidos.lastIndexWhere((l) => l.startsWith(t))).toList();
+    expect(ordem, isNot(contains(-1)));
+    expect(ordem, orderedEquals([...ordem]..sort()));
+
+    assistente.resposta = const Erro(FalhaAssistente('Sem conexão.'));
+    await perguntar(tester, 'e agora?');
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.text('Sem conexão.')),
+      isSemantics(isLiveRegion: true, label: 'Sem conexão.'),
+    );
     semantica.dispose();
+  });
+
+  testWidgets('tocar fora ou arrastar fecha o teclado; enviar não', (
+    tester,
+  ) async {
+    await abrirApp(tester, assistente: AssistenteFalso());
+    await abrir(tester);
+    bool digitando() => tester
+        .state<EditableTextState>(find.byType(EditableText))
+        .widget
+        .focusNode
+        .hasFocus;
+    await perguntar(tester, 'oi');
+    await tester.pumpAndSettle();
+    expect(digitando(), isTrue);
+    await tester.tap(find.text('Certo.'));
+    await tester.pumpAndSettle();
+    expect(digitando(), isFalse);
+    await tester.tap(campo);
+    await tester.pump();
+    expect(digitando(), isTrue);
+    await tester.drag(find.text('Certo.'), const Offset(0, -80));
+    await tester.pumpAndSettle();
+    expect(digitando(), isFalse);
+  });
+
+  testWidgets('a pergunta não passa do limite do servidor, nem com emojis', (
+    tester,
+  ) async {
+    final assistente = AssistenteFalso();
+    await abrirApp(tester, assistente: assistente);
+    await abrir(tester);
+    await tester.enterText(campo, '🎉' * 250);
+    await tester.enterText(campo, '🎉' * 251);
+    expect(tester.widget<TextField>(campo).controller!.text, '🎉' * 250);
   });
 
   for (final (tela, texto) in const [
@@ -136,6 +217,8 @@ void main() {
       await tester.pumpAndSettle();
       esperarTextoInteiro(tester);
       expect(campo.hitTestable(), findsOneWidget);
+      // A resposta abre pelo começo, com o selo junto
+      expect(find.text('Demonstração').hitTestable(), findsOneWidget);
       expect(find.byType(TelaAssistente), findsOneWidget);
     });
   }

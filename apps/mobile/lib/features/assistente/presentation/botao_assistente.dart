@@ -17,8 +17,6 @@ class BotaoAssistente extends StatelessWidget {
       style: IconButton.styleFrom(
         backgroundColor: cores.acao,
         fixedSize: const Size.square(Tamanhos.botaoFlutuante),
-        elevation: 4,
-        shadowColor: cores.texto,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Cantos.campo),
         ),

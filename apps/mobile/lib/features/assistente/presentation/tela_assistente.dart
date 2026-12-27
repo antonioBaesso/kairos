@@ -11,46 +11,78 @@ import 'campo_pergunta.dart';
 import 'falas.dart';
 
 /// Conversa que sugere o que fazer por perto.
-class TelaAssistente extends ConsumerWidget {
+class TelaAssistente extends ConsumerStatefulWidget {
   const TelaAssistente({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TelaAssistente> createState() => _TelaAssistenteState();
+}
+
+class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
+  final _ultima = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _mostrarUltima(animar: false);
+  }
+
+  /// Leva ao começo da última fala; se ela couber, aparece inteira.
+  void _mostrarUltima({bool animar = true}) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final fala = _ultima.currentContext;
+        if (fala == null || !fala.mounted) return;
+        Scrollable.ensureVisible(
+          fala,
+          duration: animar && !MediaQuery.disableAnimationsOf(fala)
+              ? const Duration(milliseconds: 250)
+              : Duration.zero,
+        );
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(conversaProvider, (_, _) => _mostrarUltima());
     final (:falas, :pensando) = ref.watch(
       conversaProvider.select((e) => (falas: e.falas, pensando: e.pensando)),
     );
     final conversa = ref.read(conversaProvider.notifier);
-    final comecou = falas.isNotEmpty;
-    // De baixo para cima, para a última fala ficar sempre à vista
     final itens = <Widget>[
-      if (!comecou) ...[const _Apresentacao(), _Exemplos(conversa.perguntar)],
-      if (pensando) const FalaPensando(),
-      for (final (i, fala) in falas.reversed.indexed)
+      if (falas.isEmpty) ...[
+        const _Apresentacao(),
+        _Exemplos(conversa.perguntar),
+      ],
+      for (final (i, fala) in falas.indexed)
         switch (fala) {
           FalaDaPessoa(:final texto) => BalaoDaPessoa(texto),
           FalaDoAssistente(:final resposta) => BalaoDaResposta(resposta),
           FalaComFalha(:final falha) => BalaoDaFalha(
             falha.mensagem,
-            aoTentar: i == 0 ? conversa.tentarDeNovo : null,
+            aoTentar: i == falas.length - 1 ? conversa.tentarDeNovo : null,
           ),
         },
+      if (pensando) const FalaPensando(),
     ];
     return Pagina(
       titulo: 'Assistente',
       child: Column(
         children: [
           Expanded(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ListView.separated(
-                // Outra lista ao começar, para não herdar a rolagem
-                key: ValueKey(comecou),
-                reverse: comecou,
-                shrinkWrap: true,
-                padding: const EdgeInsets.all(Espacos.md),
-                itemCount: itens.length,
-                separatorBuilder: (_, _) => const SizedBox(height: Espacos.sm),
-                itemBuilder: (_, i) => itens[i],
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.all(Espacos.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Espacos.sm,
+                children: [
+                  for (final (i, item) in itens.indexed)
+                    KeyedSubtree(
+                      key: falas.isNotEmpty && i == itens.length - 1
+                          ? _ultima
+                          : null,
+                      child: item,
+                    ),
+                ],
               ),
             ),
           ),
@@ -82,7 +114,16 @@ class _Apresentacao extends ConsumerWidget {
               runSpacing: Espacos.xs,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Icone(Icones.brilho, cor: cores.acao, tamanho: 24),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: cores.selo,
+                    borderRadius: BorderRadius.circular(Cantos.etiqueta),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(Espacos.xs),
+                    child: Icone(Icones.brilho, cor: cores.sobreSelo),
+                  ),
+                ),
                 Semantics(
                   container: true,
                   header: true,
@@ -140,6 +181,7 @@ class _Exemplos extends StatelessWidget {
                 backgroundColor: cores.superficie,
                 foregroundColor: cores.acao,
                 minimumSize: const Size.square(alvoDeToque),
+                side: BorderSide(color: cores.acao),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(Cantos.campo),
                 ),

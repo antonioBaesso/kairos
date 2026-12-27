@@ -68,3 +68,4 @@
 | 2026-12-27 | T10 | A API da Anthropic é chamada por HTTP | Não há biblioteca oficial para Dart |
 | 2026-12-27 | T10 | A conversa é uma tela, e não uma folha sobre o mapa como no Figma | Com teclado e texto grande, a folha não deixaria ver as respostas |
 | 2026-12-27 | T10 | O botão do assistente some enquanto há pesquisa ou teclado | O mapa que sobra é pequeno, e ele taparia as bolhas encontradas |
+| 2026-12-27 | T10 | Diferenças do Figma na conversa: título "Assistente", cartão de abertura na cor dos balões e só antes da primeira pergunta, botão quadrado de 56 com ícone e ícone de enviar do Material | O nome segue a SPEC, o espaço fica para as respostas e o Figma não traz ícone de enviar |

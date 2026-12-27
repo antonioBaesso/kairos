@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
+import 'package:kairos/core/widgets/selo_demonstracao.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../application/conversa.dart';
 import '../domain/assistente.dart';
 
 /// Linha com foto e dados do lugar que abre o painel dele. Ligada em `app/`.
@@ -56,6 +58,15 @@ class BalaoDaResposta extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (resposta.sugestoes.isNotEmpty)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SeloDemonstracao(
+                dadosFicticios: ref.watch(
+                  noMapaProvider.select((m) => m.demonstracao),
+                ),
+              ),
+            ),
           Semantics(
             container: true,
             liveRegion: true,
@@ -63,16 +74,23 @@ class BalaoDaResposta extends ConsumerWidget {
           ),
           for (final s in resposta.sugestoes) ...[
             const SizedBox(height: Espacos.sm),
-            Text(s.motivo, style: secundario),
+            // Lido logo antes do lugar, e não junto com os outros motivos
+            Semantics(
+              container: true,
+              child: Text(s.motivo, style: secundario),
+            ),
             const SizedBox(height: Espacos.xxs),
             item(s.lugar),
           ],
           const SizedBox(height: Espacos.xs),
-          Text(
-            resposta.basica
-                ? 'Modo básico: por regras do app, sem inteligência artificial.'
-                : 'Feito por inteligência artificial. Confira antes de ir.',
-            style: secundario,
+          Semantics(
+            container: true,
+            child: Text(
+              resposta.basica
+                  ? 'Modo básico: por regras do app, sem inteligência artificial.'
+                  : 'Feito por inteligência artificial. Confira antes de ir.',
+              style: secundario,
+            ),
           ),
         ],
       ),
