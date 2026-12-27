@@ -17,6 +17,7 @@ import 'bolhas/camada_bolhas.dart';
 import 'painel/lista_lugares.dart';
 import 'painel/painel_lugar.dart';
 import 'pesquisa/painel_pesquisa.dart';
+import 'pesquisa/voltar_para_onde_estou.dart';
 import 'widgets/cabecalho_mapa.dart';
 import 'widgets/mapa_base.dart';
 import 'widgets/recado_lugares.dart';
@@ -114,6 +115,10 @@ class _Mapa extends ConsumerStatefulWidget {
 class _MapaState extends ConsumerState<_Mapa> {
   static const _alturaMinima = 480;
 
+  /// Em altura menor que esta, com texto a 100%, a volta para onde a pessoa
+  /// está vai como ícone para o cabeçalho.
+  static const _alturaDaVolta = 400;
+
   double _alturaCabecalho = 0;
   double _alturaCreditos = 0;
   double _alturaRecado = 0;
@@ -139,6 +144,8 @@ class _MapaState extends ConsumerState<_Mapa> {
     // sem isso não sobraria onde escrever
     final escala = MediaQuery.textScalerOf(context).scale(1);
     final acimaDoTeclado = tela.height - teclado;
+    final emOutraCidade = widget.cidade != null;
+    final voltaNoCabecalho = aoLado || acimaDoTeclado / escala < _alturaDaVolta;
     final alturaPesquisa = math.min(
       acimaDoTeclado,
       math.max(
@@ -201,6 +208,9 @@ class _MapaState extends ConsumerState<_Mapa> {
                   (widget.emDia ? 'Perto de você' : 'Sua última posição'),
               atualizadoEm: dados?.atualizadoEm,
               dadosFicticios: dados?.demonstracao ?? false,
+              volta: emOutraCidade && voltaNoCabecalho
+                  ? const VoltarParaOndeEstou(soIcone: true)
+                  : null,
               aoExplorar: () => context.push(Caminhos.explorar),
             ),
           ),
@@ -230,6 +240,7 @@ class _MapaState extends ConsumerState<_Mapa> {
               child: PainelPesquisa(
                 alturaMaxima: alturaPesquisa,
                 lista: emLinha ? Axis.horizontal : Axis.vertical,
+                comVolta: emOutraCidade && !voltaNoCabecalho,
               ),
             ),
           ),

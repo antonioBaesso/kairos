@@ -10,7 +10,6 @@ import '../../application/local_atual.dart';
 import '../../domain/ponto_interesse.dart';
 import '../textos.dart';
 import '../widgets/foto_lugar.dart';
-
 import 'painel_lugar.dart';
 
 /// Lugares que não couberam no mapa.

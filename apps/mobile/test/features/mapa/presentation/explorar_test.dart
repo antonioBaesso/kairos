@@ -1,4 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kairos/features/mapa/application/local_atual.dart';
+import 'package:kairos/features/mapa/presentation/pesquisa/voltar_para_onde_estou.dart';
 import 'package:kairos/features/mapa/presentation/tela_explorar.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,4 +36,37 @@ void main() {
     expect(find.text('Perto de você'), findsOneWidget);
     expect(find.text('Voltar para onde estou'), findsNothing);
   });
+
+  for (final (tela, borda, texto) in const [
+    (Size(390, 844), 34.0, 1.0),
+    (Size(390, 844), 34.0, 2.0),
+    (Size(320, 568), 0.0, 2.0),
+    (Size(568, 320), 34.0, 1.5),
+    (Size(568, 320), 34.0, 2.0),
+    (Size(640, 360), 48.0, 2.0),
+  ]) {
+    testWidgets('$tela a ${texto}x: o botão de voltar cabe, até buscando', (
+      tester,
+    ) async {
+      usarTela(tester, tela, texto: texto);
+      tester.view.viewPadding = FakeViewPadding(bottom: borda);
+      tester.view.padding = FakeViewPadding(bottom: borda);
+      await abrirApp(tester);
+      ProviderScope.containerOf(tester.element(find.byType(TextField)))
+          .read(localAtualProvider.notifier)
+          .escolherCidade(rio);
+      await tester.pumpAndSettle();
+      final voltar = find.byType(VoltarParaOndeEstou);
+      expect(tester.takeException(), isNull);
+      expect(voltar.hitTestable(), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'bar');
+      await tester.pumpAndSettle(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
+      expect(voltar.hitTestable(), findsOneWidget);
+      expect(find.byType(TextField).hitTestable(), findsOneWidget);
+      await tocar(tester, voltar);
+      expect(voltar, findsNothing);
+    });
+  }
 }

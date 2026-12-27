@@ -42,7 +42,13 @@ class CampoBusca extends StatelessWidget {
           onTapOutside: (_) => foco?.unfocus(),
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            hint: ExcludeSemantics(child: Text(rotulo)),
+            hint: ExcludeSemantics(
+              child: Text(
+                rotulo,
+                // Escondida pelo que foi digitado, ela ainda ocupa espaço
+                maxLines: controle.text.isEmpty ? null : 1,
+              ),
+            ),
             filled: true,
             fillColor: cores.painelItem,
             prefixIcon: Padding(

@@ -12,6 +12,7 @@ class CabecalhoMapa extends StatelessWidget {
     required this.local,
     this.atualizadoEm,
     this.dadosFicticios = false,
+    this.volta,
     this.aoExplorar,
     super.key,
   });
@@ -21,6 +22,9 @@ class CabecalhoMapa extends StatelessWidget {
   /// Nulo enquanto não há dados.
   final DateTime? atualizadoEm;
   final bool dadosFicticios;
+
+  /// Botão que tira o mapa da cidade escolhida.
+  final Widget? volta;
 
   /// Abre a busca de cidade. Nulo quando ela já está na tela.
   final VoidCallback? aoExplorar;
@@ -99,6 +103,7 @@ class CabecalhoMapa extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: conteudo),
+              ?volta,
               if (aoExplorar case final abrir?) _Explorar(abrir),
             ],
           ),
