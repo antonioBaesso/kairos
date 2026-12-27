@@ -40,7 +40,7 @@ class _RitmoFlutuacaoState extends State<RitmoFlutuacao>
   Widget build(BuildContext context) => widget.builder(_ritmo);
 }
 
-/// Sobe e desce o filho até [alcance]. Só o deslocamento muda a cada quadro.
+/// Leva o filho numa volta lenta, que nunca passa de [alcance]. Só o deslocamento muda a cada quadro.
 class Flutuacao extends StatelessWidget {
   const Flutuacao({
     required this.ritmo,
@@ -50,6 +50,8 @@ class Flutuacao extends StatelessWidget {
   });
 
   static const alcance = 4.0;
+  static const _aoLado = 1.6;
+  static const _aoAlto = 3.6;
 
   final Animation<double> ritmo;
 
@@ -66,12 +68,12 @@ class Flutuacao extends StatelessWidget {
     return AnimatedBuilder(
       animation: ritmo,
       builder: (_, filho) => Transform.translate(
-        offset: Offset(
-          0,
-          ritmo.isAnimating
-              ? alcance * sin(ritmo.value * voltas * 2 * pi + fase)
-              : 0,
-        ),
+        offset: ritmo.isAnimating
+            ? Offset(
+                _aoLado * sin(ritmo.value * (voltas ~/ 2) * 2 * pi + fase),
+                _aoAlto * sin(ritmo.value * voltas * 2 * pi + fase),
+              )
+            : Offset.zero,
         child: filho,
       ),
       child: RepaintBoundary(child: child),

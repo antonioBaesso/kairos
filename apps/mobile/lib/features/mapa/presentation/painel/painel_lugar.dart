@@ -6,6 +6,7 @@ import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/folha.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:kairos/core/widgets/selo_demonstracao.dart';
+import 'package:kairos/core/widgets/surgir.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/como_chegar.dart';
@@ -146,22 +147,29 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                   ),
                 ],
                 const SizedBox(height: Espacos.md),
-                _Situacao(horario, agora),
+                Surgir(ordem: 0, child: _Situacao(horario, agora)),
                 const SizedBox(height: Espacos.md),
-                CartaoProgramacao(lugar, agora),
+                Surgir(ordem: 1, child: CartaoProgramacao(lugar, agora)),
                 const SizedBox(height: Espacos.md),
                 if (horario != null)
-                  _Linha(
-                    icone: Icones.relogio,
-                    rotulo: 'Horário de hoje',
-                    texto: horarioDeHoje(horario, agora),
+                  Surgir(
+                    ordem: 2,
+                    child: _Linha(
+                      icone: Icones.relogio,
+                      rotulo: 'Horário de hoje',
+                      texto: horarioDeHoje(horario, agora),
+                    ),
                   ),
-                _Linha(
-                  icone: Icones.pin,
-                  rotulo: 'Endereço',
-                  texto: lugar.endereco ?? 'Endereço não informado',
+                Surgir(
+                  ordem: 3,
+                  child: _Linha(
+                    icone: Icones.pin,
+                    rotulo: 'Endereço',
+                    texto: lugar.endereco ?? 'Endereço não informado',
+                  ),
                 ),
-                if (lugar.site case final site?) LinhaSite(site),
+                if (lugar.site case final site?)
+                  Surgir(ordem: 4, child: LinhaSite(site)),
                 if (fonte != null)
                   Text(
                     'Atualizado às ${horaEscrita(fonte.atualizadoEm)}',

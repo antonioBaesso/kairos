@@ -12,6 +12,7 @@ import '../../domain/layout_bolhas.dart';
 import '../../domain/ponto_interesse.dart';
 import '../textos.dart';
 import 'bolha_lugar.dart';
+import 'crescimento.dart';
 import 'flutuacao.dart';
 
 /// Bolhas sobre o mapa. Fica dentro do `FlutterMap` e se recalcula sozinha
@@ -114,7 +115,7 @@ class CamadaBolhas extends StatelessWidget {
       builder: (ritmo) => Stack(
         children: [
           // As mais próximas por cima
-          for (final b in layout.bolhas.reversed)
+          for (final (i, b) in layout.bolhas.indexed.toList().reversed)
             posicionar(
               b.lugar.id,
               b.posicao,
@@ -122,13 +123,18 @@ class CamadaBolhas extends StatelessWidget {
               Flutuacao(
                 ritmo: ritmo,
                 semente: b.lugar.id,
-                child: _BolhaComRotulo(
-                  lugar: b.lugar,
-                  metros: b.distancia,
+                child: Crescimento(
                   diametro: b.diametro,
-                  largura: b.diametro + _alturaRotulo * escala,
-                  agora: agora,
-                  aoTocar: () => aoTocar(b.lugar),
+                  altura: b.diametro + _alturaRotulo * escala,
+                  ordem: i,
+                  child: _BolhaComRotulo(
+                    lugar: b.lugar,
+                    metros: b.distancia,
+                    diametro: b.diametro,
+                    largura: b.diametro + _alturaRotulo * escala,
+                    agora: agora,
+                    aoTocar: () => aoTocar(b.lugar),
+                  ),
                 ),
               ),
             ),
