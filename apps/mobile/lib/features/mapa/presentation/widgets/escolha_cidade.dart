@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
+import 'package:kairos/core/widgets/campo_busca.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,15 +33,8 @@ class _EscolhaCidadeState extends ConsumerState<EscolhaCidade> {
     super.dispose();
   }
 
-  OutlineInputBorder _borda(Color cor, [double largura = 1]) =>
-      OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Cantos.campo),
-        borderSide: BorderSide(color: cor, width: largura),
-      );
-
   @override
   Widget build(BuildContext context) {
-    final cores = CoresApp.of(context);
     final (:texto, :cidades) = ref.watch(buscaCidadesProvider);
     return ListView.separated(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -54,22 +48,10 @@ class _EscolhaCidadeState extends ConsumerState<EscolhaCidade> {
           children: [
             widget.topo,
             const SizedBox(height: Espacos.lg),
-            TextField(
-              controller: _campo,
-              onChanged: ref.read(buscaCidadesProvider.notifier).buscar,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                label: const Text('Buscar cidade'),
-                floatingLabelBehavior: FloatingLabelBehavior.auto,
-                filled: true,
-                fillColor: cores.superficie,
-                prefixIcon: Padding(
-                  padding: const EdgeInsets.all(Espacos.sm),
-                  child: Icone(Icones.busca, cor: cores.acao),
-                ),
-                enabledBorder: _borda(cores.acao.withValues(alpha: 0.4)),
-                focusedBorder: _borda(cores.acao, 2),
-              ),
+            CampoBusca(
+              controle: _campo,
+              rotulo: 'Buscar cidade',
+              aoDigitar: ref.read(buscaCidadesProvider.notifier).buscar,
             ),
             if (cidades.isEmpty)
               Padding(
