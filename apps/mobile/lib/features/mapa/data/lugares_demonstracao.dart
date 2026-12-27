@@ -179,8 +179,8 @@ List<_Exemplo> get _emSaoPaulo => [
     evento: (
       titulo: tr('House dinner', 'Jantar da casa'),
       descricao: tr(
-        'Fresh pasta, starters to share and a menu that changes with the season.',
-        'Massas frescas, entradas para dividir e um cardápio que muda com a '
+        'Wood-fired pizza, starters to share and a menu that changes with the season.',
+        'Pizza no forno a lenha, entradas para dividir e um cardápio que muda com a '
             'estação.',
       ),
       inicio: 19 * 60,

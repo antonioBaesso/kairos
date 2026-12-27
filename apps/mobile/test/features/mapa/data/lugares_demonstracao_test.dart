@@ -95,7 +95,7 @@ void main() {
     ];
     expect(fotos, isNotEmpty);
     for (final f in fotos) {
-      expect(File('assets/fotos/${f.path}.jpg').existsSync(), isTrue);
+      expect(File('assets/exemplos/${f.path}.jpg').existsSync(), isTrue);
     }
   });
 }
