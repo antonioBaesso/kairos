@@ -42,11 +42,19 @@ void usarTela(WidgetTester tester, Size tamanho, {double texto = 1}) {
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 }
 
-/// Nenhum erro de layout e nenhum texto cortado.
+/// Nenhum erro de layout, nenhum texto cortado nem saindo pela lateral.
 void esperarTextoInteiro(WidgetTester tester) {
   expect(tester.takeException(), isNull);
   for (final texto in find.byType(RichText).evaluate()) {
     final paragrafo = texto.renderObject! as RenderParagraph;
+    final area = paragrafo.localToGlobal(Offset.zero) & paragrafo.size;
+    final largura =
+        tester.view.physicalSize.width / tester.view.devicePixelRatio;
+    expect(
+      area.left >= 0 && area.right <= largura + 0.01,
+      isTrue,
+      reason: 'fora da tela: ${paragrafo.text.toPlainText()}',
+    );
     expect(
       paragrafo.didExceedMaxLines,
       isFalse,

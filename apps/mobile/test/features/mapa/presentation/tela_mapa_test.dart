@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/semantics.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -140,6 +142,14 @@ void main() {
       tester.widget<TextField>(find.byType(TextField)).controller?.text,
       'a',
     );
+  });
+
+  testWidgets('enquanto procura, dá para escolher uma cidade', (tester) async {
+    final servico = LocalizacaoFalsa()..espera = Completer<void>();
+    await abrirApp(tester, localizacao: servico);
+    await tester.tap(find.text('Escolher uma cidade'));
+    await tester.pump();
+    expect(find.text('Escolha uma cidade'), findsOneWidget);
   });
 
   testWidgets('leitor de tela: campo com nome e falha anunciada', (

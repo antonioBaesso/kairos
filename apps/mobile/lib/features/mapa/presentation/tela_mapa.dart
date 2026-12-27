@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kairos/core/tema/medidas.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/local_atual.dart';
@@ -55,11 +56,25 @@ class _TelaMapaState extends ConsumerState<TelaMapa> {
             ),
           ],
         ),
-        LocalProcurando() => const _ComCabecalho(
+        LocalProcurando() => _ComCabecalho(
           local: 'Procurando sua localização…',
           child: Center(
-            child: CircularProgressIndicator(
-              semanticsLabel: 'Procurando sua localização',
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(
+                    semanticsLabel: 'Procurando sua localização',
+                  ),
+                  const SizedBox(height: Espacos.lg),
+                  TextButton(
+                    onPressed: ref
+                        .read(localAtualProvider.notifier)
+                        .preferirCidade,
+                    child: const Text('Escolher uma cidade'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

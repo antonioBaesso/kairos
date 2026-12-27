@@ -6,6 +6,8 @@ void main() {
   test('Android pede localização só com o app em uso', () {
     final manifesto = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();
+    // Sem INTERNET aqui, o mapa só falharia na versão publicada
+    expect(manifesto, contains('android.permission.INTERNET'));
     expect(manifesto, contains('android.permission.ACCESS_FINE_LOCATION'));
     expect(manifesto, contains('android.permission.ACCESS_COARSE_LOCATION'));
     expect(manifesto, isNot(contains('ACCESS_BACKGROUND_LOCATION')));

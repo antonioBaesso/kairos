@@ -96,7 +96,11 @@ class _MapaBaseState extends ConsumerState<MapaBase> {
         Positioned(
           left: Espacos.xs,
           bottom: widget.margemInferior + Espacos.xs,
-          child: const _CreditoMapa(),
+          right: Espacos.xs,
+          child: const Align(
+            alignment: Alignment.centerLeft,
+            child: _CreditoMapa(),
+          ),
         ),
       ],
     );
@@ -182,7 +186,9 @@ class _CreditoMapa extends StatelessWidget {
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: cores.superficie.withValues(alpha: 0.85),
-        shape: const StadiumBorder(),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Espacos.sm),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
