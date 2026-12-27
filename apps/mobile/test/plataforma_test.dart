@@ -116,5 +116,8 @@ void main() {
       ],
       [clara, escura],
     );
+    expect(((cores['colors'] as List).last as Map)['appearances'], [
+      {'appearance': 'luminosity', 'value': 'dark'},
+    ]);
   });
 }
