@@ -13,6 +13,8 @@ final class CoresApp extends ThemeExtension<CoresApp> {
     required this.sobreAcao,
     required this.selo,
     required this.sobreSelo,
+    required this.mapaPapel,
+    required this.mapaTinta,
     required this.balada,
     required this.bar,
     required this.restaurante,
@@ -29,6 +31,10 @@ final class CoresApp extends ThemeExtension<CoresApp> {
   final Color sobreAcao;
   final Color selo;
   final Color sobreSelo;
+
+  /// Cor do que é claro e do que é escuro no mapa.
+  final Color mapaPapel;
+  final Color mapaTinta;
   final Color balada;
   final Color bar;
   final Color restaurante;
@@ -56,6 +62,8 @@ final class CoresApp extends ThemeExtension<CoresApp> {
       sobreAcao: entre(sobreAcao, other.sobreAcao),
       selo: entre(selo, other.selo),
       sobreSelo: entre(sobreSelo, other.sobreSelo),
+      mapaPapel: entre(mapaPapel, other.mapaPapel),
+      mapaTinta: entre(mapaTinta, other.mapaTinta),
       balada: entre(balada, other.balada),
       bar: entre(bar, other.bar),
       restaurante: entre(restaurante, other.restaurante),

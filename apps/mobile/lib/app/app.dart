@@ -1,7 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:kairos/core/configuracao.dart';
+import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/widgets/aviso.dart';
+import 'package:kairos/features/mapa/application/local_atual.dart';
+import 'package:kairos/features/mapa/data/cidades_embutidas.dart';
+import 'package:kairos/features/mapa/data/localizacao_aparelho.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'rotas.dart';
@@ -10,9 +15,23 @@ import 'tema/tema.dart';
 const _idioma = Locale('pt', 'BR');
 
 /// Monta o app com as dependências, ou explica o que falta na configuração.
-Widget raizDoApp(Result<Configuracao> configuracao) => switch (configuracao) {
+List<Override> _aparelhoReal() => [
+  servicoLocalizacaoProvider.overrideWith(
+    (ref) => LocalizacaoAparelho(ref.watch(relogioProvider)),
+  ),
+];
+
+/// [aparelho] liga os contratos ao aparelho de verdade; os testes passam outros.
+Widget raizDoApp(
+  Result<Configuracao> configuracao, {
+  List<Override> Function() aparelho = _aparelhoReal,
+}) => switch (configuracao) {
   Ok(:final valor) => ProviderScope(
-    overrides: [configuracaoProvider.overrideWithValue(valor)],
+    overrides: [
+      configuracaoProvider.overrideWithValue(valor),
+      repositorioCidadesProvider.overrideWithValue(const CidadesEmbutidas()),
+      ...aparelho(),
+    ],
     child: const KairosApp(),
   ),
   Erro(:final falha) => MaterialApp(

@@ -1,0 +1,35 @@
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Ícones do Figma, em `assets/icones/`.
+enum Icones {
+  aviao,
+  bar,
+  brilho,
+  busca,
+  cinema,
+  comida,
+  musica,
+  pin,
+  relogio,
+  seta,
+  voltar,
+}
+
+/// Decorativo: quem usa dá o rótulo para o leitor de tela.
+class Icone extends StatelessWidget {
+  const Icone(this.icone, {required this.cor, this.tamanho = 20, super.key});
+
+  final Icones icone;
+  final Color cor;
+  final double tamanho;
+
+  @override
+  Widget build(BuildContext context) => SvgPicture.asset(
+    'assets/icones/${icone.name}.svg',
+    width: tamanho,
+    height: tamanho,
+    colorFilter: ColorFilter.mode(cor, BlendMode.srcIn),
+    excludeFromSemantics: true,
+  );
+}
