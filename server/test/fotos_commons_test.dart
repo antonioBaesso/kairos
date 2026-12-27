@@ -204,6 +204,32 @@ void main() {
     );
   });
 
+  test('vizinhos do mesmo tipo com a mesma foto viram um lugar só', () async {
+    const foto = {'wikimedia_commons': 'File:a.jpg'};
+    const horario = {'opening_hours': 'Mo-Su 10:00-18:00'};
+    final pontos = await buscar(
+      rede(
+        lugares: [
+          lugar(1, 'Museu X - Prédio Y', foto),
+          lugar(2, 'Museu X', foto),
+          lugar(3, 'Café do Museu', {...foto, 'amenity': 'restaurant'}),
+          lugar(5, 'Anexo distante', foto),
+          lugar(6, 'Anexo com horário', {...foto, ...horario}),
+        ],
+        (_) => json({
+          'query': {
+            'pages': [pagina('File:a.jpg')],
+          },
+        }),
+      ),
+    );
+    expect(pontos.map((p) => p.nome), [
+      'Museu X',
+      'Café do Museu',
+      'Anexo com horário',
+    ]);
+  });
+
   test('entre repetidos, a foto de um vale para o que fica', () async {
     final pontos = await buscar(
       rede(

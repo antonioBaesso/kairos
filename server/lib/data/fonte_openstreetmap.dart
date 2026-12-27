@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
 import 'package:http/http.dart' as http;
 
 import '../core/log.dart';
@@ -93,13 +94,41 @@ final class FonteOpenStreetMap implements FontePontos {
           ).procurar([
             for (final (_, foto) in comReferencia.take(_maximoDeFotos)) foto,
           ]);
-    return [
+    return _umPorFoto([
       for (final (:ponto, :foto) in achados)
         if (fotos[foto] case final livre?)
           ponto.comFoto(livre.endereco, livre.credito)
         else
           ponto,
-    ];
+    ]);
+  }
+
+  /// Vizinhos do mesmo tipo com a mesma foto são um lugar só, com dois nomes:
+  /// "Museu X" e "Museu X - Edifício Y". Fica o que tiver horário e, no
+  /// empate, o de nome mais curto.
+  static List<Ponto> _umPorFoto(List<Ponto> pontos) {
+    final unicos = <Ponto>[];
+    final porFoto = <String, List<int>>{};
+    for (final p in pontos) {
+      final foto = p.foto;
+      final iguais = foto == null ? const <int>[] : porFoto[foto] ??= [];
+      final i = iguais.firstWhereOrNull(
+        (i) =>
+            unicos[i].categoria == p.categoria &&
+            unicos[i].local.distanciaAte(p.local) < 150,
+      );
+      if (i == null) {
+        if (foto != null) iguais.add(unicos.length);
+        unicos.add(p);
+        continue;
+      }
+      final antes = unicos[i];
+      final melhor = (antes.horario == null) == (p.horario == null)
+          ? p.nome.length < antes.nome.length
+          : antes.horario == null;
+      if (melhor) unicos[i] = p;
+    }
+    return unicos;
   }
 
   Result<List<_Achado>> _ler(Object? json) {
