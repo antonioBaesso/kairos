@@ -4,7 +4,7 @@ import 'package:kairos/core/widgets/movimento.dart';
 import 'package:kairos/core/widgets/teclado.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Folha que sobe de baixo, com botão de fechar sempre à vista. Fundo e
+/// Folha que sobe de baixo, com botão de fechar. Fundo e
 /// cantos vêm do tema, para acompanhar a troca com ela aberta.
 ///
 /// [nome] é o que o leitor de tela anuncia. Com [mostrarNome], ele também

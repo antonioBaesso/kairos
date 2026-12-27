@@ -171,6 +171,20 @@ void main() {
     expect(find.text('Tentar de novo').hitTestable(), findsOneWidget);
   });
 
+  testWidgets('girar o aparelho mantém a última fala à vista', (tester) async {
+    usarTela(tester, const Size(390, 844), texto: 1.5);
+    await abrirApp(tester, assistente: AssistenteFalso());
+    await abrir(tester);
+    for (final pergunta in const ['um', 'dois', 'três', 'quatro']) {
+      await perguntar(tester, pergunta);
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Certo.').last.hitTestable(), findsOneWidget);
+    tester.view.physicalSize = const Size(844, 390);
+    await tester.pumpAndSettle();
+    expect(find.text('Certo.').last.hitTestable(), findsOneWidget);
+  });
+
   testWidgets('tocar fora ou arrastar fecha o teclado; enviar não', (
     tester,
   ) async {
