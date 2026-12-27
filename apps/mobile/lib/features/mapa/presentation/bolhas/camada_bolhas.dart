@@ -84,6 +84,7 @@ class CamadaBolhas extends StatelessWidget {
     final layout = calcularLayout(
       lugares,
       centro: centro,
+      agora: agora,
       partida: partida,
       quadro: quadroAtual,
     );

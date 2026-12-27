@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:collection/collection.dart';
 
 import 'coordenada.dart';
+import 'horario.dart';
 import 'ponto_interesse.dart';
 
 /// Parte da tela onde as bolhas podem ficar. O eixo y cresce para baixo.
@@ -49,9 +50,17 @@ final class Bolha {
   /// A partir desta distância, em metros, todas têm o menor tamanho.
   static const distanciaDoMenor = 3000.0;
 
-  static double diametroPara(double metros) {
-    final longe = min(metros / distanciaDoMenor, 1);
-    return maiorDiametro - (maiorDiametro - menorDiametro) * longe;
+  /// Cresce com a proximidade e com a disponibilidade: perto e aberto é a
+  /// maior. Nenhuma fica menor que [menorDiametro].
+  static double diametroPara(double metros, SituacaoHorario? situacao) {
+    final perto = 1 - min(metros / distanciaDoMenor, 1);
+    final disponivel = switch (situacao) {
+      Aberto() => 1.0,
+      // Pode estar aberto: some pouco, para não parecer fechado
+      null => 0.8,
+      Fechado() => 0.4,
+    };
+    return menorDiametro + (maiorDiametro - menorDiametro) * perto * disponivel;
   }
 
   final PontoInteresse lugar;
@@ -117,11 +126,13 @@ final class LayoutBolhas {
 /// se afasta. Só se aproxima quando o ponto está fora da tela, e aí para na
 /// borda. O que não couber vai para um grupo. Os mais próximos têm prioridade.
 ///
-/// O tamanho depende da distância até [centro]. As retas saem de [partida], o
+/// O tamanho depende da distância até [centro] e de o lugar estar aberto em
+/// [agora]. As retas saem de [partida], o
 /// ponto do mapa que está na origem do quadro; em geral é o próprio centro.
 LayoutBolhas calcularLayout(
   Iterable<PontoInteresse> lugares, {
   required Coordenada centro,
+  required DateTime agora,
   required QuadroMapa quadro,
   Coordenada? partida,
 }) {
@@ -133,7 +144,10 @@ LayoutBolhas calcularLayout(
   final sobras = <PontoInteresse>[];
   for (final (lugar, afastamento) in ordenados) {
     final distancia = centro.distanciaAte(lugar.local);
-    final diametro = Bolha.diametroPara(distancia);
+    final diametro = Bolha.diametroPara(
+      distancia,
+      lugar.horario?.situacaoEm(agora),
+    );
     final reta = _Reta.criar(
       quadro,
       bolhas,
