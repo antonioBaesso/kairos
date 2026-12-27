@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show TlsException;
 
 import 'package:http/http.dart' as http;
 
@@ -40,5 +41,6 @@ Future<http.Response> pedirForaComPrazo(
 String motivoDaFalha(Exception erro) => switch (erro) {
   TimeoutException() => 'demorou demais',
   FormatException() => 'resposta fora do formato',
+  TlsException() => 'certificado recusado',
   _ => 'sem conexão',
 };

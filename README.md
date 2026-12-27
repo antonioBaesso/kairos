@@ -8,7 +8,7 @@ A living map of the places around you, and an assistant that turns a few words i
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_and_server-2D6B98?logo=dart&logoColor=white)
-![Tests](https://img.shields.io/badge/automated_tests-601-2D6B98)
+![Tests](https://img.shields.io/badge/automated_tests-604-2D6B98)
 ![Architecture](https://img.shields.io/badge/Clean_Architecture-enforced_by_script-262C37)
 
 [Leia em português](README.pt-BR.md)
@@ -97,7 +97,7 @@ flowchart TB
 
 ## Quality
 
-- **601 automated tests:** 406 in the app and 195 in the server.
+- **604 automated tests:** 406 in the app and 198 in the server.
 - At least 80% coverage of business rules, required by the build.
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.
 - One command, `./scripts/verify.sh full`, checks format, analysis, architecture, tests and coverage, builds the APK, walks through the app on the emulator and starts the server.
@@ -160,7 +160,7 @@ The detailed guides are in Portuguese: [how to run](docs/COMO_RODAR.md), [API](d
 
 ## Credits
 
-Map and places © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Public transport by [Transitous](https://transitous.org/sources). Driving times by [TomTom](https://developer.tomtom.com/).
+Map and places © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Queries by the public Overpass servers of FOSSGIS and [Private.coffee](https://overpass.private.coffee/). Public transport by [Transitous](https://transitous.org/sources). Driving times by [TomTom](https://developer.tomtom.com/).
 
 Photos in the images above, from Wikimedia Commons: [Theatro Municipal](https://commons.wikimedia.org/wiki/File:Teatro_Municipal_de_S%C3%A3o_Paulo_8.jpg) and [Sé Cathedral](https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9,_S%C3%A3o_Paulo.jpg) by Wilfredo Rodríguez (CC0), [Shopping Light](https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_Alexandre_Mackenzie_34.jpg) by Felixrm (CC BY-SA 4.0), [Mirante do Vale](https://commons.wikimedia.org/wiki/File:Mirante_do_vale_Building(by_felipe_mostarda).JPG) by Felipe Mostarda (CC BY 3.0), [Espaço Itaú](https://commons.wikimedia.org/wiki/File:Espa%C3%A7o_Ita%C3%BA_Augusta_-_Decora%C3%A7%C3%A3o_do_teto.jpg) by Ajmcbarreto (CC BY-SA 4.0). Cropped into circles by the app.
 

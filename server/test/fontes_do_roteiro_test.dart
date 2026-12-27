@@ -201,6 +201,7 @@ void main() {
 
     test('quem combina vem antes, mesmo mais longe', () async {
       final r = await BuscaOpenStreetMap(
+        pausar: (_) async {},
         cliente: cliente(
           () => json({
             'elements': [
@@ -219,6 +220,7 @@ void main() {
 
       final r2 =
           await BuscaOpenStreetMap(
+            pausar: (_) async {},
             cliente: cliente(
               () => json({
                 'elements': [

@@ -130,3 +130,4 @@
 | 2026-12-27 | inglês | No servidor, a língua fica na `Zone` do pedido | Pessoas de línguas diferentes são atendidas ao mesmo tempo |
 | 2026-12-27 | inglês | Código, erros da API e documentos internos continuam em português | Quem usa o app não os vê, e trocar tudo quebraria o contrato entre app e servidor |
 | 2026-12-27 | README | As capturas usam `FOTOS_DOS_SITES=false` | Só fotos de licença livre podem ir para o repositório |
+| 2026-12-27 | hospedagem | Sem resposta do `overpass-api.de`, os lugares vêm do `overpass.private.coffee`, em até seis tentativas | O principal recusa a conexão vinda do Render; o outro aceita qualquer projeto, mas às vezes responde que está ocupado |

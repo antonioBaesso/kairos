@@ -21,7 +21,7 @@ void main() {
       ambiente,
       MockClient((p) async {
         procurados.add(p.url.host);
-        return http.Response('', HttpStatus.serviceUnavailable);
+        return http.Response('', HttpStatus.ok);
       }),
       const RelogioSistema(),
       (_) {},

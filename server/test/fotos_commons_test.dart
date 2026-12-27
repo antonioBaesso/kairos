@@ -75,6 +75,7 @@ void main() {
 
   Future<List<Ponto>> buscar(http.Client cliente) async =>
       (await FonteOpenStreetMap(
+                pausar: (_) async {},
                 cliente: cliente,
                 relogio: const RelogioSistema(),
                 registrar: log.add,

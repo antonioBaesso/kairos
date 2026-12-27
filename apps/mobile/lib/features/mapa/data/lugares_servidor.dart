@@ -140,6 +140,9 @@ final class LugaresServidor implements RepositorioLugares {
       'O serviço de lugares respondeu algo inesperado.',
     ),
     // Sem rede ou certificado recusado, como num Wi-Fi com página de entrada
-    _ => tr('No internet connection.', 'Sem conexão com a internet.'),
+    _ => tr(
+      "Couldn't reach the server. Check your connection.",
+      'Sem conexão com o servidor. Confira sua internet.',
+    ),
   });
 }

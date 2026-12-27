@@ -17,6 +17,7 @@ import 'fuso.dart';
 import 'horario_osm.dart';
 import 'lugar_adulto.dart';
 import 'marcas_osm.dart';
+import 'overpass.dart';
 import 'pedido_externo.dart';
 import 'site_osm.dart';
 import 'texto_externo.dart';
@@ -31,14 +32,13 @@ final class FonteOpenStreetMap implements FontePontos {
     required http.Client cliente,
     required this.relogio,
     required this.registrar,
+    this.pausar = Future<void>.delayed,
   }) : _cliente = cliente;
 
   final http.Client _cliente;
   final Relogio relogio;
   final Registrar registrar;
-
-  static final _endereco = Uri.https('overpass-api.de', '/api/interpreter');
-  static const _prazo = Duration(seconds: 25);
+  final Pausa pausar;
 
   /// As fotos são procuradas só para os mais próximos do centro.
   static const _maximoDeFotos = 200;
@@ -57,14 +57,13 @@ final class FonteOpenStreetMap implements FontePontos {
     // Junto com os lugares, para não somar as duas esperas
     final porPerto = FotosPorPerto.procurar(_cliente, area, registrar);
     try {
-      final r = await pedirForaComPrazo(
+      final r = await consultarOverpass(
         _cliente,
-        'POST',
-        _endereco,
-        prazo: _prazo,
-        formulario: {'data': consultaOverpass(area)},
+        consultaOverpass(area),
+        registrar: registrar,
+        pausar: pausar,
       );
-      if (r.statusCode != 200) return _falhou('status ${r.statusCode}');
+      if (r == null) return _falhou('nenhum servidor respondeu');
       return switch (_ler(jsonDecode(utf8.decode(r.bodyBytes)))) {
         Ok(:final valor) => Ok(
           await _comFotos(valor, area.centro, await porPerto),
