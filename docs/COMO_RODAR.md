@@ -50,9 +50,9 @@ flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080
 
 | Nome | Padrão | Para quê |
 |---|---|---|
-| `DEMO` | `true` | `false` usa o servidor |
-| `API_URL` | vazio | endereço do servidor; obrigatório com `DEMO=false` |
-| `TILE_URL` | OpenStreetMap | imagens do mapa, com `{z}`, `{x}` e `{y}` |
+| `DEMO` | `true` | `false` usa o servidor; outro valor é recusado |
+| `API_URL` | vazio | endereço do servidor, sem `?` nem `#`; obrigatório com `DEMO=false` |
+| `TILE_URL` | OpenStreetMap | imagens do mapa, com `{z}`, `{x}` e `{y}`; `{s}`, `{r}` e `{d}` são opcionais |
 
 As imagens padrão são do servidor público do OpenStreetMap, que
 [não serve para um app publicado](https://operations.osmfoundation.org/policies/tiles). Antes de publicar, contrate um

@@ -85,3 +85,6 @@
 | 2026-12-27 | T12 | O APK de `--release` usa a assinatura de desenvolvimento | Publicar nas lojas está fora desta versão |
 | 2026-12-27 | T12 | Lugares do Ticketmaster também aparecem sem foto | Sem chave não deu para conferir as imagens nem as regras de uso delas |
 | 2026-12-27 | T12 | Problema no harness: em `verify.sh full`, o percurso no emulador substitui o `app-debug.apk` da demonstração pelo do teste | O percurso roda depois do APK; trocar a ordem dos dois passos em `scripts/verify.sh` resolve |
+| 2026-12-27 | T01 | `DEMO` diferente de `true` ou `false`, porta impossível, `API_URL` com `?` ou `#` e marcador desconhecido em `TILE_URL` abrem a tela que diz o que corrigir | Antes eram aceitos, e o app ignorava o valor ou falhava depois |
+| 2026-12-27 | T01 | A leitura de `--dart-define` é testada em outro processo Dart (`test/apoio/ler_ambiente.dart`) | Os valores são fixados na compilação; assim o teste roda no `verify.sh` sem mudar o harness |
+| 2026-12-27 | T01 | As cores do Material saem todas do design; mensagem de erro usa a cor do texto | O design não define cor de erro, e o Material gerava um vermelho próprio |
