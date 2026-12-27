@@ -46,7 +46,7 @@ App em Flutter e servidor em Dart no mesmo repositório, os dois em Clean Archit
 
 - As chaves ficam só no servidor, e um gancho de commit procura segredos antes de cada registro.
 - Limite de pedidos por pessoa, validação de toda entrada e coordenadas fora dos logs.
-- **599 testes automáticos:** 404 no app e 195 no servidor. Cobertura mínima de 80% nas regras de negócio.
+- **601 testes automáticos:** 406 no app e 195 no servidor. Cobertura mínima de 80% nas regras de negócio.
 - Acessibilidade testada: texto a 200% em tela pequena, leitor de tela, contraste e menos movimento.
 
 ## Como foi feito, e a minha parte
