@@ -105,8 +105,8 @@ final class LayoutBolhas {
 /// Posiciona os lugares ao redor do centro, cada um na direção geográfica real.
 ///
 /// Cada bolha só anda na reta que sai do centro: fica no ponto exato do mapa ou
-/// se afasta. Nunca se aproxima, para um lugar distante não parecer perto. O que
-/// não couber vai para um grupo. Os mais próximos têm prioridade.
+/// se afasta. Só se aproxima quando o ponto está fora da tela, e aí para na
+/// borda. O que não couber vai para um grupo. Os mais próximos têm prioridade.
 LayoutBolhas calcularLayout(
   Iterable<PontoInteresse> lugares, {
   required Coordenada centro,

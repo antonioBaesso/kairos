@@ -121,6 +121,18 @@ void main() {
     expect(d, [...d]..sort());
   });
 
+  test('se nem o grupo cabe, a bolha entra nele, na ordem de distância', () {
+    const estreita = QuadroMapa(
+      largura: 150,
+      altura: 240,
+      origem: Point(75, 120),
+      metrosPorPixel: 6,
+    );
+    final l = _calcular([_lugar('b', 3100, 0), _lugar('a', 3000, 0)], estreita);
+    expect(l.bolhas, isEmpty);
+    expect(l.grupo!.lugares.map((p) => p.id), ['a', 'b']);
+  });
+
   test('no mesmo ponto, quem decide é o id, não a ordem de chegada', () {
     final a = _lugar('a', 600, 45), b = _lugar('b', 600, 45);
     expect(_calcular([b, a]), _calcular([a, b]));
@@ -198,7 +210,8 @@ void main() {
         expect(_desvio(b, q), lessThan(0.5), reason: motivo);
         expect(b.diametro, inInclusiveRange(56, 112), reason: motivo);
         final raio = b.diametro / 2 - 0.001; // arredondamento
-        expect(b.posicao.x, inInclusiveRange(raio, q.largura - raio));
+        final lado = raio + q.alturaRotulo / 2;
+        expect(b.posicao.x, inInclusiveRange(lado, q.largura - lado));
         expect(
           b.posicao.y,
           inInclusiveRange(raio, q.altura - q.alturaRotulo - raio),
