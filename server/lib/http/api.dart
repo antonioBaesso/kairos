@@ -103,6 +103,7 @@ Handler criarApi({
           },
         ),
       )
+      .addMiddleware(naLinguaDoPedido)
       .addHandler(rotas.call);
 }
 

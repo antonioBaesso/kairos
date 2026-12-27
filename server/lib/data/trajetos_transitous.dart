@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:http/http.dart' as http;
 
+import '../core/idioma.dart';
 import '../core/log.dart';
 import '../domain/coordenada.dart';
 import '../domain/planejador.dart';
@@ -83,7 +84,9 @@ final class TrajetosTransitous implements Trajetos {
     final nome =
         textoExterno(trecho['routeShortName']) ??
         textoExterno(trecho['routeLongName']);
-    return modo == 'BUS' && nome != null ? 'Ônibus $nome' : nome;
+    return modo == 'BUS' && nome != null
+        ? '${tr('Bus', 'Ônibus')} $nome'
+        : nome;
   }
 
   Trajeto? _falhou(String motivo) {

@@ -275,7 +275,7 @@ void main() {
       );
       final t = (await fonte.entre(casa, longe, hora, saindo: false))!;
       expect(t.saida, DateTime.utc(2026, 12, 28, 17, 10));
-      expect(t.linhas, ['Ônibus 6358-10', 'METRÔ L2']);
+      expect(t.linhas, ['Bus 6358-10', 'METRÔ L2']);
       final q = pedidos.single.url.queryParameters;
       expect(q['arriveBy'], 'true');
       expect(q['fromPlace'], '-23.561,-46.656', reason: 'só aproximada');

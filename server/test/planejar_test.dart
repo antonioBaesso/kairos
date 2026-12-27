@@ -123,7 +123,7 @@ void main() {
     modelo.entendido = roteiro([etapa(20)]);
     final plano = await planejar(transporte: null);
     expect(plano!.acao, Acao.pergunta);
-    expect(plano.opcoes, ['Transporte público', 'Carro', 'A pé']);
+    expect(plano.opcoes, ['Public transport', 'Car', 'On foot']);
     expect(plano.aprendidos.single.texto, 'gosta de sushi');
     expect(modelo.vistos, isNull, reason: 'não gasta a cota à toa');
   });
@@ -222,7 +222,7 @@ void main() {
     ];
     final longe = (await planejar(carro: SemTrajeto()))!;
     expect(longe.paradas, isEmpty);
-    expect(longe.texto, contains('Não achei'));
+    expect(longe.texto, contains("couldn't find"));
   });
 
   test('no ajuste, o lugar que a pessoa não trocou continua', () async {

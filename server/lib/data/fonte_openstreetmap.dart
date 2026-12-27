@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:http/http.dart' as http;
 
+import '../core/idioma.dart';
 import '../core/log.dart';
 import '../core/relogio.dart';
 import '../core/result.dart';
@@ -46,9 +47,9 @@ final class FonteOpenStreetMap implements FontePontos {
   bool get demonstracao => false;
 
   @override
-  List<String> get atribuicoes => const [
-    '© colaboradores do OpenStreetMap',
-    'Fotos: Wikimedia Commons',
+  List<String> get atribuicoes => [
+    tr('© OpenStreetMap contributors', '© colaboradores do OpenStreetMap'),
+    tr('Photos: Wikimedia Commons', 'Fotos: Wikimedia Commons'),
   ];
 
   @override

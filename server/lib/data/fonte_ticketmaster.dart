@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:http/http.dart' as http;
 
+import '../core/idioma.dart';
 import '../core/log.dart';
 import '../core/relogio.dart';
 import '../core/result.dart';
@@ -42,7 +43,9 @@ final class FonteTicketmaster implements FontePontos {
   bool get demonstracao => false;
 
   @override
-  List<String> get atribuicoes => const ['Eventos: Ticketmaster'];
+  List<String> get atribuicoes => [
+    tr('Events: Ticketmaster', 'Eventos: Ticketmaster'),
+  ];
 
   @override
   Future<Result<List<Ponto>>> buscar(Area area) async {

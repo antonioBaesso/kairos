@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:shelf/shelf.dart';
 
+import '../core/idioma.dart';
 import '../core/log.dart';
 import '../core/relogio.dart';
 import '../core/result.dart';
@@ -46,6 +47,13 @@ Middleware registrarPedidos(
     }
   };
 };
+
+/// Atende cada pedido na língua que ele aceita.
+Handler naLinguaDoPedido(Handler proximo) =>
+    (pedido) => comIdioma(
+      Idioma.ler(pedido.headers['accept-language']),
+      () => proximo(pedido),
+    );
 
 /// Quem fez o pedido. Atrás de um intermediário a conexão é sempre a dele, e o
 /// endereço da pessoa vem no [cabecalho] que ele escreve.

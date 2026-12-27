@@ -62,5 +62,12 @@ final _assuntos = RegExp(
   r'judai\w*|judeu|judia|islam\w*|muculman\w*|espirita\w*|doen\w*|diabet\w*|'
   r'celiac\w*|alergi\w*|gravid\w*|deprim\w*|depress\w*|ansiedade|autis\w*|'
   r'deficien\w*|cadeir\w*|remedio\w*|partido|politic\w*|esquerda|direita|'
-  r'indigena\w*|quilombol\w*)\b',
+  r'indigena\w*|quilombol\w*|'
+  // Em inglês, a língua principal
+  r'lesbian\w*|bisexual\w*|homosexual\w*|nonbinary|non-binary|church\w*|'
+  r'christian\w*|catholic\w*|muslim\w*|jewish|jew|hindu\w*|buddhis\w*|'
+  r'atheis\w*|spiritis\w*|mosque\w*|synagogue\w*|disease\w*|illness\w*|'
+  r'coeliac\w*|allerg\w*|pregnan\w*|anxiety|anxious|disab\w*|wheelchair\w*|'
+  r'medicat\w*|left-wing|right-wing|democrat\w*|republican\w*|indigenous|'
+  r'native american|swinger\w*)\b',
 );

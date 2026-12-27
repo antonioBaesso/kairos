@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../core/idioma.dart';
 import '../core/log.dart';
 import '../core/result.dart';
 import '../domain/assistente.dart';
@@ -43,6 +44,7 @@ final class PlanejadorGroq implements Planejador {
   Future<Result<Entendido?>> entender(PedidoDePlano p) => _pedir(
     [skills.entender, if (p.temRoteiro) skills.ajustar].join('\n\n'),
     {
+      'idioma': idiomaAtual.paraOModelo,
       'pedido': p.mensagem,
       'agora': _local(p.momento),
       'diaDaSemana': _dias[_mover(p.momento).weekday - 1],
@@ -63,6 +65,7 @@ final class PlanejadorGroq implements Planejador {
   ) => _pedir(
     skills.montar,
     {
+      'idioma': idiomaAtual.paraOModelo,
       'pedido': p.mensagem,
       'gostos': p.gostos,
       'conversa': _conversa(p),

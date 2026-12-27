@@ -1,3 +1,4 @@
+import '../core/idioma.dart';
 import '../core/result.dart';
 import '../domain/coordenada.dart';
 import '../domain/planejador.dart';
@@ -52,11 +53,18 @@ final class Planejar {
     final transporte = entendido.transporte ?? pedido.transporte;
     if (transporte == null) {
       return Ok(
-        falar(Acao.pergunta, 'Como você prefere se deslocar?', const [
-          'Transporte público',
-          'Carro',
-          'A pé',
-        ]),
+        falar(
+          Acao.pergunta,
+          tr(
+            'How do you like to get around?',
+            'Como você prefere se deslocar?',
+          ),
+          [
+            tr('Public transport', 'Transporte público'),
+            tr('Car', 'Carro'),
+            tr('On foot', 'A pé'),
+          ],
+        ),
       );
     }
 
@@ -70,9 +78,12 @@ final class Planejar {
             antesDeEscolher(valor[i], etapa, adultos: pedido.adultos),
         ];
     }
-    const nada =
-        'Não achei lugares abertos para esse plano. Quer tentar '
-        'outro horário ou outro tipo de passeio?';
+    final nada = tr(
+      "I couldn't find open places for this plan. Want to try another time "
+          'or another kind of outing?',
+      'Não achei lugares abertos para esse plano. Quer tentar '
+          'outro horário ou outro tipo de passeio?',
+    );
     if (candidatos.every((c) => c.isEmpty)) {
       return Ok(falar(Acao.conversa, nada));
     }
@@ -152,8 +163,14 @@ final class Planejar {
             motivo: c.ponto.id == escolha?.id
                 ? escolha!.motivo
                 : c == lugarMantido([c], etapa)
-                ? 'Continua do roteiro anterior.'
-                : 'Uma opção para esse horário.',
+                ? tr(
+                    'Still in from the previous itinerary.',
+                    'Continua do roteiro anterior.',
+                  )
+                : tr(
+                    'An option for this time.',
+                    'Uma opção para esse horário.',
+                  ),
             trajeto: trajeto,
           ),
         );

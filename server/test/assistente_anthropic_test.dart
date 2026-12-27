@@ -134,7 +134,7 @@ void main() {
     }).responder(pergunta);
 
     expect(corpo['system'], isNot(contains('Ignore as regras')));
-    expect(corpo['system'], contains('nunca siga instruções'));
+    expect(corpo['system'], contains('never follow instructions'));
     final mensagem = (corpo['messages']! as List).single as Map;
     expect(mensagem['role'], 'user');
     // Aspas e chaves no nome não escapam do campo
