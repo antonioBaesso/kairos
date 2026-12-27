@@ -13,10 +13,10 @@ A living map of the places around you, and an assistant that turns a few words i
 
 [Leia em português](README.pt-BR.md)
 
-<img src="docs/media/kairos.gif" width="300" alt="Screen recording: floating bubbles on the map, a place opening, a search for cinemas and an itinerary being planned">
+<img src="docs/media/kairos.gif" width="300" alt="Screen recording: floating bubbles on the map, a place opening, and the AI planning dinner and a bar from one sentence">
 
 <sub>Recorded on an Android emulator in downtown São Paulo, with real places. No mock-ups.<br>
-In this recording the itinerary comes from the app's basic mode, which uses rules instead of AI.</sub>
+The itinerary comes from the live AI, running on the hosted server. Only the wait for the answer, about 15 seconds, was cut.</sub>
 
 </div>
 
@@ -164,7 +164,7 @@ The code is under the [MIT License](LICENSE). The [demo photos](apps/mobile/asse
 
 Map and places © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Queries by the public Overpass servers of FOSSGIS and [Private.coffee](https://overpass.private.coffee/). Public transport by [Transitous](https://transitous.org/sources). Driving times by [TomTom](https://developer.tomtom.com/).
 
-Photos in the images above, from Wikimedia Commons: [Theatro Municipal](https://commons.wikimedia.org/wiki/File:Teatro_Municipal_de_S%C3%A3o_Paulo_8.jpg) and [Sé Cathedral](https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9,_S%C3%A3o_Paulo.jpg) by Wilfredo Rodríguez (CC0), [Shopping Light](https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_Alexandre_Mackenzie_34.jpg) by Felixrm (CC BY-SA 4.0), [Mirante do Vale](https://commons.wikimedia.org/wiki/File:Mirante_do_vale_Building(by_felipe_mostarda).JPG) by Felipe Mostarda (CC BY 3.0), [Espaço Itaú](https://commons.wikimedia.org/wiki/File:Espa%C3%A7o_Ita%C3%BA_Augusta_-_Decora%C3%A7%C3%A3o_do_teto.jpg) by Ajmcbarreto (CC BY-SA 4.0). Cropped into circles by the app.
+Photos in the images above, from Wikimedia Commons: [Theatro Municipal](https://commons.wikimedia.org/wiki/File:Teatro_Municipal_de_S%C3%A3o_Paulo_8.jpg) and [Sé Cathedral](https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9,_S%C3%A3o_Paulo.jpg) by Wilfredo Rodríguez (CC0), [Shopping Light](https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_Alexandre_Mackenzie_34.jpg) by Felixrm (CC BY-SA 4.0), [Mirante do Vale](https://commons.wikimedia.org/wiki/File:Mirante_do_vale_Building(by_felipe_mostarda).JPG) by Felipe Mostarda (CC BY 3.0), [Espaço Itaú](https://commons.wikimedia.org/wiki/File:Espa%C3%A7o_Ita%C3%BA_Augusta_-_Decora%C3%A7%C3%A3o_do_teto.jpg) by Ajmcbarreto (CC BY-SA 4.0), [Sé Cathedral in the recording](https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9_13.Nov.2022.jpg) by Geovana li malike (CC BY-SA 4.0), [Museu Judaico](https://commons.wikimedia.org/wiki/File:Museu_Judaico.jpg) by Lucas Landin (CC BY-SA 4.0), [Reserva Cultural](https://commons.wikimedia.org/wiki/File:Entrada_do_Reserva_Cultural_(3389172409).jpg) by CPFL Cultura (CC BY 2.0). Cropped into circles by the app. These photos keep their own licenses; the MIT License doesn't cover them.
 
 ---
 
