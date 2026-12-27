@@ -354,4 +354,24 @@ void main() {
       );
     });
   }
+
+  for (final texto in const [1.0, 2.0]) {
+    testWidgets('deitado a ${texto}x com o teclado, o resultado aparece', (
+      tester,
+    ) async {
+      usarTela(tester, const Size(915, 411), texto: texto);
+      await abrirApp(tester);
+      await tester.tap(campo);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 262);
+      await tester.enterText(campo, 'casa');
+      await tester.pumpAndSettle(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
+      final nome = tester.getRect(naLista('Casa Manjericão'));
+      expect(nome.top, greaterThan(0));
+      expect(nome.bottom, lessThan(411 - 262));
+      await tester.tap(naLista('Casa Manjericão'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PainelLugar), findsOneWidget);
+    });
+  }
 }

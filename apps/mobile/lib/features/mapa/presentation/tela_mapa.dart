@@ -147,14 +147,21 @@ class _MapaState extends ConsumerState<_Mapa> {
     final acimaDoTeclado = tela.height - teclado;
     final emOutraCidade = widget.cidade != null;
     final voltaNoCabecalho = aoLado || acimaDoTeclado / escala < _alturaDaVolta;
+    final encontrados = ref.watch(encontradosProvider);
     final alturaPesquisa = math.min(
       acimaDoTeclado,
       math.max(
         acimaDoTeclado - _alturaCabecalho,
-        (emLinha ? 60 : 100) * escala + Espacos.lg,
+        // Deitada, o campo sozinho pede menos do que um resultado inteiro
+        switch ((emLinha, encontrados)) {
+                  (true, null) => 60,
+                  (true, _) => 96,
+                  _ => 100,
+                } *
+                escala +
+            Espacos.lg,
       ),
     );
-    final encontrados = ref.watch(encontradosProvider);
     // Durante a pesquisa sobra pouco mapa, e ele fica para as bolhas
     final botao = teclado > 0 || encontrados != null
         ? null
