@@ -38,6 +38,9 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
   /// Em altura menor que esta, os atalhos dão lugar aos resultados.
   static const _alturaDosAtalhos = 300;
 
+  /// Em altura menor que esta, só cabe o campo.
+  static const _alturaSoDosAtalhos = 120;
+
   final _campo = TextEditingController();
   final _foco = FocusNode();
 
@@ -80,6 +83,7 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
     final escala = MediaQuery.textScalerOf(context).scale(1);
     final aoLado = widget.lista == Axis.horizontal;
     final recortes = MediaQuery.paddingOf(context);
+    final livre = widget.alturaMaxima - (teclado > 0 ? 0 : recortes.bottom);
     final campo = CampoBusca(
       key: _chaveDoCampo,
       controle: _campo,
@@ -174,9 +178,9 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
                                   tela / escala >= _alturaDoDestaque)
                                 const CartaoDestaque(),
                               if (buscando &&
-                                  widget.alturaMaxima / escala >=
+                                  livre / escala >=
                                       (resultados == null
-                                          ? _alturaDosAtalhos / 3
+                                          ? _alturaSoDosAtalhos
                                           : _alturaDosAtalhos))
                                 Padding(
                                   padding: const EdgeInsets.symmetric(

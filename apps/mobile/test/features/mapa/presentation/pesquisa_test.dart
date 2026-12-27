@@ -124,14 +124,19 @@ void main() {
   testWidgets('a barra sobe com o teclado e o mapa fica no lugar', (
     tester,
   ) async {
+    // Sem teclado, o aparelho reserva a borda de baixo para os gestos
+    tester.view.viewPadding = const FakeViewPadding(bottom: 34);
+    tester.view.padding = const FakeViewPadding(bottom: 34);
+    addTearDown(tester.view.reset);
     await abrirApp(tester);
     await tester.tap(campo);
     await tester.pumpAndSettle();
     final antes = tester.getRect(campo);
     final voce = tester.getCenter(find.text('Você'));
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    tester.view.padding = FakeViewPadding.zero;
     await tester.pumpAndSettle();
-    expect(tester.getRect(campo).bottom, closeTo(antes.bottom - 300, 1));
+    expect(tester.getRect(campo).bottom, closeTo(antes.bottom - 300 + 34, 1));
     expect(tester.getCenter(find.text('Você')), voce);
     await buscar(tester, 'bar');
     expect(naLista('Bar do Pátio'), findsOneWidget);
@@ -279,6 +284,25 @@ void main() {
     await abrirApp(tester, demo: false, lugares: LugaresFalsos());
     expect(tester.getSize(find.byType(CartaoDestaque)).height, 0);
   });
+
+  for (final (tela, borda, texto) in const [
+    (Size(568, 320), 34.0, 1.5),
+    (Size(568, 320), 34.0, 2.0),
+    (Size(640, 360), 48.0, 2.0),
+  ]) {
+    testWidgets('$tela a ${texto}x com borda $borda: cabe sem teclado', (
+      tester,
+    ) async {
+      usarTela(tester, tela, texto: texto);
+      tester.view.viewPadding = FakeViewPadding(bottom: borda);
+      tester.view.padding = FakeViewPadding(bottom: borda);
+      await abrirApp(tester);
+      await tester.tap(campo);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(campo.hitTestable(), findsOneWidget);
+    });
+  }
 
   for (final (tela, texto) in const [
     (Size(320, 568), 2.0),
