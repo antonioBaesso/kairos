@@ -53,6 +53,7 @@ void main() {
   setUp(() => log = []);
 
   FontePontos osm(http.Client cliente) => FonteOpenStreetMap(
+    pausar: (_) async {},
     cliente: _SemFotosPorPerto(cliente),
     relogio: RelogioParado(),
     registrar: log.add,
@@ -298,8 +299,12 @@ void main() {
       test('$nome, $caso: falha sem chave nem posição no log', () async {
         final r = await criar(MockClient(responder)).buscar(area);
         expect((r as Erro).falha, isA<FonteIndisponivel>());
-        expect(log.single, startsWith('$nome: '));
-        expect(log.single, isNot(anyOf(contains(chave), contains('-23.56'))));
+        expect(log, isNotEmpty);
+        expect(log, everyElement(startsWith('$nome: ')));
+        expect(
+          log,
+          everyElement(isNot(anyOf(contains(chave), contains('-23.56')))),
+        );
       });
     }
 
@@ -313,10 +318,13 @@ void main() {
             return Completer<http.StreamedResponse>().future;
           }),
         ).buscar(area).then((v) => r = v);
-        async.elapse(const Duration(seconds: 25));
+        async.elapse(const Duration(seconds: 80));
         expect(r, isA<Erro<List<Ponto>>>());
         expect(fechou, isTrue);
-        expect(log, ['$nome: demorou demais']);
+        expect(
+          log.first,
+          allOf(startsWith('$nome: '), endsWith('demorou demais')),
+        );
       });
     });
   }

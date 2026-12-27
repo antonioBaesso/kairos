@@ -13,6 +13,7 @@ import 'fuso.dart';
 import 'horario_osm.dart';
 import 'lugar_adulto.dart';
 import 'marcas_osm.dart';
+import 'overpass.dart';
 import 'pedido_externo.dart';
 import 'site_osm.dart';
 import 'texto_externo.dart';
@@ -22,13 +23,12 @@ final class BuscaOpenStreetMap implements BuscaDeEtapas {
   const BuscaOpenStreetMap({
     required http.Client cliente,
     required this.registrar,
+    this.pausar = Future<void>.delayed,
   }) : _cliente = cliente;
 
   final http.Client _cliente;
   final Registrar registrar;
-
-  static final _endereco = Uri.https('overpass-api.de', '/api/interpreter');
-  static const _prazo = Duration(seconds: 25);
+  final Pausa pausar;
 
   @override
   Future<Result<List<List<Candidato>>>> buscar(
@@ -36,14 +36,13 @@ final class BuscaOpenStreetMap implements BuscaDeEtapas {
     List<Etapa> etapas,
   ) async {
     try {
-      final r = await pedirForaComPrazo(
+      final r = await consultarOverpass(
         _cliente,
-        'POST',
-        _endereco,
-        prazo: _prazo,
-        formulario: {'data': consultaDasEtapas(centro, etapas)},
+        consultaDasEtapas(centro, etapas),
+        registrar: registrar,
+        pausar: pausar,
       );
-      if (r.statusCode != 200) return _falhou('status ${r.statusCode}');
+      if (r == null) return _falhou('nenhum servidor respondeu');
       if (jsonDecode(utf8.decode(r.bodyBytes)) case {
         'elements': final List<Object?> elementos,
       }) {

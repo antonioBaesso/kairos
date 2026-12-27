@@ -82,7 +82,7 @@ do app.
 O chatbot usa o Transitous para ônibus e metrô, sem chave. Ele só aceita projetos de código aberto e não comerciais.
 
 As fotos vêm do Wikimedia Commons, também sem chave, e o app as baixa direto de lá.
-O OpenStreetMap funciona sem chave, por um servidor público com limite de uso. Para muita gente ao mesmo tempo, será
+O OpenStreetMap funciona sem chave, por dois servidores públicos: se o principal recusar, vale o do Private.coffee. Para muita gente ao mesmo tempo, será
 preciso um servidor Overpass próprio.
 
 ### Servidor no Render, de graça
