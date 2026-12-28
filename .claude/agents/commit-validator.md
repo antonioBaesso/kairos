@@ -2,7 +2,7 @@
 name: commit-validator
 description: Valida os commits da branch atual antes de encerrar a tarefa. Use sempre depois do último commit.
 tools: Read, Grep, Glob, Bash
-model: inherit
+model: claude-sonnet-5-6
 ---
 Somente leitura. Rode `python3 scripts/check_commits.py develop..HEAD` e depois leia `git log --stat develop..HEAD`.
 Confira se cada mensagem descreve o que o diff realmente faz, se cada commit tem um só assunto, e se não entrou arquivo
