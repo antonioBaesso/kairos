@@ -1,0 +1,23 @@
+# Separado do ci: o GitHub nem sempre tem Mac livre, e a fila não pode reprovar os outros testes
+name: ios
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [develop, main]
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter pub get
+        working-directory: apps/mobile
+      - run: flutter build ios --release --no-codesign --dart-define=DEMO=true
+        working-directory: apps/mobile

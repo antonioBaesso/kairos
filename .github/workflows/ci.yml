@@ -24,15 +24,3 @@ jobs:
       - run: ./scripts/verify.sh full
       - uses: actions/upload-artifact@v4
         with: { name: apk-demonstracao, path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk }
-  ios:
-    # Runner macOS gasta mais minutos do plano; roda só em develop, main e no PR para main
-    if: github.event_name == 'push' || github.base_ref == 'main'
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with: { channel: stable, cache: true }
-      - run: flutter pub get
-        working-directory: apps/mobile
-      - run: flutter build ios --release --no-codesign --dart-define=DEMO=true
-        working-directory: apps/mobile
