@@ -143,4 +143,4 @@
 | 2026-12-29 | turismo | Zoológico e aquário, parque de diversões e mercado viraram tipos; museus e pontos turísticos são buscados até 12 km | Eram pedidos comuns de família e turista sem tipo próprio; de Copacabana, o Museu do Amanhã ficava fora |
 | 2026-12-29 | turismo | O código confere o que o modelo errou no teste: "amanhã" nunca é hoje, com chuva não há parque nem praia, e um texto que cita outro lugar é trocado | Com a IA real, os três aconteceram |
 | 2026-12-29 | turismo | Comida no meio do roteiro é procurada de novo perto da parada anterior, se a opção ficar a mais de 2 km | As opções vinham de perto do hotel: o almoço ficava a uma hora do parque |
-| 2026-12-29 | avaliações | O link do Google Maps busca nome, tipo e cidade; a cidade é a mais próxima da lista do app | Nome com coordenadas não achava nada, e o nome sozinho trazia outro lugar |
+| 2026-12-29 | avaliações | O link do Google Maps busca nome, tipo e cidade; a cidade é a da lista do app a até 15 km; fora disso, vai o endereço com o mapa centrado no lugar | Nome com coordenadas não achava nada, e o nome sozinho trazia outro lugar |

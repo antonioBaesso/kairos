@@ -1,21 +1,25 @@
+import 'package:kairos/core/texto.dart';
+
 import 'cidade.dart';
 import 'ponto_interesse.dart';
 
-/// Até esta distância do centro, o lugar é tratado como da cidade.
-const _alcance = 40000.0;
+/// Até esta distância do centro, o lugar é tratado como da cidade. Mais que
+/// isso já alcança as vizinhas: São Bernardo fica a 17 km do centro usado aqui.
+const _alcance = 15000.0;
 
 /// A busca do Google Maps que leva às avaliações do [lugar].
 ///
 /// O nome sozinho não basta: "Trackers" traz lojas de rastreador, e "Vermont",
 /// o estado americano. Coordenadas junto do nome fazem a busca não achar nada.
 Uri paginaDeAvaliacoes(PontoInteresse lugar, List<Cidade> cidades) {
-  final tipo = lugar.categoria == Categoria.turismo
-      ? ''
-      : ' ${lugar.categoria.nome.toLowerCase()}';
-  final nome = '${lugar.nome}$tipo';
+  final tipo = lugar.categoria.nome.toLowerCase();
+  final semTipo =
+      lugar.categoria == Categoria.turismo ||
+      simplificar(lugar.nome).contains(simplificar(tipo));
+  final nome = semTipo ? lugar.nome : '${lugar.nome} $tipo';
   final cidade = _cidadeDe(lugar, cidades)?.nome;
   final endereco = lugar.endereco;
-  if (cidade == null && endereco == null) {
+  if (cidade == null) {
     // Longe das cidades conhecidas, resta centrar o mapa no lugar
     return Uri(
       scheme: 'https',
@@ -23,7 +27,7 @@ Uri paginaDeAvaliacoes(PontoInteresse lugar, List<Cidade> cidades) {
       pathSegments: [
         'maps',
         'search',
-        nome,
+        [nome, ?endereco].join(', '),
         '@${lugar.local.lat},${lugar.local.lng},17z',
       ],
     );
@@ -33,7 +37,7 @@ Uri paginaDeAvaliacoes(PontoInteresse lugar, List<Cidade> cidades) {
     'query': [
       nome,
       ?endereco,
-      if (cidade != null && !(endereco ?? '').contains(cidade)) cidade,
+      if (!(endereco ?? '').contains(cidade)) cidade,
     ].join(', '),
   });
 }

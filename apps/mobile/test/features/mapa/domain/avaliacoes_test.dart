@@ -37,24 +37,42 @@ void main() {
   test('com endereço, a cidade entra uma vez só', () {
     expect(
       busca(pagina('Bar', Categoria.bar, endereco: 'Rua Augusta, 100')),
-      'Bar bar, Rua Augusta, 100, São Paulo',
+      'Bar, Rua Augusta, 100, São Paulo',
     );
     expect(
       busca(pagina('Bar', Categoria.bar, endereco: 'Rua A · São Paulo')),
-      'Bar bar, Rua A · São Paulo',
+      'Bar, Rua A · São Paulo',
     );
+  });
+
+  test('não repete o tipo que já está no nome', () {
+    expect(busca(pagina('Bar Brahma', Categoria.bar)), 'Bar Brahma, São Paulo');
+  });
+
+  test('na cidade vizinha, usa o endereço e não a cidade grande', () {
+    final u = pagina(
+      "D'Brescia",
+      Categoria.restaurante,
+      local: const Coordenada(-23.6939, -46.565),
+      endereco: 'Rua Carlos Olavo Vicentini, 77 · Planalto',
+    );
+    expect(
+      u.pathSegments[2],
+      "D'Brescia restaurante, Rua Carlos Olavo Vicentini, 77 · Planalto",
+    );
+    expect(u.pathSegments.last, '@-23.6939,-46.565,17z');
   });
 
   test('longe das cidades conhecidas, centra o mapa no lugar', () {
     final u = pagina(
-      'Bar A/B',
+      'Casa A/B',
       Categoria.bar,
       local: const Coordenada(-10.5, -60.25),
     );
     expect(u.pathSegments, [
       'maps',
       'search',
-      'Bar A/B bar',
+      'Casa A/B bar',
       '@-10.5,-60.25,17z',
     ]);
   });
