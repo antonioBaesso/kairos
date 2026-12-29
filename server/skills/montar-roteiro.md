@@ -8,6 +8,7 @@ Choose one place for each stage:
 - Use only the places listed for that stage, by the exact "id". Don't repeat a place.
 - Prefer those with "combina": true and, among them, the closest ones with known opening hours. If the person asked for LGBT places, those with "LGBT" in "detalhe" come before those with "aceita LGBT", which only welcome that audience.
 - Among those, prefer a place whose "nome" or "detalhe" has the very thing the person asked for: for sushi, one that mentions sushi.
+- For someone visiting the city for the first time, prefer the places with "muito conhecido" in "detalhe", even if they are farther.
 - If the conversation shows the person rejected a place, don't choose it again.
 - "motivo": a complete, natural sentence, such as "Japanese food, just the way you like it." Translate details that come in another language and don't mention opening hours or distance. It links the place to the request or to the tastes, using only facts from the list. Don't make up reviews, prices, fame, menus, crowd, events or atmosphere, such as "cozy", "quiet" or "vibrant", and don't say a place is something the list doesn't say. If the list has only the name, say just what kind of place it is.
 - If no place in the stage has "combina": true, say in the reason that you didn't find exactly what the person wanted.

@@ -139,3 +139,5 @@
 | 2026-12-29 | correção | Sorveteria, boliche, praia, swing e strip viraram tipos de etapa; `outro` marca o que o app não procura, e a resposta diz isso | No teste com a IA real, ela trocava esses pedidos por parque ou balada e afirmava que o lugar era o que foi pedido |
 | 2026-12-29 | correção | Se o lugar não combina com as palavras do pedido, o aviso é escrito pelo código, e não pelo modelo | O modelo elogiava o lugar como se fosse o pedido |
 | 2026-12-29 | correção | Sem pedido nem gosto LGBT, os lugares voltados a esse público vão para o fim da lista | "Clubes" e "clubes gays" davam a mesma primeira resposta |
+| 2026-12-29 | turismo | Em passeios, a ordem soma à distância a fama, medida por em quantas línguas o OpenStreetMap traz o nome | Só pela distância, quem visitava São Paulo recebia prédios comerciais como pontos famosos; a fonte não tem notas nem visitas |
+| 2026-12-29 | turismo | Zoológico e aquário, parque de diversões e mercado viraram tipos; museus e pontos turísticos são buscados até 12 km | Eram pedidos comuns de família e turista sem tipo próprio; de Copacabana, o Museu do Amanhã ficava fora |

@@ -228,4 +228,56 @@ void main() {
     expect(achados.map((c) => c.combina), [true, false]);
     expect(achados.first.ponto.nome, 'Pico');
   });
+
+  test('passeio: o famoso vem antes do que só está mais perto', () async {
+    final famoso = {for (final l in 'en es fr de'.split(' ')) 'name:$l': 'x'};
+    final achados = await achar(
+      Etapa(tipo: TipoEtapa.turismo, chegada: hora, minutos: 60),
+      [
+        lugar(1, {'tourism': 'attraction', 'name': 'Prédio'}),
+        lugar(2, {'tourism': 'artwork', 'name': 'Estátua'}),
+        lugar(30, {
+          'tourism': 'attraction',
+          'name': 'Cristo',
+          'wikidata': 'Q1',
+          ...famoso,
+        }),
+        lugar(31, {
+          'tourism': 'attraction',
+          'name': 'Cristo (terreno)',
+          'wikidata': 'Q1',
+        }),
+        lugar(32, {'tourism': 'artwork', 'name': 'Escadaria', ...famoso}),
+      ],
+    );
+    expect(achados.map((c) => c.ponto.nome), ['Cristo', 'Escadaria', 'Prédio']);
+    expect(achados.map((c) => c.detalhe), [
+      'muito conhecido',
+      'muito conhecido',
+      '',
+    ]);
+  });
+
+  test('zoológico, parque de diversões e mercado têm tipo próprio', () async {
+    final elementos = [
+      lugar(1, {'tourism': 'attraction', 'name': 'Prédio'}),
+      lugar(2, {'tourism': 'zoo', 'name': 'Bio Parque'}),
+      lugar(3, {'tourism': 'aquarium', 'name': 'AquaRio'}),
+      lugar(4, {'tourism': 'theme_park', 'name': 'Mônica'}),
+      lugar(5, {'amenity': 'marketplace', 'name': 'Mercadão'}),
+      lugar(6, {'amenity': 'marketplace', 'name': 'Supermarket'}),
+    ];
+    for (final (tipo, palavras, nomes) in [
+      (TipoEtapa.animais, ['zoologico'], ['Bio Parque', 'AquaRio']),
+      (TipoEtapa.diversoes, ['parque de diversões'], ['Mônica']),
+      (TipoEtapa.mercado, ['mercado municipal', 'feira'], ['Mercadão']),
+    ]) {
+      final achados = await achar(
+        Etapa(tipo: tipo, chegada: hora, minutos: 60, palavras: palavras),
+        elementos,
+      );
+      expect(achados.map((c) => c.ponto.nome), nomes);
+      expect(achados.every((c) => c.combina), isTrue, reason: tipo.name);
+    }
+  });
 }

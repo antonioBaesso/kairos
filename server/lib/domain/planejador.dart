@@ -18,6 +18,9 @@ enum TipoEtapa {
   sorveteria,
   boliche,
   praia,
+  animais,
+  diversoes,
+  mercado,
   swing,
   strip,
 
