@@ -14,7 +14,8 @@ bool lugarAdulto(Map<String, Object?> marcas) {
   final tipo = marcas['amenity'];
   if (casasAdultas.contains(tipo)) return true;
   final idade = int.tryParse('${marcas['min_age']}') ?? 0;
-  if (marcas['leisure'] == 'sauna' || marcas['sauna'] == 'yes') {
+  if (marcas['leisure'] == 'sauna' ||
+      tipo == null && marcas['sauna'] == 'yes') {
     // Sauna gay costuma ser lugar de encontro sexual
     return idade >= 18 || lgbtVoltado.contains(marcas['lgbtq']);
   }

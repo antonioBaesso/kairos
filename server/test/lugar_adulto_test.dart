@@ -36,6 +36,12 @@ void main() {
       {'tourism': 'museum', 'name': 'Sex Museum'},
       {'amenity': 'bar'},
       {'leisure': 'sauna', 'name': 'Sauna Xingu'},
+      {
+        'amenity': 'nightclub',
+        'name': 'Aloka',
+        'sauna': 'yes',
+        'lgbtq': 'primary',
+      },
     ]) {
       expect(lugarAdulto(marcas), isFalse, reason: '$marcas');
     }

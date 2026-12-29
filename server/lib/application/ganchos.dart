@@ -5,12 +5,13 @@ import '../domain/planejador.dart';
 /// alguém tente convencê-lo a ignorar as instruções.
 
 /// Antes de o modelo ver os lugares: tira os adultos, a não ser que a pessoa
-/// os tenha ligado, os que estarão fechados na hora e, num pedido LGBT, os
-/// comuns: é melhor dizer que não achou do que trocar o que ela pediu.
+/// os tenha ligado, os que estarão fechados na hora e, com [soLgbt], os comuns:
+/// é melhor dizer que não achou do que trocar o que ela pediu.
 List<Candidato> antesDeEscolher(
   List<Candidato> candidatos,
   Etapa etapa, {
   required bool adultos,
+  bool soLgbt = false,
   int maximo = 8,
 }) {
   final servem = candidatos
@@ -19,9 +20,21 @@ List<Candidato> antesDeEscolher(
   final mantido = lugarMantido(servem, etapa);
   return [
     ?mantido,
-    ...servem.where((c) => c != mantido && (!etapa.lgbt || c.lgbt)),
+    ...servem.where((c) => c != mantido && (!soLgbt || !etapa.lgbt || c.lgbt)),
   ].take(maximo).toList();
 }
+
+/// A pessoa pediu lugares LGBT nesta conversa. Se só os gostos dizem isso, eles
+/// vêm antes, mas os comuns também servem.
+bool pediuLgbt(PedidoDePlano p) => [
+  p.mensagem,
+  for (final f in p.conversa)
+    if (f.daPessoa) f.texto,
+].any((t) => _lgbt.hasMatch(simplificar(t)));
+
+final _lgbt = RegExp(
+  r'\b(gays?|gls|lgbt\w*|queer|lesbic\w*|lesbian\w*|homosse\w*|homosex\w*)\b',
+);
 
 /// O lugar do roteiro anterior que a pessoa não pediu para trocar.
 Candidato? lugarMantido(Iterable<Candidato> candidatos, Etapa etapa) {

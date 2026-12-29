@@ -31,7 +31,11 @@ void main() {
     'id': id,
     'lat': -23.56 - id / 1000,
     'lon': -46.65,
-    'tags': {'amenity': 'restaurant', ...marcas},
+    'tags': {
+      if (!marcas.containsKey('leisure') && !marcas.containsKey('tourism'))
+        'amenity': 'restaurant',
+      ...marcas,
+    },
   };
 
   test('as palavras do modelo não mudam a consulta', () {
@@ -153,14 +157,9 @@ void main() {
     expect(consulta, contains('["leisure"~"^(sauna)\$"]'));
     final achados = await achar(etapa, [
       lugar(1, {'name': 'Cantina da Sauna'}),
-      lugar(2, {'amenity': '', 'leisure': 'sauna', 'name': 'Xingu'}),
-      lugar(
-        3,
-        {'amenity': '', 'tourism': 'hotel', 'name': 'Hotel comum'}
-          ..['sauna'] = 'yes',
-      ),
+      lugar(2, {'leisure': 'sauna', 'name': 'Xingu'}),
+      lugar(3, {'tourism': 'hotel', 'name': 'Hotel comum'}..['sauna'] = 'yes'),
       lugar(4, {
-        'amenity': '',
         'tourism': 'hotel',
         'sauna': 'yes',
         'lgbtq': 'only',

@@ -69,6 +69,8 @@ final class Planejar {
       );
     }
 
+    final soLgbt = pediuLgbt(pedido);
+    final bool escondidos;
     final List<List<Candidato>> candidatos;
     switch (await busca.buscar(pedido.centro, entendido.etapas)) {
       case Erro(:final falha):
@@ -76,10 +78,24 @@ final class Planejar {
       case Ok(:final valor):
         candidatos = [
           for (final (i, etapa) in entendido.etapas.indexed)
-            antesDeEscolher(valor[i], etapa, adultos: pedido.adultos),
+            antesDeEscolher(
+              valor[i],
+              etapa,
+              adultos: pedido.adultos,
+              soLgbt: soLgbt,
+            ),
         ];
+        escondidos =
+            !pedido.adultos && valor.any((l) => l.any((c) => c.ponto.adulto));
     }
-    final nada = entendido.etapas.any((e) => e.lgbt)
+    final nada = escondidos
+        ? tr(
+            'I only found adult places for this plan. To see them, turn on '
+                '"Show adult places" in the settings.',
+            'Só achei lugares adultos para esse plano. Para vê-los, ligue '
+                '"Mostrar lugares adultos" nas configurações.',
+          )
+        : soLgbt && entendido.etapas.any((e) => e.lgbt)
         ? tr(
             "I couldn't find LGBT places on the map for this plan and time. "
                 'Want to try another time or another kind of outing?',

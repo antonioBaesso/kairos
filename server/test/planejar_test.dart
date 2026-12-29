@@ -90,6 +90,7 @@ void main() {
   Future<Plano?> planejar({
     Transporte? transporte = Transporte.carro,
     bool adultos = false,
+    String mensagem = 'algo diferente',
     Trajetos? carro,
   }) async {
     final r =
@@ -102,7 +103,7 @@ void main() {
           },
         )(
           PedidoDePlano(
-            mensagem: 'algo diferente',
+            mensagem: mensagem,
             centro: casa,
             momento: Momento(agora, -180),
             transporte: transporte,
@@ -203,7 +204,9 @@ void main() {
     busca.devolve = [
       [lugar('x', adulto: true)],
     ];
-    expect((await planejar())!.acao, Acao.conversa);
+    final semOpcao = (await planejar())!;
+    expect(semOpcao.acao, Acao.conversa);
+    expect(semOpcao.texto, contains('Show adult places'));
     expect((await planejar(adultos: true))!.paradas.single.ponto.id, 'x');
   });
 
@@ -219,17 +222,22 @@ void main() {
     busca.devolve = [
       [lugar('comum'), lugar('Aloka', lgbt: true)],
     ];
-    expect((await planejar())!.paradas.single.ponto.id, 'Aloka');
+    Future<Plano?> pedir() => planejar(mensagem: 'um clube gay');
+    expect((await pedir())!.paradas.single.ponto.id, 'Aloka');
 
     busca.devolve = [
       [lugar('comum')],
     ];
-    final nada = (await planejar())!;
+    final nada = (await pedir())!;
     expect(nada.paradas, isEmpty);
     expect(nada.texto, contains('LGBT'));
 
     // O que a pessoa já aceitou no roteiro continua
     modelo.entendido = roteiro([balada(manter: 'comum')]);
+    expect((await pedir())!.paradas.single.ponto.id, 'comum');
+
+    // Vindo só dos gostos, é preferência e não esvazia o roteiro
+    modelo.entendido = roteiro([balada()]);
     expect((await planejar())!.paradas.single.ponto.id, 'comum');
   });
 
