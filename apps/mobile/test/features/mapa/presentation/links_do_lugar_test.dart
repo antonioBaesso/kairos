@@ -73,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
     final pagina = navegador.pedidos.single;
     expect(pagina.host, 'www.google.com');
-    expect(pagina.queryParameters['query'], startsWith('Museu, -23.'));
+    expect(pagina.queryParameters['query'], 'Museu, São Paulo');
   });
 
   testWidgets('foto sem autor diz isso; sem crédito, não há linha', (

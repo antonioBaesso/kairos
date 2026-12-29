@@ -1,0 +1,61 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kairos/features/mapa/data/cidades_embutidas.dart';
+import 'package:kairos/features/mapa/domain/avaliacoes.dart';
+import 'package:kairos/features/mapa/domain/coordenada.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
+
+void main() {
+  final cidades = const CidadesEmbutidas().buscar('');
+  Uri pagina(
+    String nome,
+    Categoria categoria, {
+    Coordenada local = const Coordenada(-23.5431, -46.6393),
+    String? endereco,
+  }) => paginaDeAvaliacoes(
+    PontoInteresse(
+      id: nome,
+      nome: nome,
+      categoria: categoria,
+      local: local,
+      endereco: endereco,
+    ),
+    cidades,
+  );
+  String? busca(Uri u) => u.queryParameters['query'];
+
+  test('sem endereço, usa o tipo e a cidade, e não as coordenadas', () {
+    expect(
+      busca(pagina('Trackers', Categoria.balada)),
+      'Trackers balada, São Paulo',
+    );
+    expect(
+      busca(pagina('Catedral da Sé', Categoria.turismo)),
+      'Catedral da Sé, São Paulo',
+    );
+  });
+
+  test('com endereço, a cidade entra uma vez só', () {
+    expect(
+      busca(pagina('Bar', Categoria.bar, endereco: 'Rua Augusta, 100')),
+      'Bar bar, Rua Augusta, 100, São Paulo',
+    );
+    expect(
+      busca(pagina('Bar', Categoria.bar, endereco: 'Rua A · São Paulo')),
+      'Bar bar, Rua A · São Paulo',
+    );
+  });
+
+  test('longe das cidades conhecidas, centra o mapa no lugar', () {
+    final u = pagina(
+      'Bar A/B',
+      Categoria.bar,
+      local: const Coordenada(-10.5, -60.25),
+    );
+    expect(u.pathSegments, [
+      'maps',
+      'search',
+      'Bar A/B bar',
+      '@-10.5,-60.25,17z',
+    ]);
+  });
+}
