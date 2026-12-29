@@ -141,7 +141,12 @@ void main() {
       lugar('Balada', categoria: Categoria.balada),
       lugar('Cantina', categoria: Categoria.restaurante),
     ];
-    for (final pedido in ['Tem sauna?', 'clubes gays', 'Bar LGBTQIA+']) {
+    for (final pedido in [
+      'Tem sauna?',
+      'clubes gays',
+      'Bar LGBTQIA+',
+      'bar gls',
+    ]) {
       final r = sugerir(pedido, lugares);
       expect(r.sugestoes, isEmpty, reason: pedido);
       expect(r.basica, isTrue);

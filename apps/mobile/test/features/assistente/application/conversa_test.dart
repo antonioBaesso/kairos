@@ -65,6 +65,16 @@ void main() {
     expect(assistente.contexto!.lugares, [enseada]);
   });
 
+  test('sem o planejador, sauna e LGBT recebem um aviso', () async {
+    for (final pedido in ['tem sauna?', 'roteiro com clube gay']) {
+      await conversa().perguntar(pedido);
+      final fala = estado().falas.last as FalaDoAssistente;
+      expect(fala.resposta.basica, isTrue);
+      expect(fala.resposta.sugestoes, isEmpty);
+    }
+    expect(assistente.perguntas, isEmpty);
+  });
+
   test('texto vazio não vira pergunta', () async {
     await conversa().perguntar('   ');
     expect(estado().falas, isEmpty);

@@ -9,6 +9,7 @@ import 'package:riverpod/riverpod.dart';
 
 import '../domain/assistente.dart';
 import '../domain/plano.dart';
+import '../domain/regras_locais.dart';
 import '../domain/roteiro.dart';
 import 'memoria.dart';
 
@@ -162,8 +163,11 @@ final class Conversa extends Notifier<EstadoConversa> {
         break;
     }
     // Sem inteligência artificial, o roteiro sai das regras do app
-    if (PreferenciasRoteiro.ler(mensagem) case final pedido?
-        when !pedeForaDoMapa(mensagem)) {
+    // Os lugares do mapa não dizem se são saunas ou LGBT: melhor avisar
+    if (pedeForaDoMapa(mensagem)) {
+      return FalaDoAssistente(RegrasLocais.sugerir(mensagem, contexto));
+    }
+    if (PreferenciasRoteiro.ler(mensagem) case final pedido?) {
       return FalaDoRoteiro(montarRoteiro(pedido, contexto));
     }
     return switch (await ref
