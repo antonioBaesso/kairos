@@ -133,3 +133,6 @@
 | 2026-12-27 | hospedagem | Sem resposta do `overpass-api.de`, os lugares vêm do `overpass.private.coffee`, em até seis tentativas | O principal recusa a conexão vinda do Render; o outro aceita qualquer projeto, mas às vezes responde que está ocupado |
 | 2026-12-27 | licença | Código em MIT; fotos de exemplo em CC0 ou feitas para o projeto, no lugar das do Figma | A origem das antigas não era conhecida, e o repositório será público |
 | 2026-12-27 | licença | As fotos dos sites oficiais ficam desligadas por padrão; muda a decisão anterior | Elas não têm licença livre |
+| 2026-12-28 | correção | Num pedido LGBT, só entram lugares com a marca `lgbtq` do OpenStreetMap; sem nenhum, o assistente diz que não achou | Completar com lugares comuns dava a mesma resposta de um pedido qualquer |
+| 2026-12-28 | correção | "Sauna" virou um tipo de etapa; a voltada ao público LGBT ou com idade mínima de 18 anos conta como lugar adulto | Sem o tipo, o modelo era obrigado a escolher outro, como restaurante |
+| 2026-12-28 | correção | No modo básico, pedido de sauna ou de lugar LGBT recebe um aviso, sem sugestões | Os lugares do mapa no app não trazem essa informação |

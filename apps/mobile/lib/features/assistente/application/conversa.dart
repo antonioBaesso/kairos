@@ -1,6 +1,7 @@
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
+import 'package:kairos/features/mapa/domain/consulta_lugares.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/domain/quando.dart';
@@ -161,7 +162,8 @@ final class Conversa extends Notifier<EstadoConversa> {
         break;
     }
     // Sem inteligência artificial, o roteiro sai das regras do app
-    if (PreferenciasRoteiro.ler(mensagem) case final pedido?) {
+    if (PreferenciasRoteiro.ler(mensagem) case final pedido?
+        when !pedeForaDoMapa(mensagem)) {
       return FalaDoRoteiro(montarRoteiro(pedido, contexto));
     }
     return switch (await ref
