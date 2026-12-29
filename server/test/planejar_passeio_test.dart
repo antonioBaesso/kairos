@@ -1,0 +1,80 @@
+import 'package:server/application/ganchos.dart';
+import 'package:server/application/planejar.dart';
+import 'package:server/core/result.dart';
+import 'package:server/data/trajetos_estimados.dart';
+import 'package:server/domain/assistente.dart';
+import 'package:server/domain/planejador.dart';
+import 'package:test/test.dart';
+
+import 'apoio_planejar.dart';
+
+Etapa etapa(TipoEtapa tipo, int hora) =>
+    Etapa(tipo: tipo, chegada: as(hora), minutos: 60);
+
+void main() {
+  test('com chuva, nada ao ar livre, a não ser que só haja isso', () {
+    final etapas = [
+      etapa(TipoEtapa.museu, 14),
+      etapa(TipoEtapa.parque, 16),
+      etapa(TipoEtapa.outro, 18),
+    ];
+    List<TipoEtapa> tipos(String m, [List<Etapa>? e]) => [
+      for (final x in antesDeBuscar(e ?? etapas, m)) x.tipo,
+    ];
+    const ambos = [TipoEtapa.museu, TipoEtapa.parque];
+    expect(tipos('amanhã vai chover'), [TipoEtapa.museu]);
+    expect(tipos('não vai chover'), ambos);
+    expect(tipos('passeio'), ambos);
+    expect(tipos('parque na chuva', [etapas[1]]), [TipoEtapa.parque]);
+  });
+
+  test(
+    'come perto da parada anterior, e o texto não cita outro lugar',
+    () async {
+      final modelo = ModeloFalso()
+        ..entendido = Entendido(
+          acao: Acao.roteiro,
+          etapas: [
+            etapa(TipoEtapa.diversoes, 15),
+            etapa(TipoEtapa.restaurante, 18),
+          ],
+        )
+        ..montagem = (
+          texto: 'Diversão e jantar no Bistrô do Hotel.',
+          escolhas: [
+            (etapa: 0, id: 'Parque', motivo: 'O Bistrô do Hotel é ótimo.'),
+            (etapa: 1, id: 'Bistrô do Hotel', motivo: 'Francês.'),
+          ],
+        );
+      final busca = BuscaFalsa()
+        ..devolve = [
+          [lugar('Parque', norte: 0.1)],
+          [lugar('Bistrô do Hotel', norte: 0.001)],
+        ]
+        ..longe = [lugar('Cantina ao lado', norte: 0.101)];
+      final r =
+          await Planejar(
+            planejador: modelo,
+            busca: busca,
+            trajetos: {
+              for (final t in Transporte.values) t: TrajetosEstimados(t),
+            },
+          )(
+            PedidoDePlano(
+              mensagem: 'parque e jantar',
+              centro: casa,
+              momento: Momento(agora, -180),
+              transporte: Transporte.carro,
+            ),
+          );
+      final plano = (r as Ok<Plano?>).valor!;
+      expect(plano.paradas.map((p) => p.ponto.nome), [
+        'Parque',
+        'Cantina ao lado',
+      ]);
+      expect(plano.paradas.first.motivo, 'An option for this time.');
+      expect(plano.paradas.last.motivo, 'It is close to the previous stop.');
+      expect(plano.texto, 'Here is your itinerary.');
+    },
+  );
+}

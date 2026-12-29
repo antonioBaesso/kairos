@@ -9,8 +9,11 @@ const lgbtQualquer = [...lgbtVoltado, ...lgbtBemVindo];
 
 /// Em quantas línguas o mapa traz o nome: 22 no Cristo Redentor e nenhuma num
 /// prédio comercial. É o único sinal de fama que a fonte dá.
-int fama(Map<String, Object?> marcas) =>
-    marcas.keys.where((c) => c.startsWith('name:')).length;
+///
+/// Sem artigo na Wikipédia não conta: há praças pequenas com nome traduzido.
+int fama(Map<String, Object?> marcas) => marcas['wikipedia'] == null
+    ? 0
+    : marcas.keys.where((c) => c.startsWith('name:')).length;
 
 /// A partir daqui, o lugar é conhecido fora da cidade.
 const famoso = 2;
@@ -24,6 +27,9 @@ const passeios = {
   TipoEtapa.mercado,
 };
 
+/// Salão alugado para festas, que o mapa traz como restaurante ou parque.
+final _festaInfantil = RegExp(r'\bbuffet infantil\b');
+
 /// Há supermercados marcados como mercado público.
 final _mercadoOuFeira = RegExp(r'\b(mercad(o|ao)|feiras?|market)\b');
 
@@ -32,6 +38,7 @@ bool serveParaEtapa(Map<String, Object?> marcas, TipoEtapa tipo) {
       !_mercadoOuFeira.hasMatch(simplificar('${marcas['name']}'))) {
     return false;
   }
+  if (_festaInfantil.hasMatch(simplificar('${marcas['name']}'))) return false;
   final regra = regrasDasEtapas[tipo]!;
   // Estátua de praça só conta se for famosa, como a Escadaria Selarón
   if (marcas['tourism'] == 'artwork' &&
@@ -209,6 +216,18 @@ final _semValor = RegExp(
   r'cafes?|cinemas?|saunas?)\b',
 );
 
+final _interativo = RegExp(
+  r'\b(interativ|interactiv|crianca|child|kid|infant)',
+);
+
+/// Qualidades que o mapa não informa e que nenhum lugar traz no nome.
+final _vagas = RegExp(
+  r'\b(interativ\w*|interactive|criancas?|child|children|famil\w*|indoor|'
+  r'cobert\w*|confortave\w*|comfortable|aconchegant\w*|cozy|tranquil\w*|'
+  r'quiet|cultura\w*|caminhadas?|brinquedos?|famos\w*|famous|barat\w*|'
+  r'cheap|gratis|free|historic\w*|antig\w*|tipic\w*|typical)\b',
+);
+
 /// Nestes tipos, o nome do tipo é o próprio pedido.
 final _nomeDoTipo = {
   TipoEtapa.sorveteria: RegExp(
@@ -230,10 +249,20 @@ final _nomeDoTipo = {
 
 /// As palavras vêm do modelo: só letras e números entram na consulta.
 List<String> palavrasUteis(Etapa etapa) => [
-  for (final p in etapa.palavras)
+  for (final p in [
+    ...etapa.palavras,
+    // Nenhum museu se chama "interativo": os que são falam de ciência
+    if (etapa.tipo == TipoEtapa.museu &&
+        etapa.palavras.any((p) => _interativo.hasMatch(simplificar(p)))) ...[
+      'ciencia',
+      'planetario',
+      'science',
+    ],
+  ])
     if (simplificar(p)
             .replaceAll(RegExp('[^a-z0-9 ]'), '')
             .replaceAll(_semValor, '')
+            .replaceAll(_vagas, '')
             .replaceAll(_nomeDoTipo[etapa.tipo] ?? _semValor, '')
             .replaceAll(RegExp(' +'), ' ')
             .trim()

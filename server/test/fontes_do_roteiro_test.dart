@@ -98,6 +98,24 @@ void main() {
       expect(lido.aprendidos.single.texto, 'gosta de sushi');
     });
 
+    test('amanhã nunca é hoje, mesmo que o modelo diga', () async {
+      for (final (mensagem, dia) in [
+        ('passeio amanhã', 28),
+        ('quero ir ao Museu do Amanhã', 27),
+        ('um passeio hoje de manhã', 27),
+      ]) {
+        final r = await groq(() => escolha(entendido)).entender(
+          PedidoDePlano(
+            mensagem: mensagem,
+            centro: casa,
+            momento: Momento(DateTime.utc(2026, 12, 27, 4), -180),
+          ),
+        );
+        final chegada = (r as Ok<Entendido?>).valor!.etapas.first.chegada;
+        expect(chegada, DateTime.utc(2026, 12, dia, 23), reason: mensagem);
+      }
+    });
+
     test('manda os gostos, mas não a posição; ajusta só com roteiro', () async {
       final modelo = groq(() => escolha(entendido));
       await modelo.entender(pedido());

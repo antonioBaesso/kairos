@@ -51,10 +51,7 @@ final class Planejar {
     if (entendido.acao != Acao.roteiro || entendido.etapas.isEmpty) {
       return Ok(falar(entendido.acao, entendido.texto, entendido.opcoes));
     }
-    final etapas = [
-      for (final e in entendido.etapas)
-        if (e.tipo != TipoEtapa.outro) e,
-    ];
+    final etapas = antesDeBuscar(entendido.etapas, pedido.mensagem);
     final naoSei = tr(
       "I can't search for that kind of place yet.",
       'Ainda não sei procurar esse tipo de lugar.',
@@ -153,9 +150,15 @@ final class Planejar {
                   'option.',
               'Não achei exatamente o que você pediu, mas há outra opção.',
             )
+          else if (falaDeOutro(
+            montagem.texto,
+            candidatos.expand((l) => l),
+            paradas.map((p) => p.ponto),
+          ))
+            tr('Here is your itinerary.', 'Aqui está o seu roteiro.')
           else
             montagem.texto,
-          if (etapas.length < entendido.etapas.length) naoSei,
+          if (entendido.etapas.any((e) => e.tipo == TipoEtapa.outro)) naoSei,
         ].join(' '),
         paradas: paradas,
         volta: await _ir(
@@ -182,11 +185,18 @@ final class Planejar {
     final usados = <String>{};
     for (final (i, etapa) in etapas.indexed) {
       final escolha = escolhas.where((e) => e.etapa == i).firstOrNull;
-      final opcoes = depoisDeEscolher(
+      var opcoes = depoisDeEscolher(
         candidatos[i],
         lugarMantido(candidatos[i], etapa)?.ponto.id ?? escolha?.id,
         usados,
       );
+      final perto = await _pertoDaAnterior(
+        pedido,
+        etapa,
+        paradas.lastOrNull?.ponto.local,
+        opcoes,
+      );
+      opcoes = [...perto.where((c) => !usados.contains(c.ponto.id)), ...opcoes];
       for (final c in opcoes.take(_tentativasPorEtapa)) {
         final anterior = paradas.lastOrNull;
         final trajeto = await _chegar(
@@ -219,8 +229,18 @@ final class Planejar {
                     'Não é exatamente o que você pediu, mas é o mesmo tipo '
                         'de lugar.',
                   )
-                : c.ponto.id == escolha?.id
-                ? escolha!.motivo
+                : perto.contains(c)
+                ? tr(
+                    'It is close to the previous stop.',
+                    'Fica perto da parada anterior.',
+                  )
+                : c.ponto.id == escolha?.id &&
+                      !falaDeOutro(
+                        escolha!.motivo,
+                        candidatos.expand((l) => l),
+                        [c.ponto],
+                      )
+                ? escolha.motivo
                 : c == lugarMantido([c], etapa)
                 ? tr(
                     'Still in from the previous itinerary.',
@@ -238,6 +258,43 @@ final class Planejar {
     }
     return paradas;
   }
+
+  /// As opções vêm do ponto de partida. Para comer no meio do passeio, ninguém
+  /// volta ao hotel: procura de novo onde a pessoa vai estar.
+  Future<List<Candidato>> _pertoDaAnterior(
+    PedidoDePlano pedido,
+    Etapa etapa,
+    Coordenada? anterior,
+    List<Candidato> opcoes,
+  ) async {
+    if (anterior == null ||
+        etapa.manter != null ||
+        !_comida.contains(etapa.tipo) ||
+        opcoes.isNotEmpty &&
+            anterior.distanciaAte(opcoes.first.ponto.local) <=
+                _longeParaComer) {
+      return const [];
+    }
+    return switch (await busca.buscar(anterior, [etapa])) {
+      Ok(valor: [final achados]) => [
+        for (final c in antesDeEscolher(
+          achados,
+          etapa,
+          adultos: pedido.adultos,
+          soLgbt: pediuLgbt(pedido),
+        ))
+          if (c.combina) c,
+      ],
+      _ => const [],
+    };
+  }
+
+  static const _longeParaComer = 2000.0;
+  static const _comida = {
+    TipoEtapa.restaurante,
+    TipoEtapa.cafe,
+    TipoEtapa.sorveteria,
+  };
 
   /// O modelo às vezes elogia um lugar que não tem o que foi pedido: aqui quem
   /// fala é o código.

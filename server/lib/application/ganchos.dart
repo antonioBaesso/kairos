@@ -1,8 +1,48 @@
 import '../core/texto.dart';
 import '../domain/planejador.dart';
+import '../domain/ponto.dart';
 
 /// Checagens do código em volta do modelo. Valem mesmo que ele erre ou que
 /// alguém tente convencê-lo a ignorar as instruções.
+
+/// Antes da busca: tira o que o app não procura e, se a pessoa disse que vai
+/// chover, o que é ao ar livre, a não ser que só haja isso.
+List<Etapa> antesDeBuscar(List<Etapa> etapas, String mensagem) {
+  final sei = [
+    for (final e in etapas)
+      if (e.tipo != TipoEtapa.outro) e,
+  ];
+  final texto = simplificar(mensagem);
+  final chove = _chuva.hasMatch(texto) && !_semChuva.hasMatch(texto);
+  final cobertas = [
+    for (final e in sei)
+      if (e.tipo != TipoEtapa.parque && e.tipo != TipoEtapa.praia) e,
+  ];
+  return chove && cobertas.isNotEmpty ? cobertas : sei;
+}
+
+final _chuva = RegExp(r'\b(chuva|chover|chovendo|chuvos[oa]|rain\w*)\b');
+final _semChuva = RegExp(
+  r"\b(sem chuva|nao (vai|deve) chover|no rain|(won t|not) rain)\b",
+);
+
+/// O texto fala de um lugar que não é nenhum dos [certos].
+bool falaDeOutro(
+  String texto,
+  Iterable<Candidato> candidatos,
+  Iterable<Ponto> certos,
+) {
+  final nomes = [for (final p in certos) simplificar(p.nome)];
+  final onde = simplificar(texto);
+  return candidatos
+      .map((c) => simplificar(c.ponto.nome))
+      .any(
+        (n) =>
+            n.length >= 5 &&
+            onde.contains(n) &&
+            !nomes.any((c) => c.contains(n)),
+      );
+}
 
 /// Antes de o modelo ver os lugares: tira os adultos, a não ser que a pessoa
 /// os tenha ligado, os que estarão fechados na hora e, com [soLgbt], os comuns:

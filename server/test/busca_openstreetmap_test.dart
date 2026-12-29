@@ -230,12 +230,13 @@ void main() {
   });
 
   test('passeio: o famoso vem antes do que só está mais perto', () async {
-    final famoso = {for (final l in 'en es fr de'.split(' ')) 'name:$l': 'x'};
+    final nomes = {for (final l in 'en es fr de'.split(' ')) 'name:$l': 'x'};
+    final famoso = {...nomes, 'wikipedia': 'pt:X'};
     final achados = await achar(
       Etapa(tipo: TipoEtapa.turismo, chegada: hora, minutos: 60),
       [
         lugar(1, {'tourism': 'attraction', 'name': 'Prédio'}),
-        lugar(2, {'tourism': 'artwork', 'name': 'Estátua'}),
+        lugar(2, {'tourism': 'artwork', 'name': 'Estátua', ...nomes}),
         lugar(30, {
           'tourism': 'attraction',
           'name': 'Cristo',
@@ -279,5 +280,29 @@ void main() {
       expect(achados.map((c) => c.ponto.nome), nomes);
       expect(achados.every((c) => c.combina), isTrue, reason: tipo.name);
     }
+  });
+
+  test('museu interativo procura ciência; palavra vaga não filtra', () async {
+    Etapa pedir(TipoEtapa tipo, List<String> palavras) =>
+        Etapa(tipo: tipo, chegada: hora, minutos: 60, palavras: palavras);
+    final museus = await achar(
+      pedir(TipoEtapa.museu, ['interactive', 'children']),
+      [
+        lugar(1, {'tourism': 'museum', 'name': 'Museu de Arte'}),
+        lugar(9, {'tourism': 'museum', 'name': 'Museu de Ciência'}),
+      ],
+    );
+    expect(museus.map((c) => c.combina), [true, false]);
+    expect(museus.first.ponto.nome, 'Museu de Ciência');
+
+    final comida = await achar(
+      pedir(TipoEtapa.restaurante, ['confortável', 'family']),
+      [
+        lugar(1, {'name': 'VIP Buffet Infantil'}),
+        lugar(2, {'name': 'Cantina'}),
+      ],
+    );
+    expect(comida.single.ponto.nome, 'Cantina');
+    expect(comida.single.combina, isTrue);
   });
 }

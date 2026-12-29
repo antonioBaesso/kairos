@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../core/idioma.dart';
 import '../core/log.dart';
 import '../core/result.dart';
+import '../core/texto.dart';
 import '../domain/assistente.dart';
 import '../domain/planejador.dart';
 import 'pedido_externo.dart';
@@ -54,7 +55,7 @@ final class PlanejadorGroq implements Planejador {
     },
     'pedido',
     _formatoDoPedido,
-    (json) => _lerEntendido(json, p.momento),
+    (json) => _lerEntendido(json, p.momento, p.mensagem),
   );
 
   @override
@@ -74,6 +75,7 @@ final class PlanejadorGroq implements Planejador {
           {
             'etapa': i,
             'tipo': e.tipo.name,
+            'periodo': _periodo(e.chegada, p.momento.fusoMinutos),
             'procura': [...e.palavras, if (e.lgbt) 'LGBT'],
             'lugares': [
               for (final c in candidatos[i])
@@ -137,7 +139,11 @@ final class PlanejadorGroq implements Planejador {
         r = await enviar();
       }
       if (r.statusCode == 429) {
-        registrar('Groq: cota esgotada');
+        // A do dia só volta horas depois; a do minuto, logo
+        final doDia = utf8
+            .decode(r.bodyBytes, allowMalformed: true)
+            .contains('per day');
+        registrar('Groq: cota ${doDia ? 'do dia ' : ''}esgotada');
         return const Ok(null);
       }
       if (r.statusCode != 200) {
@@ -182,7 +188,7 @@ final class PlanejadorGroq implements Planejador {
     return null;
   }
 
-  static Entendido _lerEntendido(Object? json, Momento agora) {
+  static Entendido _lerEntendido(Object? json, Momento agora, String mensagem) {
     if (json case {
       'acao': final String acao,
       'texto': final String texto,
@@ -198,7 +204,7 @@ final class PlanejadorGroq implements Planejador {
             (throw const FormatException('acao')),
         texto: textoExterno(texto, maximo: 500) ?? '',
         opcoes: [for (final o in opcoes.take(4)) ?textoExterno(o, maximo: 60)],
-        etapas: _lerEtapas(etapas, dia, agora),
+        etapas: _lerEtapas(etapas, dia, agora, mensagem),
         aprendidos: [
           for (final a in aprendido)
             if (a case {
@@ -213,11 +219,18 @@ final class PlanejadorGroq implements Planejador {
     throw const FormatException('pedido');
   }
 
-  static List<Etapa> _lerEtapas(List<Object?> json, String dia, Momento m) {
+  static List<Etapa> _lerEtapas(
+    List<Object?> json,
+    String dia,
+    Momento m,
+    String mensagem,
+  ) {
     final hoje = _mover(m);
     final meiaNoite = DateTime.utc(hoje.year, hoje.month, hoje.day);
     final pedido = DateTime.tryParse('${dia}T00:00:00Z');
-    final dias = pedido?.difference(meiaNoite).inDays ?? 0;
+    var dias = pedido?.difference(meiaNoite).inDays ?? 0;
+    // De madrugada, o modelo às vezes chama de amanhã o dia que já começou
+    if (dias == 0 && _amanha.hasMatch(simplificar(mensagem))) dias = 1;
     var data = meiaNoite.add(Duration(days: dias < 0 || dias > 7 ? 0 : dias));
     DateTime? anterior;
     final etapas = <Etapa>[];
@@ -294,6 +307,19 @@ DateTime _mover(Momento m) =>
 
 /// "2026-12-27T20:30", na hora da pessoa.
 String _local(Momento m) => _mover(m).toIso8601String().substring(0, 16);
+
+final _amanha = RegExp(
+  r'(?<!\b(do|depois de) )\bamanha\b|(?<!\bday after )\btomorrow\b',
+);
+
+String _periodo(DateTime chegada, int fuso) =>
+    switch (chegada.toUtc().add(Duration(minutes: fuso)).hour) {
+      < 5 => 'madrugada',
+      < 11 => 'manhã',
+      < 15 => 'hora do almoço',
+      < 18 => 'tarde',
+      _ => 'noite',
+    };
 
 const _dias = [
   'segunda-feira',

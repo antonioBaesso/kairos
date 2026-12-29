@@ -117,7 +117,15 @@ final class BuscaOpenStreetMap implements BuscaDeEtapas {
       final lgbt = voltado || lgbtBemVindo.contains(marcas['lgbtq']);
       // O valor da marca conta: poucos mirantes têm "mirante" no nome
       final onde = simplificar(
-        '$nome ${cozinha ?? ''} ${marcas[regra.chave] ?? ''}',
+        [
+          nome,
+          ?cozinha,
+          ?marcas[regra.chave],
+          // "MASP" só está nestas marcas
+          ?marcas['short_name'],
+          ?marcas['alt_name'],
+          if (marcas['kids_area'] == 'yes') 'kids',
+        ].join(' '),
       );
       final palavras = palavrasUteis(etapa);
       final conhecido = fama(marcas);
