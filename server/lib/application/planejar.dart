@@ -275,6 +275,8 @@ final class Planejar {
                 _longeParaComer) {
       return const [];
     }
+    // Sem nada que combine em lugar nenhum, o mais perto é o melhor
+    final serveQualquer = !opcoes.any((c) => c.combina);
     return switch (await busca.buscar(anterior, [etapa])) {
       Ok(valor: [final achados]) => [
         for (final c in antesDeEscolher(
@@ -283,7 +285,7 @@ final class Planejar {
           adultos: pedido.adultos,
           soLgbt: pediuLgbt(pedido),
         ))
-          if (c.combina) c,
+          if (c.combina || serveQualquer) c,
       ],
       _ => const [],
     };

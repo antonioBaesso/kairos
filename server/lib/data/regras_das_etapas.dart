@@ -40,8 +40,9 @@ bool serveParaEtapa(Map<String, Object?> marcas, TipoEtapa tipo) {
   }
   if (_festaInfantil.hasMatch(simplificar('${marcas['name']}'))) return false;
   final regra = regrasDasEtapas[tipo]!;
-  // Estátua de praça só conta se for famosa, como a Escadaria Selarón
-  if (marcas['tourism'] == 'artwork' &&
+  // Museu e obra só são ponto turístico se famosos, como o MASP e a
+  // Escadaria Selarón
+  if (const ['artwork', 'museum'].contains(marcas['tourism']) &&
       tipo == TipoEtapa.turismo &&
       fama(marcas) < famoso) {
     return false;
@@ -138,7 +139,7 @@ const Map<TipoEtapa, RegraDaEtapa> regrasDasEtapas = {
   ),
   TipoEtapa.turismo: (
     chave: 'tourism',
-    valores: ['attraction', 'viewpoint', 'artwork'],
+    valores: ['attraction', 'viewpoint', 'artwork', 'museum'],
     categoria: Categoria.turismo,
     raio: 12000,
     conhecidos: true,
@@ -235,6 +236,8 @@ final _nomeDoTipo = {
   ),
   TipoEtapa.boliche: RegExp(r'\b(boliches?|bowling|alley)\b'),
   TipoEtapa.praia: RegExp(r'\b(praias?|beach|beaches)\b'),
+  // "Arte" trazia centros culturais de bairro antes dos pontos famosos
+  TipoEtapa.turismo: RegExp(r'\b(artes?|arts?|turis\w*|pontos?|sights?)\b'),
   TipoEtapa.animais: RegExp(r'\b(animais|animals?|zoologicos?|bichos?)\b'),
   TipoEtapa.diversoes: RegExp(
     r'\b(parques?|de|divers\w*|amusement|theme|parks?)\b',

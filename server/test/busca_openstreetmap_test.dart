@@ -305,4 +305,29 @@ void main() {
     expect(comida.single.ponto.nome, 'Cantina');
     expect(comida.single.combina, isTrue);
   });
+
+  test('ponto turístico: museu famoso conta, e "arte" não filtra', () async {
+    final achados = await achar(
+      Etapa(
+        tipo: TipoEtapa.turismo,
+        chegada: hora,
+        minutos: 60,
+        palavras: const ['MASP', 'arte'],
+      ),
+      [
+        lugar(1, {'tourism': 'attraction', 'name': 'Praça das Artes'}),
+        lugar(2, {'tourism': 'museum', 'name': 'Museu do Bairro'}),
+        lugar(3, {
+          'tourism': 'museum',
+          'name': 'Museu de Arte de São Paulo',
+          'short_name': 'MASP',
+          'wikipedia': 'pt:MASP',
+          'name:en': 'x',
+          'name:fr': 'x',
+        }),
+      ],
+    );
+    expect(achados.map((c) => c.combina), [true, false]);
+    expect(achados.first.ponto.nome, 'Museu de Arte de São Paulo');
+  });
 }

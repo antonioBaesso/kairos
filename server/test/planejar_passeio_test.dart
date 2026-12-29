@@ -77,4 +77,44 @@ void main() {
       expect(plano.texto, 'Here is your itinerary.');
     },
   );
+
+  test('sem nada que combine, ainda come perto, e com aviso', () async {
+    final modelo = ModeloFalso()
+      ..entendido = Entendido(
+        acao: Acao.roteiro,
+        etapas: [
+          etapa(TipoEtapa.turismo, 15),
+          Etapa(
+            tipo: TipoEtapa.restaurante,
+            chegada: as(18),
+            minutos: 60,
+            palavras: const ['brunch'],
+          ),
+        ],
+      );
+    final busca = BuscaFalsa()
+      ..devolve = [
+        [lugar('Mirante', norte: 0.1)],
+        [lugar('Do hotel', norte: 0.001, combina: false)],
+      ]
+      ..longe = [lugar('Ao lado', norte: 0.101, combina: false)];
+    final r =
+        await Planejar(
+          planejador: modelo,
+          busca: busca,
+          trajetos: {
+            for (final t in Transporte.values) t: TrajetosEstimados(t),
+          },
+        )(
+          PedidoDePlano(
+            mensagem: 'mirante e brunch',
+            centro: casa,
+            momento: Momento(agora, -180),
+            transporte: Transporte.carro,
+          ),
+        );
+    final ultima = (r as Ok<Plano?>).valor!.paradas.last;
+    expect(ultima.ponto.nome, 'Ao lado');
+    expect(ultima.motivo, startsWith('Not exactly'));
+  });
 }
