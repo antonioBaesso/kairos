@@ -17,7 +17,7 @@ import 'package:test/test.dart';
 
 import '../bin/roteiro.dart';
 import 'assistente_test.dart' show exemplos;
-import 'planejar_test.dart' show BuscaFalsa, ModeloFalso, as, lugar;
+import 'apoio_planejar.dart' show BuscaFalsa, ModeloFalso, as, lugar;
 
 class _RelogioFalso implements Relogio {
   DateTime hora = DateTime.utc(2026, 12, 27, 18);

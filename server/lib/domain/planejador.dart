@@ -14,6 +14,18 @@ enum TipoEtapa {
   teatro,
   museu,
   turismo,
+  sauna,
+  sorveteria,
+  boliche,
+  praia,
+  animais,
+  diversoes,
+  mercado,
+  swing,
+  strip,
+
+  /// O que o app não sabe procurar, como farmácia. Nunca vira busca.
+  outro,
 }
 
 enum Transporte {
@@ -106,6 +118,7 @@ final class Candidato {
     required this.ponto,
     required this.metros,
     required this.combina,
+    this.lgbt = false,
     this.detalhe = '',
   });
 
@@ -114,6 +127,9 @@ final class Candidato {
 
   /// Tem o que a etapa pede, e não só o tipo certo.
   final bool combina;
+
+  /// Voltado ao público LGBT ou que diz recebê-lo bem.
+  final bool lgbt;
   final String detalhe;
 }
 

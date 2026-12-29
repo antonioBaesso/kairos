@@ -23,6 +23,17 @@ final class RegrasLocais implements Assistente {
       Ok(sugerir(mensagem, c));
 
   static Resposta sugerir(String mensagem, Contexto c) {
+    if (pedeForaDoMapa(mensagem)) {
+      return Resposta(
+        texto: tr(
+          "I'm in basic mode and can't search for saunas or LGBT places right "
+              'now. Try again later.',
+          'Estou no modo básico e não consigo procurar saunas nem lugares '
+              'LGBT agora. Tente mais tarde.',
+        ),
+        basica: true,
+      );
+    }
     if (c.lugares.isEmpty) {
       return Resposta(
         texto: tr(

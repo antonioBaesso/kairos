@@ -3,79 +3,11 @@ import 'package:server/application/planejar.dart';
 import 'package:server/core/result.dart';
 import 'package:server/data/trajetos_estimados.dart';
 import 'package:server/domain/assistente.dart';
-import 'package:server/domain/coordenada.dart';
 import 'package:server/domain/planejador.dart';
 import 'package:server/domain/ponto.dart';
 import 'package:test/test.dart';
 
-const casa = Coordenada(-23.5614, -46.6559);
-
-/// 13:00 de domingo em São Paulo.
-final agora = DateTime.utc(2026, 12, 27, 16);
-DateTime as(int hora, [int minuto = 0]) =>
-    DateTime.utc(2026, 12, 27, hora + 3, minuto);
-
-Candidato lugar(
-  String id, {
-  double norte = 0.03,
-  bool adulto = false,
-  Horario? horario,
-}) => Candidato(
-  ponto: Ponto(
-    id: id,
-    nome: id,
-    categoria: Categoria.restaurante,
-    local: Coordenada(casa.lat + norte, casa.lng),
-    adulto: adulto,
-    horario: horario,
-  ),
-  metros: 3000,
-  combina: true,
-);
-
-Horario aberto(int abre, int fecha) => Horario(
-  fusoMinutos: -180,
-  periodos: [Periodo(dia: 7, abre: abre * 60, fecha: fecha * 60)],
-);
-
-final class ModeloFalso implements Planejador {
-  Entendido? entendido;
-  Montagem? montagem = (texto: 'Bora!', escolhas: []);
-  List<List<Candidato>>? vistos;
-
-  @override
-  Future<Result<Entendido?>> entender(PedidoDePlano p) async => Ok(entendido);
-
-  @override
-  Future<Result<Montagem?>> montar(
-    PedidoDePlano p,
-    List<Etapa> etapas,
-    List<List<Candidato>> candidatos,
-  ) async {
-    vistos = candidatos;
-    return Ok(montagem);
-  }
-}
-
-final class BuscaFalsa implements BuscaDeEtapas {
-  List<List<Candidato>> devolve = [];
-
-  @override
-  Future<Result<List<List<Candidato>>>> buscar(
-    Coordenada centro,
-    List<Etapa> etapas,
-  ) async => Ok(devolve);
-}
-
-final class SemTrajeto implements Trajetos {
-  @override
-  Future<Trajeto?> entre(
-    Coordenada de,
-    Coordenada para,
-    DateTime hora, {
-    required bool saindo,
-  }) async => null;
-}
+import 'apoio_planejar.dart';
 
 void main() {
   late ModeloFalso modelo;
@@ -88,6 +20,7 @@ void main() {
   Future<Plano?> planejar({
     Transporte? transporte = Transporte.carro,
     bool adultos = false,
+    String mensagem = 'algo diferente',
     Trajetos? carro,
   }) async {
     final r =
@@ -100,7 +33,7 @@ void main() {
           },
         )(
           PedidoDePlano(
-            mensagem: 'algo diferente',
+            mensagem: mensagem,
             centro: casa,
             momento: Momento(agora, -180),
             transporte: transporte,
@@ -201,8 +134,80 @@ void main() {
     busca.devolve = [
       [lugar('x', adulto: true)],
     ];
-    expect((await planejar())!.acao, Acao.conversa);
+    final semOpcao = (await planejar())!;
+    expect(semOpcao.acao, Acao.conversa);
+    expect(semOpcao.texto, contains('Show adult places'));
     expect((await planejar(adultos: true))!.paradas.single.ponto.id, 'x');
+  });
+
+  test('pedido LGBT não é completado com lugar comum', () async {
+    Etapa balada({String? manter}) => Etapa(
+      tipo: TipoEtapa.balada,
+      chegada: as(23),
+      minutos: 120,
+      lgbt: true,
+      manter: manter,
+    );
+    modelo.entendido = roteiro([balada()]);
+    busca.devolve = [
+      [lugar('comum'), lugar('Aloka', lgbt: true)],
+    ];
+    Future<Plano?> pedir() => planejar(mensagem: 'um clube gay');
+    expect((await pedir())!.paradas.single.ponto.id, 'Aloka');
+
+    busca.devolve = [
+      [lugar('comum')],
+    ];
+    final nada = (await pedir())!;
+    expect(nada.paradas, isEmpty);
+    expect(nada.texto, contains('LGBT'));
+
+    // O que a pessoa já aceitou no roteiro continua
+    modelo.entendido = roteiro([balada(manter: 'comum')]);
+    expect((await pedir())!.paradas.single.ponto.id, 'comum');
+
+    // Vindo só dos gostos, é preferência e não esvazia o roteiro
+    modelo.entendido = roteiro([balada()]);
+    expect((await planejar())!.paradas.single.ponto.id, 'comum');
+  });
+
+  test('o que o app não procura é dito, e não trocado', () async {
+    Etapa farmacia() =>
+        Etapa(tipo: TipoEtapa.outro, chegada: as(20), minutos: 30);
+    modelo.entendido = roteiro([farmacia()]);
+    final so = (await planejar(transporte: null))!;
+    expect(so.paradas, isEmpty);
+    expect(so.texto, contains("can't search"));
+
+    modelo.entendido = roteiro([farmacia(), etapa(20)]);
+    busca.devolve = [
+      [lugar('a')],
+    ];
+    final junto = (await planejar())!;
+    expect(junto.paradas.single.ponto.id, 'a');
+    expect(junto.texto, "Bora! I can't search for that kind of place yet.");
+  });
+
+  test('lugar que não combina leva o aviso do código, não o elogio', () async {
+    modelo
+      ..entendido = roteiro([
+        Etapa(
+          tipo: TipoEtapa.balada,
+          chegada: as(22),
+          minutos: 60,
+          palavras: const ['forro'],
+        ),
+      ])
+      ..montagem = (
+        texto: 'Noite de forró!',
+        escolhas: [(etapa: 0, id: 'a', motivo: 'O melhor forró.')],
+      );
+    busca.devolve = [
+      [lugar('a', combina: false)],
+    ];
+    final plano = (await planejar())!;
+    expect(plano.texto, startsWith("I didn't find exactly"));
+    expect(plano.paradas.single.motivo, startsWith('Not exactly'));
   });
 
   test('perto vai a pé; sem como chegar, avisa', () async {

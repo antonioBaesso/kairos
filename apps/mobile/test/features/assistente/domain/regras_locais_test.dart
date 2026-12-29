@@ -136,6 +136,25 @@ void main() {
     expect(r.texto, 'Não encontrei restaurante aberto agora por aqui.');
   });
 
+  test('não troca sauna nem lugar LGBT por outra coisa', () {
+    final lugares = [
+      lugar('Balada', categoria: Categoria.balada),
+      lugar('Cantina', categoria: Categoria.restaurante),
+    ];
+    for (final pedido in [
+      'Tem sauna?',
+      'clubes gays',
+      'Bar LGBTQIA+',
+      'bar gls',
+    ]) {
+      final r = sugerir(pedido, lugares);
+      expect(r.sugestoes, isEmpty, reason: pedido);
+      expect(r.basica, isTrue);
+      expect(r.texto, contains('modo básico'));
+    }
+    expect(nomes(sugerir('Tem balada?', lugares)), ['Balada']);
+  });
+
   test('se está tudo fechado, diz quando abre, do mais cedo ao mais tarde', () {
     final manha = DateTime(2026, 12, 27, 8);
     const cinema = Categoria.cinema;

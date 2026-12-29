@@ -1,6 +1,7 @@
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
+import 'package:kairos/features/mapa/domain/consulta_lugares.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/domain/quando.dart';
@@ -8,6 +9,7 @@ import 'package:riverpod/riverpod.dart';
 
 import '../domain/assistente.dart';
 import '../domain/plano.dart';
+import '../domain/regras_locais.dart';
 import '../domain/roteiro.dart';
 import 'memoria.dart';
 
@@ -161,6 +163,10 @@ final class Conversa extends Notifier<EstadoConversa> {
         break;
     }
     // Sem inteligência artificial, o roteiro sai das regras do app
+    // Os lugares do mapa não dizem se são saunas ou LGBT: melhor avisar
+    if (pedeForaDoMapa(mensagem)) {
+      return FalaDoAssistente(RegrasLocais.sugerir(mensagem, contexto));
+    }
     if (PreferenciasRoteiro.ler(mensagem) case final pedido?) {
       return FalaDoRoteiro(montarRoteiro(pedido, contexto));
     }

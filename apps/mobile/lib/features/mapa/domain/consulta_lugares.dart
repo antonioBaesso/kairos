@@ -99,6 +99,13 @@ Set<Categoria> categoriasCitadas(String frase) {
   };
 }
 
+/// A frase pede algo que os lugares do mapa não dizem: sauna ou público LGBT.
+bool pedeForaDoMapa(String frase) => simplificar(frase).contains(
+  RegExp(
+    r'\b(saunas?|gays?|gls|lgbt\w*|queer|lesbic\w*|lesbian\w*|homosse\w*|homosex\w*)\b',
+  ),
+);
+
 /// "hoje à noite", "tonight" ou "this evening".
 bool falaDaNoite(String frase) =>
     simplificar(frase).contains(RegExp('noite|night|evening'));

@@ -5,7 +5,9 @@ import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../application/busca_cidades.dart';
 import '../../application/pagina_externa.dart';
+import '../../domain/avaliacoes.dart';
 import '../../domain/ponto_interesse.dart';
 
 /// Autor e licença da foto. O toque abre a página em que ela foi publicada.
@@ -82,20 +84,17 @@ class LinhaSite extends StatelessWidget {
 }
 
 /// Leva às avaliações do Google, que o app não pode copiar.
-class LinhaAvaliacoes extends StatelessWidget {
+class LinhaAvaliacoes extends ConsumerWidget {
   const LinhaAvaliacoes(this.lugar, {super.key});
 
   final PontoInteresse lugar;
 
   @override
-  Widget build(BuildContext context) => _Link(
-    pagina: Uri.https('www.google.com', '/maps/search/', {
-      'api': '1',
-      'query': [
-        lugar.nome,
-        lugar.endereco ?? '${lugar.local.lat},${lugar.local.lng}',
-      ].join(', '),
-    }),
+  Widget build(BuildContext context, WidgetRef ref) => _Link(
+    pagina: paginaDeAvaliacoes(
+      lugar,
+      ref.watch(repositorioCidadesProvider).buscar(''),
+    ),
     child: Text(
       tr('See reviews on Google Maps', 'Ver avaliações no Google Maps'),
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
