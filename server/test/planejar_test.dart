@@ -19,6 +19,7 @@ Candidato lugar(
   String id, {
   double norte = 0.03,
   bool adulto = false,
+  bool lgbt = false,
   Horario? horario,
 }) => Candidato(
   ponto: Ponto(
@@ -31,6 +32,7 @@ Candidato lugar(
   ),
   metros: 3000,
   combina: true,
+  lgbt: lgbt,
 );
 
 Horario aberto(int abre, int fecha) => Horario(
@@ -203,6 +205,32 @@ void main() {
     ];
     expect((await planejar())!.acao, Acao.conversa);
     expect((await planejar(adultos: true))!.paradas.single.ponto.id, 'x');
+  });
+
+  test('pedido LGBT não é completado com lugar comum', () async {
+    Etapa balada({String? manter}) => Etapa(
+      tipo: TipoEtapa.balada,
+      chegada: as(23),
+      minutos: 120,
+      lgbt: true,
+      manter: manter,
+    );
+    modelo.entendido = roteiro([balada()]);
+    busca.devolve = [
+      [lugar('comum'), lugar('Aloka', lgbt: true)],
+    ];
+    expect((await planejar())!.paradas.single.ponto.id, 'Aloka');
+
+    busca.devolve = [
+      [lugar('comum')],
+    ];
+    final nada = (await planejar())!;
+    expect(nada.paradas, isEmpty);
+    expect(nada.texto, contains('LGBT'));
+
+    // O que a pessoa já aceitou no roteiro continua
+    modelo.entendido = roteiro([balada(manter: 'comum')]);
+    expect((await planejar())!.paradas.single.ponto.id, 'comum');
   });
 
   test('perto vai a pé; sem como chegar, avisa', () async {

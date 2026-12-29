@@ -61,14 +61,16 @@ final class BuscaOpenStreetMap implements BuscaDeEtapas {
   ) {
     final vistos = <String>{};
     return [for (final e in elementos) ?_candidato(e, etapa, centro)]
-        .sortedBy<num>(_custo)
+        .sortedBy<num>((c) => _custo(c, etapa))
         .where((c) => vistos.add(simplificar(c.ponto.nome)))
         .toList();
   }
 
-  static num _custo(Candidato c) =>
+  static num _custo(Candidato c, Etapa etapa) =>
       c.metros +
       (c.combina ? 0 : 1000000) +
+      // Quem pede um clube gay quer um feito para esse público
+      (etapa.lgbt && c.detalhe.endsWith(_aceita) ? 100000 : 0) +
       (c.ponto.horario == null ? 1500 : 0) +
       // No mapa, praça também é parque, mas não é o que se espera de um
       (_praca.hasMatch(simplificar(c.ponto.nome)) ? 5000 : 0);
@@ -84,15 +86,14 @@ final class BuscaOpenStreetMap implements BuscaDeEtapas {
       final regra = _regras[etapa.tipo]!;
       final nome = textoExterno(marcas['name']);
       final local = localOsm(json);
-      if (nome == null ||
-          local == null ||
-          !regra.valores.contains(marcas[regra.chave])) {
+      if (nome == null || local == null || !_serve(marcas, etapa.tipo)) {
         return null;
       }
       final fuso = fusoEm(local, etapa.chegada);
       final horario = marcas['opening_hours'];
       final cozinha = textoExterno(marcas['cuisine']);
-      final lgbt = _lgbt.contains(marcas['lgbtq']);
+      final voltado = lgbtVoltado.contains(marcas['lgbtq']);
+      final lgbt = voltado || _lgbtBemVindo.contains(marcas['lgbtq']);
       final onde = simplificar('$nome ${cozinha ?? ''}');
       final palavras = _limpas(etapa.palavras);
       return Candidato(
@@ -112,7 +113,8 @@ final class BuscaOpenStreetMap implements BuscaDeEtapas {
             simplificar(nome) == simplificar(etapa.manter ?? '') ||
             (palavras.isEmpty || palavras.any(onde.contains)) &&
                 (!etapa.lgbt || lgbt),
-        detalhe: [?cozinha, if (lgbt) 'LGBT'].join(', '),
+        lgbt: lgbt,
+        detalhe: [?cozinha, if (lgbt) voltado ? 'LGBT' : _aceita].join(', '),
       );
     }
     return null;
@@ -124,7 +126,18 @@ final class BuscaOpenStreetMap implements BuscaDeEtapas {
   }
 }
 
-const _lgbt = ['primary', 'only', 'welcome', 'yes'];
+const _aceita = 'aceita LGBT';
+const _lgbtBemVindo = ['welcome', 'yes'];
+const _lgbt = [...lgbtVoltado, ..._lgbtBemVindo];
+
+bool _serve(Map<String, Object?> marcas, TipoEtapa tipo) {
+  final regra = _regras[tipo]!;
+  return regra.valores.contains(marcas[regra.chave]) ||
+      // Sauna gay que também hospeda aparece no mapa como hotel
+      tipo == TipoEtapa.sauna &&
+          marcas['sauna'] == 'yes' &&
+          lgbtVoltado.contains(marcas['lgbtq']);
+}
 
 typedef _Regra = ({
   String chave,
@@ -211,12 +224,31 @@ const Map<TipoEtapa, _Regra> _regras = {
     raio: _raio,
     conhecidos: true,
   ),
+  TipoEtapa.sauna: (
+    chave: 'leisure',
+    valores: ['sauna'],
+    categoria: Categoria.turismo,
+    raio: _raio,
+    conhecidos: false,
+  ),
 };
+
+/// O tipo do lugar e o público têm marcas próprias no mapa. Como palavras,
+/// exigiriam que a boate se chamasse "boate".
+final _semValor = RegExp(
+  r'\b(gays?|lgbt\w*|queer|lesbicas?|lesbians?|clubs?|clubes?|nightclubs?|'
+  r'baladas?|boates?|bar|bars|bares|pubs?|restaurantes?|restaurants?|'
+  r'cafes?|cinemas?|saunas?)\b',
+);
 
 /// As palavras vêm do modelo: só letras e números entram na consulta.
 List<String> _limpas(List<String> palavras) => [
   for (final p in palavras)
-    if (simplificar(p).replaceAll(RegExp('[^a-z0-9 ]'), '').trim()
+    if (simplificar(p)
+            .replaceAll(RegExp('[^a-z0-9 ]'), '')
+            .replaceAll(_semValor, '')
+            .replaceAll(RegExp(' +'), ' ')
+            .trim()
         case final limpa when limpa.length >= 3 && limpa.length <= 30)
       limpa,
 ].take(4).toList();
@@ -242,6 +274,12 @@ String consultaDasEtapas(Coordenada centro, List<Etapa> etapas) {
       partes.add(em(_raio, '["name"~"$padrao",i]'));
     }
     if (e.lgbt) partes.add(em(_raio, '["lgbtq"~"^(${_lgbt.join('|')})\$"]'));
+    if (e.tipo == TipoEtapa.sauna) {
+      partes.add(
+        'nwr(around:$_raio,${centro.lat},${centro.lng})["name"]["sauna"="yes"]'
+        '["lgbtq"~"^(${lgbtVoltado.join('|')})\$"];',
+      );
+    }
   }
   return '[out:json][timeout:20][maxsize:67108864];(${partes.join()}'
       ');out tags center qt 3000;';

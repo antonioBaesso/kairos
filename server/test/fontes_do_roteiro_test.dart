@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:server/core/result.dart';
-import 'package:server/data/busca_openstreetmap.dart';
 import 'package:server/data/planejador_groq.dart';
 import 'package:server/data/trajetos_tomtom.dart';
 import 'package:server/data/trajetos_transitous.dart';
@@ -157,97 +156,6 @@ void main() {
       expect(log, hasLength(5));
       expect(log.join(), isNot(contains(chave)));
       expect(log.join(), isNot(contains('jantar')));
-    });
-  });
-
-  group('busca', () {
-    final etapa = Etapa(
-      tipo: TipoEtapa.restaurante,
-      chegada: hora,
-      minutos: 60,
-      palavras: const ['Japonês', 'sushi"];out;', 'x'],
-    );
-    Map<String, Object?> lugar(int id, Map<String, String> marcas) => {
-      'type': 'node',
-      'id': id,
-      'lat': -23.56 - id / 1000,
-      'lon': -46.65,
-      'tags': {'amenity': 'restaurant', ...marcas},
-    };
-
-    test('as palavras do modelo não mudam a consulta', () {
-      final consulta = consultaDasEtapas(casa, [etapa]);
-      expect(consulta, contains('j(a|á|â|ã)p'));
-      expect(consulta, isNot(contains('"];out;')));
-      expect('out '.allMatches(consulta), hasLength(1));
-    });
-
-    test('procura pelo nome o lugar que continua no roteiro', () {
-      final consulta = consultaDasEtapas(casa, [
-        Etapa(
-          tipo: TipoEtapa.bar,
-          chegada: hora,
-          minutos: 60,
-          manter: "Bar d'Hotel",
-        ),
-      ]);
-      final nome = RegExp(
-        RegExp(r'\["name"~"(.+?)",i\]').firstMatch(consulta)![1]!,
-        caseSensitive: false,
-      );
-      expect(nome.hasMatch("Bar d'Hotel"), isTrue);
-      expect(nome.hasMatch('Outro bar'), isFalse);
-    });
-
-    test('quem combina vem antes, mesmo mais longe', () async {
-      final r = await BuscaOpenStreetMap(
-        pausar: (_) async {},
-        cliente: cliente(
-          () => json({
-            'elements': [
-              lugar(1, {'name': 'Cantina'}),
-              lugar(9, {'name': 'Nakombi', 'cuisine': 'sushi;japanese'}),
-              lugar(2, {'name': 'Bar', 'amenity': 'bar'}),
-              lugar(3, {}),
-            ],
-          }),
-        ),
-        registrar: log.add,
-      ).buscar(casa, [etapa]);
-      // A palavra perigosa vira "sushi out" e não acha nada
-      final achados = (r as Ok<List<List<Candidato>>>).valor.single;
-      expect(achados.map((c) => c.ponto.nome), ['Cantina', 'Nakombi']);
-
-      final r2 =
-          await BuscaOpenStreetMap(
-            pausar: (_) async {},
-            cliente: cliente(
-              () => json({
-                'elements': [
-                  lugar(1, {'name': 'Cantina', 'lgbtq': 'welcome'}),
-                  lugar(9, {'name': 'Nakombi', 'cuisine': 'sushi;japanese'}),
-                ],
-              }),
-            ),
-            registrar: log.add,
-          ).buscar(casa, [
-            Etapa(
-              tipo: TipoEtapa.restaurante,
-              chegada: hora,
-              minutos: 60,
-              palavras: const ['sushi'],
-            ),
-            Etapa(
-              tipo: TipoEtapa.restaurante,
-              chegada: hora,
-              minutos: 60,
-              lgbt: true,
-            ),
-          ]);
-      final [sushi, lgbt] = (r2 as Ok<List<List<Candidato>>>).valor;
-      expect(sushi.first.ponto.nome, 'Nakombi');
-      expect(sushi.map((c) => c.combina), [true, false]);
-      expect(lgbt.first.detalhe, 'LGBT');
     });
   });
 

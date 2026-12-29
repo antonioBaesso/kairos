@@ -5,7 +5,8 @@ import '../domain/planejador.dart';
 /// alguém tente convencê-lo a ignorar as instruções.
 
 /// Antes de o modelo ver os lugares: tira os adultos, a não ser que a pessoa
-/// os tenha ligado, e os que estarão fechados na hora.
+/// os tenha ligado, os que estarão fechados na hora e, num pedido LGBT, os
+/// comuns: é melhor dizer que não achou do que trocar o que ela pediu.
 List<Candidato> antesDeEscolher(
   List<Candidato> candidatos,
   Etapa etapa, {
@@ -16,7 +17,10 @@ List<Candidato> antesDeEscolher(
       .where((c) => adultos || !c.ponto.adulto)
       .where((c) => c.ponto.horario?.abertoEm(etapa.chegada) ?? true);
   final mantido = lugarMantido(servem, etapa);
-  return [?mantido, ...servem.where((c) => c != mantido)].take(maximo).toList();
+  return [
+    ?mantido,
+    ...servem.where((c) => c != mantido && (!etapa.lgbt || c.lgbt)),
+  ].take(maximo).toList();
 }
 
 /// O lugar do roteiro anterior que a pessoa não pediu para trocar.

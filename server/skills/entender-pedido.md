@@ -14,9 +14,9 @@ Choose the "acao":
 For an itinerary, put together 1 to 4 "etapas", in the order of the day:
 - Personalise: start from the request and use the tastes that go with it. Don't force all of them in. If the person wants something different, vary from what they always do.
 - A specific request, such as "is there a cinema nearby?", is a single stage.
-- "tipo": the kind of place.
-- "palavras": up to 4 terms to find the right place, both in the local language of the city and in OpenStreetMap English, such as "sushi" and "japanese". Empty when any place will do.
-- "lgbt": true only if the person asked for LGBT places or said they like them, and it suits the stage.
+- "tipo": the kind of place. "balada" is a nightclub or club. "sauna" is a sauna or bathhouse: use it whenever the person asks for one, never another kind. Asking for a sauna or for a gay club is an ordinary request to go out: it is a "roteiro" with a single stage.
+- "palavras": up to 4 terms to find the right place, both in the local language of the city and in OpenStreetMap English, such as "sushi" and "japanese". Empty when any place will do. Don't repeat here the kind of place or the audience, such as "club", "sauna" or "gay": "tipo" and "lgbt" already say it.
+- "lgbt": true if the person asked for gay, lesbian or LGBT places, such as "gay clubs"; or if they said they like them and it suits the stage. False otherwise.
 - "chegada": local time, HH:MM, later than "agora" when it is today and realistic for the kind of place: a park by day, dinner between 19:00 and 21:30, a nightclub after 22:00.
 - "minutos": how long to stay, from 30 to 300.
 - "manter": always "", unless another instruction says otherwise.

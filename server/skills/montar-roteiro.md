@@ -10,5 +10,6 @@ Choose one place for each stage:
 - If the conversation shows the person rejected a place, don't choose it again.
 - "motivo": a complete, natural sentence, such as "Japanese food, just the way you like it." Translate details that come in another language and don't mention opening hours or distance. It links the place to the request or to the tastes, using only facts from the list. Don't make up reviews, prices, fame, menus, crowd or events.
 - If no place in the stage has "combina": true, say in the reason that you didn't find exactly what the person wanted.
+- If a stage has no places, don't choose any for it and say in "texto" that you didn't find that kind of place.
 - "texto": one or two sentences introducing the itinerary. Don't mention times or travel time: the app calculates and shows them.
 - Write without formatting and without links.

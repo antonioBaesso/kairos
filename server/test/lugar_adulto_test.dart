@@ -22,6 +22,9 @@ void main() {
       {'amenity': 'cinema', 'name': 'Cine República', 'min_age': '18'},
       {'amenity': 'cinema', 'name': 'Cine Hot'},
       {'amenity': 'nightclub', 'name': 'Sex Palace'},
+      {'leisure': 'sauna', 'name': 'Sauna', 'min_age': '18'},
+      {'leisure': 'sauna', 'name': 'Sauna', 'lgbtq': 'only'},
+      {'tourism': 'hotel', 'name': 'Hotel', 'sauna': 'yes', 'lgbtq': 'only'},
     ]) {
       expect(lugarAdulto(marcas), isTrue, reason: '$marcas');
     }
@@ -32,6 +35,7 @@ void main() {
       {'amenity': 'cinema', 'name': 'Reserva Cultural', 'min_age': '12'},
       {'tourism': 'museum', 'name': 'Sex Museum'},
       {'amenity': 'bar'},
+      {'leisure': 'sauna', 'name': 'Sauna Xingu'},
     ]) {
       expect(lugarAdulto(marcas), isFalse, reason: '$marcas');
     }

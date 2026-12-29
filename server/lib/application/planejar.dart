@@ -79,12 +79,19 @@ final class Planejar {
             antesDeEscolher(valor[i], etapa, adultos: pedido.adultos),
         ];
     }
-    final nada = tr(
-      "I couldn't find open places for this plan. Want to try another time "
-          'or another kind of outing?',
-      'Não achei lugares abertos para esse plano. Quer tentar '
-          'outro horário ou outro tipo de passeio?',
-    );
+    final nada = entendido.etapas.any((e) => e.lgbt)
+        ? tr(
+            "I couldn't find LGBT places on the map for this plan and time. "
+                'Want to try another time or another kind of outing?',
+            'Não achei no mapa lugares LGBT para esse plano e horário. Quer '
+                'tentar outro horário ou outro tipo de passeio?',
+          )
+        : tr(
+            "I couldn't find open places for this plan. Want to try another time "
+                'or another kind of outing?',
+            'Não achei lugares abertos para esse plano. Quer tentar '
+                'outro horário ou outro tipo de passeio?',
+          );
     if (candidatos.every((c) => c.isEmpty)) {
       return Ok(falar(Acao.conversa, nada));
     }
