@@ -15,6 +15,14 @@ enum TipoEtapa {
   museu,
   turismo,
   sauna,
+  sorveteria,
+  boliche,
+  praia,
+  swing,
+  strip,
+
+  /// O que o app não sabe procurar, como farmácia. Nunca vira busca.
+  outro,
 }
 
 enum Transporte {

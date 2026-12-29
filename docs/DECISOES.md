@@ -136,3 +136,6 @@
 | 2026-12-28 | correção | Quando a pessoa pede LGBT na conversa, só entram lugares com a marca `lgbtq` do OpenStreetMap; sem nenhum, o assistente diz que não achou. Se vier só dos gostos, é preferência | Completar com lugares comuns dava a mesma resposta de um pedido qualquer |
 | 2026-12-28 | correção | "Sauna" virou um tipo de etapa; a voltada ao público LGBT ou com idade mínima de 18 anos conta como lugar adulto | Sem o tipo, o modelo era obrigado a escolher outro, como restaurante |
 | 2026-12-28 | correção | No modo básico, pedido de sauna ou de lugar LGBT recebe um aviso, sem sugestões | Os lugares do mapa no app não trazem essa informação |
+| 2026-12-29 | correção | Sorveteria, boliche, praia, swing e strip viraram tipos de etapa; `outro` marca o que o app não procura, e a resposta diz isso | No teste com a IA real, ela trocava esses pedidos por parque ou balada e afirmava que o lugar era o que foi pedido |
+| 2026-12-29 | correção | Se o lugar não combina com as palavras do pedido, o aviso é escrito pelo código, e não pelo modelo | O modelo elogiava o lugar como se fosse o pedido |
+| 2026-12-29 | correção | Sem pedido nem gosto LGBT, os lugares voltados a esse público vão para o fim da lista | "Clubes" e "clubes gays" davam a mesma primeira resposta |

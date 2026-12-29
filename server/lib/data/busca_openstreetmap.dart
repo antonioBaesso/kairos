@@ -71,6 +71,10 @@ final class BuscaOpenStreetMap implements BuscaDeEtapas {
       (c.combina ? 0 : 1000000) +
       // Quem pede um clube gay quer um feito para esse público
       (etapa.lgbt && c.detalhe.endsWith(_aceita) ? 100000 : 0) +
+      // E quem pede só um clube não recebe primeiro um voltado ao público LGBT
+      (!etapa.lgbt && c.detalhe.endsWith('LGBT') && !c.detalhe.endsWith(_aceita)
+          ? 100000
+          : 0) +
       (c.ponto.horario == null ? 1500 : 0) +
       // No mapa, praça também é parque, mas não é o que se espera de um
       (_praca.hasMatch(simplificar(c.ponto.nome)) ? 5000 : 0);
@@ -94,8 +98,11 @@ final class BuscaOpenStreetMap implements BuscaDeEtapas {
       final cozinha = textoExterno(marcas['cuisine']);
       final voltado = lgbtVoltado.contains(marcas['lgbtq']);
       final lgbt = voltado || _lgbtBemVindo.contains(marcas['lgbtq']);
-      final onde = simplificar('$nome ${cozinha ?? ''}');
-      final palavras = _limpas(etapa.palavras);
+      // O valor da marca conta: poucos mirantes têm "mirante" no nome
+      final onde = simplificar(
+        '$nome ${cozinha ?? ''} ${marcas[regra.chave] ?? ''}',
+      );
+      final palavras = _limpas(etapa);
       return Candidato(
         ponto: Ponto(
           id: 'osm-${tipo[0]}$id',
@@ -136,7 +143,11 @@ bool _serve(Map<String, Object?> marcas, TipoEtapa tipo) {
       // Sauna gay que também hospeda aparece no mapa como hotel
       tipo == TipoEtapa.sauna &&
           marcas['sauna'] == 'yes' &&
-          lgbtVoltado.contains(marcas['lgbtq']);
+          lgbtVoltado.contains(marcas['lgbtq']) ||
+      // Muitas sorveterias estão no mapa como café
+      tipo == TipoEtapa.sorveteria &&
+          const ['cafe', 'fast_food'].contains(marcas['amenity']) &&
+          '${marcas['cuisine']}'.split(';').contains('ice_cream');
 }
 
 typedef _Regra = ({
@@ -231,6 +242,41 @@ const Map<TipoEtapa, _Regra> _regras = {
     raio: _raio,
     conhecidos: false,
   ),
+  TipoEtapa.sorveteria: (
+    chave: 'amenity',
+    valores: ['ice_cream'],
+    categoria: Categoria.restaurante,
+    raio: _raio,
+    conhecidos: false,
+  ),
+  TipoEtapa.boliche: (
+    chave: 'leisure',
+    valores: ['bowling_alley'],
+    categoria: Categoria.turismo,
+    raio: _raio,
+    conhecidos: false,
+  ),
+  TipoEtapa.praia: (
+    chave: 'natural',
+    valores: ['beach'],
+    categoria: Categoria.turismo,
+    raio: _raio,
+    conhecidos: false,
+  ),
+  TipoEtapa.swing: (
+    chave: 'amenity',
+    valores: ['swingerclub'],
+    categoria: Categoria.balada,
+    raio: _raio,
+    conhecidos: false,
+  ),
+  TipoEtapa.strip: (
+    chave: 'amenity',
+    valores: ['stripclub'],
+    categoria: Categoria.balada,
+    raio: _raio,
+    conhecidos: false,
+  ),
 };
 
 /// O tipo do lugar e o público têm marcas próprias no mapa. Como palavras,
@@ -241,12 +287,24 @@ final _semValor = RegExp(
   r'cafes?|cinemas?|saunas?)\b',
 );
 
+/// Nestes tipos, o nome do tipo é o próprio pedido.
+final _nomeDoTipo = {
+  TipoEtapa.sorveteria: RegExp(
+    r'\b(sorvetes?|sorveterias?|ice cream|gelat\w*)\b',
+  ),
+  TipoEtapa.boliche: RegExp(r'\b(boliches?|bowling|alley)\b'),
+  TipoEtapa.praia: RegExp(r'\b(praias?|beach|beaches)\b'),
+  TipoEtapa.swing: RegExp(r'\b(casas?|de|swing\w*)\b'),
+  TipoEtapa.strip: RegExp(r'\b(casas?|de|strip\w*)\b'),
+};
+
 /// As palavras vêm do modelo: só letras e números entram na consulta.
-List<String> _limpas(List<String> palavras) => [
-  for (final p in palavras)
+List<String> _limpas(Etapa etapa) => [
+  for (final p in etapa.palavras)
     if (simplificar(p)
             .replaceAll(RegExp('[^a-z0-9 ]'), '')
             .replaceAll(_semValor, '')
+            .replaceAll(_nomeDoTipo[etapa.tipo] ?? _semValor, '')
             .replaceAll(RegExp(' +'), ' ')
             .trim()
         case final limpa when limpa.length >= 3 && limpa.length <= 30)
@@ -261,7 +319,9 @@ String consultaDasEtapas(Coordenada centro, List<Etapa> etapas) {
         'nwr(around:$raio,${centro.lat},${centro.lng})["name"]'
         '["${r.chave}"~"^(${r.valores.join('|')})\$"]$extra;';
     partes.add(em(r.raio, r.conhecidos ? '["wikidata"]' : ''));
-    final palavras = _limpas(e.palavras).map(_comAcentos).join('|');
+    final palavras = _limpas(e)
+        .map((p) => _comAcentos(p).replaceAll(' ', '.{1,4}'))
+        .join('|');
     if (palavras.isNotEmpty) {
       partes
         ..add(em(_raio, '["name"~"$palavras",i]'))
@@ -278,6 +338,12 @@ String consultaDasEtapas(Coordenada centro, List<Etapa> etapas) {
       partes.add(
         'nwr(around:$_raio,${centro.lat},${centro.lng})["name"]["sauna"="yes"]'
         '["lgbtq"~"^(${lgbtVoltado.join('|')})\$"];',
+      );
+    }
+    if (e.tipo == TipoEtapa.sorveteria) {
+      partes.add(
+        'nwr(around:$_raio,${centro.lat},${centro.lng})["name"]'
+        '["amenity"~"^(cafe|fast_food)\$"]["cuisine"~"ice_cream"];',
       );
     }
   }

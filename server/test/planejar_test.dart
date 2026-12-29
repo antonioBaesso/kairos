@@ -20,6 +20,7 @@ Candidato lugar(
   double norte = 0.03,
   bool adulto = false,
   bool lgbt = false,
+  bool combina = true,
   Horario? horario,
 }) => Candidato(
   ponto: Ponto(
@@ -31,7 +32,7 @@ Candidato lugar(
     horario: horario,
   ),
   metros: 3000,
-  combina: true,
+  combina: combina,
   lgbt: lgbt,
 );
 
@@ -239,6 +240,45 @@ void main() {
     // Vindo só dos gostos, é preferência e não esvazia o roteiro
     modelo.entendido = roteiro([balada()]);
     expect((await planejar())!.paradas.single.ponto.id, 'comum');
+  });
+
+  test('o que o app não procura é dito, e não trocado', () async {
+    Etapa farmacia() =>
+        Etapa(tipo: TipoEtapa.outro, chegada: as(20), minutos: 30);
+    modelo.entendido = roteiro([farmacia()]);
+    final so = (await planejar(transporte: null))!;
+    expect(so.paradas, isEmpty);
+    expect(so.texto, contains("can't search"));
+
+    modelo.entendido = roteiro([farmacia(), etapa(20)]);
+    busca.devolve = [
+      [lugar('a')],
+    ];
+    final junto = (await planejar())!;
+    expect(junto.paradas.single.ponto.id, 'a');
+    expect(junto.texto, "Bora! I can't search for that kind of place yet.");
+  });
+
+  test('lugar que não combina leva o aviso do código, não o elogio', () async {
+    modelo
+      ..entendido = roteiro([
+        Etapa(
+          tipo: TipoEtapa.balada,
+          chegada: as(22),
+          minutos: 60,
+          palavras: const ['forro'],
+        ),
+      ])
+      ..montagem = (
+        texto: 'Noite de forró!',
+        escolhas: [(etapa: 0, id: 'a', motivo: 'O melhor forró.')],
+      );
+    busca.devolve = [
+      [lugar('a', combina: false)],
+    ];
+    final plano = (await planejar())!;
+    expect(plano.texto, startsWith("I didn't find exactly"));
+    expect(plano.paradas.single.motivo, startsWith('Not exactly'));
   });
 
   test('perto vai a pé; sem como chegar, avisa', () async {

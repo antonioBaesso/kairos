@@ -170,4 +170,62 @@ void main() {
     expect(achados.map((c) => c.combina), [true, true]);
     expect(achados.map((c) => c.ponto.adulto), [false, true]);
   });
+
+  test('clube comum não traz primeiro o voltado ao público LGBT', () async {
+    final achados = await achar(
+      Etapa(tipo: TipoEtapa.balada, chegada: hora, minutos: 120),
+      [
+        lugar(1, {'amenity': 'nightclub', 'name': 'Aloka', 'lgbtq': 'primary'}),
+        lugar(9, {'amenity': 'nightclub', 'name': 'Lab Club'}),
+      ],
+    );
+    expect(achados.map((c) => c.ponto.nome), ['Lab Club', 'Aloka']);
+  });
+
+  test('swing, strip, boliche, praia e sorvete têm tipo próprio', () async {
+    final elementos = [
+      lugar(1, {'amenity': 'nightclub', 'name': 'Balada'}),
+      lugar(2, {'amenity': 'swingerclub', 'name': 'Enigma'}),
+      lugar(3, {'amenity': 'stripclub', 'name': 'Zeus'}),
+      lugar(4, {'leisure': 'bowling_alley', 'name': 'Strike'}),
+      {
+        ...lugar(5, {}),
+        'tags': {'natural': 'beach', 'name': 'Ipanema'},
+      },
+      lugar(6, {'amenity': 'ice_cream', 'name': 'Gelo'}),
+      lugar(7, {'amenity': 'cafe', 'name': 'Mix', 'cuisine': 'tea;ice_cream'}),
+      lugar(8, {'amenity': 'cafe', 'name': 'Café'}),
+    ];
+    for (final (tipo, palavra, nomes) in [
+      (TipoEtapa.swing, 'casa de swing', ['Enigma']),
+      (TipoEtapa.strip, 'strip club', ['Zeus']),
+      (TipoEtapa.boliche, 'bowling alley', ['Strike']),
+      (TipoEtapa.praia, 'praia', ['Ipanema']),
+      (TipoEtapa.sorveteria, 'ice cream', ['Gelo', 'Mix']),
+    ]) {
+      final achados = await achar(
+        Etapa(tipo: tipo, chegada: hora, minutos: 60, palavras: [palavra]),
+        elementos,
+      );
+      expect(achados.map((c) => c.ponto.nome), nomes);
+      expect(achados.every((c) => c.combina), isTrue, reason: tipo.name);
+    }
+  });
+
+  test('mirante vale pela marca, mesmo sem a palavra no nome', () async {
+    final achados = await achar(
+      Etapa(
+        tipo: TipoEtapa.turismo,
+        chegada: hora,
+        minutos: 60,
+        palavras: const ['mirante', 'viewpoint'],
+      ),
+      [
+        lugar(1, {'tourism': 'attraction', 'name': 'Escada'}),
+        lugar(2, {'tourism': 'viewpoint', 'name': 'Pico'}),
+      ],
+    );
+    expect(achados.map((c) => c.combina), [true, false]);
+    expect(achados.first.ponto.nome, 'Pico');
+  });
 }

@@ -51,6 +51,15 @@ final class Planejar {
     if (entendido.acao != Acao.roteiro || entendido.etapas.isEmpty) {
       return Ok(falar(entendido.acao, entendido.texto, entendido.opcoes));
     }
+    final etapas = [
+      for (final e in entendido.etapas)
+        if (e.tipo != TipoEtapa.outro) e,
+    ];
+    final naoSei = tr(
+      "I can't search for that kind of place yet.",
+      'Ainda não sei procurar esse tipo de lugar.',
+    );
+    if (etapas.isEmpty) return Ok(falar(Acao.conversa, naoSei));
     final transporte = entendido.transporte ?? pedido.transporte;
     if (transporte == null) {
       return Ok(
@@ -72,12 +81,12 @@ final class Planejar {
     final soLgbt = pediuLgbt(pedido);
     final bool escondidos;
     final List<List<Candidato>> candidatos;
-    switch (await busca.buscar(pedido.centro, entendido.etapas)) {
+    switch (await busca.buscar(pedido.centro, etapas)) {
       case Erro(:final falha):
         return Erro(falha);
       case Ok(:final valor):
         candidatos = [
-          for (final (i, etapa) in entendido.etapas.indexed)
+          for (final (i, etapa) in etapas.indexed)
             antesDeEscolher(
               valor[i],
               etapa,
@@ -95,7 +104,7 @@ final class Planejar {
             'Só achei lugares adultos para esse plano. Para vê-los, ligue '
                 '"Mostrar lugares adultos" nas configurações.',
           )
-        : soLgbt && entendido.etapas.any((e) => e.lgbt)
+        : soLgbt && etapas.any((e) => e.lgbt)
         ? tr(
             "I couldn't find LGBT places on the map for this plan and time. "
                 'Want to try another time or another kind of outing?',
@@ -113,7 +122,7 @@ final class Planejar {
     }
 
     final Montagem montagem;
-    switch (await planejador.montar(pedido, entendido.etapas, candidatos)) {
+    switch (await planejador.montar(pedido, etapas, candidatos)) {
       case Erro(:final falha):
         return Erro(falha);
       case Ok(valor: null):
@@ -123,16 +132,31 @@ final class Planejar {
     }
     final paradas = await _agendar(
       pedido,
-      entendido.etapas,
+      etapas,
       candidatos,
       montagem.escolhas,
       transporte,
     );
     if (paradas.isEmpty) return Ok(falar(Acao.conversa, nada));
+    final foraDoPedido = {
+      for (final (i, l) in candidatos.indexed)
+        for (final c in l)
+          if (_foraDoPedido(c, etapas[i])) c.ponto.id,
+    };
     return Ok(
       Plano(
         acao: Acao.roteiro,
-        texto: montagem.texto,
+        texto: [
+          if (paradas.every((p) => foraDoPedido.contains(p.ponto.id)))
+            tr(
+              "I didn't find exactly what you asked for, but here is another "
+                  'option.',
+              'Não achei exatamente o que você pediu, mas há outra opção.',
+            )
+          else
+            montagem.texto,
+          if (etapas.length < entendido.etapas.length) naoSei,
+        ].join(' '),
         paradas: paradas,
         volta: await _ir(
           paradas.last.ponto.local,
@@ -188,7 +212,14 @@ final class Planejar {
               trajeto.chegada,
               trajeto.chegada.add(Duration(minutes: etapa.minutos)),
             ),
-            motivo: c.ponto.id == escolha?.id
+            motivo: _foraDoPedido(c, etapa)
+                ? tr(
+                    'Not exactly what you asked for, but it is the same kind '
+                        'of place.',
+                    'Não é exatamente o que você pediu, mas é o mesmo tipo '
+                        'de lugar.',
+                  )
+                : c.ponto.id == escolha?.id
                 ? escolha!.motivo
                 : c == lugarMantido([c], etapa)
                 ? tr(
@@ -207,6 +238,11 @@ final class Planejar {
     }
     return paradas;
   }
+
+  /// O modelo às vezes elogia um lugar que não tem o que foi pedido: aqui quem
+  /// fala é o código.
+  static bool _foraDoPedido(Candidato c, Etapa etapa) =>
+      !c.combina && etapa.palavras.isNotEmpty;
 
   /// Aberto ao chegar e meia hora depois, para não encontrar a porta fechando.
   static bool _aberto(Candidato c, DateTime chegada) {
