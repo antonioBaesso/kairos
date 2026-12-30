@@ -6,7 +6,6 @@
 
 A living map of the places around you, and an assistant that turns a few words into an itinerary that really works.
 
-[![CI](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_and_server-2D6B98?logo=dart&logoColor=white)
 ![Tests](https://img.shields.io/badge/automated_tests-667-2D6B98)

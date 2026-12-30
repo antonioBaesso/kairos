@@ -159,3 +159,4 @@
 | 2026-12-30 | detalhes | Resumo só para até 40 lugares por língua, e `CONTATO` opcional no `user-agent` | A Wikimedia passou a aceitar 10 pedidos por minuto de quem não se identifica, e 200 de quem se identifica; o contato é dado de quem mantém o servidor, e só ele decide mostrá-lo |
 | 2026-12-30 | perfil | A borda de destaque é um zigue-zague, com pontas do mesmo tamanho em toda bolha | Pedido do dono do projeto: quem é daltônico distingue pela forma |
 | 2026-12-30 | chatbot | A Groq é a única IA do app; saem `ANTHROPIC_API_KEY`, `CHAT_MODEL` e o código que chamava a Anthropic (T10) | Pedido do dono do projeto: `/v1/roteiro` já responde a tudo, e `/v1/assistente` só é usada sem chave ou sem cota, no modo básico |
+| 2026-12-30 | readme | O selo de CI sai dos READMEs até o GitHub voltar a entregar máquinas; os workflows não mudam | O job fica em "Waiting for a runner", e o selo mostrava falha sem nenhum teste ter falhado |
