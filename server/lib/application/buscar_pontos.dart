@@ -45,7 +45,8 @@ final class BuscarPontos {
   final Relogio relogio;
 
   /// Num centro há mais de mil lugares. O limite é por categoria para que os
-  /// restaurantes não escondam o único cinema.
+  /// restaurantes não escondam o único cinema. Os teatros têm o deles, senão
+  /// sumiriam atrás dos pontos turísticos.
   final int maximoPorCategoria;
 
   /// Os lugares da área mais próximos do centro, do mais perto ao mais longe.
@@ -66,10 +67,12 @@ final class BuscarPontos {
           (ponto: p, distancia: area.centro.distanciaAte(p.local)),
     ]..removeWhere((e) => e.distancia > area.raioMetros);
     proximos.sort((a, b) => a.distancia.compareTo(b.distancia));
-    final vagas = {for (final c in categorias) c: maximoPorCategoria};
-    proximos.retainWhere(
-      (e) => (vagas[e.ponto.categoria] = vagas[e.ponto.categoria]! - 1) >= 0,
-    );
+    final usadas = <(Categoria, bool), int>{};
+    proximos.retainWhere((e) {
+      final grupo = (e.ponto.categoria, e.ponto.temas.contains('teatro'));
+      final vez = usadas[grupo] = (usadas[grupo] ?? 0) + 1;
+      return vez <= maximoPorCategoria;
+    });
     final agora = relogio.agora().toUtc();
     return Ok(
       PontosEncontrados(

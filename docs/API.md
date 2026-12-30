@@ -43,6 +43,7 @@ mensagens de erro não mudam.
       "endereco": "Al. Santos · Bela Vista, São Paulo",
       "foto": "demo:bar",
       "adulto": false,
+      "temas": [],
       "creditoFoto": null,
       "site": null,
       "aberto": true,
@@ -76,6 +77,8 @@ mensagens de erro não mudam.
   mostrá-los junto da foto. `autor` só é `null` em foto de domínio público.
 - `horario.dia` vai de 1 (segunda) a 7 (domingo), na hora local do lugar. Se `fecha` não for maior que `abre`, o
   período termina no dia seguinte.
+- `temas` diz do que o lugar trata, com mais detalhe que a categoria: `teatro`, `museu`, `arte`, `mirante`, `atracao` ou a
+  cozinha no vocabulário do OpenStreetMap, como `japanese`. Até 6; vazio se a fonte não informa.
 - `adulto` verdadeiro indica lugar de conteúdo sexual, que vem sem foto: o app só o mostra a quem ligar essa opção.
 - `demonstracao` verdadeiro indica lugares fictícios: o app precisa mostrar o selo "Demonstração".
 - `atribuicoes` traz os créditos que o app precisa mostrar, um por fonte ligada.
@@ -115,6 +118,7 @@ Os mesmos parâmetros e erros de `/v1/pontos`. Responde em `text/event-stream` e
       "endereco": "Al. Santos · Bela Vista, São Paulo",
       "foto": "demo:bar",
       "adulto": false,
+      "temas": [],
       "creditoFoto": null,
       "site": null,
       "aberto": false,
@@ -197,7 +201,8 @@ Conversa que monta um roteiro para a pessoa. O pedido:
 ```
 
 - `mensagem`, `lat`, `lng` e `hora`: como em `/v1/assistente`.
-- `gostos`: até 30 textos de 80 caracteres. O servidor não guarda nada: a memória fica no aparelho.
+- `gostos`: até 30 textos de 80 caracteres, do mais antigo ao mais novo, com o que a pessoa gosta ou não. O último
+  pode dizer o que ela costuma escolher no app. O servidor não guarda nada: a memória fica no aparelho.
 - `transporte`: `publico`, `carro`, `a_pe` ou `null`. Sem ele, e se a pessoa não disser, a resposta é uma pergunta.
 - `conversa`: até 8 falas anteriores, de até 600 caracteres.
 - `temRoteiro`: há um roteiro em `conversa` que o pedido pode ajustar.
@@ -214,7 +219,7 @@ A resposta:
     {
       "lugar": {
         "id": "osm-w1", "nome": "Parque Ibirapuera", "categoria": "turismo", "lat": -23.5874, "lng": -46.6576,
-        "endereco": null, "foto": null, "site": null, "creditoFoto": null, "adulto": false, "aberto": null,
+        "endereco": null, "foto": null, "site": null, "creditoFoto": null, "adulto": false, "temas": [], "aberto": null,
         "fusoMinutos": -180, "horario": null, "programacao": []
       },
       "chegada": "2026-12-27T18:00:00.000Z",

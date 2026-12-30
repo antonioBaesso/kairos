@@ -94,6 +94,7 @@ final class PontoInteresse {
     this.horario,
     this._fusoMinutos,
     this.programacao = const [],
+    this.temas = const [],
     this.adulto = false,
   });
 
@@ -112,6 +113,10 @@ final class PontoInteresse {
   final Horario? horario;
   final int? _fusoMinutos;
   final List<Programacao> programacao;
+
+  /// Mais fino que a categoria: "teatro" ou "japanese". Vazio quando a fonte
+  /// não informa.
+  final List<String> temas;
 
   /// Lugar de conteúdo sexual, que só aparece para quem pedir.
   final bool adulto;
@@ -133,6 +138,7 @@ final class PontoInteresse {
       other.horario == horario &&
       other.fusoMinutos == fusoMinutos &&
       other.adulto == adulto &&
+      const ListEquality<String>().equals(other.temas, temas) &&
       const ListEquality<Programacao>().equals(other.programacao, programacao);
 
   @override
@@ -148,6 +154,7 @@ final class PontoInteresse {
     horario,
     fusoMinutos,
     adulto,
+    Object.hashAll(temas),
     Object.hashAll(programacao),
   );
 }

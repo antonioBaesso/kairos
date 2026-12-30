@@ -132,6 +132,7 @@ final class FonteTicketmaster implements FontePontos {
         endereco: _endereco(lugar),
         fusoMinutos: fusoEm(local, agora),
         programacao: [programacao],
+        temas: _temas(json['classifications']),
       );
     }
     return null;
@@ -177,6 +178,12 @@ final class FonteTicketmaster implements FontePontos {
         [{'segment': {'name': 'Music'}}, ...] => Categoria.balada,
         [{'segment': {'name': 'Film'}}, ...] => Categoria.cinema,
         _ => Categoria.turismo,
+      };
+
+  static List<String> _temas(Object? classificacoes) =>
+      switch (classificacoes) {
+        [{'segment': {'name': 'Arts & Theatre'}}, ...] => const ['teatro'],
+        _ => const [],
       };
 
   static String? _endereco(Map<String, Object?> lugar) {
