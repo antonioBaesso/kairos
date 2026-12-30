@@ -44,6 +44,7 @@ mensagens de erro não mudam.
       "foto": "demo:bar",
       "adulto": false,
       "temas": [], "fama": 0,
+      "detalhes": { "telefone": null, "instagram": null, "comodidades": ["ar_livre", "wifi"], "resumo": null },
       "creditoFoto": null,
       "site": null,
       "aberto": true,
@@ -81,6 +82,14 @@ mensagens de erro não mudam.
   cozinha no vocabulário do OpenStreetMap, como `japanese`. Até 6; vazio se a fonte não informa.
 - `fama` vai de 0 a 5: 1 se o lugar tem artigo na Wikipédia e mais 1 por língua em que o OpenStreetMap traz o nome.
   Não é avaliação.
+- `detalhes` ajuda a decidir a visita; o que nenhuma fonte informa vem `null` ou vazio:
+  - `telefone` como a fonte o escreve, e `instagram`, só o nome do perfil;
+  - `comodidades`, com os códigos `gratis`, `acessivel`, `ar_livre`, `wifi`, `vegetariano`, `vegano`, `reserva`,
+    `para_viagem` e `entrega`. A falta de um código não quer dizer que o lugar não a tem;
+  - `resumo`, com o `texto` do começo do artigo da Wikipédia na língua do pedido e a `pagina` dele. O texto é CC BY-SA
+    4.0: o app precisa mostrar a origem com o link.
+- Telefone, Instagram e site vêm do OpenStreetMap e, no que faltar, do Wikidata, para os 100 lugares mais próximos com
+  item lá. O resumo é procurado para até 40 deles por língua. Se o Wikimedia falhar, os lugares vêm sem isso.
 - `adulto` verdadeiro indica lugar de conteúdo sexual, que vem sem foto: o app só o mostra a quem ligar essa opção.
 - `demonstracao` verdadeiro indica lugares fictícios: o app precisa mostrar o selo "Demonstração".
 - `atribuicoes` traz os créditos que o app precisa mostrar, um por fonte ligada.
@@ -121,6 +130,7 @@ Os mesmos parâmetros e erros de `/v1/pontos`. Responde em `text/event-stream` e
       "foto": "demo:bar",
       "adulto": false,
       "temas": [], "fama": 0,
+      "detalhes": { "telefone": null, "instagram": null, "comodidades": ["ar_livre", "wifi"], "resumo": null },
       "creditoFoto": null,
       "site": null,
       "aberto": false,
@@ -221,7 +231,8 @@ A resposta:
     {
       "lugar": {
         "id": "osm-w1", "nome": "Parque Ibirapuera", "categoria": "turismo", "lat": -23.5874, "lng": -46.6576,
-        "endereco": null, "foto": null, "site": null, "creditoFoto": null, "adulto": false, "temas": [], "fama": 0, "aberto": null,
+        "endereco": null, "foto": null, "site": null, "creditoFoto": null, "adulto": false, "temas": [], "fama": 0,
+        "detalhes": { "telefone": null, "instagram": null, "comodidades": [], "resumo": null }, "aberto": null,
         "fusoMinutos": -180, "horario": null, "programacao": []
       },
       "chegada": "2026-12-27T18:00:00.000Z",

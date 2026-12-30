@@ -11,6 +11,8 @@ import '../core/texto.dart';
 import '../domain/coordenada.dart';
 import '../domain/fonte_pontos.dart';
 import '../domain/ponto.dart';
+import 'detalhes_osm.dart';
+import 'detalhes_wikimedia.dart';
 import 'fotos_commons.dart';
 import 'fotos_por_perto.dart';
 import 'fuso.dart';
@@ -23,8 +25,8 @@ import 'site_osm.dart';
 import 'temas_osm.dart';
 import 'texto_externo.dart';
 
-/// Um lugar e a referência à foto dele, se houver.
-typedef _Achado = ({Ponto ponto, String? foto});
+/// Um lugar, a referência à foto dele e o item do Wikidata, se houver.
+typedef _Achado = ({Ponto ponto, String? foto, String? item});
 
 /// Lugares do OpenStreetMap, pela API pública Overpass, com fotos do Wikimedia
 /// Commons quando o mapa aponta uma ou o Wikidata tem o mesmo lugar.
@@ -43,6 +45,7 @@ final class FonteOpenStreetMap implements FontePontos {
 
   /// As fotos são procuradas só para os mais próximos do centro.
   static const _maximoDeFotos = 200;
+  static const _maximoDeDetalhes = 100;
 
   @override
   bool get demonstracao => false;
@@ -66,14 +69,40 @@ final class FonteOpenStreetMap implements FontePontos {
       );
       if (r == null) return _falhou('nenhum servidor respondeu');
       return switch (_ler(jsonDecode(utf8.decode(r.bodyBytes)))) {
-        Ok(:final valor) => Ok(
-          await _comFotos(valor, area.centro, await porPerto),
-        ),
+        Ok(:final valor) => Ok(await _completos(valor, area.centro, porPerto)),
         Erro(:final falha) => Erro(falha),
       };
     } on Exception catch (e) {
       return _falhou(motivoDaFalha(e));
     }
+  }
+
+  /// As fotos e os detalhes vêm ao mesmo tempo, para não somar as esperas.
+  Future<List<Ponto>> _completos(
+    List<_Achado> doMapa,
+    Coordenada centro,
+    Future<FotosPorPerto> porPerto,
+  ) async {
+    final itens = [
+      for (final (:ponto, foto: _, :item) in doMapa)
+        if (item != null && !ponto.adulto)
+          (centro.distanciaAte(ponto.local), item),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    final (comFotos, detalhes) = await (
+      porPerto.then((p) => _comFotos(doMapa, centro, p)),
+      DetalhesDaWikimedia(
+        cliente: _cliente,
+        registrar: registrar,
+      ).procurar([for (final (_, i) in itens.take(_maximoDeDetalhes)) i]),
+    ).wait;
+    final porLugar = {for (final a in doMapa) a.ponto.id: ?detalhes[a.item]};
+    return [
+      for (final p in comFotos)
+        if (porLugar[p.id] case (:final site, detalhes: final achados)?)
+          p.completadoPor(site, achados)
+        else
+          p,
+    ];
   }
 
   Future<List<Ponto>> _comFotos(
@@ -82,7 +111,7 @@ final class FonteOpenStreetMap implements FontePontos {
     FotosPorPerto porPerto,
   ) async {
     final achados = [
-      for (final (:ponto, :foto) in doMapa)
+      for (final (:ponto, :foto, item: _) in doMapa)
         (ponto: ponto, foto: ponto.adulto ? null : foto ?? porPerto.de(ponto)),
     ];
     final comReferencia = [
@@ -162,6 +191,7 @@ final class FonteOpenStreetMap implements FontePontos {
         iguais[i] = (
           ponto: trocar ? a.ponto : b.ponto,
           foto: trocar ? a.foto ?? b.foto : b.foto ?? a.foto,
+          item: trocar ? a.item ?? b.item : b.item ?? a.item,
         );
       }
     }
@@ -192,9 +222,14 @@ final class FonteOpenStreetMap implements FontePontos {
         fusoMinutos: fuso,
         temas: temasOsm(marcas),
         fama: famaOsm(marcas),
+        detalhes: detalhesOsm(marcas),
         adulto: lugarAdulto(marcas),
       );
-      return (ponto: ponto, foto: FotosDoCommons.referencia(marcas));
+      return (
+        ponto: ponto,
+        foto: FotosDoCommons.referencia(marcas),
+        item: FotosDoCommons.item(marcas),
+      );
     }
     return null;
   }

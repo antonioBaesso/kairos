@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 
 import '../core/texto.dart';
 import 'coordenada.dart';
+import 'detalhes.dart';
 
 enum Categoria { balada, bar, restaurante, cinema, turismo }
 
@@ -131,6 +132,7 @@ final class Ponto {
     this.programacao = const [],
     this.temas = const [],
     this.fama = 0,
+    this.detalhes = const Detalhes(),
     this.adulto = false,
   });
 
@@ -162,6 +164,7 @@ final class Ponto {
 
   /// De 0, pouco conhecido, a 5, famoso no mundo todo.
   final int fama;
+  final Detalhes detalhes;
 
   /// Lugar de conteúdo sexual, que o app só mostra a quem pedir.
   final bool adulto;
@@ -173,29 +176,36 @@ final class Ponto {
   ]);
 
   Ponto comProgramacao(List<Programacao> programacao) =>
-      _com(foto, creditoFoto, programacao);
+      _com(programacao: programacao);
 
   Ponto comFoto(String foto, CreditoFoto credito) =>
-      _com(foto, credito, programacao);
+      _com(foto: foto, creditoFoto: credito);
 
-  Ponto _com(
+  /// O que a própria fonte do lugar já disse vale mais.
+  Ponto completadoPor(String? site, Detalhes outros) =>
+      _com(site: this.site ?? site, detalhes: detalhes.completadosPor(outros));
+
+  Ponto _com({
     String? foto,
     CreditoFoto? creditoFoto,
-    List<Programacao> programacao,
-  ) => Ponto(
+    List<Programacao>? programacao,
+    String? site,
+    Detalhes? detalhes,
+  }) => Ponto(
     id: id,
     nome: nome,
     categoria: categoria,
     local: local,
     endereco: endereco,
-    foto: foto,
-    creditoFoto: creditoFoto,
-    site: site,
+    foto: foto ?? this.foto,
+    creditoFoto: creditoFoto ?? this.creditoFoto,
+    site: site ?? this.site,
     horario: horario,
     fusoMinutos: fusoMinutos,
-    programacao: programacao,
+    programacao: programacao ?? this.programacao,
     temas: temas,
     fama: fama,
+    detalhes: detalhes ?? this.detalhes,
     adulto: adulto,
   );
 
@@ -219,6 +229,7 @@ final class Ponto {
       other.fusoMinutos == fusoMinutos &&
       other.adulto == adulto &&
       other.fama == fama &&
+      other.detalhes == detalhes &&
       const ListEquality<String>().equals(other.temas, temas) &&
       const ListEquality<Programacao>().equals(other.programacao, programacao);
 
@@ -236,6 +247,7 @@ final class Ponto {
     fusoMinutos,
     adulto,
     fama,
+    detalhes,
     Object.hashAll(temas),
     Object.hashAll(programacao),
   );

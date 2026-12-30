@@ -13,6 +13,9 @@ services:
         sync: false
       - key: TOMTOM_API_KEY
         sync: false
+      # Endereço web ou e-mail de quem mantém o servidor, para a Wikimedia
+      - key: CONTATO
+        sync: false
       # O Render fica atrás da Cloudflare, que escreve aqui o IP da pessoa
       - key: CABECALHO_IP
         value: CF-Connecting-IP

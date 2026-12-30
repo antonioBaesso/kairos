@@ -9,6 +9,7 @@ import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/medida.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../application/escolhas.dart';
 import '../application/local_atual.dart';
 import '../application/lugares_visiveis.dart';
 import '../application/pesquisa.dart';
@@ -214,6 +215,7 @@ class _MapaState extends ConsumerState<_Mapa> {
                 CamadaBolhas(
                   lugares: encontrados ?? dados.lugares,
                   centro: widget.centro,
+                  doGosto: ref.watch(lugaresDoGostoProvider),
                   agora: ref.watch(agoraProvider),
                   aoTocar: (lugar) => abrirPainel(context, lugar),
                   aoTocarGrupo: (lugares) => abrirLista(context, lugares),

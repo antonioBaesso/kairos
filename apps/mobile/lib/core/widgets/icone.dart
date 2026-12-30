@@ -1,12 +1,14 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Ícones do Figma e, no mesmo traço, o globo e as bolhas do assistente; em `assets/icones/`.
+/// Ícones do Figma e, no mesmo traço, o globo, o telefone, a câmera e as
+/// bolhas do assistente; em `assets/icones/`.
 enum Icones {
   aviao,
   bar,
   bolhas,
   busca,
+  camera,
   cinema,
   comida,
   globo,
@@ -14,6 +16,7 @@ enum Icones {
   pin,
   relogio,
   seta,
+  telefone,
   voltar,
 }
 

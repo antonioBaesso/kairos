@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:kairos/core/idioma.dart';
 
 import 'coordenada.dart';
+import 'detalhes.dart';
 import 'horario.dart';
 
 enum Categoria {
@@ -96,6 +97,7 @@ final class PontoInteresse {
     this.programacao = const [],
     this.temas = const [],
     this.fama = 0,
+    this.detalhes = const Detalhes(),
     this.adulto = false,
   });
 
@@ -121,6 +123,7 @@ final class PontoInteresse {
 
   /// De 0, pouco conhecido, a 5, famoso no mundo todo.
   final int fama;
+  final Detalhes detalhes;
 
   /// Lugar de conteúdo sexual, que só aparece para quem pedir.
   final bool adulto;
@@ -143,6 +146,7 @@ final class PontoInteresse {
       other.fusoMinutos == fusoMinutos &&
       other.adulto == adulto &&
       other.fama == fama &&
+      other.detalhes == detalhes &&
       const ListEquality<String>().equals(other.temas, temas) &&
       const ListEquality<Programacao>().equals(other.programacao, programacao);
 
@@ -160,6 +164,7 @@ final class PontoInteresse {
     fusoMinutos,
     adulto,
     fama,
+    detalhes,
     Object.hashAll(temas),
     Object.hashAll(programacao),
   );

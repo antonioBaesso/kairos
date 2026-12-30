@@ -9,6 +9,7 @@ import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/data/lugares_servidor.dart';
 import 'package:kairos/features/mapa/domain/horario.dart';
+import 'package:kairos/features/mapa/domain/detalhes.dart';
 import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 
@@ -120,6 +121,44 @@ void main() {
       final r = await buscar((_) => json(jsonEncode(corpo)));
       final lugar = (r as Ok<LugaresProximos>).valor.lugares.single;
       expect(lugar.site, lido, reason: '$site');
+    }
+  });
+
+  test('lê os detalhes e larga o que não entende', () async {
+    Future<Detalhes> com(Object? detalhes) async {
+      final corpo = jsonDecode(_exemplo) as Map<String, Object?>;
+      ((corpo['pontos']! as List).single as Map<String, Object?>)['detalhes'] =
+          detalhes;
+      final r = await buscar((_) => json(jsonEncode(corpo)));
+      return (r as Ok<LugaresProximos>).valor.lugares.single.detalhes;
+    }
+
+    const pagina = 'https://pt.wikipedia.org/wiki/MASP';
+    expect(
+      await com({
+        'telefone': '+55 11 5555-0100',
+        'instagram': 'masp',
+        'comodidades': ['wifi', 'novidade', 3, 'gratis'],
+        'resumo': {'texto': 'Um museu.', 'pagina': pagina},
+      }),
+      Detalhes(
+        telefone: '+55 11 5555-0100',
+        instagram: 'masp',
+        comodidades: const [Comodidade.wifi, Comodidade.gratis],
+        resumo: (texto: 'Um museu.', pagina: Uri.parse(pagina)),
+      ),
+    );
+    for (final vazio in [
+      null,
+      'texto',
+      {
+        'telefone': 'ligue',
+        'instagram': '../x',
+        'comodidades': 'wifi',
+        'resumo': {'texto': 'Sem origem', 'pagina': 'javascript:alert(1)'},
+      },
+    ]) {
+      expect(await com(vazio), const Detalhes(), reason: '$vazio');
     }
   });
 

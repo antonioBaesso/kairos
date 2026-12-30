@@ -6,6 +6,7 @@ import 'package:server/application/buscar_pontos.dart';
 import 'package:server/application/perguntar.dart';
 import 'package:server/core/log.dart';
 import 'package:server/core/relogio.dart';
+import 'package:server/data/cliente_identificado.dart';
 import 'package:server/data/cliente_publico.dart';
 import 'package:server/http/api.dart';
 import 'package:shelf/shelf_io.dart' as io;
@@ -22,7 +23,13 @@ Future<void> main() async {
     return;
   }
   const relogio = RelogioSistema();
-  final cliente = http.Client();
+  final contato = Platform.environment['CONTATO']?.trim() ?? '';
+  final direto = http.Client();
+  final identificado = ClienteIdentificado.criar(direto, contato);
+  if (contato.isNotEmpty && identificado == null) {
+    registrarNaSaida('CONTATO ignorado: use um endereço web ou um e-mail');
+  }
+  final cliente = identificado ?? direto;
   final fonte = criarFonte(
     Platform.environment,
     cliente,

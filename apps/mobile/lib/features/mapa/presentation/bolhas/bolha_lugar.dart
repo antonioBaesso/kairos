@@ -10,19 +10,27 @@ import 'aparencia_categoria.dart';
 
 /// Disco da bolha: foto, película de sabão e ícone da categoria.
 class BolhaLugar extends StatelessWidget {
-  const BolhaLugar(this.lugar, {super.key});
+  const BolhaLugar(this.lugar, {this.destaque = false, super.key});
 
   final PontoInteresse lugar;
 
+  /// Combina com a pessoa: ganha uma borda grossa por fora do aro.
+  final bool destaque;
+
   static const _aro = 4.0;
+  static const _borda = 4.0;
 
   @override
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
     return DecoratedBox(
-      decoration: BoxDecoration(shape: BoxShape.circle, color: cores.pelicula),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: cores.pelicula,
+        border: destaque ? Border.all(color: cores.acao, width: _borda) : null,
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(_aro),
+        padding: EdgeInsets.all(destaque ? _borda + _aro / 2 : _aro),
         child: LayoutBuilder(
           builder: (context, limites) => CustomPaint(
             foregroundPainter: PeliculaBolha(

@@ -154,3 +154,6 @@
 | 2026-12-30 | perfil | No modo básico, contar gostos não é pedir: as sugestões vêm do perfil, um tipo por vez | "I love theater and movies" trazia só cinemas |
 | 2026-12-30 | perfil | A barra tem um botão "Outra sugestão", que some quando não há outro lugar do perfil; o motivo ficou mais curto ("Gosta de…") | Pedido do dono do projeto; o botão tira largura do texto |
 | 2026-12-30 | chatbot | O modelo só recebe que um lugar é voltado ao público LGBT, ou que o recebe bem, se a pessoa falou disso no pedido, na conversa ou nos gostos | Num pedido de "jantar e um bar", ele disse que o bar combinava com o "inclusive vibe" da pessoa |
+| 2026-12-30 | perfil | A borda de destaque usa a mesma medida da barra de sugestão, e só aparece quando a pessoa contou ou mostrou gostos | Pedido do dono do projeto; duas medidas diferentes confundiriam |
+| 2026-12-30 | detalhes | Site, telefone, Instagram, comodidades e resumo vêm do OpenStreetMap, do Wikidata e da Wikipédia | Pedido do dono do projeto; não pedem chave nem pagamento, ao contrário do Google Places e do Foursquare |
+| 2026-12-30 | detalhes | Resumo só para até 40 lugares por língua, e `CONTATO` opcional no `user-agent` | A Wikimedia passou a aceitar 10 pedidos por minuto de quem não se identifica, e 200 de quem se identifica; o contato é dado de quem mantém o servidor, e só ele decide mostrá-lo |

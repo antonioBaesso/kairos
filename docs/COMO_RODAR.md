@@ -72,6 +72,7 @@ do app.
 | `TOMTOM_API_KEY` | o tempo de carro é estimado pela distância | [developer.tomtom.com](https://developer.tomtom.com/), grátis |
 | `TICKETMASTER_API_KEY` | não há eventos | [developer.ticketmaster.com](https://developer.ticketmaster.com/) |
 | `FOTOS_DOS_SITES` | desligada: só fotos de licença livre; `true` usa também as dos sites oficiais, que não têm licença | não precisa de chave |
+| `CONTATO` | a Wikimedia aceita 10 pedidos por minuto, e fotos e resumos podem faltar; com ele, 200 | um endereço web ou e-mail seu, que vai no `user-agent` dos pedidos às fontes públicas |
 | `PORT` | 8080 | |
 | `CABECALHO_IP` | os limites usam o IP da conexão | só atrás de um intermediário: o cabeçalho em que ele informa o IP da pessoa |
 | `DEMO` | usa fontes reais; `true` troca por lugares fictícios | |

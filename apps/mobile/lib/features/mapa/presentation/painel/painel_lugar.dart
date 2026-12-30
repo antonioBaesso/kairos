@@ -22,6 +22,7 @@ import '../textos.dart';
 import '../widgets/foto_lugar.dart';
 import 'acao_extra.dart';
 import 'cartao_programacao.dart';
+import 'detalhes_do_lugar.dart';
 import 'links_do_lugar.dart';
 
 Future<void> abrirPainel(
@@ -87,6 +88,7 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
         : centro?.distanciaAte(lugar.local);
     final agora = ref.watch(agoraProvider);
     final horario = lugar.horario;
+    final detalhes = lugar.detalhes;
     final secundario = textos.bodyMedium?.copyWith(
       color: cores.textoSecundario,
     );
@@ -162,6 +164,9 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                 const SizedBox(height: Espacos.md),
                 Surgir(ordem: 1, child: CartaoProgramacao(lugar, agora)),
                 const SizedBox(height: Espacos.md),
+                if (detalhes.resumo case final resumo?) ResumoDoLugar(resumo),
+                if (detalhes.comodidades.isNotEmpty)
+                  ComodidadesDoLugar(detalhes.comodidades),
                 if (horario != null)
                   Surgir(
                     ordem: 2,
@@ -183,6 +188,7 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                 ),
                 if (lugar.site case final site?)
                   Surgir(ordem: 4, child: LinhaSite(site)),
+                ContatosDoLugar(detalhes),
                 // Um lugar fictício não existe lá
                 if (!ficticio) LinhaAvaliacoes(lugar),
                 if (fonte != null)

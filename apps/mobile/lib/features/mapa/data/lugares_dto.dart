@@ -1,4 +1,5 @@
 import '../domain/coordenada.dart';
+import '../domain/detalhes.dart';
 import '../domain/horario.dart';
 import '../domain/lugares_proximos.dart';
 import '../domain/ponto_interesse.dart';
@@ -94,10 +95,40 @@ PontoInteresse lerLugar(Object? json) {
         final int fama => fama.clamp(0, 5),
         _ => 0,
       },
+      detalhes: _detalhes(json['detalhes']),
       adulto: json['adulto'] == true,
     );
   }
   throw const FormatException('lugar fora do contrato');
+}
+
+/// Um servidor mais antigo não os manda.
+Detalhes _detalhes(Object? json) {
+  if (json is! Map<String, Object?>) return const Detalhes();
+  return Detalhes(
+    resumo: switch (json['resumo']) {
+      {'texto': final String texto, 'pagina': final String pagina} =>
+        switch (_site(pagina)) {
+          final pagina? => (texto: texto, pagina: pagina),
+          null => null,
+        },
+      _ => null,
+    },
+    telefone: switch (json['telefone']) {
+      final String telefone when telefone.contains(RegExp(r'\d')) => telefone,
+      _ => null,
+    },
+    instagram: switch (json['instagram']) {
+      final String perfil when RegExp(r'^[\w.]+$').hasMatch(perfil) => perfil,
+      _ => null,
+    },
+    comodidades: switch (json['comodidades']) {
+      final List<Object?> codigos => [
+        for (final c in codigos) ?Comodidade.ler(c),
+      ],
+      _ => const [],
+    },
+  );
 }
 
 CreditoFoto? _credito(Object? json) => switch (json) {
