@@ -104,10 +104,7 @@ final class Perfil {
       }
       if (!t.gosta) return null;
       // Sem repetir a frase: ela pode ser íntima, e isto aparece no mapa
-      tentar(
-        _termo,
-        tr('Matches what you told me', 'Combina com o que você contou'),
-      );
+      tentar(_termo, tr('Matches your taste', 'Combina com o que você contou'));
     }
     for (final t in temas) {
       if (_ditos.contains(t)) {
@@ -116,18 +113,12 @@ final class Perfil {
           tr('You like ${t.nome}', 'Gosta de ${t.nome}'),
         );
       } else if (_habitos[t] case final peso?) {
-        tentar(
-          peso,
-          tr('You often choose ${t.nome}', 'Costuma escolher ${t.nome}'),
-        );
+        tentar(peso, tr('Your usual: ${t.nome}', 'Costuma escolher ${t.nome}'));
       }
       for (final v in t.vizinhos) {
         tentar(
           _vizinho * (_ditos.contains(v) ? _dito : _habitos[v] ?? 0),
-          tr(
-            'Goes with your taste for ${v.nome}',
-            'Combina com seu gosto por ${v.nome}',
-          ),
+          tr('Similar to ${v.nome}', 'Combina com seu gosto por ${v.nome}'),
         );
       }
     }

@@ -54,10 +54,7 @@ class _FaixaSugestaoState extends ConsumerState<FaixaSugestao> {
         null,
       ),
       SugestaoPronta(:final sugestao) => (
-        tr(
-          'For you: ${sugestao.lugar.nome}',
-          'Para você: ${sugestao.lugar.nome}',
-        ),
+        tr(sugestao.lugar.nome, 'Para você: ${sugestao.lugar.nome}'),
         sugestao.motivo,
         sugestao.lugar,
       ),

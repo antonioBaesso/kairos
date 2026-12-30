@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/assistente/application/memoria.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
@@ -7,6 +8,7 @@ import 'package:kairos/features/assistente/domain/tema.dart';
 import 'package:kairos/features/assistente/presentation/botao_assistente.dart';
 import 'package:kairos/features/assistente/presentation/faixa_sugestao.dart';
 import 'package:kairos/features/assistente/presentation/tela_assistente.dart';
+import 'package:kairos/features/mapa/domain/horario.dart';
 import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
@@ -150,6 +152,47 @@ void main() {
     expect(naFaixa('Teatro Novo'), findsOneWidget);
     expect(outra, findsNothing);
   });
+
+  for (final (nome, temas, memoria, abre, motivo) in [
+    (
+      'Teatro Municipal de São Paulo',
+      ['teatro'],
+      const Memoria(gostos: ['likes theater']),
+      22,
+      'You like theater · opens 22:00',
+    ),
+    (
+      'Edifício Altino Arantes',
+      ['atracao'],
+      const Memoria(escolhas: {Tema.atracao: 6}),
+      8,
+      'Your usual: sightseeing · open now',
+    ),
+  ]) {
+    testWidgets('em inglês, "$motivo" cabe em duas linhas', (tester) async {
+      final lugar = PontoInteresse(
+        id: 'lugar',
+        nome: nome,
+        categoria: Categoria.turismo,
+        local: ondeEstou,
+        temas: temas,
+        horario: Horario(
+          fusoMinutos: -180,
+          periodos: [Periodo(dia: 7, abre: abre * 60, fecha: 23 * 60)],
+        ),
+      );
+      await abrirApp(
+        tester,
+        demo: false,
+        lingua: const Locale('en'),
+        lugares: LugaresFalsos([lugar, _bar, _cinema]),
+        memoria: MemoriaFalsa(memoria),
+      );
+      expect(naFaixa(nome), findsOneWidget);
+      expect(naFaixa(motivo), findsOneWidget);
+      expect(tester.getSize(faixa).height, Tamanhos.botaoFlutuante);
+    });
+  }
 
   testWidgets('em outra cidade, sugere algo de lá', (tester) async {
     await abrirApp(
