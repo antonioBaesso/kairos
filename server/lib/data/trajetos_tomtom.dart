@@ -13,11 +13,10 @@ import 'trajetos_transitous.dart';
 /// pela distância.
 final class TrajetosTomTom implements Trajetos {
   const TrajetosTomTom({
-    required http.Client cliente,
-    required String chave,
+    required this._cliente,
+    required this._chave,
     required this.registrar,
-  }) : _cliente = cliente,
-       _chave = chave;
+  });
 
   final http.Client _cliente;
   final String _chave;

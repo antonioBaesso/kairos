@@ -15,13 +15,12 @@ import 'lugares_para_ia.dart';
 /// O log recebe só o motivo da falha: nem chave, nem mensagem, nem resposta.
 final class AssistenteAnthropic implements Assistente {
   const AssistenteAnthropic({
-    required http.Client cliente,
-    required String chave,
+    required this._cliente,
+    required this._chave,
     required this.modelo,
     required this.registrar,
     this.prazo = const Duration(seconds: 25),
-  }) : _cliente = cliente,
-       _chave = chave;
+  });
 
   final http.Client _cliente;
   final String _chave;

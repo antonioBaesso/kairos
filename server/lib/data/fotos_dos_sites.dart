@@ -18,12 +18,10 @@ import 'imagem_de_site.dart';
 final class FotosDosSites implements FontePontos {
   FotosDosSites(
     this._fonte, {
-    required http.Client cliente,
-    required Relogio relogio,
-    required Registrar registrar,
-  }) : _cliente = cliente,
-       _relogio = relogio,
-       _registrar = registrar;
+    required this._cliente,
+    required this._relogio,
+    required this._registrar,
+  });
 
   final FontePontos _fonte;
   final http.Client _cliente;

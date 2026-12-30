@@ -18,12 +18,11 @@ import 'texto_externo.dart';
 /// Eventos dos próximos dias, agrupados pelo local em que acontecem.
 final class FonteTicketmaster implements FontePontos {
   const FonteTicketmaster({
-    required http.Client cliente,
-    required String chave,
+    required this._cliente,
+    required this._chave,
     required this.relogio,
     required this.registrar,
-  }) : _cliente = cliente,
-       _chave = chave;
+  });
 
   final http.Client _cliente;
   final String _chave;

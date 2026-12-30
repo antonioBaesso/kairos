@@ -30,11 +30,11 @@ typedef _Achado = ({Ponto ponto, String? foto});
 /// Commons quando o mapa aponta uma ou o Wikidata tem o mesmo lugar.
 final class FonteOpenStreetMap implements FontePontos {
   const FonteOpenStreetMap({
-    required http.Client cliente,
+    required this._cliente,
     required this.relogio,
     required this.registrar,
     this.pausar = Future<void>.delayed,
-  }) : _cliente = cliente;
+  });
 
   final http.Client _cliente;
   final Relogio relogio;
