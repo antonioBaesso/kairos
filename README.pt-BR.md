@@ -6,7 +6,6 @@
 
 Um mapa vivo dos lugares ao seu redor e um assistente que transforma poucas palavras em um roteiro que funciona de verdade.
 
-[![CI](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_e_servidor-2D6B98?logo=dart&logoColor=white)
 ![Testes](https://img.shields.io/badge/testes_automatizados-667-2D6B98)
