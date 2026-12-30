@@ -3,6 +3,7 @@ import '../domain/planejador.dart';
 import '../domain/ponto.dart';
 import 'lugar_adulto.dart';
 
+const voltadoLgbt = 'LGBT';
 const aceitaLgbt = 'aceita LGBT';
 const lgbtBemVindo = ['welcome', 'yes'];
 const lgbtQualquer = [...lgbtVoltado, ...lgbtBemVindo];
@@ -273,3 +274,11 @@ List<String> palavrasUteis(Etapa etapa) => [
         case final limpa when limpa.length >= 3 && limpa.length <= 30)
       limpa,
 ].take(4).toList();
+
+/// O [detalhe] sem as etiquetas de público, a não ser que a pessoa o procure.
+String detalheVisivel(String detalhe, {required bool lgbt}) => lgbt
+    ? detalhe
+    : [
+        for (final d in detalhe.split(', '))
+          if (d != voltadoLgbt && d != aceitaLgbt) d,
+      ].join(', ');

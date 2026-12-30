@@ -85,18 +85,6 @@ List<Candidato> antesDeEscolher(
   ].take(maximo).toList();
 }
 
-/// A pessoa pediu lugares LGBT nesta conversa. Se só os gostos dizem isso, eles
-/// vêm antes, mas os comuns também servem.
-bool pediuLgbt(PedidoDePlano p) => [
-  p.mensagem,
-  for (final f in p.conversa)
-    if (f.daPessoa) f.texto,
-].any((t) => _lgbt.hasMatch(simplificar(t)));
-
-final _lgbt = RegExp(
-  r'\b(gays?|gls|lgbt\w*|queer|lesbic\w*|lesbian\w*|homosse\w*|homosex\w*)\b',
-);
-
 /// O lugar do roteiro anterior que a pessoa não pediu para trocar.
 Candidato? lugarMantido(Iterable<Candidato> candidatos, Etapa etapa) {
   final nome = simplificar(etapa.manter ?? '');

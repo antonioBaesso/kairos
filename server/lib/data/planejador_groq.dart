@@ -10,6 +10,7 @@ import '../core/texto.dart';
 import '../domain/assistente.dart';
 import '../domain/planejador.dart';
 import 'pedido_externo.dart';
+import 'regras_das_etapas.dart';
 import 'texto_externo.dart';
 
 /// Instruções do modelo, lidas de `skills/`.
@@ -76,7 +77,7 @@ final class PlanejadorGroq implements Planejador {
             'etapa': i,
             'tipo': e.tipo.name,
             'periodo': _periodo(e.chegada, p.momento.fusoMinutos),
-            'procura': [...e.palavras, if (e.lgbt) 'LGBT'],
+            'procura': [...e.palavras, if (e.lgbt && p.falouDeLgbt) 'LGBT'],
             'lugares': [
               for (final c in candidatos[i])
                 {
@@ -84,7 +85,9 @@ final class PlanejadorGroq implements Planejador {
                   'nome': textoExterno(c.ponto.nome, maximo: 60),
                   'km': double.parse((c.metros / 1000).toStringAsFixed(1)),
                   'combina': c.combina,
-                  if (c.detalhe.isNotEmpty) 'detalhe': c.detalhe,
+                  if (detalheVisivel(c.detalhe, lgbt: e.lgbt && p.falouDeLgbt)
+                      case final detalhe when detalhe.isNotEmpty)
+                    'detalhe': detalhe,
                   'horario': c.ponto.horario == null
                       ? 'não informado'
                       : 'aberto na hora',

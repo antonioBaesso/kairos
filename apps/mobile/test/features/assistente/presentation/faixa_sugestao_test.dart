@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/assistente/application/memoria.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
@@ -7,6 +8,7 @@ import 'package:kairos/features/assistente/domain/tema.dart';
 import 'package:kairos/features/assistente/presentation/botao_assistente.dart';
 import 'package:kairos/features/assistente/presentation/faixa_sugestao.dart';
 import 'package:kairos/features/assistente/presentation/tela_assistente.dart';
+import 'package:kairos/features/mapa/domain/horario.dart';
 import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
@@ -67,7 +69,7 @@ void main() {
     final memoria = MemoriaFalsa(const Memoria(gostos: ['gosta de cinema']));
     await abrirApp(tester, memoria: memoria);
     expect(naFaixa('Para você: Cine Aurora'), findsOneWidget);
-    expect(naFaixa('Você gosta de cinema'), findsOneWidget);
+    expect(naFaixa('Gosta de cinema'), findsOneWidget);
     final onde = tester.getRect(faixa);
     final botao = tester.getRect(find.byType(BotaoAssistente));
     expect(onde.right, lessThan(botao.left));
@@ -117,6 +119,80 @@ void main() {
     await irEVoltar(tester);
     expect(naFaixa(antes ? 'Teatro Novo' : 'Cine Rex'), findsOneWidget);
   });
+
+  testWidgets('o botão dá outra do perfil; sem outra, ele não aparece', (
+    tester,
+  ) async {
+    final outra = find.byTooltip('Outra sugestão');
+    final lugares = LugaresFalsos(const [_bar, _teatro, _cinema]);
+    await abrirApp(
+      tester,
+      demo: false,
+      lugares: lugares,
+      memoria: MemoriaFalsa(
+        const Memoria(gostos: ['gosta de cinema', 'gosta de teatro']),
+      ),
+    );
+    final antes = naFaixa('Teatro Novo').evaluate().isNotEmpty;
+    for (final teatro in [!antes, antes, !antes]) {
+      await tester.tap(outra);
+      await tester.pumpAndSettle();
+      expect(naFaixa(teatro ? 'Teatro Novo' : 'Cine Rex'), findsOneWidget);
+    }
+    // Pedir outra não abre o lugar
+    expect(find.byType(PainelLugar), findsNothing);
+    lugares.emitir(
+      LugaresMudaram(
+        alterados: const [],
+        removidos: const {'cinema'},
+        atualizadoEm: noiteDeDomingo,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(naFaixa('Teatro Novo'), findsOneWidget);
+    expect(outra, findsNothing);
+  });
+
+  for (final (nome, temas, memoria, abre, motivo) in [
+    (
+      'Teatro Municipal de São Paulo',
+      ['teatro'],
+      const Memoria(gostos: ['likes theater']),
+      22,
+      'You like theater · opens 22:00',
+    ),
+    (
+      'Edifício Altino Arantes',
+      ['atracao'],
+      const Memoria(escolhas: {Tema.atracao: 6}),
+      8,
+      'Your usual: sightseeing · open now',
+    ),
+  ]) {
+    testWidgets('em inglês, "$motivo" cabe em duas linhas', (tester) async {
+      final lugar = PontoInteresse(
+        id: 'lugar',
+        nome: nome,
+        categoria: Categoria.turismo,
+        local: ondeEstou,
+        temas: temas,
+        horario: Horario(
+          fusoMinutos: -180,
+          periodos: [Periodo(dia: 7, abre: abre * 60, fecha: 23 * 60)],
+        ),
+      );
+      await abrirApp(
+        tester,
+        demo: false,
+        lingua: const Locale('en'),
+        lugares: LugaresFalsos([lugar, _bar, _cinema]),
+        memoria: MemoriaFalsa(memoria),
+      );
+      expect(naFaixa(nome), findsOneWidget);
+      expect(naFaixa(motivo), findsOneWidget);
+      expect(tester.getSize(faixa).height, Tamanhos.botaoFlutuante);
+    });
+  }
 
   testWidgets('em outra cidade, sugere algo de lá', (tester) async {
     await abrirApp(
@@ -198,7 +274,7 @@ void main() {
       tester,
       memoria: MemoriaFalsa(const Memoria(escolhas: {Tema.cinema: 6})),
     );
-    expect(naFaixa('Você costuma escolher cinema'), findsOneWidget);
+    expect(naFaixa('Costuma escolher cinema'), findsOneWidget);
     await ProviderScope.containerOf(tester.element(faixa))
         .read(memoriaProvider.notifier)
         .esquecerTudo();

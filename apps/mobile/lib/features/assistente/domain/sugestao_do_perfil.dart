@@ -61,7 +61,8 @@ Sugestao? reavaliar(PontoInteresse lugar, Contexto c) => _avaliar(lugar, c)?.$2;
         when abreEm.difference(c.agora) <= _esperaMaxima:
       momento = 0;
       final abre = quandoComeca(abreEm, c.agora, l.fusoMinutos);
-      quando = tr('opens $abre', 'abre $abre');
+      // Em inglês, "today at" levaria a barra a três linhas
+      quando = tr('opens ${abre.replaceFirst('today at ', '')}', 'abre $abre');
     case (_, Fechado()):
       return null;
     case (_, null):

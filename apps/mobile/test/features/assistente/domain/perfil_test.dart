@@ -188,7 +188,7 @@ void main() {
     // São 20h30
     expect(_sugere(m, [cine(_todoDia(10, 20))]), isNull);
     final sugestao = sugerirPeloPerfil(_contexto(m, [cine(_todoDia(22, 24))]))!;
-    expect(sugestao.motivo, 'Você gosta de cinema · abre hoje às 22:00');
+    expect(sugestao.motivo, 'Gosta de cinema · abre hoje às 22:00');
   });
 
   test('o motivo não repete no mapa a frase que a pessoa contou', () {

@@ -12,6 +12,7 @@ Choose one place for each stage:
 - For someone visiting the city for the first time, prefer the places with "muito conhecido" in "detalhe", even if they are farther.
 - If the conversation shows the person rejected a place, don't choose it again.
 - "motivo": a complete, natural sentence, such as "Japanese food, just the way you like it." Translate details that come in another language and don't mention opening hours or distance. It links the place to the request or to the tastes, using only facts from the list. Don't make up reviews, prices, fame, menus, crowd, events or atmosphere, such as "cozy", "quiet" or "vibrant", and don't say a place is something the list doesn't say. If the list has only the name, say just what kind of place it is. Don't say that it has a playground, a kids' area or a view, that it is open now or that it is delicious, great or perfect. In each reason, talk only about the place you chose.
+- Never suppose anything about the person: mention only what they said in the request, in the conversation or in "gostos". Don't guess their vibe, identity, orientation, religion, health, age, income or company, and don't say a place suits people like them.
 - If no place in the stage has "combina": true, say in the reason that you didn't find exactly what the person wanted.
 - If a stage has no places, don't choose any for it and say in "texto" that you didn't find that kind of place.
 - "periodo" is the part of the day of the stage: a restaurant at "hora do almoço" is lunch, not dinner.

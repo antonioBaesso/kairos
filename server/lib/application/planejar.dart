@@ -83,7 +83,7 @@ final class Planejar {
       );
     }
 
-    final soLgbt = pediuLgbt(pedido);
+    final soLgbt = pedido.pediuLgbt;
     final bool escondidos;
     final List<List<Candidato>> candidatos;
     switch (await busca.buscar(pedido.centro, etapas)) {
@@ -291,7 +291,7 @@ final class Planejar {
           achados,
           etapa,
           adultos: pedido.adultos,
-          soLgbt: pediuLgbt(pedido),
+          soLgbt: pedido.pediuLgbt,
         ))
           if (c.combina || serveQualquer) c,
       ],

@@ -1,4 +1,5 @@
 import '../core/result.dart';
+import '../core/texto.dart';
 import 'assistente.dart';
 import 'coordenada.dart';
 import 'ponto.dart';
@@ -70,7 +71,25 @@ final class PedidoDePlano {
   /// Há um roteiro em [conversa] que este pedido pode ajustar.
   final bool temRoteiro;
   final bool adultos;
+
+  /// A pessoa pediu lugares LGBT nesta conversa. Se só os gostos dizem isso,
+  /// eles vêm antes, mas os comuns também servem.
+  bool get pediuLgbt => [
+    mensagem,
+    for (final f in conversa)
+      if (f.daPessoa) f.texto,
+  ].any(_falaDeLgbt);
+
+  /// Ela tocou no assunto, agora ou nos gostos. Sem isso, o modelo nem sabe que
+  /// um lugar recebe esse público: ele supunha algo sobre a pessoa.
+  bool get falouDeLgbt => pediuLgbt || gostos.any(_falaDeLgbt);
 }
+
+bool _falaDeLgbt(String texto) => _lgbt.hasMatch(simplificar(texto));
+
+final _lgbt = RegExp(
+  r'\b(gays?|gls|lgbt\w*|queer|lesbic\w*|lesbian\w*|homosse\w*|homosex\w*)\b',
+);
 
 final class Etapa {
   const Etapa({

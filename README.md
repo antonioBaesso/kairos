@@ -9,17 +9,17 @@ A living map of the places around you, and an assistant that turns a few words i
 [![CI](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_and_server-2D6B98?logo=dart&logoColor=white)
-![Tests](https://img.shields.io/badge/automated_tests-605-2D6B98)
+![Tests](https://img.shields.io/badge/automated_tests-669-2D6B98)
 ![Architecture](https://img.shields.io/badge/Clean_Architecture-enforced_by_script-262C37)
 
 Built with Claude Code as an AI pair programmer, under my direction. [See my part in it](#how-it-was-built-and-my-part-in-it).
 
 **[LinkedIn](https://www.linkedin.com/in/antonio-lorival-baesso/)** · [Leia em português](README.pt-BR.md)
 
-<img src="docs/media/kairos.gif" width="300" alt="Screen recording: floating bubbles on the map, a place opening, and the AI planning dinner and a bar from one sentence">
+<img src="docs/media/kairos.gif" width="300" alt="Screen recording: floating bubbles on the map, the suggestion bar bringing other places, a place opening, and the AI planning dinner and a movie from one sentence">
 
 <sub>Recorded on an Android emulator in downtown São Paulo, with real places. No mock-ups.<br>
-The itinerary comes from the live AI, running on the hosted server. Only the wait for the answer, about 15 seconds, was cut.</sub>
+The itinerary comes from the live AI, running on the hosted server. The wait for the answer was not cut.</sub>
 
 </div>
 
@@ -33,12 +33,13 @@ I was travelling in São Paulo and wanted a simpler way to find out what to do a
 - **Facts only.** Opening hours, address, website and photos come from open data. When something is unknown, the app says so instead of guessing.
 - **Search by intention.** "bars open now" works, in English and in Portuguese.
 - **Itineraries from a sentence.** "I want to do something different today" becomes stops with times, travel between them and the way back.
+- **Suggestions that fit you.** A bar on the map suggests a place each time you open the app or change city, based on what you told the assistant and the places you usually pick. If you like theatre, it looks for theatres, better-known ones first. One tap brings another.
 - **Trips.** Explore another city and save places. Everything stays on the phone.
 - **English and Portuguese.** The app follows the phone's language, and so does the assistant.
 
 | Map | Place | Search | Itinerary | Dark theme |
 |:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/media/map.webp" width="160" alt="Map with place bubbles"> | <img src="docs/media/place.webp" width="160" alt="Details of a theatre"> | <img src="docs/media/search.webp" width="160" alt="Search results for cinema"> | <img src="docs/media/itinerary.webp" width="160" alt="Itinerary with two stops"> | <img src="docs/media/map-dark.webp" width="160" alt="Map in the dark theme"> |
+| <img src="docs/media/map.webp" width="160" alt="Map with place bubbles and a suggestion bar"> | <img src="docs/media/place.webp" width="160" alt="Details of a theatre"> | <img src="docs/media/search.webp" width="160" alt="Search results for cinema"> | <img src="docs/media/itinerary.webp" width="160" alt="Itinerary with two stops"> | <img src="docs/media/map-dark.webp" width="160" alt="Map in the dark theme"> |
 
 ## An AI that can't invent a place
 
@@ -57,7 +58,7 @@ flowchart LR
 ```
 
 - The model answers in a strict JSON schema and can only choose from the IDs it receives. Times and travel are calculated by code.
-- **Memory belongs to the person.** Tastes are stored on the phone and can be deleted one by one. Sensitive ones, such as religion, health or sexual orientation, are saved only after a yes.
+- **Memory belongs to the person.** Tastes are stored on the phone and can be deleted one by one. The suggestion on the map is worked out there too, by rules, without AI. Sensitive ones, such as religion, health or sexual orientation, are saved only after a yes.
 - **The exact location never reaches the model.** Transport services get it rounded to about 100 m.
 - **It degrades gracefully.** With no key, no quota or no AI, the app answers with its own rules and says so on screen.
 
@@ -104,7 +105,7 @@ flowchart TB
 
 ## Quality
 
-- **605 automated tests:** 406 in the app and 199 in the server.
+- **669 automated tests:** 447 in the app and 222 in the server.
 - At least 80% coverage of business rules, required by the build.
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.
 - One command, `./scripts/verify.sh full`, checks format, analysis, architecture, tests and coverage, builds the APK, walks through the app on the emulator and starts the server.
@@ -171,7 +172,7 @@ The code is under the [MIT License](LICENSE). The [demo photos](apps/mobile/asse
 
 Map and places © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Queries by the public Overpass servers of FOSSGIS and [Private.coffee](https://overpass.private.coffee/). Public transport by [Transitous](https://transitous.org/sources). Driving times by [TomTom](https://developer.tomtom.com/).
 
-Photos in the images above, from Wikimedia Commons: [Theatro Municipal](https://commons.wikimedia.org/wiki/File:Teatro_Municipal_de_S%C3%A3o_Paulo_8.jpg) and [Sé Cathedral](https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9,_S%C3%A3o_Paulo.jpg) by Wilfredo Rodríguez (CC0), [Shopping Light](https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_Alexandre_Mackenzie_34.jpg) by Felixrm (CC BY-SA 4.0), [Mirante do Vale](https://commons.wikimedia.org/wiki/File:Mirante_do_vale_Building(by_felipe_mostarda).JPG) by Felipe Mostarda (CC BY 3.0), [Espaço Itaú](https://commons.wikimedia.org/wiki/File:Espa%C3%A7o_Ita%C3%BA_Augusta_-_Decora%C3%A7%C3%A3o_do_teto.jpg) by Ajmcbarreto (CC BY-SA 4.0), [Sé Cathedral in the recording](https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9_13.Nov.2022.jpg) by Geovana li malike (CC BY-SA 4.0), [Museu Judaico](https://commons.wikimedia.org/wiki/File:Museu_Judaico.jpg) by Lucas Landin (CC BY-SA 4.0), [Reserva Cultural](https://commons.wikimedia.org/wiki/File:Entrada_do_Reserva_Cultural_(3389172409).jpg) by CPFL Cultura (CC BY 2.0). Also in the presentation videos: [Cinesystem Botafogo](https://commons.wikimedia.org/wiki/File:Cine_Unibanco_Arteplex.jpg) by Boaventuravinicius (CC BY-SA 4.0) and [Kinoplex Rio Sul](https://commons.wikimedia.org/wiki/File:Kinoplex_Rio_Sul_05_Captura_de_tela_2026-07-28_161459.png) by Canal Cris e Panda (CC BY 4.0). Cropped into circles by the app. These photos keep their own licenses; the MIT License doesn't cover them.
+Photos in the images above, from Wikimedia Commons: [Theatro Municipal](https://commons.wikimedia.org/wiki/File:Teatro_Municipal_de_S%C3%A3o_Paulo_8.jpg) and [Sé Cathedral](https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9,_S%C3%A3o_Paulo.jpg) by Wilfredo Rodríguez (CC0), [Teatro Augusta](https://commons.wikimedia.org/wiki/File:S%C3%A3o_Paulo_Teatro_Augusta-20110503-RM-121939.jpg) by Ermell (CC BY-SA 4.0), [Shopping Light](https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_Alexandre_Mackenzie_34.jpg) by Felixrm (CC BY-SA 4.0), [Mirante do Vale](https://commons.wikimedia.org/wiki/File:Mirante_do_vale_Building(by_felipe_mostarda).JPG) by Felipe Mostarda (CC BY 3.0), [Espaço Itaú](https://commons.wikimedia.org/wiki/File:Espa%C3%A7o_Ita%C3%BA_Augusta_-_Decora%C3%A7%C3%A3o_do_teto.jpg) by Ajmcbarreto (CC BY-SA 4.0), [Sé Cathedral, another view](https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9_13.Nov.2022.jpg) by Geovana li malike (CC BY-SA 4.0), [Museu Judaico](https://commons.wikimedia.org/wiki/File:Museu_Judaico.jpg) by Lucas Landin (CC BY-SA 4.0), [Reserva Cultural](https://commons.wikimedia.org/wiki/File:Entrada_do_Reserva_Cultural_(3389172409).jpg) by CPFL Cultura (CC BY 2.0). Also in the presentation videos: [Cinesystem Botafogo](https://commons.wikimedia.org/wiki/File:Cine_Unibanco_Arteplex.jpg) by Boaventuravinicius (CC BY-SA 4.0) and [Kinoplex Rio Sul](https://commons.wikimedia.org/wiki/File:Kinoplex_Rio_Sul_05_Captura_de_tela_2026-07-28_161459.png) by Canal Cris e Panda (CC BY 4.0). Cropped into circles by the app. These photos keep their own licenses; the MIT License doesn't cover them.
 
 ---
 

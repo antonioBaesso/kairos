@@ -155,7 +155,7 @@ final class BuscaOpenStreetMap implements BuscaDeEtapas {
           ?cozinha,
           if (passeios.contains(etapa.tipo) && conhecido >= famoso)
             'muito conhecido',
-          if (lgbt) voltado ? 'LGBT' : aceitaLgbt,
+          if (lgbt) voltado ? voltadoLgbt : aceitaLgbt,
         ].join(', '),
       );
       return (
