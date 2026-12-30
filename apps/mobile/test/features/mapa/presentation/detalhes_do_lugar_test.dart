@@ -4,6 +4,7 @@ import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/detalhes.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/presentation/bolhas/bolha_lugar.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../apoio/abrir_app.dart';
 import '../../../apoio/assistente.dart';
@@ -54,6 +55,35 @@ void main() {
         findsNothing,
       );
       leitor.dispose();
+    });
+
+    testWidgets('tem pontas, para não depender da cor', (tester) async {
+      await abrirApp(
+        tester,
+        lugares: LugaresFalsos(lugares),
+        memoria: MemoriaFalsa(const Memoria(gostos: ['gosta de teatro'])),
+      );
+      for (final (nome, pontas) in [('Teatro', true), ('Mirante', false)]) {
+        final bolha = find.byWidgetPredicate(
+          (w) => w is BolhaLugar && w.lugar.id == nome,
+        );
+        final aro = find.descendant(
+          of: bolha,
+          matching: find.byWidgetPredicate(
+            (w) => w is CustomPaint && w.painter is AroBolha,
+          ),
+        );
+        // Só as pontas são um polígono; o resto do aro é um círculo
+        expect(
+          tester.renderObject(aro),
+          pontas
+              ? (paints
+                  ..path()
+                  ..circle())
+              : isNot(paints..path()),
+          reason: nome,
+        );
+      }
     });
 
     testWidgets('em nenhum, se nada se sabe da pessoa', (tester) async {

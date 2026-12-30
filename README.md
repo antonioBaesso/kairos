@@ -9,7 +9,7 @@ A living map of the places around you, and an assistant that turns a few words i
 [![CI](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_and_server-2D6B98?logo=dart&logoColor=white)
-![Tests](https://img.shields.io/badge/automated_tests-681-2D6B98)
+![Tests](https://img.shields.io/badge/automated_tests-682-2D6B98)
 ![Architecture](https://img.shields.io/badge/Clean_Architecture-enforced_by_script-262C37)
 
 Built with Claude Code as an AI pair programmer, under my direction. [See my part in it](#how-it-was-built-and-my-part-in-it).
@@ -105,7 +105,7 @@ flowchart TB
 
 ## Quality
 
-- **681 automated tests:** 452 in the app and 229 in the server.
+- **682 automated tests:** 453 in the app and 229 in the server.
 - At least 80% coverage of business rules, required by the build.
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.
 - One command, `./scripts/verify.sh full`, checks format, analysis, architecture, tests and coverage, builds the APK, walks through the app on the emulator and starts the server.

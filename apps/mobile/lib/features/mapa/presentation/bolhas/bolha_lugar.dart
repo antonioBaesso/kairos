@@ -14,23 +14,23 @@ class BolhaLugar extends StatelessWidget {
 
   final PontoInteresse lugar;
 
-  /// Combina com a pessoa: ganha uma borda grossa por fora do aro.
+  /// Combina com a pessoa: ganha uma borda em zigue-zague por fora do aro.
   final bool destaque;
 
   static const _aro = 4.0;
-  static const _borda = 4.0;
 
   @override
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: cores.pelicula,
-        border: destaque ? Border.all(color: cores.acao, width: _borda) : null,
+    return CustomPaint(
+      painter: AroBolha(
+        aro: cores.pelicula,
+        zigzag: destaque ? cores.acao : null,
       ),
       child: Padding(
-        padding: EdgeInsets.all(destaque ? _borda + _aro / 2 : _aro),
+        padding: EdgeInsets.all(
+          destaque ? AroBolha.larguraDoZigzag + _aro / 2 : _aro,
+        ),
         child: LayoutBuilder(
           builder: (context, limites) => CustomPaint(
             foregroundPainter: PeliculaBolha(
@@ -79,6 +79,52 @@ class _SeloCategoria extends StatelessWidget {
       ),
     );
   }
+}
+
+/// O fundo claro da bolha e, se ela combina com a pessoa, pontas em volta: a
+/// forma a distingue também para quem não percebe a cor.
+final class AroBolha extends CustomPainter {
+  const AroBolha({required this.aro, required this.zigzag});
+
+  static const larguraDoZigzag = 6.5;
+  static const _pontas = 5.0;
+
+  /// De uma ponta à outra. Igual em toda bolha: as maiores têm mais pontas.
+  static const _passo = 10.0;
+
+  final Color aro;
+
+  /// A cor das pontas. Nula em bolha sem destaque.
+  final Color? zigzag;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centro = size.center(Offset.zero);
+    final raio = size.shortestSide / 2;
+    if (zigzag case final cor?) {
+      final vertices = (2 * pi * raio / _passo).round() * 2;
+      canvas.drawPath(
+        Path()..addPolygon([
+          for (var i = 0; i < vertices; i++)
+            centro +
+                Offset.fromDirection(
+                  2 * pi * i / vertices - pi / 2,
+                  i.isEven ? raio : raio - _pontas,
+                ),
+        ], true),
+        Paint()..color = cor,
+      );
+    }
+    canvas.drawCircle(
+      centro,
+      zigzag == null ? raio : raio - larguraDoZigzag,
+      Paint()..color = aro,
+    );
+  }
+
+  @override
+  bool shouldRepaint(AroBolha anterior) =>
+      anterior.aro != aro || anterior.zigzag != zigzag;
 }
 
 /// Reflexo claro no alto à esquerda e borda iridescente fina.
