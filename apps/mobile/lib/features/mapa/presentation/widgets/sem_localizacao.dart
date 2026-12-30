@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../application/local_atual.dart';
 import '../../domain/localizacao.dart';
+import '../pesquisa/atalho_extra.dart';
 import 'escolha_cidade.dart';
 
 /// Explica para que serve a localização antes do pedido do sistema.
@@ -100,6 +101,8 @@ class SemLocalizacao extends ConsumerWidget {
             style: TextButton.styleFrom(padding: EdgeInsets.zero),
             child: Text(rotulo),
           ),
+          // A barra de pesquisa, onde ele costuma ficar, só existe com o mapa
+          ?ref.watch(atalhoExtraProvider)?.call(soIcone: false),
         ],
       ),
     );

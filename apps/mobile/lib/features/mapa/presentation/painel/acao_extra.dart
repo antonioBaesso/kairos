@@ -11,3 +11,6 @@ typedef AcaoExtra = Widget Function(
 
 /// O que outra funcionalidade acrescenta ao painel do lugar. Ligado em `app/`.
 final acaoExtraProvider = Provider<AcaoExtra?>((ref) => null);
+
+/// Botão de outra funcionalidade sobre a foto do painel. Ligado em `app/`.
+final acaoNaFotoProvider = Provider<AcaoExtra?>((ref) => null);

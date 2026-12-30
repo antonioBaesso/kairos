@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
+import 'package:kairos/core/widgets/atalho.dart';
 import 'package:kairos/core/widgets/campo_busca.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import '../../application/pesquisa.dart';
 import '../../domain/ponto_interesse.dart';
 import '../painel/lista_lugares.dart';
 import '../widgets/recado_lugares.dart';
+import 'atalho_extra.dart';
 import 'cartao_destaque.dart';
 import 'voltar_para_onde_estou.dart';
 
@@ -86,14 +88,6 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
     final aoLado = widget.lista == Axis.horizontal;
     final recortes = MediaQuery.paddingOf(context);
     final livre = widget.alturaMaxima - (teclado > 0 ? 0 : recortes.bottom);
-    final campo = CampoBusca(
-      key: _chaveDoCampo,
-      controle: _campo,
-      foco: _foco,
-      rotulo: tr('Search places', 'Buscar lugares'),
-      aoDigitar: _pesquisa.digitar,
-      aoConfirmar: _pesquisa.buscar,
-    );
     return ListenableBuilder(
       listenable: Listenable.merge([_foco, _campo]),
       builder: (context, _) {
@@ -102,6 +96,21 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
         final resultados = encontrados == null
             ? null
             : _Resultados(encontrados, busca: buscado, aoLimpar: _sair);
+        final cabemAtalhos =
+            livre / escala >=
+            (resultados == null ? _alturaSoDosAtalhos : _alturaDosAtalhos);
+        final campo = CampoBusca(
+          key: _chaveDoCampo,
+          controle: _campo,
+          foco: _foco,
+          rotulo: tr('Search places', 'Buscar lugares'),
+          aoDigitar: _pesquisa.digitar,
+          aoConfirmar: _pesquisa.buscar,
+          // Sem os atalhos, este não pode sumir
+          fim: buscando && !aoLado && !cabemAtalhos
+              ? ref.watch(atalhoExtraProvider)?.call(soIcone: true)
+              : null,
+        );
         return PopScope(
           canPop: !buscando,
           onPopInvokedWithResult: (saiu, _) {
@@ -169,11 +178,7 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
                               else if (!buscando &&
                                   tela / escala >= _alturaDoDestaque)
                                 const CartaoDestaque(),
-                              if (buscando &&
-                                  livre / escala >=
-                                      (resultados == null
-                                          ? _alturaSoDosAtalhos
-                                          : _alturaDosAtalhos))
+                              if (buscando && cabemAtalhos)
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
                                     vertical: Espacos.xs,
@@ -196,17 +201,22 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
   }
 }
 
-class _Atalhos extends StatelessWidget {
+class _Atalhos extends ConsumerWidget {
   const _Atalhos(this.aoEscolher, {required this.escolhido});
 
   final ValueChanged<String> aoEscolher;
   final String escolhido;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
+  Widget build(BuildContext context, WidgetRef ref) => SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     child: Row(
       children: [
+        if (ref.watch(atalhoExtraProvider) case final extra?)
+          Padding(
+            padding: const EdgeInsets.only(right: Espacos.xs),
+            child: extra(soIcone: false),
+          ),
         for (final (icone, texto) in [
           (Icones.relogio, tr('Open now', 'Aberto agora')),
           (Icones.cinema, 'Cinema'),
@@ -216,8 +226,9 @@ class _Atalhos extends StatelessWidget {
         ])
           Padding(
             padding: const EdgeInsets.only(right: Espacos.xs),
-            child: _Atalho(
-              icone: icone,
+            child: Atalho(
+              icone: (cor) =>
+                  Icone(icone, cor: cor, tamanho: Tamanhos.iconePequeno),
               texto: texto,
               ativo: texto == escolhido,
               aoTocar: () => aoEscolher(texto),
@@ -226,45 +237,6 @@ class _Atalhos extends StatelessWidget {
       ],
     ),
   );
-}
-
-class _Atalho extends StatelessWidget {
-  const _Atalho({
-    required this.icone,
-    required this.texto,
-    required this.ativo,
-    required this.aoTocar,
-  });
-
-  final Icones icone;
-  final String texto;
-  final bool ativo;
-  final VoidCallback aoTocar;
-
-  @override
-  Widget build(BuildContext context) {
-    final cores = CoresApp.of(context);
-    final frente = ativo ? cores.sobreAcao : cores.acao;
-    return MergeSemantics(
-      child: Semantics(
-        selected: ativo,
-        child: TextButton.icon(
-          style: TextButton.styleFrom(
-            backgroundColor: ativo ? cores.acao : cores.painelCartao,
-            foregroundColor: frente,
-            minimumSize: const Size(alvoDeToque, alvoDeToque),
-            padding: const EdgeInsets.symmetric(horizontal: Espacos.md),
-            shape: const StadiumBorder(),
-          ),
-          icon: ativo
-              ? Icon(Icons.check, color: frente, size: Tamanhos.iconePequeno)
-              : Icone(icone, cor: frente, tamanho: Tamanhos.iconePequeno),
-          label: Text(texto),
-          onPressed: aoTocar,
-        ),
-      ),
-    );
-  }
 }
 
 class _Resultados extends StatelessWidget {

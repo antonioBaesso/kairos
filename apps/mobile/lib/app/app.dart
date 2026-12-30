@@ -20,6 +20,10 @@ import 'package:kairos/features/assistente/presentation/faixa_sugestao.dart';
 import 'package:kairos/features/assistente/presentation/falas.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/configuracoes/data/preferencias_no_aparelho.dart';
+import 'package:kairos/features/favoritos/application/meus_favoritos.dart';
+import 'package:kairos/features/favoritos/data/favoritos_no_aparelho.dart';
+import 'package:kairos/features/favoritos/presentation/atalho_favoritos.dart';
+import 'package:kairos/features/favoritos/presentation/botao_favorito.dart';
 import 'package:kairos/features/mapa/application/busca_cidades.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
 import 'package:kairos/features/mapa/application/escolhas.dart';
@@ -39,6 +43,7 @@ import 'package:kairos/features/mapa/presentation/botao_flutuante.dart';
 import 'package:kairos/features/mapa/presentation/painel/acao_extra.dart';
 import 'package:kairos/features/mapa/presentation/painel/lista_lugares.dart';
 import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
+import 'package:kairos/features/mapa/presentation/pesquisa/atalho_extra.dart';
 import 'package:kairos/features/mapa/presentation/widgets/foto_lugar.dart';
 import 'package:kairos/features/viagens/application/busca_destinos.dart';
 import 'package:kairos/features/viagens/application/minhas_viagens.dart';
@@ -60,6 +65,9 @@ List<Override> _aparelhoReal(Configuracao configuracao) => [
   fotosProvider.overrideWithValue(abrirFoto),
   repositorioViagensProvider.overrideWith(
     (ref) => ViagensNoAparelho(SharedPreferencesAsync()),
+  ),
+  repositorioFavoritosProvider.overrideWith(
+    (ref) => FavoritosNoAparelho(SharedPreferencesAsync()),
   ),
   repositorioPreferenciasProvider.overrideWith(
     (ref) => PreferenciasNoAparelho(SharedPreferencesAsync()),
@@ -107,6 +115,21 @@ NoMapa _noMapa(Ref ref) {
   );
 }
 
+/// O que os favoritos precisam saber do resto do app.
+ContextoFavoritos _contextoFavoritos(Ref ref) => (
+  filtro: ref.watch(filtroLugaresProvider),
+  demonstracao:
+      ref.watch(configuracaoProvider).demo ||
+      switch (ref.watch(lugaresNoMapaProvider)) {
+        LugaresProntos(:final dados) => dados.demonstracao,
+        _ => false,
+      },
+  centro: switch (ref.watch(localAtualProvider)) {
+    LocalPronto(:final centro) => centro,
+    _ => null,
+  },
+);
+
 /// Monta o app com as dependências, ou explica o que falta na configuração.
 ///
 /// [aparelho] liga os contratos ao aparelho e à rede; os testes passam outros.
@@ -119,7 +142,18 @@ Widget raizDoApp(
       configuracaoProvider.overrideWithValue(valor),
       repositorioCidadesProvider.overrideWithValue(const CidadesEmbutidas()),
       destinosProvider.overrideWithValue(const CidadesEmbutidas()),
-      acaoExtraProvider.overrideWithValue(BotaoGuardarEmViagem.new),
+      acaoNaFotoProvider.overrideWithValue(BotaoFavorito.new),
+      atalhoExtraProvider.overrideWithValue(AtalhoFavoritos.new),
+      acaoExtraProvider.overrideWithValue(
+        (lugar, {required ficticio}) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const RecadoFavorito(),
+            BotaoGuardarEmViagem(lugar, ficticio: ficticio),
+          ],
+        ),
+      ),
+      contextoFavoritosProvider.overrideWith(_contextoFavoritos),
       botaoFlutuanteProvider.overrideWithValue(const BotaoAssistente()),
       faixaFlutuanteProvider.overrideWithValue(const FaixaSugestao()),
       abrirLugarProvider.overrideWithValue(abrirPainel),

@@ -115,7 +115,20 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                           alignment: Alignment.bottomLeft,
                           child: Padding(
                             padding: const EdgeInsets.all(Espacos.sm),
-                            child: _Categoria(lugar.categoria),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Expanded(
+                                  child: Align(
+                                    alignment: Alignment.bottomLeft,
+                                    child: _Categoria(lugar.categoria),
+                                  ),
+                                ),
+                                ?ref
+                                    .watch(acaoNaFotoProvider)
+                                    ?.call(lugar, ficticio: ficticio),
+                              ],
+                            ),
                           ),
                         ),
                       ],

@@ -5,6 +5,7 @@ abstract final class Caminhos {
   static const assistente = '/assistente';
   static const configuracoes = '/configuracoes';
   static const memoria = '/memoria';
+  static const favoritos = '/favoritos';
   static const viagens = '/viagens';
   static const novaViagem = '/viagens/nova';
 

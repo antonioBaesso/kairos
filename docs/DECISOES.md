@@ -160,3 +160,13 @@
 | 2026-12-30 | perfil | A borda de destaque é um zigue-zague, com pontas do mesmo tamanho em toda bolha | Pedido do dono do projeto: quem é daltônico distingue pela forma |
 | 2026-12-30 | chatbot | A Groq é a única IA do app; saem `ANTHROPIC_API_KEY`, `CHAT_MODEL` e o código que chamava a Anthropic (T10) | Pedido do dono do projeto: `/v1/roteiro` já responde a tudo, e `/v1/assistente` só é usada sem chave ou sem cota, no modo básico |
 | 2026-12-30 | readme | O selo de CI sai dos READMEs até o GitHub voltar a entregar máquinas; os workflows não mudam | O job fica em "Waiting for a runner", e o selo mostrava falha sem nenhum teste ter falhado |
+| 2026-12-30 | T13 | A fonte do lugar sai do começo do id (`osm-`, `tm-`); lugar de demonstração é sempre da fonte `demo` | O servidor não manda a fonte num campo próprio, e assim o contrato da API não muda |
+| 2026-12-30 | T13 | Em demonstração a lista só mostra favoritos de demonstração; fora dela, só os reais. Os outros continuam guardados | Dados de demonstração nunca se misturam aos reais |
+| 2026-12-30 | T13 | O favorito guarda também o crédito da foto; horário, programação e contatos ficam de fora | A licença da foto exige o crédito; o resto envelheceria |
+| 2026-12-30 | T13 | A distância é medida do centro do mapa, que é a pessoa ou a cidade escolhida | É a mesma distância do resto do app |
+| 2026-12-30 | T13 | Favorito guardado sem a marca adulto não é lido, e a lista mostra erro | Ele poderia aparecer para quem escondeu esses lugares |
+| 2026-12-30 | T13 | Onde os atalhos da pesquisa não cabem, o de favoritos vira um coração no lugar da lupa | Com texto a 200% e teclado aberto, a lista ficaria sem acesso |
+| 2026-12-30 | T13 | Favoritar não conta como escolha na memória do assistente | O plano não pede, e a memória mudaria as sugestões sem aviso |
+| 2026-12-30 | T13 | Ao levar o mapa a um favorito adulto, o cabeçalho diz "Lugar guardado", e não o nome | O nome continuaria na tela depois de a pessoa esconder os lugares adultos |
+| 2026-12-30 | T13 | O atalho de favoritos aparece também na escolha de cidade | Sem localização não há barra de pesquisa, e a lista ficaria sem acesso |
+| 2026-12-30 | T13 | App com `DEMO=false` ligado a um servidor em demonstração só mostra esses favoritos depois de carregar os lugares | Só a resposta diz que o servidor está em demonstração; na dúvida, valem os reais |

@@ -8,7 +8,7 @@ A living map of the places around you, and an assistant that turns a few words i
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_and_server-2D6B98?logo=dart&logoColor=white)
-![Tests](https://img.shields.io/badge/automated_tests-667-2D6B98)
+![Tests](https://img.shields.io/badge/automated_tests-695-2D6B98)
 ![Architecture](https://img.shields.io/badge/Clean_Architecture-enforced_by_script-262C37)
 
 Groq powers the AI inside the app. Claude Code was the development tool used to build it, under my direction — it is not a runtime dependency. [See my part in it](#how-it-was-built-and-my-part-in-it).
@@ -33,6 +33,7 @@ I was travelling in São Paulo and wanted a simpler way to find out what to do a
 - **Search by intention.** "bars open now" works, in English and in Portuguese.
 - **Itineraries from a sentence.** "I want to do something different today" becomes stops with times, travel between them and the way back.
 - **Suggestions that fit you.** A bar on the map suggests a place each time you open the app or change city, based on what you told the assistant and the places you usually pick. If you like theatre, it looks for theatres, better-known ones first. One tap brings another.
+- **Favorites.** Tap the heart on a place and find it again from the search bar, even offline.
 - **Trips.** Explore another city and save places. Everything stays on the phone.
 - **English and Portuguese.** The app follows the phone's language, and so does the assistant.
 
@@ -104,7 +105,7 @@ flowchart TB
 
 ## Quality
 
-- **667 automated tests:** 453 in the app and 214 in the server.
+- **695 automated tests:** 481 in the app and 214 in the server.
 - At least 80% coverage of business rules, required by the build.
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.
 - One command, `./scripts/verify.sh full`, checks format, analysis, architecture, tests and coverage, builds the APK, walks through the app on the emulator and starts the server.
