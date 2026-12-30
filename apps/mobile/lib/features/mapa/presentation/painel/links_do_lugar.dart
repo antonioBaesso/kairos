@@ -37,11 +37,53 @@ class LinhaCreditoFoto extends StatelessWidget {
   );
 }
 
+/// De onde veio um texto. O toque abre a página.
+class LinkDeOrigem extends StatelessWidget {
+  const LinkDeOrigem(this.texto, {required this.pagina, super.key});
+
+  final String texto;
+  final Uri pagina;
+
+  @override
+  Widget build(BuildContext context) => _Link(
+    pagina: pagina,
+    child: Text(
+      texto,
+      style: Theme.of(context).textTheme.labelSmall
+          ?.copyWith(color: CoresApp.of(context).textoSecundario),
+    ),
+  );
+}
+
 /// Endereço do site do lugar, que abre no navegador.
 class LinhaSite extends StatelessWidget {
   const LinhaSite(this.site, {super.key});
 
   final Uri site;
+
+  @override
+  Widget build(BuildContext context) => LinhaContato(
+    icone: Icones.globo,
+    rotulo: tr('Website', 'Site'),
+    texto: site.host.replaceFirst(RegExp(r'^www\.'), ''),
+    destino: site,
+  );
+}
+
+/// Um jeito de falar com o lugar, que abre fora do app.
+class LinhaContato extends StatelessWidget {
+  const LinhaContato({
+    required this.icone,
+    required this.rotulo,
+    required this.texto,
+    required this.destino,
+    super.key,
+  });
+
+  final Icones icone;
+  final String rotulo;
+  final String texto;
+  final Uri destino;
 
   @override
   Widget build(BuildContext context) {
@@ -50,24 +92,24 @@ class LinhaSite extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: Espacos.md),
       child: _Link(
-        pagina: site,
+        pagina: destino,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icone(Icones.globo, cor: cores.acao),
+            Icone(icone, cor: cores.acao),
             const SizedBox(width: Espacos.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    tr('Website', 'Site'),
+                    rotulo,
                     style: textos.labelSmall?.copyWith(
                       color: cores.textoSecundario,
                     ),
                   ),
                   Text(
-                    site.host.replaceFirst(RegExp(r'^www\.'), ''),
+                    texto,
                     style: textos.bodyMedium?.copyWith(
                       color: cores.acao,
                       fontWeight: FontWeight.w700,
