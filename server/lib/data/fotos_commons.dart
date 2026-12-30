@@ -38,11 +38,15 @@ final class FotosDoCommons {
         when arquivo.startsWith('File:') && !arquivo.contains('|')) {
       return _titulo(arquivo);
     }
-    return switch (marcas['wikidata']) {
-      final String item when RegExp(r'^Q\d+$').hasMatch(item) => item,
-      _ => null,
-    };
+    return item(marcas);
   }
+
+  /// O item do Wikidata a que o OpenStreetMap liga o lugar ("Q123").
+  static String? item(Map<String, Object?> marcas) =>
+      switch (marcas['wikidata']) {
+        final String item when RegExp(r'^Q\d+$').hasMatch(item) => item,
+        _ => null,
+      };
 
   /// As fotos achadas, por referência. O que falhar fica de fora: lugar sem
   /// foto continua valendo.

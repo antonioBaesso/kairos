@@ -1,5 +1,6 @@
 import '../application/acompanhar_pontos.dart';
 import '../application/buscar_pontos.dart';
+import '../core/idioma.dart';
 
 Map<String, Object?> pontosParaJson(PontosEncontrados r) => {
   'atualizadoEm': r.atualizadoEm.toIso8601String(),
@@ -33,6 +34,15 @@ Map<String, Object?> pontoParaJson(PontoAgora atual) {
     'adulto': p.adulto,
     'temas': p.temas,
     'fama': p.fama,
+    'detalhes': {
+      'telefone': p.detalhes.telefone,
+      'instagram': p.detalhes.instagram,
+      'comodidades': p.detalhes.comodidades,
+      'resumo': switch (p.detalhes.resumos[idiomaAtual]) {
+        null => null,
+        final r => {'texto': r.texto, 'pagina': r.pagina},
+      },
+    },
     'aberto': atual.aberto,
     'fusoMinutos': p.fusoMinutos ?? p.horario?.fusoMinutos,
     'horario': switch (p.horario) {

@@ -4,6 +4,7 @@ import 'package:shelf/shelf.dart';
 
 import '../application/acompanhar_pontos.dart';
 import '../application/buscar_pontos.dart';
+import '../core/idioma.dart';
 import '../core/log.dart';
 import '../core/result.dart';
 import 'consulta_pontos.dart';
@@ -52,7 +53,7 @@ final class PontosAoVivo {
       _abertas--;
     }
     return Response.ok(
-      _eventos(consulta, iniciais).map(utf8.encode),
+      _eventos(consulta, iniciais, idiomaAtual).map(utf8.encode),
       headers: {
         'content-type': 'text/event-stream; charset=utf-8',
         'cache-control': 'no-cache',
@@ -65,10 +66,14 @@ final class PontosAoVivo {
   Stream<String> _eventos(
     ConsultaPontos consulta,
     PontosEncontrados iniciais,
+    Idioma idioma,
   ) async* {
     _abertas++;
+    // Os eventos saem fora da `Zone` do pedido, que diz a língua
+    String evento(String nome, Object Function() dados) =>
+        _evento(nome, comIdioma(idioma, dados));
     try {
-      yield _evento('completo', pontosParaJson(iniciais));
+      yield evento('completo', () => pontosParaJson(iniciais));
       yield* acompanharPontos(
             consulta.area,
             consulta.categorias,
@@ -78,7 +83,10 @@ final class PontosAoVivo {
             (novidade) => switch (novidade) {
               // Comentário: mostra que a conexão está viva e a lista, em dia
               SemMudancas() => ': sem mudanças\n\n',
-              final PontosMudaram m => _evento('mudanca', mudancaParaJson(m)),
+              final PontosMudaram m => evento(
+                'mudanca',
+                () => mudancaParaJson(m),
+              ),
             },
           )
           .handleError(
