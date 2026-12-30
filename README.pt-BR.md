@@ -9,7 +9,7 @@ Um mapa vivo dos lugares ao seu redor e um assistente que transforma poucas pala
 [![CI](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_e_servidor-2D6B98?logo=dart&logoColor=white)
-![Testes](https://img.shields.io/badge/testes_automatizados-605-2D6B98)
+![Testes](https://img.shields.io/badge/testes_automatizados-666-2D6B98)
 ![Arquitetura](https://img.shields.io/badge/Clean_Architecture-verificada_por_script-262C37)
 
 Feito com o Claude Code como par de programação, sob a minha direção. [Veja a minha parte](#como-foi-feito-e-a-minha-parte).
@@ -33,6 +33,7 @@ Eu estava viajando em São Paulo e queria um jeito mais simples de descobrir o q
 - **Só fatos.** Horário, endereço, site e fotos vêm de dados abertos. Quando algo não é conhecido, o app diz isso em vez de adivinhar.
 - **Busca por intenção.** "bar aberto agora" funciona, em português e em inglês.
 - **Roteiro a partir de uma frase.** "Hoje quero fazer algo diferente" vira paradas com horário, trajeto entre elas e a volta.
+- **Sugestões com a sua cara.** Uma barra no mapa sugere um lugar cada vez que você abre o app ou troca de cidade, pelo que você contou ao assistente e pelos lugares que costuma escolher. Se você gosta de teatro, ela procura teatros, os mais conhecidos primeiro. Um toque traz outra.
 - **Viagens.** Explore outra cidade e guarde lugares. Tudo fica no celular.
 - **Inglês e português.** O app segue a língua do aparelho, e o assistente também.
 
@@ -57,7 +58,7 @@ flowchart LR
 ```
 
 - O modelo responde em um esquema JSON estrito e só pode escolher entre os IDs que recebe. Horários e trajetos são calculados pelo código.
-- **A memória é da pessoa.** Os gostos ficam no celular e podem ser apagados um a um. Os sensíveis, como religião, saúde ou orientação sexual, só são guardados depois de um sim.
+- **A memória é da pessoa.** Os gostos ficam no celular e podem ser apagados um a um. A sugestão do mapa também é calculada ali, por regras, sem IA. Os sensíveis, como religião, saúde ou orientação sexual, só são guardados depois de um sim.
 - **A posição exata nunca chega ao modelo.** Os serviços de transporte a recebem arredondada a cerca de 100 m.
 - **Sem IA, continua funcionando.** Sem chave, sem cota ou sem IA, o app responde pelas próprias regras e avisa na tela.
 
@@ -104,7 +105,7 @@ flowchart TB
 
 ## Qualidade
 
-- **605 testes automatizados:** 406 no app e 199 no servidor.
+- **666 testes automatizados:** 445 no app e 221 no servidor.
 - Cobertura mínima de 80% nas regras de negócio, exigida pelo build.
 - Acessibilidade testada: texto a 200% em tela pequena, leitor de tela, contraste e menos movimento.
 - Um só comando, `./scripts/verify.sh full`, confere formato, análise, arquitetura, testes e cobertura, gera o APK, percorre o app no emulador e liga o servidor.

@@ -9,7 +9,7 @@ A living map of the places around you, and an assistant that turns a few words i
 [![CI](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_and_server-2D6B98?logo=dart&logoColor=white)
-![Tests](https://img.shields.io/badge/automated_tests-605-2D6B98)
+![Tests](https://img.shields.io/badge/automated_tests-666-2D6B98)
 ![Architecture](https://img.shields.io/badge/Clean_Architecture-enforced_by_script-262C37)
 
 Built with Claude Code as an AI pair programmer, under my direction. [See my part in it](#how-it-was-built-and-my-part-in-it).
@@ -33,6 +33,7 @@ I was travelling in São Paulo and wanted a simpler way to find out what to do a
 - **Facts only.** Opening hours, address, website and photos come from open data. When something is unknown, the app says so instead of guessing.
 - **Search by intention.** "bars open now" works, in English and in Portuguese.
 - **Itineraries from a sentence.** "I want to do something different today" becomes stops with times, travel between them and the way back.
+- **Suggestions that fit you.** A bar on the map suggests a place each time you open the app or change city, based on what you told the assistant and the places you usually pick. If you like theatre, it looks for theatres, better-known ones first. One tap brings another.
 - **Trips.** Explore another city and save places. Everything stays on the phone.
 - **English and Portuguese.** The app follows the phone's language, and so does the assistant.
 
@@ -57,7 +58,7 @@ flowchart LR
 ```
 
 - The model answers in a strict JSON schema and can only choose from the IDs it receives. Times and travel are calculated by code.
-- **Memory belongs to the person.** Tastes are stored on the phone and can be deleted one by one. Sensitive ones, such as religion, health or sexual orientation, are saved only after a yes.
+- **Memory belongs to the person.** Tastes are stored on the phone and can be deleted one by one. The suggestion on the map is worked out there too, by rules, without AI. Sensitive ones, such as religion, health or sexual orientation, are saved only after a yes.
 - **The exact location never reaches the model.** Transport services get it rounded to about 100 m.
 - **It degrades gracefully.** With no key, no quota or no AI, the app answers with its own rules and says so on screen.
 
@@ -104,7 +105,7 @@ flowchart TB
 
 ## Quality
 
-- **605 automated tests:** 406 in the app and 199 in the server.
+- **666 automated tests:** 445 in the app and 221 in the server.
 - At least 80% coverage of business rules, required by the build.
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.
 - One command, `./scripts/verify.sh full`, checks format, analysis, architecture, tests and coverage, builds the APK, walks through the app on the emulator and starts the server.
