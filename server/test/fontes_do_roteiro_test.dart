@@ -10,6 +10,7 @@ import 'package:server/data/trajetos_transitous.dart';
 import 'package:server/domain/assistente.dart';
 import 'package:server/domain/coordenada.dart';
 import 'package:server/domain/planejador.dart';
+import 'package:server/domain/ponto.dart';
 import 'package:test/test.dart';
 
 const chave = 'chave-secreta-de-teste';
@@ -125,6 +126,63 @@ void main() {
       expect(pedidos.single.body, isNot(contains('AJUSTAR')));
       await modelo.entender(pedido(temRoteiro: true));
       expect(pedidos.last.body, contains('AJUSTAR'));
+    });
+
+    test('o modelo só sabe do público LGBT se a pessoa falou disso', () async {
+      Future<String> enviado(
+        PedidoDePlano p, {
+        required bool lgbt,
+        String detalhe = 'cocktails, aceita LGBT',
+      }) async {
+        await groq(
+          () => escolha({'texto': 'Bora', 'escolhas': <Object>[]}),
+        ).montar(
+          p,
+          [Etapa(tipo: TipoEtapa.bar, chegada: hora, minutos: 90, lgbt: lgbt)],
+          [
+            [
+              Candidato(
+                ponto: const Ponto(
+                  id: 'arcos',
+                  nome: 'Bar dos Arcos',
+                  categoria: Categoria.bar,
+                  local: casa,
+                ),
+                metros: 20,
+                combina: true,
+                lgbt: true,
+                detalhe: detalhe,
+              ),
+            ],
+          ],
+        );
+        return pedidos.last.body;
+      }
+
+      PedidoDePlano pede(String mensagem, [List<String> gostos = const []]) =>
+          PedidoDePlano(
+            mensagem: mensagem,
+            centro: casa,
+            momento: Momento(hora, -180),
+            gostos: gostos,
+          );
+
+      final comum = pede('jantar e um bar');
+      for (final detalhe in ['cocktails, aceita LGBT', 'cocktails, LGBT']) {
+        final corpo = await enviado(comum, lgbt: false, detalhe: detalhe);
+        expect(corpo, isNot(contains('LGBT')));
+        expect(corpo, contains('cocktails'));
+      }
+      // Nem quando o modelo marca a etapa por conta própria
+      expect(await enviado(comum, lgbt: true), isNot(contains('LGBT')));
+      expect(
+        await enviado(pede('um bar gay'), lgbt: true),
+        contains('aceita LGBT'),
+      );
+      expect(
+        await enviado(pede('um bar', ['gosta de festas LGBT']), lgbt: true),
+        contains('aceita LGBT'),
+      );
     });
 
     test('resposta fora do formato ganha uma segunda chance', () async {
