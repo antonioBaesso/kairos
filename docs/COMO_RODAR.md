@@ -65,9 +65,7 @@ do app.
 
 | Variável | Sem ela | Onde conseguir |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | o assistente fica no modo básico, por regras | [Claude Console](https://platform.claude.com/) |
-| `CHAT_MODEL` | usa `claude-haiku-5-5` | nome de um modelo da Anthropic |
-| `GROQ_API_KEY` | o chatbot de roteiros fica no modo básico, por regras | [console.groq.com](https://console.groq.com/), grátis |
+| `GROQ_API_KEY` | a IA fica desligada, e o app responde no modo básico, por regras | [console.groq.com](https://console.groq.com/), grátis |
 | `GROQ_MODEL` | usa `openai/gpt-oss-120b` | nome de um modelo da Groq com saída estruturada estrita |
 | `TOMTOM_API_KEY` | o tempo de carro é estimado pela distância | [developer.tomtom.com](https://developer.tomtom.com/), grátis |
 | `TICKETMASTER_API_KEY` | não há eventos | [developer.ticketmaster.com](https://developer.ticketmaster.com/) |

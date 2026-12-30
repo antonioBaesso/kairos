@@ -12,7 +12,8 @@ final class Perguntar {
 
   final BuscarPontos buscarPontos;
 
-  /// Nulo sem chave: o app usa as regras dele, no modo básico.
+  /// Nulo, o app usa as regras dele, no modo básico. É como o servidor roda: a
+  /// IA fica em `Planejar`.
   final Assistente? assistente;
 
   static const _maximoDeSugestoes = 4;

@@ -35,7 +35,7 @@ final class Resposta {
   final List<Sugestao> sugestoes;
 }
 
-/// Quem responde: hoje, um modelo de linguagem.
+/// Quem responde a uma pergunta avulsa.
 abstract interface class Assistente {
   Future<Result<Resposta>> responder(Pergunta pergunta);
 }

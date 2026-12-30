@@ -11,7 +11,6 @@ import 'package:server/data/cliente_publico.dart';
 import 'package:server/http/api.dart';
 import 'package:shelf/shelf_io.dart' as io;
 
-import 'assistente.dart';
 import 'fontes.dart';
 import 'roteiro.dart';
 
@@ -40,11 +39,6 @@ Future<void> main() async {
         : null,
   );
   final buscarPontos = BuscarPontos(fonte: fonte, relogio: relogio);
-  final assistente = criarAssistente(
-    Platform.environment,
-    cliente,
-    registrarNaSaida,
-  );
   final planejar = criarPlanejar(
     Platform.environment,
     cliente,
@@ -54,7 +48,7 @@ Future<void> main() async {
   final api = criarApi(
     buscarPontos: buscarPontos,
     acompanharPontos: AcompanharPontos(buscarPontos),
-    perguntar: Perguntar(buscarPontos: buscarPontos, assistente: assistente),
+    perguntar: Perguntar(buscarPontos: buscarPontos, assistente: null),
     relogio: relogio,
     registrar: registrarNaSaida,
     planejar: planejar,
@@ -69,14 +63,9 @@ Future<void> main() async {
           : 'Fontes: ${fonte.atribuicoes.join(', ')}',
     );
     registrarNaSaida(
-      assistente == null
-          ? 'Assistente no modo básico: sem ANTHROPIC_API_KEY'
-          : 'Assistente com ${assistente.modelo}',
-    );
-    registrarNaSaida(
       planejar == null
-          ? 'Chatbot de roteiros desligado: sem GROQ_API_KEY'
-          : 'Chatbot de roteiros ligado',
+          ? 'IA desligada: sem GROQ_API_KEY'
+          : 'IA ligada, pela Groq',
     );
   } on SocketException catch (e) {
     stderr.writeln('Não foi possível usar a porta $porta: ${e.message}');
