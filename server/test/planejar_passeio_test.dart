@@ -28,6 +28,18 @@ void main() {
     expect(tipos('parque na chuva', [etapas[1]]), [TipoEtapa.parque]);
   });
 
+  test('sauna, swing e strip só entram para quem falou deles', () {
+    final etapas = [etapa(TipoEtapa.teatro, 18), etapa(TipoEtapa.sauna, 21)];
+    List<TipoEtapa> tipos(String m, [List<String> ditos = const []]) => [
+      for (final e in antesDeBuscar(etapas, m, ditos: ditos)) e.tipo,
+    ];
+    expect(tipos('algo diferente', ['gosta de cinema']), [TipoEtapa.teatro]);
+    expect(tipos('teatro e sauna'), hasLength(2));
+    expect(tipos('algo diferente', ['gosta de sauna']), hasLength(2));
+    // Sozinha, é o próprio pedido com outras palavras
+    expect(antesDeBuscar([etapas.last], 'relaxar no vapor'), hasLength(1));
+  });
+
   test(
     'come perto da parada anterior, e o texto não cita outro lugar',
     () async {

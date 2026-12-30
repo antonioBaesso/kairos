@@ -5,13 +5,25 @@ import '../domain/ponto.dart';
 /// Checagens do código em volta do modelo. Valem mesmo que ele erre ou que
 /// alguém tente convencê-lo a ignorar as instruções.
 
-/// Antes da busca: tira o que o app não procura e, se a pessoa disse que vai
-/// chover, o que é ao ar livre, a não ser que só haja isso.
-List<Etapa> antesDeBuscar(List<Etapa> etapas, String mensagem) {
-  final sei = [
+/// Antes da busca: tira o que o app não procura, o que só serve a quem pediu e,
+/// se a pessoa disse que vai chover, o que é ao ar livre, a não ser que só haja
+/// isso. [ditos] é tudo o que ela contou: gostos e falas anteriores.
+List<Etapa> antesDeBuscar(
+  List<Etapa> etapas,
+  String mensagem, {
+  Iterable<String> ditos = const [],
+}) {
+  final conhecidas = [
     for (final e in etapas)
       if (e.tipo != TipoEtapa.outro) e,
   ];
+  final contado = simplificar([mensagem, ...ditos].join('. '));
+  final comPerfil = [
+    for (final e in conhecidas)
+      if (_soSePediu[e.tipo]?.hasMatch(contado) ?? true) e,
+  ];
+  // Uma etapa só, desse tipo, é o próprio pedido, com outras palavras
+  final sei = comPerfil.isEmpty ? conhecidas : comPerfil;
   final texto = simplificar(mensagem);
   final chove = _chuva.hasMatch(texto) && !_semChuva.hasMatch(texto);
   final cobertas = [
@@ -20,6 +32,15 @@ List<Etapa> antesDeBuscar(List<Etapa> etapas, String mensagem) {
   ];
   return chove && cobertas.isNotEmpty ? cobertas : sei;
 }
+
+/// Ninguém recebe um destes como ideia para completar o passeio.
+final _soSePediu = {
+  TipoEtapa.sauna: RegExp(
+    r'\b(saunas?|spas?|termas|bath\s?houses?|hamm?am|steam|banhos?)\b',
+  ),
+  TipoEtapa.swing: RegExp(r'\b(swing\w*|casais|couples)\b'),
+  TipoEtapa.strip: RegExp(r'\bstrip\w*'),
+};
 
 final _chuva = RegExp(r'\b(chuva|chover|chovendo|chuvos[oa]|rain\w*)\b');
 final _semChuva = RegExp(
