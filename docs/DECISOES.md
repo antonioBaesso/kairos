@@ -167,3 +167,6 @@
 | 2026-12-30 | T13 | Favorito guardado sem a marca adulto não é lido, e a lista mostra erro | Ele poderia aparecer para quem escondeu esses lugares |
 | 2026-12-30 | T13 | Onde os atalhos da pesquisa não cabem, o de favoritos vira um coração no lugar da lupa | Com texto a 200% e teclado aberto, a lista ficaria sem acesso |
 | 2026-12-30 | T13 | Favoritar não conta como escolha na memória do assistente | O plano não pede, e a memória mudaria as sugestões sem aviso |
+| 2026-12-30 | T13 | Ao levar o mapa a um favorito adulto, o cabeçalho diz "Lugar guardado", e não o nome | O nome continuaria na tela depois de a pessoa esconder os lugares adultos |
+| 2026-12-30 | T13 | O atalho de favoritos aparece também na escolha de cidade | Sem localização não há barra de pesquisa, e a lista ficaria sem acesso |
+| 2026-12-30 | T13 | App com `DEMO=false` ligado a um servidor em demonstração só mostra esses favoritos depois de carregar os lugares | Só a resposta diz que o servidor está em demonstração; na dúvida, valem os reais |

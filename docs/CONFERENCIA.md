@@ -35,9 +35,9 @@ testes comuns (`app/percurso_test.dart`).
 |---|---|---|
 | T13 | O coração alterna, persiste, não duplica e desfaz se não gravar | `favoritos/presentation/favoritos_test.dart`: "coração marca, continua ao reabrir o app, e desmarca", "se não gravar, o coração volta e o motivo aparece"; `favoritos/application/meus_favoritos_test.dart`: "adiciona sem duplicar, tira, e grava as duas coisas"; `favoritos/data/favoritos_no_aparelho_test.dart`: "ao reabrir o app, os favoritos continuam lá, inteiros" |
 | T13 | Atalho com contagem; a lista abre o painel, remove e explica o vazio | `favoritos/presentation/favoritos_test.dart`: "a pesquisa leva à lista, que abre o painel e remove" |
-| T13 | Por distância ou, sem localização, por nome | `favoritos/domain/favorito_test.dart`: "por distância com localização; sem ela, por nome sem acento" |
+| T13 | Por distância ou, sem localização, por nome | `favoritos/domain/favorito_test.dart`: "por distância com localização; sem ela, por nome sem acento"; `favoritos/presentation/favoritos_test.dart`: "sem localização, a lista abre, por nome e sem distância" |
 | T13 | Favorito de outra cidade abre sem conexão, e o mapa vai até ele | `favoritos/presentation/favoritos_test.dart`: "sem conexão, o de outra cidade abre, e o mapa vai até ele" |
-| T13 | Adulto escondido não aparece nem conta, e volta ao religar | `favoritos/presentation/favoritos_test.dart`: "adulto escondido não aparece nem conta; volta ao religar" |
+| T13 | Adulto escondido não aparece nem conta, e volta ao religar | `favoritos/presentation/favoritos_test.dart`: "adulto escondido não aparece nem conta; volta ao religar", "o nome do adulto não fica no mapa depois de escondido" |
 | T13 | Leitor de tela, contraste nos dois temas e texto a 200% | `favoritos/presentation/favoritos_test.dart`: "o leitor de tela sabe de qual lugar é cada botão", "dá para ler no tema …", "… a 200%, com teclado: acha, abre e lê tudo" |
 
 Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`, e o mesmo vale para `viagens`,

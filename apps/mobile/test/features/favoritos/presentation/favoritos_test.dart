@@ -167,6 +167,57 @@ void main() {
     );
   });
 
+  testWidgets('o nome do adulto não fica no mapa depois de escondido', (
+    tester,
+  ) async {
+    await abrirApp(
+      tester,
+      favoritos: FavoritosFalsos([clubeAdulto]),
+      preferencias: PreferenciasFalsas(const FiltroLugares(adultos: true)),
+    );
+    await abrirFavoritos(tester, 1);
+    await tocar(tester, find.text('Ver no mapa'));
+    expect(find.text('Clube Reservado'), findsOneWidget);
+    await tocar(tester, find.byTooltip('Fechar'));
+    await tocar(tester, find.byTooltip('Configurações'));
+    await tocar(tester, find.text('Mostrar lugares adultos'));
+    await tocar(tester, find.byTooltip('Voltar'));
+    expect(find.text('Lugar guardado, favorito'), findsOneWidget);
+    expect(find.textContaining('Clube Reservado'), findsNothing);
+    await tocar(tester, campo);
+    expect(find.text('Favoritos (0)'), findsOneWidget);
+  });
+
+  testWidgets('sem localização, a lista abre, por nome e sem distância', (
+    tester,
+  ) async {
+    usarTela(tester, const Size(320, 568), texto: 2);
+    final outro = Favorito(
+      const PontoInteresse(
+        id: 'demo-a',
+        nome: 'Adega',
+        categoria: Categoria.bar,
+        local: ondeEstou,
+      ),
+      ficticio: true,
+    );
+    await abrirApp(
+      tester,
+      localizacao: LocalizacaoFalsa(ligado: false),
+      favoritos: FavoritosFalsos([enseadaFavorita, outro]),
+    );
+    await tocar(tester, find.text('Favoritos (2)'));
+    esperarTextoInteiro(tester);
+    expect(find.textContaining(' km'), findsNothing);
+    expect(
+      tester.getTopLeft(find.text('Adega')).dy,
+      lessThan(tester.getTopLeft(find.text('Bar da Enseada')).dy),
+    );
+    await tocar(tester, find.text('Ver no mapa').first);
+    expect(find.byType(TelaMapa), findsOneWidget);
+    expect(painel, findsOneWidget);
+  });
+
   testWidgets('enquanto lê, espera; se falhar, explica e tenta de novo', (
     tester,
   ) async {

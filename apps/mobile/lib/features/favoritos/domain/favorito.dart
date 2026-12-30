@@ -38,8 +38,14 @@ final class Favorito {
   bool get ficticio => chave.fonte == fonteDemonstracao;
 
   /// Onde o mapa fica para mostrar o lugar, mesmo que seja em outra cidade.
-  Cidade get centro =>
-      Cidade(ponto.nome, tr('favorite', 'favorito'), ponto.local);
+  ///
+  /// O nome continua no mapa depois de a pessoa esconder os lugares adultos, e
+  /// por isso o de um deles não vai junto.
+  Cidade get centro => Cidade(
+    ponto.adulto ? tr('Saved place', 'Lugar guardado') : ponto.nome,
+    tr('favorite', 'favorito'),
+    ponto.local,
+  );
 
   @override
   bool operator ==(Object other) =>
