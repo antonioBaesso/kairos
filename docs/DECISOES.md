@@ -157,3 +157,4 @@
 | 2026-12-30 | perfil | A borda de destaque usa a mesma medida da barra de sugestão, e só aparece quando a pessoa contou ou mostrou gostos | Pedido do dono do projeto; duas medidas diferentes confundiriam |
 | 2026-12-30 | detalhes | Site, telefone, Instagram, comodidades e resumo vêm do OpenStreetMap, do Wikidata e da Wikipédia | Pedido do dono do projeto; não pedem chave nem pagamento, ao contrário do Google Places e do Foursquare |
 | 2026-12-30 | detalhes | Resumo só para até 40 lugares por língua, e `CONTATO` opcional no `user-agent` | A Wikimedia passou a aceitar 10 pedidos por minuto de quem não se identifica, e 200 de quem se identifica; o contato é dado de quem mantém o servidor, e só ele decide mostrá-lo |
+| 2026-12-30 | perfil | A borda de destaque é um zigue-zague, com pontas do mesmo tamanho em toda bolha | Pedido do dono do projeto: quem é daltônico distingue pela forma |

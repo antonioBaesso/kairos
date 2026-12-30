@@ -9,7 +9,7 @@ Um mapa vivo dos lugares ao seu redor e um assistente que transforma poucas pala
 [![CI](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/antonioBaesso/kairos/actions/workflows/ci.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_e_servidor-2D6B98?logo=dart&logoColor=white)
-![Testes](https://img.shields.io/badge/testes_automatizados-681-2D6B98)
+![Testes](https://img.shields.io/badge/testes_automatizados-682-2D6B98)
 ![Arquitetura](https://img.shields.io/badge/Clean_Architecture-verificada_por_script-262C37)
 
 Feito com o Claude Code como par de programação, sob a minha direção. [Veja a minha parte](#como-foi-feito-e-a-minha-parte).
@@ -105,7 +105,7 @@ flowchart TB
 
 ## Qualidade
 
-- **681 testes automatizados:** 452 no app e 229 no servidor.
+- **682 testes automatizados:** 453 no app e 229 no servidor.
 - Cobertura mínima de 80% nas regras de negócio, exigida pelo build.
 - Acessibilidade testada: texto a 200% em tela pequena, leitor de tela, contraste e menos movimento.
 - Um só comando, `./scripts/verify.sh full`, confere formato, análise, arquitetura, testes e cobertura, gera o APK, percorre o app no emulador e liga o servidor.
