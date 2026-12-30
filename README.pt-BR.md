@@ -8,7 +8,7 @@ Um mapa vivo dos lugares ao seu redor e um assistente que transforma poucas pala
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_e_servidor-2D6B98?logo=dart&logoColor=white)
-![Testes](https://img.shields.io/badge/testes_automatizados-667-2D6B98)
+![Testes](https://img.shields.io/badge/testes_automatizados-693-2D6B98)
 ![Arquitetura](https://img.shields.io/badge/Clean_Architecture-verificada_por_script-262C37)
 
 A Groq roda a IA dentro do app. O Claude Code foi a ferramenta usada para construir o app, sob minha direção — não é dependência em tempo de execução. [Veja a minha parte](#como-foi-feito-e-a-minha-parte).
@@ -33,6 +33,7 @@ Eu estava viajando em São Paulo e queria um jeito mais simples de descobrir o q
 - **Busca por intenção.** "bar aberto agora" funciona, em português e em inglês.
 - **Roteiro a partir de uma frase.** "Hoje quero fazer algo diferente" vira paradas com horário, trajeto entre elas e a volta.
 - **Sugestões com a sua cara.** Uma barra no mapa sugere um lugar cada vez que você abre o app ou troca de cidade, pelo que você contou ao assistente e pelos lugares que costuma escolher. Se você gosta de teatro, ela procura teatros, os mais conhecidos primeiro. Um toque traz outra.
+- **Favoritos.** Toque no coração de um lugar e reencontre-o pela barra de pesquisa, mesmo sem conexão.
 - **Viagens.** Explore outra cidade e guarde lugares. Tudo fica no celular.
 - **Inglês e português.** O app segue a língua do aparelho, e o assistente também.
 
@@ -104,7 +105,7 @@ flowchart TB
 
 ## Qualidade
 
-- **667 testes automatizados:** 453 no app e 214 no servidor.
+- **693 testes automatizados:** 479 no app e 214 no servidor.
 - Cobertura mínima de 80% nas regras de negócio, exigida pelo build.
 - Acessibilidade testada: texto a 200% em tela pequena, leitor de tela, contraste e menos movimento.
 - Um só comando, `./scripts/verify.sh full`, confere formato, análise, arquitetura, testes e cobertura, gera o APK, percorre o app no emulador e liga o servidor.
