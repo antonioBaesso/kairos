@@ -33,9 +33,12 @@ final class SugestaoNenhuma extends EstadoSugestao {
 }
 
 final class SugestaoPronta extends EstadoSugestao {
-  const SugestaoPronta(this.sugestao);
+  const SugestaoPronta(this.sugestao, {required this.temOutra});
 
   final Sugestao sugestao;
+
+  /// Há mais algum lugar do perfil para mostrar no lugar deste.
+  final bool temOutra;
 }
 
 /// Uma sugestão pelo perfil da pessoa, nova a cada vez que o app abre ou a
@@ -66,6 +69,15 @@ final class SugestaoDoMapa extends Notifier<EstadoSugestao> {
     return const SugestaoEsperando();
   }
 
+  /// A pessoa quer ver outra. As já mostradas só voltam depois das demais.
+  Future<void> outra() => _escolher();
+
+  static SugestaoPronta _pronta(Sugestao s, Contexto c) => SugestaoPronta(
+    s,
+    temOutra:
+        sugerirPeloPerfil(c, recentes: [s.lugar.id])?.lugar.id != s.lugar.id,
+  );
+
   Contexto? _contexto() {
     final mapa = ref.read(noMapaProvider);
     final centro = mapa.centro;
@@ -81,13 +93,16 @@ final class SugestaoDoMapa extends Notifier<EstadoSugestao> {
   void _conferir() {
     final contexto = _contexto();
     if (contexto == null) return;
-    if (state case SugestaoPronta(:final sugestao)) {
+    if (state case SugestaoPronta(:final sugestao, :final temOutra)) {
       final atual = contexto.lugares.firstWhereOrNull(
         (l) => l.id == sugestao.lugar.id,
       );
       final emDia = atual == null ? null : reavaliar(atual, contexto);
       if (emDia != null) {
-        if (emDia.motivo != sugestao.motivo) state = SugestaoPronta(emDia);
+        final nova = _pronta(emDia, contexto);
+        if (emDia.motivo != sugestao.motivo || nova.temOutra != temOutra) {
+          state = nova;
+        }
         return;
       }
     }
@@ -112,7 +127,7 @@ final class SugestaoDoMapa extends Notifier<EstadoSugestao> {
       state = const SugestaoNenhuma();
       return;
     }
-    state = SugestaoPronta(sugestao);
+    state = _pronta(sugestao, contexto);
     await ref.read(memoriaProvider.notifier).sugeriu(sugestao.lugar.id);
   }
 }

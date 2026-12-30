@@ -113,12 +113,12 @@ final class Perfil {
       if (_ditos.contains(t)) {
         tentar(
           _dito + (_habitos[t] ?? 0) / 2,
-          tr('You like ${t.nome}', 'Você gosta de ${t.nome}'),
+          tr('You like ${t.nome}', 'Gosta de ${t.nome}'),
         );
       } else if (_habitos[t] case final peso?) {
         tentar(
           peso,
-          tr('You often choose ${t.nome}', 'Você costuma escolher ${t.nome}'),
+          tr('You often choose ${t.nome}', 'Costuma escolher ${t.nome}'),
         );
       }
       for (final v in t.vizinhos) {

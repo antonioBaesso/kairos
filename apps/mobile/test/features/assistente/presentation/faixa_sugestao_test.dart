@@ -67,7 +67,7 @@ void main() {
     final memoria = MemoriaFalsa(const Memoria(gostos: ['gosta de cinema']));
     await abrirApp(tester, memoria: memoria);
     expect(naFaixa('Para você: Cine Aurora'), findsOneWidget);
-    expect(naFaixa('Você gosta de cinema'), findsOneWidget);
+    expect(naFaixa('Gosta de cinema'), findsOneWidget);
     final onde = tester.getRect(faixa);
     final botao = tester.getRect(find.byType(BotaoAssistente));
     expect(onde.right, lessThan(botao.left));
@@ -116,6 +116,39 @@ void main() {
     expect(naFaixa(antes ? 'Cine Rex' : 'Teatro Novo'), findsOneWidget);
     await irEVoltar(tester);
     expect(naFaixa(antes ? 'Teatro Novo' : 'Cine Rex'), findsOneWidget);
+  });
+
+  testWidgets('o botão dá outra do perfil; sem outra, ele não aparece', (
+    tester,
+  ) async {
+    final outra = find.byTooltip('Outra sugestão');
+    final lugares = LugaresFalsos(const [_bar, _teatro, _cinema]);
+    await abrirApp(
+      tester,
+      demo: false,
+      lugares: lugares,
+      memoria: MemoriaFalsa(
+        const Memoria(gostos: ['gosta de cinema', 'gosta de teatro']),
+      ),
+    );
+    final antes = naFaixa('Teatro Novo').evaluate().isNotEmpty;
+    for (final teatro in [!antes, antes, !antes]) {
+      await tester.tap(outra);
+      await tester.pumpAndSettle();
+      expect(naFaixa(teatro ? 'Teatro Novo' : 'Cine Rex'), findsOneWidget);
+    }
+    // Pedir outra não abre o lugar
+    expect(find.byType(PainelLugar), findsNothing);
+    lugares.emitir(
+      LugaresMudaram(
+        alterados: const [],
+        removidos: const {'cinema'},
+        atualizadoEm: noiteDeDomingo,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(naFaixa('Teatro Novo'), findsOneWidget);
+    expect(outra, findsNothing);
   });
 
   testWidgets('em outra cidade, sugere algo de lá', (tester) async {
@@ -198,7 +231,7 @@ void main() {
       tester,
       memoria: MemoriaFalsa(const Memoria(escolhas: {Tema.cinema: 6})),
     );
-    expect(naFaixa('Você costuma escolher cinema'), findsOneWidget);
+    expect(naFaixa('Costuma escolher cinema'), findsOneWidget);
     await ProviderScope.containerOf(tester.element(faixa))
         .read(memoriaProvider.notifier)
         .esquecerTudo();

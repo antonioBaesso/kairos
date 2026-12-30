@@ -37,9 +37,8 @@ class _FaixaSugestaoState extends ConsumerState<FaixaSugestao> {
 
   @override
   Widget build(BuildContext context) {
-    final (titulo, detalhe, lugar) = switch (ref.watch(
-      sugestaoDoMapaProvider,
-    )) {
+    final estado = ref.watch(sugestaoDoMapaProvider);
+    final (titulo, detalhe, lugar) = switch (estado) {
       SugestaoEsperando() => (null, '', null),
       SugestaoSemGostos() => (
         tr('What do you like?', 'Do que você gosta?'),
@@ -66,42 +65,65 @@ class _FaixaSugestaoState extends ConsumerState<FaixaSugestao> {
     if (titulo == null) return const SizedBox.shrink();
     final cores = CoresApp.of(context);
     final textos = Theme.of(context).textTheme;
-    return Semantics(
-      container: true,
-      button: true,
-      child: Material(
-        color: cores.superficie,
-        borderRadius: BorderRadius.circular(Cantos.campo),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => lugar == null
-              ? _conversar()
-              : ref.read(abrirLugarProvider)(context, lugar),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: Tamanhos.botaoFlutuante,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Espacos.sm,
-                vertical: Espacos.xxs,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(titulo, style: textos.titleMedium),
-                  Text(
-                    detalhe,
-                    style: textos.bodyMedium?.copyWith(
-                      color: cores.textoSecundario,
+    final temOutra = estado is SugestaoPronta && estado.temOutra;
+    return Material(
+      color: cores.superficie,
+      borderRadius: BorderRadius.circular(Cantos.campo),
+      clipBehavior: Clip.antiAlias,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: Tamanhos.botaoFlutuante),
+        child: Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                container: true,
+                button: true,
+                // Ao pedir outra, o leitor de tela diz qual veio
+                liveRegion: lugar != null,
+                child: InkWell(
+                  onTap: () => lugar == null
+                      ? _conversar()
+                      : ref.read(abrirLugarProvider)(context, lugar),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: Tamanhos.botaoFlutuante,
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        Espacos.sm,
+                        Espacos.xxs,
+                        temOutra ? 0 : Espacos.sm,
+                        Espacos.xxs,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(titulo, style: textos.titleMedium),
+                          Text(
+                            detalhe,
+                            style: textos.bodyMedium?.copyWith(
+                              color: cores.textoSecundario,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ],
+                ),
               ),
             ),
-          ),
+            if (temOutra)
+              IconButton(
+                tooltip: tr('Another suggestion', 'Outra sugestão'),
+                style: IconButton.styleFrom(
+                  minimumSize: const Size.square(alvoDeToque),
+                ),
+                icon: Icon(Icons.refresh, color: cores.acao),
+                onPressed: ref.read(sugestaoDoMapaProvider.notifier).outra,
+              ),
+          ],
         ),
       ),
     );

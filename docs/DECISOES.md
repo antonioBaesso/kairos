@@ -152,3 +152,4 @@
 | 2026-12-30 | perfil | Sauna, swing e strip só entram num roteiro se a pessoa falou deles | O modelo poderia usá-los para completar um pedido aberto |
 | 2026-12-30 | perfil | Entre os lugares do perfil, os famosos vêm antes, pela Wikipédia e pelas línguas do nome; no roteiro, isso passa a valer também para teatros | Pedido do dono do projeto: a barra trazia a Arena B3 antes do Teatro Municipal |
 | 2026-12-30 | perfil | No modo básico, contar gostos não é pedir: as sugestões vêm do perfil, um tipo por vez | "I love theater and movies" trazia só cinemas |
+| 2026-12-30 | perfil | A barra tem um botão "Outra sugestão", que some quando não há outro lugar do perfil; o motivo ficou mais curto ("Gosta de…") | Pedido do dono do projeto; o botão tira largura do texto |
