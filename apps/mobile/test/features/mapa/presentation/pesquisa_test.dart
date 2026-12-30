@@ -86,6 +86,8 @@ void main() {
     await abrirApp(tester);
     await tester.tap(campo);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Bares'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Bares'));
     await tester.pumpAndSettle();
     expect(naLista('Bar do Pátio'), findsOneWidget);
@@ -193,6 +195,8 @@ void main() {
     await abrirApp(tester);
     await tester.tap(campo);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Bares'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Bares'));
     await tester.pumpAndSettle();
     final bares = find.widgetWithText(TextButton, 'Bares');
@@ -200,6 +204,8 @@ void main() {
     expect(tester.getSemantics(bares), isSemantics(isSelected: true));
     expect(tester.getSemantics(cinema), isSemantics(isSelected: false));
 
+    await tester.ensureVisible(cinema);
+    await tester.pumpAndSettle();
     await tester.tap(cinema);
     await tester.pumpAndSettle();
     expect(naLista('Cine Aurora'), findsOneWidget);

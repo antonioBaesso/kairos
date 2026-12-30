@@ -12,6 +12,7 @@ import 'package:kairos/features/assistente/domain/assistente.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
+import 'package:kairos/features/favoritos/application/meus_favoritos.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
 import 'package:kairos/features/mapa/application/pagina_externa.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
@@ -30,6 +31,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'assistente.dart';
 import 'falsos.dart';
+import 'favoritos.dart';
 import 'preferencias.dart';
 
 /// Abre o app inteiro, sem tocar no aparelho nem na rede.
@@ -45,6 +47,7 @@ Future<void> abrirApp(
   AppDeMapasFalso? mapas,
   NavegadorFalso? navegador,
   RepositorioViagens? viagens,
+  FavoritosFalsos? favoritos,
   PreferenciasFalsas? preferencias,
   Assistente assistente = const RegrasLocais(),
   Planejador planejador = const SemPlanejador(),
@@ -88,6 +91,9 @@ Future<void> abrirApp(
         ),
         repositorioViagensProvider.overrideWithValue(
           viagens ?? ViagensFalsas(),
+        ),
+        repositorioFavoritosProvider.overrideWithValue(
+          favoritos ?? FavoritosFalsos(),
         ),
         assistenteProvider.overrideWithValue(assistente),
         planejadorProvider.overrideWithValue(planejador),

@@ -12,6 +12,7 @@ class CampoBusca extends StatelessWidget {
     required this.aoDigitar,
     this.foco,
     this.aoConfirmar,
+    this.fim,
     super.key,
   });
 
@@ -22,6 +23,10 @@ class CampoBusca extends StatelessWidget {
   /// Com ele, tocar fora do campo fecha o teclado.
   final FocusNode? foco;
   final ValueChanged<String>? aoConfirmar;
+
+  /// Fica no fim do campo enquanto não há o que limpar. A lupa, que só enfeita,
+  /// dá o espaço dela.
+  final Widget? fim;
 
   @override
   Widget build(BuildContext context) {
@@ -52,12 +57,14 @@ class CampoBusca extends StatelessWidget {
             ),
             filled: true,
             fillColor: cores.painelItem,
-            prefixIcon: Padding(
-              padding: const EdgeInsets.all(Espacos.sm),
-              child: Icone(Icones.busca, cor: cores.acao),
-            ),
-            suffixIcon: controle.text.isEmpty
+            prefixIcon: fim != null && controle.text.isEmpty
                 ? null
+                : Padding(
+                    padding: const EdgeInsets.all(Espacos.sm),
+                    child: Icone(Icones.busca, cor: cores.acao),
+                  ),
+            suffixIcon: controle.text.isEmpty
+                ? fim
                 : IconButton(
                     tooltip: tr('Clear search', 'Limpar busca'),
                     icon: const Icon(Icons.close),

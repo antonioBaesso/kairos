@@ -74,9 +74,15 @@ void main() {
     _esperarSoIngles(tester);
     await tocar(tester, find.text('Bar do Pátio'));
     expect(find.text('Directions'), findsOneWidget);
+    await tocar(tester, find.byTooltip('Add to favorites'));
     await tocar(tester, find.text('Save to a trip'));
     await tocar(tester, find.text('New trip'));
     await tocar(tester, find.text('Save trip'));
+    await voltarAoMapa(tester);
+    await tocar(tester, find.byType(TextField));
+    await tocar(tester, find.text('Favorites (1)'));
+    await tocar(tester, find.text('Remove'));
+    expect(find.text('No favorites yet'), findsOneWidget);
     await voltarAoMapa(tester);
     await tocar(tester, find.text('Explore'));
     await tocar(tester, find.text('My trips'));

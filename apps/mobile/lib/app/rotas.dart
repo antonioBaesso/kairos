@@ -2,15 +2,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kairos/core/caminhos.dart';
 import 'package:kairos/core/idioma.dart';
+import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/aviso.dart';
 import 'package:kairos/features/assistente/presentation/tela_assistente.dart';
 import 'package:kairos/features/assistente/presentation/tela_memoria.dart';
 import 'package:kairos/features/configuracoes/presentation/tela_configuracoes.dart';
+import 'package:kairos/features/favoritos/presentation/tela_favoritos.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/domain/cidade.dart';
 import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
 import 'package:kairos/features/mapa/presentation/tela_explorar.dart';
 import 'package:kairos/features/mapa/presentation/tela_mapa.dart';
+import 'package:kairos/features/mapa/presentation/widgets/foto_lugar.dart';
 import 'package:kairos/features/viagens/domain/viagem.dart';
 import 'package:kairos/features/viagens/presentation/formulario_viagem.dart';
 import 'package:kairos/features/viagens/presentation/tela_viagem.dart';
@@ -40,6 +43,21 @@ final rotasProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Caminhos.memoria,
         builder: (context, state) => const TelaMemoria(),
+      ),
+      GoRoute(
+        path: Caminhos.favoritos,
+        builder: (context, state) => TelaFavoritos(
+          miniatura: (lugar) =>
+              FotoLugar(lugar, tamanhoIcone: Tamanhos.iconeMedio),
+          abrir: (context, favorito) =>
+              abrirPainel(context, favorito.ponto, ficticio: favorito.ficticio),
+          verNoMapa: (context, favorito) => _verNoMapa(
+            ref,
+            context,
+            favorito.centro,
+            (ponto: favorito.ponto, ficticio: favorito.ficticio),
+          ),
+        ),
       ),
       GoRoute(
         path: Caminhos.viagens,
