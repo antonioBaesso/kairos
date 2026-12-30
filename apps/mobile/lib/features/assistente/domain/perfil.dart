@@ -77,10 +77,11 @@ final class Perfil {
       !_termos.any((t) => t.gosta) &&
       !_habitos.values.any((peso) => peso >= minimo);
 
-  /// Nula quando a pessoa disse que não gosta disso.
+  /// Nula quando a pessoa disse que não gosta disso. Lugar adulto também: gostar
+  /// de cinema não é gostar desse, e só um pedido o traz.
   Afinidade? com(PontoInteresse lugar) {
     final temas = Tema.doLugar(lugar);
-    if (temas.any(_recusados.contains)) return null;
+    if (lugar.adulto || temas.any(_recusados.contains)) return null;
     final escrito = simplificar(
       [
         lugar.nome,
@@ -153,11 +154,11 @@ final _comuns =
             'ele ela seu sua noite dia tarde manha hoje sair passear passeio '
             'passeios bom boa bons boas novo nova novos novas casa rua cidade '
             'centro ver ouvir fazer visitar assistir comida musica tipo todo '
-            'toda '
+            'toda frequentar frequenta vai vou nunca menos exceto tudo ambiente '
             'likes like loves love enjoys enjoy prefers prefer hates hate '
             'dislikes dislike avoids avoid does doesn don not really very '
             'always often the and for with without place places thing things '
             'going out night day city good new nice food music watching '
-            'visiting listening')
+            'visiting listening goes never except everything but')
         .split(' ')
         .toSet();

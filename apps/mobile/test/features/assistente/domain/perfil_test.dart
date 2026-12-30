@@ -134,6 +134,42 @@ void main() {
     }
   });
 
+  test('lê a recusa onde quer que ela apareça na frase', () {
+    const teatro = 'gosta de teatro';
+    const cinema = 'gosta de cinema';
+    const semBalada = 'não gosta de balada';
+    const semBar = 'não gosta de bares';
+    for (final (frase, gostos) in [
+      ('não gosto de balada e adoro teatro', [semBalada, teatro]),
+      ("I don't like bars and I love theater", [semBar, teatro]),
+      ('gosto de cinema, balada não', [cinema, semBalada]),
+      ('gosto de tudo menos balada', [semBalada]),
+      ('I like bars but not nightclubs', ['gosta de bares', semBalada]),
+      ('gosto de teatro e cinema', [teatro, cinema]),
+      ('me sugere um bar do meu gosto', <String>[]),
+    ]) {
+      expect(gostosDitos(frase), gostos, reason: frase);
+    }
+    for (final gosto in [
+      'nunca vai a baladas',
+      'não gosta de frequentar baladas',
+    ]) {
+      final m = Memoria(gostos: [gosto], escolhas: const {Tema.balada: 9});
+      expect(_sugere(m, [_balada]), isNull, reason: gosto);
+    }
+  });
+
+  test('gostar de cinema não traz cinema adulto', () {
+    const adulto = PontoInteresse(
+      id: 'x',
+      nome: 'Cine X',
+      categoria: Categoria.cinema,
+      local: ondeEstou,
+      adulto: true,
+    );
+    expect(_sugere(_gosta(['gosta de cinema']), [adulto]), isNull);
+  });
+
   test('gostos ditos no modo básico; pedido não é gosto', () {
     expect(gostosDitos('adoro teatro e não gosto de balada'), [
       'gosta de teatro',

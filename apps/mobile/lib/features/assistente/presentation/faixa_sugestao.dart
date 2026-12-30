@@ -17,11 +17,26 @@ final abrirLugarProvider =
 
 /// Barra ao lado do botão do assistente, com uma sugestão do perfil da pessoa.
 /// Sem o que sugerir, convida para a conversa.
-class FaixaSugestao extends ConsumerWidget {
+class FaixaSugestao extends ConsumerStatefulWidget {
   const FaixaSugestao({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FaixaSugestao> createState() => _FaixaSugestaoState();
+}
+
+class _FaixaSugestaoState extends ConsumerState<FaixaSugestao> {
+  bool _conversando = false;
+
+  /// Um toque repetido não abre a conversa duas vezes.
+  Future<void> _conversar() async {
+    if (_conversando) return;
+    _conversando = true;
+    await context.push(Caminhos.assistente);
+    _conversando = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final (titulo, detalhe, lugar) = switch (ref.watch(
       sugestaoDoMapaProvider,
     )) {
@@ -60,7 +75,7 @@ class FaixaSugestao extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => lugar == null
-              ? context.push(Caminhos.assistente)
+              ? _conversar()
               : ref.read(abrirLugarProvider)(context, lugar),
           child: ConstrainedBox(
             constraints: const BoxConstraints(

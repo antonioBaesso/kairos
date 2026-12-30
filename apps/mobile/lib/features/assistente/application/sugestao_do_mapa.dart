@@ -52,13 +52,15 @@ final class SugestaoDoMapa extends Notifier<EstadoSugestao> {
         if (visivel) _escolher();
       })
       ..listen(noMapaProvider, (_, _) => _conferir())
+      // Com o tempo, lugares abrem e fecham
+      ..listen(agoraProvider, (_, _) => _conferir())
       ..listen(memoriaProvider, (antes, agora) {
         final mudouGosto = !const ListEquality<String>().equals(
           antes?.gostos,
           agora.gostos,
         );
         // Abrir a própria sugestão também é uma escolha, e não pode trocá-la
-        if (mudouGosto || state is! SugestaoPronta) _escolher();
+        mudouGosto ? _escolher() : _conferir();
       });
     _escolher();
     return const SugestaoEsperando();
@@ -83,7 +85,11 @@ final class SugestaoDoMapa extends Notifier<EstadoSugestao> {
       final atual = contexto.lugares.firstWhereOrNull(
         (l) => l.id == sugestao.lugar.id,
       );
-      if (atual != null && aindaServe(atual, contexto)) return;
+      final emDia = atual == null ? null : reavaliar(atual, contexto);
+      if (emDia != null) {
+        if (emDia.motivo != sugestao.motivo) state = SugestaoPronta(emDia);
+        return;
+      }
     }
     _escolher();
   }

@@ -191,6 +191,51 @@ void main() {
     expect(faixa, findsNothing);
   });
 
+  testWidgets('apagar a memória tira a sugestão que vinha do costume', (
+    tester,
+  ) async {
+    await abrirApp(
+      tester,
+      memoria: MemoriaFalsa(const Memoria(escolhas: {Tema.cinema: 6})),
+    );
+    expect(naFaixa('Você costuma escolher cinema'), findsOneWidget);
+    await ProviderScope.containerOf(tester.element(faixa))
+        .read(memoriaProvider.notifier)
+        .esquecerTudo();
+    await tester.pumpAndSettle();
+    expect(naFaixa('Do que você gosta?'), findsOneWidget);
+  });
+
+  testWidgets('com o tempo, o motivo muda e o que fechou sai', (tester) async {
+    final relogio = RelogioParado(noiteDeDomingo);
+    await abrirApp(
+      tester,
+      relogioDoTeste: relogio,
+      memoria: MemoriaFalsa(const Memoria(gostos: ['gosta de cinema'])),
+    );
+    expect(naFaixa('hoje às 21:00'), findsOneWidget);
+    // 21h30: a sessão começou
+    relogio.hora = noiteDeDomingo.add(const Duration(hours: 1));
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pump();
+    expect(naFaixa('acontece agora'), findsOneWidget);
+    // 23h40: o cinema fechou
+    relogio.hora = noiteDeDomingo.add(const Duration(hours: 3, minutes: 10));
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pump();
+    expect(naFaixa('Nada do seu gosto agora'), findsOneWidget);
+  });
+
+  testWidgets('toque duplo no convite abre uma conversa só', (tester) async {
+    await abrirApp(tester);
+    await tester.tap(faixa);
+    await tester.tap(faixa);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Voltar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TelaAssistente), findsNothing);
+  });
+
   testWidgets('aprende com o que a pessoa abre e aonde vai', (tester) async {
     final memoria = MemoriaFalsa();
     await abrirApp(

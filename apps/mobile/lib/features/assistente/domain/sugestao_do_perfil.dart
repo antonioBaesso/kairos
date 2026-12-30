@@ -32,8 +32,8 @@ Sugestao? sugerirPeloPerfil(Contexto c, {List<String> recentes = const []}) {
   return melhor;
 }
 
-/// [lugar] ainda pode ser sugerido.
-bool aindaServe(PontoInteresse lugar, Contexto c) => _avaliar(lugar, c) != null;
+/// A sugestão de [lugar] como está agora. Nula quando ele já não serve.
+Sugestao? reavaliar(PontoInteresse lugar, Contexto c) => _avaliar(lugar, c)?.$2;
 
 (double, Sugestao)? _avaliar(PontoInteresse l, Contexto c) {
   final metros = c.centro.distanciaAte(l.local);

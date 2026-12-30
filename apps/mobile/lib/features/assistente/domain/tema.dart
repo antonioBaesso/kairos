@@ -202,16 +202,24 @@ String semRecusas(String frase) => [
     if (t.gosta) t.texto,
 ].join(', ');
 
+/// Onde a frase muda de assunto: no ponto, no "mas", no "menos" e no "e" que
+/// traz outro verbo.
 final _viradas = RegExp(
   r'[.!?\n]|\b(?:mas|porem|but|however)\b|'
-  r'\b(?:e|and)\b(?= (?:nao|odei|detest|hate|dislike|do not|don))',
+  r'(?<!\b(?:ou|pelo|ao) )(?=\b(?:menos|exceto|except)\b)|'
+  r'\b(?:e|and)\b(?= (?:(?:eu|i) )?(?:nao|nunca|never|odei|detest|hate|'
+  r'dislike|do not|does|don|gost|ador|am[ao]\b|curt|prefir|quer|love|like|'
+  r'enjoy|want|prefer))',
 );
 
 final _recusa = RegExp(
   r"\b(nao (me )?(gost\w*|curt\w*|amo|ama|ador\w*|quer\w*|suport\w*|de|do|da)|"
-  r'odei\w*|detest\w*|evit\w*|'
+  r'odei\w*|detest\w*|evit\w*|menos|exceto|except|'
+  r'nunca (vai|vou|gost\w*)|never (go(es)?|likes?)|'
   r"(do|does)(n.?t| not) (really )?(like|love|enjoy|want)|not (into|a fan)|"
-  r'hates?|dislikes?|avoids?)\b',
+  r'hates?|dislikes?|avoids?)\b|'
+  // "Balada não" e "but not nightclubs"
+  r'\bnao\s*$|^\s*not\b',
 );
 
 final _quer = RegExp(
@@ -221,7 +229,7 @@ final _quer = RegExp(
 
 /// Verbos com que a pessoa fala do próprio gosto, e não de um pedido.
 final _dizGosto = RegExp(
-  r"\b(eu )?(gosto|curto|amo|adoro|odeio|detesto)\b|"
+  r"(?<!\b(?:meu|seu|bom|mau) )\b(gosto|curto|amo|adoro|odeio|detesto)\b|"
   r"\bi (really )?(like|love|enjoy|hate|dislike)\b|"
   r"\bi (do not|don.?t) (really )?(like|love|enjoy)\b",
 );
