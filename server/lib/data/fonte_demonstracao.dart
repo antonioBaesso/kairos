@@ -34,6 +34,7 @@ final class _Exemplo {
     required this.fecha,
     this.foto,
     this.evento,
+    this.temas = const [],
   });
 
   final String id;
@@ -45,6 +46,7 @@ final class _Exemplo {
   final int fecha;
   final String? foto;
   final ({String titulo, String descricao, int inicio, int fim})? evento;
+  final List<String> temas;
 
   Ponto noDia(DateTime agoraUtc) {
     const fuso = Duration(minutes: FonteDemonstracao._fuso);
@@ -65,6 +67,7 @@ final class _Exemplo {
       local: this.local,
       endereco: endereco,
       foto: foto,
+      temas: temas,
       horario: Horario(
         fusoMinutos: FonteDemonstracao._fuso,
         periodos: [
@@ -162,6 +165,7 @@ const _exemplos = [
     'Bela Vista, São Paulo',
     abre: 9 * 60,
     fecha: 18 * 60,
+    temas: ['mirante'],
   ),
   _Exemplo(
     'demo-bar-da-enseada',

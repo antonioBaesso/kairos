@@ -1,7 +1,9 @@
 import 'package:kairos/core/result.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:riverpod/riverpod.dart';
 
 import '../domain/plano.dart';
+import '../domain/tema.dart';
 
 final repositorioMemoriaProvider = Provider<RepositorioMemoria>(
   (ref) => throw StateError('repositorioMemoriaProvider precisa ser injetado'),
@@ -41,6 +43,21 @@ final class MemoriaDaPessoa extends Notifier<Memoria> {
 
   Future<Result<void>> preferir(Transporte? transporte) =>
       _mudar((m) => m.comTransporte(transporte));
+
+  /// Quanto mais a escolha custa à pessoa, mais [pontos] ela vale.
+  Future<Result<void>> escolheu(Set<Tema> temas, int pontos) async =>
+      temas.isEmpty
+      ? const Ok(null)
+      : await _mudar((m) => m.comEscolha(temas, pontos));
+
+  /// Lugar adulto fica de fora: é assunto íntimo, e ninguém pediu para lembrar.
+  Future<Result<void>> escolheuLugar(PontoInteresse lugar, int pontos) =>
+      escolheu(lugar.adulto ? const {} : Tema.doLugar(lugar), pontos);
+
+  Future<Result<void>> esquecerCostume(Tema tema) =>
+      _mudar((m) => m.semCostume(tema));
+
+  Future<Result<void>> sugeriu(String id) => _mudar((m) => m.comSugerido(id));
 
   Future<Result<void>> esquecerTudo() => _mudar((_) => const Memoria());
 

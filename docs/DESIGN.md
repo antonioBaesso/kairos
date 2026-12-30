@@ -31,6 +31,7 @@ Com "reduzir movimento", nada disso anima.
 
 ## Tela
 - Em cima à esquerda: ícone "Explorar outro lugar". Em cima no centro: nome do local e hora da atualização.
-- Embaixo: barra de pesquisa. Acima dela, à direita: botão do assistente.
+- Embaixo: barra de pesquisa. Acima dela, à direita: botão do assistente e, ao lado dele,
+  a barra com uma sugestão do perfil da pessoa, em duas linhas. Em tela baixa ou com texto grande, a barra sai.
 - Todo estado tem tela: carregando, vazio, erro, sem conexão, sem permissão.
 - Texto do sistema a 200% não pode cortar conteúdo. Leitor de tela lê "Bar do Zé, bar, a 300 metros, aberto".

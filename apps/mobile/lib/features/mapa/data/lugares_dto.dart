@@ -86,6 +86,14 @@ PontoInteresse lerLugar(Object? json) {
         _ => null,
       },
       programacao: programacao.map(_programacao).toList(),
+      temas: switch (json['temas']) {
+        final List<Object?> temas => temas.whereType<String>().toList(),
+        _ => const [],
+      },
+      fama: switch (json['fama']) {
+        final int fama => fama.clamp(0, 5),
+        _ => 0,
+      },
       adulto: json['adulto'] == true,
     );
   }

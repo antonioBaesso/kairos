@@ -38,7 +38,7 @@ final class PlanejadorServidor implements Planejador {
           'lat': p.contexto.centro.lat,
           'lng': p.contexto.centro.lng,
           'hora': horaComFuso(p.contexto.agora),
-          'gostos': p.memoria.gostos,
+          'gostos': p.memoria.paraOAssistente,
           'transporte': p.memoria.transporte?.codigo,
           'conversa': [
             for (final f in p.conversa)

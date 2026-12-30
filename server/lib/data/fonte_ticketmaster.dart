@@ -18,12 +18,11 @@ import 'texto_externo.dart';
 /// Eventos dos próximos dias, agrupados pelo local em que acontecem.
 final class FonteTicketmaster implements FontePontos {
   const FonteTicketmaster({
-    required http.Client cliente,
-    required String chave,
+    required this._cliente,
+    required this._chave,
     required this.relogio,
     required this.registrar,
-  }) : _cliente = cliente,
-       _chave = chave;
+  });
 
   final http.Client _cliente;
   final String _chave;
@@ -132,6 +131,7 @@ final class FonteTicketmaster implements FontePontos {
         endereco: _endereco(lugar),
         fusoMinutos: fusoEm(local, agora),
         programacao: [programacao],
+        temas: _temas(json['classifications']),
       );
     }
     return null;
@@ -177,6 +177,12 @@ final class FonteTicketmaster implements FontePontos {
         [{'segment': {'name': 'Music'}}, ...] => Categoria.balada,
         [{'segment': {'name': 'Film'}}, ...] => Categoria.cinema,
         _ => Categoria.turismo,
+      };
+
+  static List<String> _temas(Object? classificacoes) =>
+      switch (classificacoes) {
+        [{'segment': {'name': 'Arts & Theatre'}}, ...] => const ['teatro'],
+        _ => const [],
       };
 
   static String? _endereco(Map<String, Object?> lugar) {

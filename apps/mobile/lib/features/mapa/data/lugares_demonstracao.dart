@@ -83,6 +83,7 @@ final class _Exemplo {
     required this.fecha,
     this.foto,
     this.evento,
+    this.temas = const [],
   });
 
   final String id;
@@ -94,6 +95,7 @@ final class _Exemplo {
   final int fecha;
   final String? foto;
   final _Evento? evento;
+  final List<String> temas;
 
   /// Com [de] e [para], leva o exemplo para outro ponto do mundo.
   PontoInteresse lugar(DateTime agora, {Coordenada? de, Coordenada? para}) {
@@ -114,6 +116,7 @@ final class _Exemplo {
       categoria: categoria,
       local: onde,
       endereco: movido ? tr('Sample address', 'Endereço de exemplo') : endereco,
+      temas: temas,
       foto: foto == null ? null : Uri(scheme: 'demo', path: foto),
       horario: Horario(
         fusoMinutos: fuso,
@@ -233,6 +236,7 @@ List<_Exemplo> get _emSaoPaulo => [
     'Bela Vista, São Paulo',
     abre: 9 * 60,
     fecha: 18 * 60,
+    temas: const ['mirante'],
   ),
 ];
 

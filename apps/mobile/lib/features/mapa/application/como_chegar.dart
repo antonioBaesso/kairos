@@ -3,6 +3,7 @@ import 'package:riverpod/riverpod.dart';
 
 import '../domain/ponto_interesse.dart';
 import '../domain/rotas_externas.dart';
+import 'escolhas.dart';
 
 final appDeMapasProvider = Provider<AppDeMapas>(
   (ref) => throw StateError('appDeMapasProvider precisa ser injetado'),
@@ -30,6 +31,7 @@ final class ComoChegar extends Notifier<Falha?> {
     final r = await ref.read(appDeMapasProvider).comoChegar(lugar);
     if (!ref.mounted) return;
     _abrindo = false;
+    if (r is Ok) ref.read(aoEscolherProvider)(lugar, Escolha.foiAte);
     state = switch (r) {
       Ok() => null,
       Erro(:final falha) => falha,

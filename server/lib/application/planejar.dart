@@ -51,7 +51,15 @@ final class Planejar {
     if (entendido.acao != Acao.roteiro || entendido.etapas.isEmpty) {
       return Ok(falar(entendido.acao, entendido.texto, entendido.opcoes));
     }
-    final etapas = antesDeBuscar(entendido.etapas, pedido.mensagem);
+    final etapas = antesDeBuscar(
+      entendido.etapas,
+      pedido.mensagem,
+      ditos: [
+        ...pedido.gostos,
+        for (final f in pedido.conversa)
+          if (f.daPessoa) f.texto,
+      ],
+    );
     final naoSei = tr(
       "I can't search for that kind of place yet.",
       'Ainda não sei procurar esse tipo de lugar.',

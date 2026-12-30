@@ -20,6 +20,7 @@ import 'marcas_osm.dart';
 import 'overpass.dart';
 import 'pedido_externo.dart';
 import 'site_osm.dart';
+import 'temas_osm.dart';
 import 'texto_externo.dart';
 
 /// Um lugar e a referência à foto dele, se houver.
@@ -29,11 +30,11 @@ typedef _Achado = ({Ponto ponto, String? foto});
 /// Commons quando o mapa aponta uma ou o Wikidata tem o mesmo lugar.
 final class FonteOpenStreetMap implements FontePontos {
   const FonteOpenStreetMap({
-    required http.Client cliente,
+    required this._cliente,
     required this.relogio,
     required this.registrar,
     this.pausar = Future<void>.delayed,
-  }) : _cliente = cliente;
+  });
 
   final http.Client _cliente;
   final Relogio relogio;
@@ -189,6 +190,8 @@ final class FonteOpenStreetMap implements FontePontos {
         site: siteOsm(marcas),
         horario: lerHorarioOsm(horario is String ? horario : null, fuso),
         fusoMinutos: fuso,
+        temas: temasOsm(marcas),
+        fama: famaOsm(marcas),
         adulto: lugarAdulto(marcas),
       );
       return (ponto: ponto, foto: FotosDoCommons.referencia(marcas));
@@ -202,6 +205,7 @@ final class FonteOpenStreetMap implements FontePontos {
         'bar' || 'pub' || 'biergarten' => Categoria.bar,
         'restaurant' => Categoria.restaurante,
         'cinema' => Categoria.cinema,
+        'theatre' || 'arts_centre' => Categoria.turismo,
         _ => _turismo.contains(marcas['tourism']) ? Categoria.turismo : null,
       };
 
@@ -212,6 +216,7 @@ final class FonteOpenStreetMap implements FontePontos {
 }
 
 const _comida = ['bar', 'pub', 'biergarten', 'nightclub', 'restaurant'];
+const _palcos = ['theatre', 'arts_centre'];
 const _turismo = ['attraction', 'museum', 'gallery', 'viewpoint'];
 
 String consultaOverpass(Area area) {
@@ -220,7 +225,7 @@ String consultaOverpass(Area area) {
       'nwr(around:${area.raioMetros},$lat,$lng)["name"]'
       '["$marca"~"^(${valores.join('|')})\$"];';
   return '[out:json][timeout:20][maxsize:67108864];('
-      '${em('amenity', [..._comida, 'cinema', ...casasAdultas])}'
+      '${em('amenity', [..._comida, 'cinema', ..._palcos, ...casasAdultas])}'
       '${em('tourism', _turismo)}'
       ');out tags center qt;';
 }

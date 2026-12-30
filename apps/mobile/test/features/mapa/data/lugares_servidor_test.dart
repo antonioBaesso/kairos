@@ -37,6 +37,19 @@ void main() {
   Future<String> falha(_Responder responder) async =>
       (await buscar(responder) as Erro<LugaresProximos>).falha.mensagem;
 
+  test('lê os temas; um servidor antigo não os manda', () async {
+    Future<List<String>> temas(String corpo) async => (await buscar(
+      (_) => json(corpo),
+    ) as Ok<LugaresProximos>).valor.lugares.first.temas;
+    expect(
+      await temas(
+        _exemplo.replaceFirst('"temas": []', '"temas": ["teatro", 1]'),
+      ),
+      ['teatro'],
+    );
+    expect(await temas(_exemplo.replaceFirst('"temas": [],', '')), isEmpty);
+  });
+
   test('lê o exemplo da documentação', () async {
     final r = await buscar((_) => json(_exemplo));
     final dados = (r as Ok<LugaresProximos>).valor;

@@ -124,10 +124,15 @@ class _MapaState extends ConsumerState<_Mapa> {
   /// está vai como ícone para o cabeçalho.
   static const _alturaDaVolta = 400;
 
+  /// Em altura menor que esta, com texto a 100%, a barra de sugestão tiraria
+  /// o lugar das bolhas.
+  static const _alturaDaFaixa = 640;
+
   double _alturaCabecalho = 0;
   double _alturaCreditos = 0;
   double _alturaRecado = 0;
   double _alturaPesquisa = 0;
+  double _alturaFaixa = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -167,6 +172,13 @@ class _MapaState extends ConsumerState<_Mapa> {
     final botao = teclado > 0 || encontrados != null
         ? null
         : ref.watch(botaoFlutuanteProvider);
+    // Um recado, como o de sem conexão, importa mais, e os dois não cabem
+    final faixa =
+        botao == null ||
+            RecadoLugares.de(ref) != null ||
+            tela.height / escala < _alturaDaFaixa
+        ? null
+        : ref.watch(faixaFlutuanteProvider);
     // O teclado cobre o mapa sem empurrá-lo
     final margens = EdgeInsets.only(
       left: aoLado ? larguraPesquisa : 0,
@@ -184,6 +196,9 @@ class _MapaState extends ConsumerState<_Mapa> {
       Tamanhos.botaoFlutuante,
       Tamanhos.botaoFlutuante,
     );
+    final sobreFaixa =
+        sobreCreditos +
+        (faixa != null && _alturaFaixa > 0 ? _alturaFaixa + Espacos.xs : 0);
     return Stack(
       children: [
         Positioned.fill(
@@ -208,7 +223,8 @@ class _MapaState extends ConsumerState<_Mapa> {
                       margens +
                       EdgeInsets.only(
                         bottom:
-                            _alturaCreditos +
+                            sobreFaixa -
+                            margens.bottom +
                             Espacos.xs +
                             (_alturaRecado > 0
                                 ? _alturaRecado + Espacos.xs
@@ -246,7 +262,7 @@ class _MapaState extends ConsumerState<_Mapa> {
               Espacos.md +
               recortes.right +
               (botao == null ? 0 : Tamanhos.botaoFlutuante + Espacos.sm),
-          bottom: sobreCreditos + Espacos.md + teclado,
+          bottom: sobreFaixa + Espacos.md + teclado,
           child: Medida(
             aoMudar: (altura) => setState(() => _alturaRecado = altura),
             child: Center(
@@ -254,6 +270,15 @@ class _MapaState extends ConsumerState<_Mapa> {
               // Em linha, o recado aparece dentro da pesquisa
               child: emLinha ? null : const RecadoLugares(),
             ),
+          ),
+        ),
+        Positioned(
+          left: margens.left + Espacos.md,
+          right: tela.width - cantoDoBotao.left + Espacos.xs,
+          bottom: sobreCreditos + Espacos.xs,
+          child: Medida(
+            aoMudar: (altura) => setState(() => _alturaFaixa = altura),
+            child: faixa ?? const SizedBox.shrink(),
           ),
         ),
         // Sempre presente: tirá-lo daqui trocaria o estado da pesquisa

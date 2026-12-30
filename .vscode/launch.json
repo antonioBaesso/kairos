@@ -1,0 +1,42 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "App: demonstração",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/apps/mobile",
+      "program": "lib/main.dart",
+      "toolArgs": ["--dart-define=DEMO=true"]
+    },
+    {
+      "name": "App: servidor local (emulador Android)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/apps/mobile",
+      "program": "lib/main.dart",
+      "toolArgs": ["--dart-define=DEMO=false", "--dart-define=API_URL=http://10.0.2.2:8080"]
+    },
+    {
+      "name": "App: servidor local (simulador iOS, só no Mac)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/apps/mobile",
+      "program": "lib/main.dart",
+      "toolArgs": ["--dart-define=DEMO=false", "--dart-define=API_URL=http://localhost:8080"]
+    },
+    {
+      "name": "Servidor",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/server",
+      "program": "bin/server.dart"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Servidor + App (emulador Android)",
+      "configurations": ["Servidor", "App: servidor local (emulador Android)"]
+    }
+  ]
+}

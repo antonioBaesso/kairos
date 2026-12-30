@@ -18,6 +18,7 @@ import 'overpass.dart';
 import 'pedido_externo.dart';
 import 'regras_das_etapas.dart';
 import 'site_osm.dart';
+import 'temas_osm.dart';
 import 'texto_externo.dart';
 
 /// Procura no OpenStreetMap os lugares que servem a cada etapa.
@@ -140,6 +141,8 @@ final class BuscaOpenStreetMap implements BuscaDeEtapas {
           site: siteOsm(marcas),
           horario: lerHorarioOsm(horario is String ? horario : null, fuso),
           fusoMinutos: fuso,
+          temas: temasOsm(marcas),
+          fama: famaOsm(marcas),
           adulto: lugarAdulto(marcas),
         ),
         metros: centro.distanciaAte(local).round(),

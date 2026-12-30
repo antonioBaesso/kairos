@@ -12,10 +12,7 @@ import 'texto_externo.dart';
 
 /// Ônibus, metrô e trem pelo Transitous, com os horários das empresas.
 final class TrajetosTransitous implements Trajetos {
-  const TrajetosTransitous({
-    required http.Client cliente,
-    required this.registrar,
-  }) : _cliente = cliente;
+  const TrajetosTransitous({required this._cliente, required this.registrar});
 
   final http.Client _cliente;
   final Registrar registrar;

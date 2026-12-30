@@ -16,8 +16,8 @@ import '../textos.dart';
 class RecadoLugares extends ConsumerWidget {
   const RecadoLugares({super.key});
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  /// Nulo quando está tudo em dia.
+  static ({String texto, bool carregando, bool erro})? de(WidgetRef ref) {
     final (lugares, carregando, erro) = switch (ref.watch(
       lugaresNoMapaProvider,
     )) {
@@ -57,7 +57,16 @@ class RecadoLugares extends ConsumerWidget {
       _ => null,
     };
     final texto = [?semLocal, ?lugares].join('\n');
-    if (texto.isEmpty && !carregando) return const SizedBox.shrink();
+    return texto.isEmpty && !carregando
+        ? null
+        : (texto: texto, carregando: carregando, erro: erro);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final recado = de(ref);
+    if (recado == null) return const SizedBox.shrink();
+    final (:texto, :carregando, :erro) = recado;
     final cores = CoresApp.of(context);
     return Semantics(
       liveRegion: true,

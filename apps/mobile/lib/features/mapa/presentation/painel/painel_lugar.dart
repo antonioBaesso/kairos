@@ -11,6 +11,7 @@ import 'package:kairos/core/widgets/surgir.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/como_chegar.dart';
+import '../../application/escolhas.dart';
 import '../../application/local_atual.dart';
 import '../../application/lugares_no_mapa.dart';
 import '../../domain/horario.dart';
@@ -53,6 +54,12 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
   /// De quando é [_lugar]. Se ele sair da lista, continua a hora em que foi
   /// visto pela última vez.
   LugaresProximos? _fonte;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(aoEscolherProvider)(widget.inicial, Escolha.abriu);
+  }
 
   @override
   Widget build(BuildContext context) {

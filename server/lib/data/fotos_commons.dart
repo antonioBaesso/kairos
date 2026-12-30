@@ -12,10 +12,10 @@ typedef FotoLivre = ({String endereco, CreditoFoto credito});
 /// Fotos de licença livre do Wikimedia Commons, com o crédito que elas exigem.
 final class FotosDoCommons {
   const FotosDoCommons({
-    required http.Client cliente,
+    required this._cliente,
     required this.registrar,
     this.prazo = const Duration(seconds: 5),
-  }) : _cliente = cliente;
+  });
 
   final http.Client _cliente;
   final Registrar registrar;
