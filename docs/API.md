@@ -169,7 +169,7 @@ Sugere o que fazer. O pedido:
 - `ids`: até 200 lugares carregados no app. O servidor busca os dados deles na própria fonte e ignora os que não
   conhece; nome ou descrição mandados pelo app não são aceitos.
 
-A resposta:
+Uma resposta com IA teria este formato:
 
 ```json
 {
@@ -183,16 +183,16 @@ A resposta:
 
 `sugestoes` só traz ids do pedido, sem repetir, no máximo 4. Pode vir vazia.
 
-Sem `ANTHROPIC_API_KEY`, a resposta é `{"modo": "basico"}`: o app usa as regras locais dele e se identifica como modo
-básico.
+Hoje nenhuma IA responde aqui, e a resposta é sempre `{"modo": "basico"}`: o app usa as regras locais dele e se
+identifica como modo básico. A IA, da Groq, responde em `/v1/roteiro`; o app só chega aqui quando ela está sem chave ou
+sem cota.
 
 ## Privacidade
 
 O log guarda rota, status e duração. A consulta, onde vai a coordenada, nunca é registrada; pedidos fora das rotas
 acima aparecem só como `(rota desconhecida)`. A pergunta ao assistente também não é registrada.
 
-Com a chave, a pergunta, a hora e os dados dos lugares pedidos, com a distância até eles, vão para a API da
-Anthropic. A coordenada não vai.
+O que vai para a IA está em `/v1/roteiro`.
 
 ## `POST /v1/roteiro`
 
