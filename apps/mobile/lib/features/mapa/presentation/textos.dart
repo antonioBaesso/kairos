@@ -32,7 +32,12 @@ String distanciaFalada(double metros) {
 }
 
 /// O que o leitor de tela diz: "Bar do Zé, bar, a 300 metros, aberto".
-String lugarFalado(PontoInteresse lugar, double? metros, DateTime agora) => [
+String lugarFalado(
+  PontoInteresse lugar,
+  double? metros,
+  DateTime agora, {
+  bool doGosto = false,
+}) => [
   lugar.nome,
   lugar.categoria.nome.toLowerCase(),
   if (metros != null) distanciaFalada(metros),
@@ -41,6 +46,7 @@ String lugarFalado(PontoInteresse lugar, double? metros, DateTime agora) => [
     Fechado() => tr('closed', 'fechado'),
     null => tr('opening hours not provided', 'horário não informado'),
   },
+  if (doGosto) tr('matches your taste', 'combina com seu gosto'),
 ].join(', ');
 
 /// Como a situação aparece na tela: "Aberto até 22:00".

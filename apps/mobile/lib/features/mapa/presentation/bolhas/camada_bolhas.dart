@@ -25,12 +25,16 @@ class CamadaBolhas extends StatelessWidget {
     required this.agora,
     required this.aoTocar,
     required this.aoTocarGrupo,
+    this.doGosto = const {},
     this.margens = EdgeInsets.zero,
     this.botao,
     super.key,
   });
 
   final List<PontoInteresse> lugares;
+
+  /// Ids dos que combinam com a pessoa e ganham a borda de destaque.
+  final Set<String> doGosto;
 
   /// De onde as distâncias são medidas.
   final Coordenada centro;
@@ -130,6 +134,7 @@ class CamadaBolhas extends StatelessWidget {
                   ordem: i,
                   child: _BolhaComRotulo(
                     lugar: b.lugar,
+                    doGosto: doGosto.contains(b.lugar.id),
                     metros: b.distancia,
                     diametro: b.diametro,
                     largura: b.diametro + _alturaRotulo * escala,
@@ -158,6 +163,7 @@ class CamadaBolhas extends StatelessWidget {
 class _BolhaComRotulo extends StatelessWidget {
   const _BolhaComRotulo({
     required this.lugar,
+    required this.doGosto,
     required this.metros,
     required this.diametro,
     required this.largura,
@@ -166,6 +172,7 @@ class _BolhaComRotulo extends StatelessWidget {
   });
 
   final PontoInteresse lugar;
+  final bool doGosto;
   final double metros;
   final double diametro;
   final double largura;
@@ -179,13 +186,16 @@ class _BolhaComRotulo extends StatelessWidget {
       container: true,
       button: true,
       onTap: aoTocar,
-      label: lugarFalado(lugar, metros, agora),
+      label: lugarFalado(lugar, metros, agora, doGosto: doGosto),
       excludeSemantics: true,
       child: EncolheAoTocar(
         aoTocar: aoTocar,
         child: Column(
           children: [
-            SizedBox.square(dimension: diametro, child: BolhaLugar(lugar)),
+            SizedBox.square(
+              dimension: diametro,
+              child: BolhaLugar(lugar, destaque: doGosto),
+            ),
             const SizedBox(height: Espacos.xxs / 2),
             FittedBox(
               fit: BoxFit.scaleDown,

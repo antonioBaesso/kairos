@@ -28,6 +28,8 @@ fases diferentes. Ao tocar: encolhe para 0,94, volta com leveza e o painel sobe.
 Tamanho: de 56 a 112 dp, maior quanto mais perto; aberto usa a escala inteira, sem horário 80% e fechado 40%.
 Entrada: brota em 480 ms, da mais próxima à mais distante. Ao abrir ou fechar, muda de tamanho em 480 ms.
 Com "reduzir movimento", nada disso anima.
+Lugar que combina com a memória da pessoa: borda de 4 dp na cor de ação, por fora do aro, que fica com 2 dp. O leitor
+de tela acrescenta "combina com seu gosto".
 
 ## Tela
 - Em cima à esquerda: ícone "Explorar outro lugar". Em cima no centro: nome do local e hora da atualização.

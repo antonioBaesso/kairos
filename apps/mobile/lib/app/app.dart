@@ -8,6 +8,7 @@ import 'package:kairos/core/result.dart';
 import 'package:kairos/core/visibilidade.dart';
 import 'package:kairos/core/widgets/aviso.dart';
 import 'package:kairos/features/assistente/application/conversa.dart';
+import 'package:kairos/features/assistente/application/lugares_do_perfil.dart';
 import 'package:kairos/features/assistente/application/memoria.dart';
 import 'package:kairos/features/assistente/data/assistente_servidor.dart';
 import 'package:kairos/features/assistente/data/memoria_no_aparelho.dart';
@@ -137,6 +138,9 @@ Widget raizDoApp(
                 ref.read(memoriaProvider.notifier).escolheuLugar(lugar, 3),
       ),
       noMapaProvider.overrideWith(_noMapa),
+      lugaresDoGostoProvider.overrideWith(
+        (ref) => ref.watch(lugaresDoPerfilProvider),
+      ),
       filtroLugaresProvider.overrideWith(
         (ref) => ref.watch(preferenciasProvider),
       ),
