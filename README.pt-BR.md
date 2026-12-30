@@ -16,10 +16,10 @@ Feito com o Claude Code como par de programação, sob a minha direção. [Veja 
 
 **[LinkedIn](https://www.linkedin.com/in/antonio-lorival-baesso/)** · [Read in English](README.md)
 
-<img src="docs/media/kairos.gif" width="300" alt="Gravação da tela: bolhas flutuando no mapa, a barra sugerindo outros teatros, um lugar aberto e a IA montando jantar e bar a partir de uma frase">
+<img src="docs/media/kairos.gif" width="300" alt="Gravação da tela: bolhas flutuando no mapa, a barra sugerindo outros lugares, um lugar aberto e a IA montando jantar e cinema a partir de uma frase">
 
 <sub>Gravado em um emulador Android no centro de São Paulo, com lugares reais. Sem montagem.<br>
-O roteiro vem da IA de verdade, com o servidor rodando no meu computador. A espera pela resposta não foi cortada.</sub>
+O roteiro vem da IA de verdade, no servidor hospedado. A espera pela resposta não foi cortada.</sub>
 
 </div>
 

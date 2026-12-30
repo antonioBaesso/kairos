@@ -16,10 +16,10 @@ Built with Claude Code as an AI pair programmer, under my direction. [See my par
 
 **[LinkedIn](https://www.linkedin.com/in/antonio-lorival-baesso/)** · [Leia em português](README.pt-BR.md)
 
-<img src="docs/media/kairos.gif" width="300" alt="Screen recording: floating bubbles on the map, the suggestion bar bringing other theatres, a place opening, and the AI planning dinner and a bar from one sentence">
+<img src="docs/media/kairos.gif" width="300" alt="Screen recording: floating bubbles on the map, the suggestion bar bringing other places, a place opening, and the AI planning dinner and a movie from one sentence">
 
 <sub>Recorded on an Android emulator in downtown São Paulo, with real places. No mock-ups.<br>
-The itinerary comes from the live AI, with the server running on my computer. The wait for the answer was not cut.</sub>
+The itinerary comes from the live AI, running on the hosted server. The wait for the answer was not cut.</sub>
 
 </div>
 
