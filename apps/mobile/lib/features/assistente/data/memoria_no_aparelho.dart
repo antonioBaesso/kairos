@@ -3,6 +3,7 @@ import 'package:kairos/core/result.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/plano.dart';
+import '../domain/tema.dart';
 
 final class MemoriaNoAparelho implements RepositorioMemoria {
   const MemoriaNoAparelho(this._preferencias);
@@ -12,12 +13,25 @@ final class MemoriaNoAparelho implements RepositorioMemoria {
   static const _gostos = 'memoria_gostos';
   static const _transporte = 'memoria_transporte';
 
+  /// Um texto por tema: "teatro=4".
+  static const _escolhas = 'memoria_escolhas';
+  static const _sugeridos = 'memoria_sugeridos';
+
   @override
   Future<Memoria> ler() async {
     try {
       return Memoria(
         gostos: await _preferencias.getStringList(_gostos) ?? const [],
         transporte: Transporte.ler(await _preferencias.getString(_transporte)),
+        escolhas: {
+          for (final e
+              in await _preferencias.getStringList(_escolhas) ?? const [])
+            if (e.split('=') case [final codigo, final pontos])
+              if ((Tema.ler(codigo), int.tryParse(pontos))
+                  case (final tema?, final n?) when n > 0)
+                tema: n,
+        },
+        sugeridos: await _preferencias.getStringList(_sugeridos) ?? const [],
       );
     } on PlatformException {
       return const Memoria();
@@ -27,12 +41,13 @@ final class MemoriaNoAparelho implements RepositorioMemoria {
   @override
   Future<Result<void>> gravar(Memoria memoria) async {
     try {
-      // Vazia, não deixa nem o registro
-      if (memoria.gostos.isEmpty) {
-        await _preferencias.remove(_gostos);
-      } else {
-        await _preferencias.setStringList(_gostos, memoria.gostos);
-      }
+      await _gravarLista(_gostos, memoria.gostos);
+      await _gravarLista(_escolhas, [
+        for (final MapEntry(key: tema, value: pontos)
+            in memoria.escolhas.entries)
+          '${tema.codigo}=$pontos',
+      ]);
+      await _gravarLista(_sugeridos, memoria.sugeridos);
       if (memoria.transporte case final t?) {
         await _preferencias.setString(_transporte, t.codigo);
       } else {
@@ -43,4 +58,9 @@ final class MemoriaNoAparelho implements RepositorioMemoria {
       return Erro(FalhaMemoria());
     }
   }
+
+  /// Vazia, não deixa nem o registro.
+  Future<void> _gravarLista(String chave, List<String> lista) => lista.isEmpty
+      ? _preferencias.remove(chave)
+      : _preferencias.setStringList(chave, lista);
 }

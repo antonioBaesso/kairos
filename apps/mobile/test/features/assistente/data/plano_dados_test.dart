@@ -9,6 +9,7 @@ import 'package:kairos/features/assistente/data/memoria_no_aparelho.dart';
 import 'package:kairos/features/assistente/data/planejador_servidor.dart';
 import 'package:kairos/features/assistente/domain/assistente.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
+import 'package:kairos/features/assistente/domain/tema.dart';
 import 'package:kairos/features/mapa/data/lugares_dto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -52,6 +53,7 @@ void main() {
           memoria: const Memoria(
             gostos: ['gosta de sushi'],
             transporte: Transporte.publico,
+            escolhas: {Tema.teatro: 4, Tema.bar: 1},
           ),
           conversa: const [(daPessoa: true, texto: 'Oi')],
         ),
@@ -64,6 +66,7 @@ void main() {
     expect(pedido.url.path, '/v1/roteiro');
     expect(corpo.keys, pedidoCerto.keys);
     expect(corpo['transporte'], 'publico');
+    expect(corpo['gostos'], ['gosta de sushi', 'costuma escolher: teatro']);
     expect((corpo['conversa']! as List).single, {
       'de': 'pessoa',
       'texto': 'Oi',
@@ -98,11 +101,18 @@ void main() {
     final aparelho = MemoriaNoAparelho(guardadas);
     expect((await aparelho.ler()).vazia, isTrue);
     await aparelho.gravar(
-      const Memoria(gostos: ['curte trilha'], transporte: Transporte.aPe),
+      const Memoria(
+        gostos: ['curte trilha'],
+        transporte: Transporte.aPe,
+        escolhas: {Tema.japonesa: 4},
+        sugeridos: ['a', 'b'],
+      ),
     );
     final lida = await aparelho.ler();
     expect(lida.gostos, ['curte trilha']);
     expect(lida.transporte, Transporte.aPe);
+    expect(lida.escolhas, {Tema.japonesa: 4});
+    expect(lida.sugeridos, ['a', 'b']);
     await aparelho.gravar(const Memoria());
     expect(await guardadas.getKeys(), isEmpty);
   });

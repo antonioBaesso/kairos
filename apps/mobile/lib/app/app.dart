@@ -15,11 +15,13 @@ import 'package:kairos/features/assistente/data/planejador_servidor.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
 import 'package:kairos/features/assistente/presentation/botao_assistente.dart';
+import 'package:kairos/features/assistente/presentation/faixa_sugestao.dart';
 import 'package:kairos/features/assistente/presentation/falas.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/configuracoes/data/preferencias_no_aparelho.dart';
 import 'package:kairos/features/mapa/application/busca_cidades.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
+import 'package:kairos/features/mapa/application/escolhas.dart';
 import 'package:kairos/features/mapa/application/pagina_externa.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
@@ -35,6 +37,7 @@ import 'package:kairos/features/mapa/data/navegador_aparelho.dart';
 import 'package:kairos/features/mapa/presentation/botao_flutuante.dart';
 import 'package:kairos/features/mapa/presentation/painel/acao_extra.dart';
 import 'package:kairos/features/mapa/presentation/painel/lista_lugares.dart';
+import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
 import 'package:kairos/features/mapa/presentation/widgets/foto_lugar.dart';
 import 'package:kairos/features/viagens/application/busca_destinos.dart';
 import 'package:kairos/features/viagens/application/minhas_viagens.dart';
@@ -117,6 +120,22 @@ Widget raizDoApp(
       destinosProvider.overrideWithValue(const CidadesEmbutidas()),
       acaoExtraProvider.overrideWithValue(BotaoGuardarEmViagem.new),
       botaoFlutuanteProvider.overrideWithValue(const BotaoAssistente()),
+      faixaFlutuanteProvider.overrideWithValue(const FaixaSugestao()),
+      abrirLugarProvider.overrideWithValue(abrirPainel),
+      aoEscolherProvider.overrideWith(
+        (ref) =>
+            (lugar, escolha) => ref
+                .read(memoriaProvider.notifier)
+                .escolheuLugar(lugar, switch (escolha) {
+                  Escolha.abriu => 1,
+                  Escolha.foiAte => 3,
+                }),
+      ),
+      aoGuardarProvider.overrideWith(
+        (ref) =>
+            (lugar) =>
+                ref.read(memoriaProvider.notifier).escolheuLugar(lugar, 3),
+      ),
       noMapaProvider.overrideWith(_noMapa),
       filtroLugaresProvider.overrideWith(
         (ref) => ref.watch(preferenciasProvider),

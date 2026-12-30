@@ -8,9 +8,11 @@ import 'package:kairos/features/mapa/domain/quando.dart';
 import 'package:riverpod/riverpod.dart';
 
 import '../domain/assistente.dart';
+import '../domain/perfil.dart';
 import '../domain/plano.dart';
 import '../domain/regras_locais.dart';
 import '../domain/roteiro.dart';
+import '../domain/tema.dart';
 import 'memoria.dart';
 
 final assistenteProvider = Provider<Assistente>(
@@ -67,9 +69,12 @@ final class FalaDaPessoa extends Fala {
 }
 
 final class FalaDoAssistente extends Fala {
-  const FalaDoAssistente(this.resposta);
+  const FalaDoAssistente(this.resposta, {this.lembrados = const []});
 
   final Resposta resposta;
+
+  /// Gostos que a pessoa acabou de contar e que o app guardou.
+  final List<String> lembrados;
 }
 
 final class FalaDoRoteiro extends Fala {
@@ -132,9 +137,19 @@ final class Conversa extends Notifier<EstadoConversa> {
       mensagem,
       falas.sublist(0, falas.length - 1),
     );
+    if (!ref.mounted) return;
+    // Quem pergunta por cinema mostra interesse; quem conta um gosto já o tem
+    // guardado
+    if (resposta is! FalaComFalha && !dizGosto(mensagem)) {
+      await ref
+          .read(memoriaProvider.notifier)
+          .escolheu(Tema.citadosEm(semRecusas(mensagem)), _pontosDaPergunta);
+    }
     if (!ref.mounted || vez != _vez) return;
     state = EstadoConversa(falas: [...falas, resposta]);
   }
+
+  static const _pontosDaPergunta = 2;
 
   Future<Fala> _respostaPara(String mensagem, List<Fala> antes) async {
     final mapa = ref.read(noMapaProvider);
@@ -149,11 +164,14 @@ final class Conversa extends Notifier<EstadoConversa> {
         ),
       );
     }
-    final contexto = Contexto(
+    final memoria = ref.read(memoriaProvider.notifier);
+    Contexto comMemoria(Memoria m) => Contexto(
       centro: centro,
       agora: ref.read(relogioProvider).agora(),
       lugares: mapa.lugares,
+      perfil: Perfil.de(m),
     );
+    var contexto = comMemoria(await memoria.pronta());
     switch (await _planejar(mensagem, contexto, antes)) {
       case Erro(:final falha):
         return FalaComFalha(falha);
@@ -162,7 +180,12 @@ final class Conversa extends Notifier<EstadoConversa> {
       case Ok(valor: null):
         break;
     }
-    // Sem inteligência artificial, o roteiro sai das regras do app
+    // Sem inteligência artificial, os gostos e o roteiro saem das regras do app
+    final ditos = gostosDitos(mensagem);
+    final lembrados = ditos.isNotEmpty && await memoria.aprender(ditos) is Ok
+        ? ditos
+        : const <String>[];
+    contexto = comMemoria(await memoria.pronta());
     // Os lugares do mapa não dizem se são saunas ou LGBT: melhor avisar
     if (pedeForaDoMapa(mensagem)) {
       return FalaDoAssistente(RegrasLocais.sugerir(mensagem, contexto));
@@ -173,7 +196,7 @@ final class Conversa extends Notifier<EstadoConversa> {
     return switch (await ref
         .read(assistenteProvider)
         .responder(mensagem, contexto)) {
-      Ok(:final valor) => FalaDoAssistente(valor),
+      Ok(:final valor) => FalaDoAssistente(valor, lembrados: lembrados),
       Erro(:final falha) => FalaComFalha(falha),
     };
   }

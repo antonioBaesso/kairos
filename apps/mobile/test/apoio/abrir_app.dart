@@ -100,6 +100,8 @@ Future<void> abrirApp(
   await tester.pump(const Duration(seconds: 1));
   // O recado de carregando sai, e o mapa ganha o espaço dele
   await tester.pump();
+  // E a barra de sugestão entra no lugar
+  await tester.pump();
 }
 
 double _texto(WidgetTester tester) => tester.platformDispatcher.textScaleFactor;

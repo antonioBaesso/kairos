@@ -42,9 +42,10 @@ class BalaoDaPessoa extends StatelessWidget {
 }
 
 class BalaoDaResposta extends ConsumerWidget {
-  const BalaoDaResposta(this.resposta, {super.key});
+  const BalaoDaResposta(this.resposta, {this.lembrados = const [], super.key});
 
   final Resposta resposta;
+  final List<String> lembrados;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -80,6 +81,10 @@ class BalaoDaResposta extends ConsumerWidget {
             ),
             const SizedBox(height: Espacos.xxs),
             item(s.lugar),
+          ],
+          if (lembrados.isNotEmpty) ...[
+            const SizedBox(height: Espacos.sm),
+            VouLembrar(lembrados),
           ],
           const SizedBox(height: Espacos.xs),
           Semantics(
@@ -177,5 +182,26 @@ class Balao extends StatelessWidget {
     color: cor,
     borderRadius: BorderRadius.circular(Cantos.campo),
     child: Padding(padding: const EdgeInsets.all(Espacos.sm), child: child),
+  );
+}
+
+/// Conta à pessoa o que o app acabou de guardar sobre ela.
+class VouLembrar extends StatelessWidget {
+  const VouLembrar(this.gostos, {super.key});
+
+  final List<String> gostos;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    child: Text(
+      tr(
+        'I\'ll remember: ${gostos.join('; ')}. You can delete this in Settings.',
+        'Vou lembrar: ${gostos.join('; ')}. '
+            'Dá para apagar nas Configurações.',
+      ),
+      style: Theme.of(context).textTheme.bodyMedium
+          ?.copyWith(color: CoresApp.of(context).textoSecundario),
+    ),
   );
 }

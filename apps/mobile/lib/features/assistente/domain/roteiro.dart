@@ -6,6 +6,7 @@ import 'package:kairos/features/mapa/domain/horario.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 
 import 'assistente.dart';
+import 'tema.dart';
 
 enum Ritmo {
   tranquilo('Relaxed', 'Tranquilo', 1.4),
@@ -72,7 +73,7 @@ final class PreferenciasRoteiro {
           : texto.contains(RegExp('intens|corrid|packed'))
           ? Ritmo.intenso
           : padrao.ritmo,
-      tipos: categoriasCitadas(mensagem),
+      tipos: categoriasCitadas(semRecusas(mensagem)),
       aNoite: falaDaNoite(mensagem),
     );
   }
@@ -133,22 +134,26 @@ final class Parada {
 List<Parada> montarRoteiro(PreferenciasRoteiro p, Contexto c) {
   final comeco = _comeco(p, c.agora);
   final fim = comeco.add(Duration(hours: p.horas));
-  final restantes = [
+  final restantes = {
     for (final l in c.lugares)
       if ((p.tipos.isEmpty || p.tipos.contains(l.categoria)) &&
           c.centro.distanciaAte(l.local) <= p.km * 1000)
-        l,
-  ];
+        // O tipo escolhido agora vale mais que um gosto antigo
+        if (c.perfil.com(l)?.nota ?? (p.tipos.isEmpty ? null : 0.0)
+            case final gosto?)
+          l: gosto * _minutosPorGosto,
+  };
   final paradas = <Parada>[];
   var (hora, onde) = (comeco, c.centro);
   while (hora.isBefore(fim)) {
     (Parada, double)? melhor;
-    for (final l in restantes) {
+    for (final MapEntry(key: l, value: desconto) in restantes.entries) {
       final parada = _visitar(l, onde, hora, p.ritmo);
       if (parada.saida.isAfter(fim)) continue;
       final custo = _custo(parada, paradas);
-      if (custo != null && (melhor == null || custo < melhor.$2)) {
-        melhor = (parada, custo);
+      if (custo == null) continue;
+      if (melhor == null || custo - desconto < melhor.$2) {
+        melhor = (parada, custo - desconto);
       }
     }
     if (melhor case (final parada, _)?) {
@@ -162,6 +167,9 @@ List<Parada> montarRoteiro(PreferenciasRoteiro p, Contexto c) {
   }
   return paradas;
 }
+
+/// Quanto a pessoa andaria a mais por algo de que gosta.
+const _minutosPorGosto = 8.0;
 
 DateTime _comeco(PreferenciasRoteiro p, DateTime agora) {
   final local = agora.toLocal();

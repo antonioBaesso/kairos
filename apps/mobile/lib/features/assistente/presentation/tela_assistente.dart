@@ -76,7 +76,8 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
       for (final (i, fala) in falas.indexed)
         switch (fala) {
           FalaDaPessoa(:final texto) => BalaoDaPessoa(texto),
-          FalaDoAssistente(:final resposta) => BalaoDaResposta(resposta),
+          FalaDoAssistente(:final resposta, :final lembrados) =>
+            BalaoDaResposta(resposta, lembrados: lembrados),
           FalaDoRoteiro(:final paradas) => BalaoDoRoteiro(paradas),
           FalaDoPlano(:final plano) => BalaoDoPlano(
             plano,

@@ -11,6 +11,12 @@ final repositorioViagensProvider = Provider<RepositorioViagens>(
   (ref) => throw StateError('repositorioViagensProvider precisa ser injetado'),
 );
 
+/// Chamado quando a pessoa guarda um lugar, para o app aprender com isso.
+/// Ligado em `app/`.
+final aoGuardarProvider = Provider<void Function(PontoInteresse)>(
+  (ref) => (_) {},
+);
+
 final minhasViagensProvider = NotifierProvider<MinhasViagens, EstadoViagens>(
   MinhasViagens.new,
 );
@@ -70,8 +76,11 @@ final class MinhasViagens extends Notifier<EstadoViagens> {
   Future<Result<void>> apagar(String id) =>
       _mudar((atuais) => [...atuais.where((v) => v.id != id)]);
 
-  Future<Result<void>> guardarLugar(String id, LugarGuardado lugar) =>
-      _trocar(id, (v) => v.comLugar(lugar));
+  Future<Result<void>> guardarLugar(String id, LugarGuardado lugar) async {
+    final gravou = await _trocar(id, (v) => v.comLugar(lugar));
+    if (ref.mounted && gravou is Ok) ref.read(aoGuardarProvider)(lugar.ponto);
+    return gravou;
+  }
 
   Future<Result<void>> tirarLugar(String id, PontoInteresse lugar) =>
       _trocar(id, (v) => v.semLugar(lugar));

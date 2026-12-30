@@ -1,8 +1,12 @@
+import 'dart:math' as math;
+
+import 'package:collection/collection.dart';
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 
 import 'assistente.dart';
+import 'tema.dart';
 
 enum Transporte {
   publico('publico', 'Public transport', 'Transporte público'),
@@ -21,34 +25,111 @@ enum Transporte {
       values.where((t) => t.codigo == codigo).firstOrNull;
 }
 
-/// O que a pessoa contou de si. Fica só no aparelho.
+/// O que a pessoa contou de si e o que ela costuma escolher. Fica só no
+/// aparelho.
 final class Memoria {
-  const Memoria({this.gostos = const [], this.transporte});
+  const Memoria({
+    this.gostos = const [],
+    this.transporte,
+    this.escolhas = const {},
+    this.sugeridos = const [],
+  });
 
   static const maximoDeGostos = 30;
+  static const _maximoDeSugeridos = 10;
+
+  /// Passando disto, tudo cai à metade: o que ela escolhe hoje vale mais que o
+  /// de meses atrás.
+  static const _maximoDePontos = 60;
+
+  /// A partir daqui é costume, e não um toque por curiosidade.
+  static const _costume = 3;
 
   /// Frases curtas, como "gosta de sushi", da mais antiga à mais nova.
   final List<String> gostos;
   final Transporte? transporte;
 
-  bool get vazia => gostos.isEmpty && transporte == null;
+  /// Pontos de cada tema que a pessoa abriu, guardou, pediu ou foi visitar.
+  final Map<Tema, int> escolhas;
+
+  /// Os últimos lugares sugeridos no mapa, para não repetir.
+  final List<String> sugeridos;
+
+  bool get vazia => gostos.isEmpty && transporte == null && escolhas.isEmpty;
+
+  /// Do mais escolhido ao menos.
+  List<Tema> get costumes => [
+    for (final e in escolhas.entries.sortedBy<num>((e) => -e.value))
+      if (e.value >= _costume) e.key,
+  ];
+
+  /// Os gostos e, no fim, o que ela costuma escolher, por escrito.
+  List<String> get paraOAssistente {
+    if (costumes.isEmpty) return gostos;
+    final nomes = costumes.take(3).map((t) => t.nome).join(', ');
+    return [
+      ...gostos.skip(math.max(0, gostos.length - maximoDeGostos + 1)),
+      tr('often chooses: $nomes', 'costuma escolher: $nomes'),
+    ];
+  }
 
   Memoria comGostos(Iterable<String> novos) {
-    final juntos = {...gostos, ...novos}.toList();
-    final sobra = juntos.length - maximoDeGostos;
-    return Memoria(
-      gostos: sobra > 0 ? juntos.sublist(sobra) : juntos,
-      transporte: transporte,
+    // O repetido vai para o fim: vale como dito agora
+    final juntos = [
+      ...gostos.where((g) => !novos.contains(g)),
+      ...novos.toSet(),
+    ];
+    return _com(
+      gostos: juntos.skip(math.max(0, juntos.length - maximoDeGostos)).toList(),
     );
   }
 
-  Memoria semGosto(String gosto) => Memoria(
-    gostos: [...gostos.where((g) => g != gosto)],
+  Memoria semGosto(String gosto) =>
+      _com(gostos: [...gostos.where((g) => g != gosto)]);
+
+  Memoria comTransporte(Transporte? transporte) => Memoria(
+    gostos: gostos,
     transporte: transporte,
+    escolhas: escolhas,
+    sugeridos: sugeridos,
   );
 
-  Memoria comTransporte(Transporte? transporte) =>
-      Memoria(gostos: gostos, transporte: transporte);
+  Memoria comEscolha(Iterable<Tema> temas, int pontos) {
+    final novas = {...escolhas};
+    for (final t in temas) {
+      novas[t] = (novas[t] ?? 0) + pontos;
+    }
+    return _com(
+      escolhas: novas.values.sum <= _maximoDePontos
+          ? novas
+          : {
+              for (final MapEntry(:key, :value) in novas.entries)
+                if (value >= 2) key: value ~/ 2,
+            },
+    );
+  }
+
+  Memoria semCostume(Tema tema) => _com(escolhas: {...escolhas}..remove(tema));
+
+  Memoria comSugerido(String id) {
+    final novos = [...sugeridos.where((s) => s != id), id];
+    return _com(
+      sugeridos: novos
+          .skip(math.max(0, novos.length - _maximoDeSugeridos))
+          .toList(),
+    );
+  }
+
+  Memoria _com({
+    List<String>? gostos,
+    Map<Tema, int>? escolhas,
+    List<String>? sugeridos,
+  }) => Memoria(
+    gostos: gostos ?? this.gostos,
+    transporte: transporte,
+    escolhas: escolhas ?? this.escolhas,
+    sugeridos: sugeridos ?? this.sugeridos,
+  );
 }
 
 final class FalhaMemoria extends Falha {

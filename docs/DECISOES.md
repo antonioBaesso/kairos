@@ -144,3 +144,9 @@
 | 2026-12-29 | turismo | O código confere o que o modelo errou no teste: "amanhã" nunca é hoje, com chuva não há parque nem praia, e um texto que cita outro lugar é trocado | Com a IA real, os três aconteceram |
 | 2026-12-29 | turismo | Comida no meio do roteiro é procurada de novo perto da parada anterior, se a opção ficar a mais de 2 km | As opções vinham de perto do hotel: o almoço ficava a uma hora do parque |
 | 2026-12-29 | avaliações | O link do Google Maps busca nome, tipo e cidade; a cidade é a da lista do app a até 15 km; fora disso, vai o endereço com o mapa centrado no lugar | Nome com coordenadas não achava nada, e o nome sozinho trazia outro lugar |
+| 2026-12-30 | perfil | A sugestão do mapa é escolhida no aparelho, por regras, e não pela IA | Aparece a cada abertura e troca de cidade: gastaria a cota da Groq, demoraria e mandaria dados sem a pessoa pedir |
+| 2026-12-30 | perfil | O app lembra o tipo do que a pessoa abre (1 ponto), pergunta (2), guarda ou vai visitar (3); com 3 pontos vira costume. O que ela conta vale mais, e o que ela recusa nunca é sugerido | Um toque por curiosidade não é gosto |
+| 2026-12-30 | perfil | Sem nada do perfil por perto, a barra diz isso; ela não completa com outra coisa | Pedido do dono do projeto: só sugerir o que combina com a pessoa |
+| 2026-12-30 | perfil | Lugar adulto não conta como escolha, e a barra não repete a frase que a pessoa contou | São dados íntimos, e o mapa fica à vista de outros |
+| 2026-12-30 | perfil | Teatros e centros de arte entram no mapa como ponto turístico, com limite próprio; `temas` diz o tipo fino de cada lugar | A SPEC fixa cinco categorias, e sem isso não havia teatro para sugerir |
+| 2026-12-30 | perfil | Sauna, swing e strip só entram num roteiro se a pessoa falou deles | O modelo poderia usá-los para completar um pedido aberto |

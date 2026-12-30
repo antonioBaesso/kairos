@@ -8,8 +8,10 @@ import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/domain/quando.dart';
 
 import 'assistente.dart';
+import 'perfil.dart';
+import 'tema.dart';
 
-/// Modo básico: escolhe por categoria, horário, programação e distância.
+/// Modo básico: escolhe por gosto, categoria, horário, programação e distância.
 final class RegrasLocais implements Assistente {
   const RegrasLocais();
 
@@ -44,23 +46,38 @@ final class RegrasLocais implements Assistente {
       );
     }
     final (momento, quando) = _momento(mensagem, c.agora);
-    final categorias = categoriasCitadas(mensagem);
-    final opcoes =
+    final categorias = categoriasCitadas(semRecusas(mensagem));
+    final todas =
         [
           for (final l in c.lugares)
             if (categorias.isEmpty || categorias.contains(l.categoria))
-              if (_avaliar(l, momento, quando, c.agora)
-                  case final (int, String) avaliacao)
+              if ((
+                    _avaliar(l, momento, quando, c.agora),
+                    // Quem pede um bar quer um bar, goste ou não
+                    c.perfil.com(l) ??
+                        (categorias.isEmpty ? null : (nota: 0.0, motivo: null)),
+                  )
+                  case (final avaliacao?, final gosto?))
                 (
                   lugar: l,
-                  nota: avaliacao.$1,
-                  motivo: avaliacao.$2,
+                  nota: avaliacao.$1 + gosto.nota,
+                  combina: gosto.nota >= Perfil.minimo,
+                  motivo: gosto.nota >= Perfil.minimo
+                      ? '${gosto.motivo}. ${avaliacao.$2}'
+                      : avaliacao.$2,
                   metros: c.centro.distanciaAte(l.local),
                 ),
         ].sorted((a, b) {
           final porNota = b.nota.compareTo(a.nota);
           return porNota != 0 ? porNota : a.metros.compareTo(b.metros);
         });
+
+    final doPerfil = [
+      for (final o in todas)
+        if (o.combina) o,
+    ];
+    // Sem um pedido claro, nada fora do perfil entra só para completar
+    final opcoes = categorias.isEmpty && doPerfil.isNotEmpty ? doPerfil : todas;
 
     final procurado = categorias.isEmpty
         ? tr('place', 'lugar')
@@ -79,10 +96,21 @@ final class RegrasLocais implements Assistente {
     }
     return Resposta(
       basica: true,
-      texto: tr(
-        'Based on opening hours and distance, check these out:',
-        'Pelo horário e pela distância, veja estas opções:',
-      ),
+      texto: doPerfil.isEmpty && categorias.isEmpty && !c.perfil.semGostos
+          ? tr(
+              'I found nothing your style around here right now. Other options:',
+              'Não achei nada do seu gosto por aqui agora. Outras opções:',
+            )
+          : doPerfil.isEmpty
+          ? tr(
+              'Based on opening hours and distance, check these out:',
+              'Pelo horário e pela distância, veja estas opções:',
+            )
+          : tr(
+              'Based on your taste, opening hours and distance, check these out:',
+              'Pelo seu gosto, pelo horário e pela distância, veja estas '
+                  'opções:',
+            ),
       sugestoes: [
         for (final o in opcoes.take(_maximo)) Sugestao(o.lugar, o.motivo),
       ],
@@ -97,7 +125,9 @@ final class RegrasLocais implements Assistente {
     final fechados =
         [
           for (final l in c.lugares)
-            if (categorias.isEmpty || categorias.contains(l.categoria))
+            if (categorias.isEmpty
+                ? c.perfil.com(l) != null
+                : categorias.contains(l.categoria))
               if (l.horario?.situacaoEm(em) case Fechado(:final abreEm?))
                 (lugar: l, abreEm: abreEm),
         ].sorted((a, b) {

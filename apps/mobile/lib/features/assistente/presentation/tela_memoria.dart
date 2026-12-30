@@ -51,9 +51,10 @@ class _TelaMemoriaState extends ConsumerState<TelaMemoria> {
         children: [
           Text(
             tr(
-              'The assistant learns from the conversation. This stays on this device and goes along when you ask for an itinerary.',
-              'O assistente aprende com a conversa. Isto fica só neste aparelho '
-                  'e vai junto quando você pede um roteiro.',
+              'The assistant learns from the conversation and from the places you choose. This stays on this device, chooses the suggestion on the map and goes along when you talk to the assistant.',
+              'O assistente aprende com a conversa e com os lugares que você '
+                  'escolhe. Isto fica só neste aparelho, escolhe a sugestão do '
+                  'mapa e vai junto quando você fala com o assistente.',
             ),
             style: secundario,
           ),
@@ -96,6 +97,20 @@ class _TelaMemoriaState extends ConsumerState<TelaMemoria> {
                 onPressed: () => _fazer((m) => m.esquecer(g)),
               ),
             ),
+          if (memoria.costumes.isNotEmpty) ...[
+            const SizedBox(height: Espacos.md),
+            titulo(tr('What you often choose', 'O que você costuma escolher')),
+            for (final t in memoria.costumes)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(t.nome, style: textos.bodyMedium),
+                trailing: IconButton(
+                  tooltip: tr('Delete: ${t.nome}', 'Apagar: ${t.nome}'),
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => _fazer((m) => m.esquecerCostume(t)),
+                ),
+              ),
+          ],
           RecadoErro(_erro),
           if (!memoria.vazia)
             Align(

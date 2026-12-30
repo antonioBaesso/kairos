@@ -115,17 +115,7 @@ class BalaoDoPlano extends ConsumerWidget {
             if (a.sensivel) _PedirParaLembrar(a.texto),
           if (lembrados.isNotEmpty) ...[
             const SizedBox(height: Espacos.sm),
-            Semantics(
-              container: true,
-              child: Text(
-                tr(
-                  'I\'ll remember: ${lembrados.join('; ')}. You can delete this in Settings.',
-                  'Vou lembrar: ${lembrados.join('; ')}. '
-                      'Dá para apagar nas Configurações.',
-                ),
-                style: secundario,
-              ),
-            ),
+            VouLembrar(lembrados),
           ],
           const SizedBox(height: Espacos.sm),
           Semantics(

@@ -2,17 +2,22 @@ import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 
-/// O que o assistente leva em conta: onde, quando e o que está no mapa.
+import 'perfil.dart';
+
+/// O que o assistente leva em conta: onde, quando, o que está no mapa e do que
+/// a pessoa gosta.
 final class Contexto {
   const Contexto({
     required this.centro,
     required this.agora,
     required this.lugares,
+    this.perfil = Perfil.vazio,
   });
 
   final Coordenada centro;
   final DateTime agora;
   final List<PontoInteresse> lugares;
+  final Perfil perfil;
 }
 
 final class Sugestao {
