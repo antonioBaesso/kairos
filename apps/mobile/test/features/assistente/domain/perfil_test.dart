@@ -27,11 +27,13 @@ PontoInteresse _lugar(
   List<String> temas = const [],
   Horario? horario,
   double norte = 0.001,
+  int fama = 0,
 }) => PontoInteresse(
   id: nome,
   nome: nome,
   categoria: categoria,
   temas: temas,
+  fama: fama,
   horario: horario,
   local: Coordenada(ondeEstou.lat + norte, ondeEstou.lng),
 );
@@ -216,6 +218,50 @@ void main() {
       _contexto(_gosta(['gosta de teatro']), [_bar]),
     );
     expect(longe.texto, contains('Não achei nada do seu gosto'));
+  });
+
+  test('entre os que combinam, o famoso vem antes do mais perto', () {
+    final arena = _lugar('Arena', Categoria.turismo, temas: ['teatro']);
+    final municipal = _lugar(
+      'Municipal',
+      Categoria.turismo,
+      temas: ['teatro'],
+      fama: 3,
+      norte: 0.01,
+    );
+    final torre = _lugar('Torre', Categoria.turismo, fama: 5);
+    final todos = [arena, torre, municipal];
+    final m = _gosta(['gosta de teatro']);
+    expect(_sugere(m, todos), 'Municipal');
+    // Famoso, mas fora do perfil, não entra
+    expect(_sugere(m, [torre]), isNull);
+    final r = RegrasLocais.sugerir('tem teatro?', _contexto(m, todos));
+    expect(r.sugestoes.map((s) => s.lugar), [municipal, arena]);
+  });
+
+  test('contar dois gostos no chat traz os dois', () {
+    final cinemas = [
+      for (var i = 0; i < 4; i++) _lugar('Cine $i', Categoria.cinema),
+    ];
+    final r = RegrasLocais.sugerir(
+      'I love theater and movies',
+      _contexto(_gosta(['likes theater', 'likes movies']), [
+        ...cinemas,
+        _teatro,
+        _bar,
+      ]),
+    );
+    expect(r.sugestoes, hasLength(3));
+    expect(r.sugestoes.map((s) => s.lugar), contains(_teatro));
+    expect(r.sugestoes.map((s) => s.lugar), isNot(contains(_bar)));
+  });
+
+  test('pedir comida japonesa não traz qualquer restaurante', () {
+    final r = RegrasLocais.sugerir(
+      'onde tem comida japonesa?',
+      _contexto(const Memoria(), [_cantina, _sushi]),
+    );
+    expect(r.sugestoes.map((s) => s.lugar), [_sushi]);
   });
 
   test('o roteiro básico prefere o gosto e pula o que ela recusa', () {

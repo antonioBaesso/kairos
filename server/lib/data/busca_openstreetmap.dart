@@ -142,6 +142,7 @@ final class BuscaOpenStreetMap implements BuscaDeEtapas {
           horario: lerHorarioOsm(horario is String ? horario : null, fuso),
           fusoMinutos: fuso,
           temas: temasOsm(marcas),
+          fama: famaOsm(marcas),
           adulto: lugarAdulto(marcas),
         ),
         metros: centro.distanciaAte(local).round(),

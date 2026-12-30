@@ -22,6 +22,7 @@ const famoso = 2;
 const passeios = {
   TipoEtapa.turismo,
   TipoEtapa.museu,
+  TipoEtapa.teatro,
   TipoEtapa.parque,
   TipoEtapa.animais,
   TipoEtapa.mercado,

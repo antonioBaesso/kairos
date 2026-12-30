@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
+import 'package:kairos/core/texto.dart';
 import 'package:kairos/features/mapa/domain/agenda.dart';
 import 'package:kairos/features/mapa/domain/consulta_lugares.dart';
 import 'package:kairos/features/mapa/domain/horario.dart';
@@ -46,21 +47,21 @@ final class RegrasLocais implements Assistente {
       );
     }
     final (momento, quando) = _momento(mensagem, c.agora);
-    final categorias = categoriasCitadas(semRecusas(mensagem));
+    final pedido = _Pedido.ler(mensagem);
     final todas =
         [
           for (final l in c.lugares)
-            if (categorias.isEmpty || categorias.contains(l.categoria))
+            if (pedido.aceita(l))
               if ((
                     _avaliar(l, momento, quando, c.agora),
                     // Quem pede um bar quer um bar, goste ou não
                     c.perfil.com(l) ??
-                        (categorias.isEmpty ? null : (nota: 0.0, motivo: null)),
+                        (pedido.aberto ? null : (nota: 0.0, motivo: null)),
                   )
                   case (final avaliacao?, final gosto?))
                 (
                   lugar: l,
-                  nota: avaliacao.$1 + gosto.nota,
+                  nota: avaliacao.$1 + gosto.nota + l.fama * pesoDaFama,
                   combina: gosto.nota >= Perfil.minimo,
                   motivo: gosto.nota >= Perfil.minimo
                       ? '${gosto.motivo}. ${avaliacao.$2}'
@@ -77,13 +78,11 @@ final class RegrasLocais implements Assistente {
         if (o.combina) o,
     ];
     // Sem um pedido claro, nada fora do perfil entra só para completar
-    final opcoes = categorias.isEmpty && doPerfil.isNotEmpty ? doPerfil : todas;
+    final opcoes = pedido.aberto && doPerfil.isNotEmpty ? doPerfil : todas;
 
-    final procurado = categorias.isEmpty
-        ? tr('place', 'lugar')
-        : categorias.map((c) => c.nome.toLowerCase()).join(tr(' or ', ' ou '));
+    final procurado = pedido.nome;
     if (opcoes.isEmpty) {
-      final fechados = _proximosAAbrir(c, categorias, momento);
+      final fechados = _proximosAAbrir(c, pedido, momento);
       return Resposta(
         basica: true,
         texto: tr(
@@ -96,7 +95,7 @@ final class RegrasLocais implements Assistente {
     }
     return Resposta(
       basica: true,
-      texto: doPerfil.isEmpty && categorias.isEmpty && !c.perfil.semGostos
+      texto: doPerfil.isEmpty && pedido.aberto && !c.perfil.semGostos
           ? tr(
               'I found nothing your style around here right now. Other options:',
               'Não achei nada do seu gosto por aqui agora. Outras opções:',
@@ -112,22 +111,38 @@ final class RegrasLocais implements Assistente {
                   'opções:',
             ),
       sugestoes: [
-        for (final o in opcoes.take(_maximo)) Sugestao(o.lugar, o.motivo),
+        for (final o in _variar(opcoes, (o) => o.lugar).take(_maximo))
+          Sugestao(o.lugar, o.motivo),
       ],
     );
   }
 
+  /// Um de cada tipo por vez, na ordem em que vieram: quem gosta de teatro e
+  /// cinema vê os dois, e não três cinemas.
+  static Iterable<T> _variar<T>(
+    List<T> opcoes,
+    PontoInteresse Function(T) lugar,
+  ) {
+    final vezes = <String, int>{};
+    String tipo(PontoInteresse l) =>
+        l.temas.contains(Tema.teatro.codigo) ? 'teatro' : l.categoria.name;
+    final rodadas = {
+      for (final o in opcoes)
+        o: vezes.update(tipo(lugar(o)), (n) => n + 1, ifAbsent: () => 0),
+    };
+    // `sortedBy` é estável: dentro da rodada, vale a ordem da nota
+    return opcoes.sortedBy<num>((o) => rodadas[o]!);
+  }
+
   static List<Sugestao> _proximosAAbrir(
     Contexto c,
-    Set<Categoria> categorias,
+    _Pedido pedido,
     DateTime em,
   ) {
     final fechados =
         [
           for (final l in c.lugares)
-            if (categorias.isEmpty
-                ? c.perfil.com(l) != null
-                : categorias.contains(l.categoria))
+            if (pedido.aceita(l) && (!pedido.aberto || c.perfil.com(l) != null))
               if (l.horario?.situacaoEm(em) case Fechado(:final abreEm?))
                 (lugar: l, abreEm: abreEm),
         ].sorted((a, b) {
@@ -199,4 +214,52 @@ final class RegrasLocais implements Assistente {
               ),
     };
   }
+}
+
+/// Que lugares a mensagem pede.
+final class _Pedido {
+  const _Pedido(this._categorias, this._temas);
+
+  factory _Pedido.ler(String mensagem) {
+    // "Adoro teatro e cinema" conta um gosto: quem escolhe é o perfil
+    if (dizGosto(mensagem)) return const _Pedido({}, {});
+    final texto = semRecusas(mensagem);
+    final temas = Tema.citadosEm(simplificar(texto)).difference(_soCategoria);
+    final categorias = categoriasCitadas(texto);
+    return _Pedido(
+      // "Comida japonesa" não é qualquer restaurante
+      temas.any((t) => t.cozinha)
+          ? categorias.difference({Categoria.restaurante})
+          : categorias,
+      temas,
+    );
+  }
+
+  final Set<Categoria> _categorias;
+
+  /// Os que a categoria não distingue, como teatro.
+  final Set<Tema> _temas;
+
+  static const _soCategoria = {
+    Tema.balada,
+    Tema.bar,
+    Tema.restaurante,
+    Tema.cinema,
+    Tema.atracao,
+  };
+
+  /// Não diz o que procura.
+  bool get aberto => _categorias.isEmpty && _temas.isEmpty;
+
+  bool aceita(PontoInteresse l) =>
+      aberto ||
+      _categorias.contains(l.categoria) ||
+      Tema.doLugar(l).any(_temas.contains);
+
+  String get nome => aberto
+      ? tr('place', 'lugar')
+      : [
+          for (final c in _categorias) c.nome.toLowerCase(),
+          for (final t in _temas) t.nome,
+        ].join(tr(' or ', ' ou '));
 }

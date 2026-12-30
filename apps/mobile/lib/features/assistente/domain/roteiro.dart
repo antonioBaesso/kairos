@@ -141,7 +141,7 @@ List<Parada> montarRoteiro(PreferenciasRoteiro p, Contexto c) {
         // O tipo escolhido agora vale mais que um gosto antigo
         if (c.perfil.com(l)?.nota ?? (p.tipos.isEmpty ? null : 0.0)
             case final gosto?)
-          l: gosto * _minutosPorGosto,
+          l: gosto * _minutosPorGosto + l.fama * _minutosPorFama,
   };
   final paradas = <Parada>[];
   var (hora, onde) = (comeco, c.centro);
@@ -170,6 +170,7 @@ List<Parada> montarRoteiro(PreferenciasRoteiro p, Contexto c) {
 
 /// Quanto a pessoa andaria a mais por algo de que gosta.
 const _minutosPorGosto = 8.0;
+const _minutosPorFama = 4.0;
 
 DateTime _comeco(PreferenciasRoteiro p, DateTime agora) {
   final local = agora.toLocal();

@@ -90,6 +90,10 @@ PontoInteresse lerLugar(Object? json) {
         final List<Object?> temas => temas.whereType<String>().toList(),
         _ => const [],
       },
+      fama: switch (json['fama']) {
+        final int fama => fama.clamp(0, 5),
+        _ => 0,
+      },
       adulto: json['adulto'] == true,
     );
   }

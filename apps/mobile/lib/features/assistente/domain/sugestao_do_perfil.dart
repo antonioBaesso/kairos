@@ -68,7 +68,7 @@ Sugestao? reavaliar(PontoInteresse lugar, Contexto c) => _avaliar(lugar, c)?.$2;
       momento = 0.3;
   }
   return (
-    afinidade.nota + momento - metros / 5000,
+    afinidade.nota + momento + l.fama * pesoDaFama - metros / 5000,
     Sugestao(l, [?afinidade.motivo, ?quando].join(' · ')),
   );
 }

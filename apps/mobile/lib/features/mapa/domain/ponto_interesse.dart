@@ -95,6 +95,7 @@ final class PontoInteresse {
     this._fusoMinutos,
     this.programacao = const [],
     this.temas = const [],
+    this.fama = 0,
     this.adulto = false,
   });
 
@@ -118,6 +119,9 @@ final class PontoInteresse {
   /// não informa.
   final List<String> temas;
 
+  /// De 0, pouco conhecido, a 5, famoso no mundo todo.
+  final int fama;
+
   /// Lugar de conteúdo sexual, que só aparece para quem pedir.
   final bool adulto;
 
@@ -138,6 +142,7 @@ final class PontoInteresse {
       other.horario == horario &&
       other.fusoMinutos == fusoMinutos &&
       other.adulto == adulto &&
+      other.fama == fama &&
       const ListEquality<String>().equals(other.temas, temas) &&
       const ListEquality<Programacao>().equals(other.programacao, programacao);
 
@@ -154,6 +159,7 @@ final class PontoInteresse {
     horario,
     fusoMinutos,
     adulto,
+    fama,
     Object.hashAll(temas),
     Object.hashAll(programacao),
   );

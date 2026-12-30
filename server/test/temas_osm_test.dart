@@ -41,6 +41,26 @@ void main() {
     expect(temasOsm({'amenity': 'bar'}), isEmpty);
   });
 
+  test('a fama vai de 0 a 5, e só conta com artigo na Wikipédia', () {
+    expect(famaOsm({'name:en': 'x'}), 0);
+    expect(famaOsm({'wikipedia': 'pt:Teatro'}), 1);
+    expect(
+      famaOsm({
+        'wikipedia': 'pt:Teatro Municipal',
+        'name:en': 'x',
+        'name:es': 'x',
+      }),
+      3,
+    );
+    expect(
+      famaOsm({
+        'wikipedia': 'pt:Cristo',
+        for (var i = 0; i < 20; i++) 'name:$i': 'x',
+      }),
+      5,
+    );
+  });
+
   test('da cozinha, só o que parece valor de marca, sem repetir', () {
     expect(
       temasOsm({

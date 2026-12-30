@@ -10,6 +10,10 @@ import 'tema.dart';
 /// Quanto um lugar combina com a pessoa, e por quê.
 typedef Afinidade = ({double nota, String? motivo});
 
+/// O que cada ponto de fama soma à nota: entre os que combinam com a pessoa,
+/// o conhecido vem antes, mesmo mais longe.
+const pesoDaFama = 0.6;
+
 /// Do que a pessoa gosta, deduzido da memória: o que ela contou e o que
 /// costuma escolher.
 final class Perfil {
