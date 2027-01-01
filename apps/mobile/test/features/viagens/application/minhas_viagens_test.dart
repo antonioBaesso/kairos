@@ -46,6 +46,14 @@ void main() {
     expect(aparelho.guardadas, lista());
   });
 
+  test('pronto espera a leitura', () async {
+    aparelho.guardadas = [criarViagem('a')];
+    unawaited(abrir());
+    expect(container.read(minhasViagensProvider), isNot(isA<ViagensProntas>()));
+    await viagens().pronto();
+    expect(lista().single.id, 'a');
+  });
+
   test('editar não perde os lugares, nem um guardado há pouco', () async {
     aparelho.guardadas = [criarViagem('a')];
     await abrir();
