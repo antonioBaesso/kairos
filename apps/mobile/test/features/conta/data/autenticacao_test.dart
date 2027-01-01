@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/configuracao.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/conta/data/autenticacao_desligada.dart';
 import 'package:kairos/features/conta/data/autenticacao_falsa.dart';
@@ -49,6 +50,19 @@ void main() {
       await a.criar(email, senha);
       expect(firebase.enviados, [('verificação', email)]);
     });
+
+    test(
+      'todo e-mail sai no idioma da pessoa, mesmo depois de trocá-lo',
+      () async {
+        addTearDown(() => idiomaAtual = Idioma.portugues);
+        await a.criar(email, senha);
+        await a.reenviarVerificacao();
+        idiomaAtual = Idioma.ingles;
+        await a.reenviarVerificacao();
+        await a.recuperarSenha(email);
+        expect(firebase.idiomas, ['pt-BR', 'pt-BR', 'en', 'en']);
+      },
+    );
 
     test('confirmado o e-mail, o token é trocado uma vez', () async {
       await a.criar(email, senha);

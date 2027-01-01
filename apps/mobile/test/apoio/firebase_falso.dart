@@ -12,6 +12,14 @@ class FirebaseFalso extends Fake implements FirebaseAuth {
   final enviados = <(String, String)>[];
   final tokens = <bool>[];
 
+  /// O idioma em que o e-mail sairia.
+  String? idioma;
+  final idiomas = <String?>[];
+
+  @override
+  Future<void> setLanguageCode(String? languageCode) async =>
+      idioma = languageCode;
+
   /// Todo pedido falha com este código.
   String? codigo;
 
@@ -85,6 +93,7 @@ class FirebaseFalso extends Fake implements FirebaseAuth {
       throw FirebaseAuthException(code: 'user-not-found');
     }
     enviados.add(('senha', email));
+    idiomas.add(idioma);
   }
 
   void abrirLinkDeVerificacao(String email) => cadastros[email] = (
@@ -114,6 +123,7 @@ class PessoaFalsa extends Fake implements User {
   Future<void> sendEmailVerification([ActionCodeSettings? settings]) async {
     _auth.conferir();
     _auth.enviados.add(('verificação', email));
+    _auth.idiomas.add(_auth.idioma);
   }
 
   @override

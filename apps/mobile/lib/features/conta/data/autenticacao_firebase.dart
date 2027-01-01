@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 
 import '../domain/autenticacao.dart';
@@ -59,6 +60,7 @@ final class AutenticacaoFirebase implements Autenticacao {
           password: senha,
         );
         try {
+          await _noIdioma(auth);
           await r.user!.sendEmailVerification();
         } on FirebaseAuthException {
           // A conta já existe; a pessoa pede outro e-mail na tela dela
@@ -82,10 +84,10 @@ final class AutenticacaoFirebase implements Autenticacao {
 
   @override
   Future<Result<void>> recuperarSenha(String email) async {
-    final r = await _tentar<void>(
-      Pedido.comSenha,
-      (auth) => auth.sendPasswordResetEmail(email: normalizarEmail(email)),
-    );
+    final r = await _tentar<void>(Pedido.comSenha, (auth) async {
+      await _noIdioma(auth);
+      await auth.sendPasswordResetEmail(email: normalizarEmail(email));
+    });
     // "Não existe" e "pronto" são a mesma resposta
     return r == const Erro<void>(FalhaConta(MotivoSemConta.credencialInvalida))
         ? const Ok(null)
@@ -94,7 +96,10 @@ final class AutenticacaoFirebase implements Autenticacao {
 
   @override
   Future<Result<void>> reenviarVerificacao() =>
-      _tentar(Pedido.daSessao, (auth) => _pessoa(auth).sendEmailVerification());
+      _tentar(Pedido.daSessao, (auth) async {
+        await _noIdioma(auth);
+        await _pessoa(auth).sendEmailVerification();
+      });
 
   @override
   Future<Result<Conta?>> atualizar() => _tentar(Pedido.daSessao, (auth) async {
@@ -132,6 +137,10 @@ final class AutenticacaoFirebase implements Autenticacao {
   @override
   Future<Result<void>> excluir() =>
       _tentar(Pedido.daSessao, (auth) => _pessoa(auth).delete());
+
+  /// Sem isto, o e-mail sai no idioma do projeto, e não no da pessoa.
+  static Future<void> _noIdioma(FirebaseAuth auth) =>
+      auth.setLanguageCode(tr('en', 'pt-BR'));
 
   static User _pessoa(FirebaseAuth auth) =>
       auth.currentUser ??
