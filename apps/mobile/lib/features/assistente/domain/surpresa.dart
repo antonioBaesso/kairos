@@ -67,9 +67,10 @@ final _pede = RegExp(
   r'(?<!\b(?:would|will|could|might|may) )'
   r'(?:\bme surpreend(?:a|er)\b|^(?:entao |vai |por favor,? )?me surpreende\b|'
   r'\bsurpreend[ae][ -]me\b|\bme fa(?:ca|z) uma surpresa\b|'
-  r'\b(?:outra|quero uma) surpresa\b(?!.*\b(?:para|pra|pro)\b)|'
+  r'\b(?:outra|quero uma) surpresa\b'
+  r'(?!.*\b(?:para|pra|pro)\b(?! (?:mim|hoje|amanha|agora|mais tarde)\b))|'
   r'\broteiro[ -]surpresa\b|\bsurprise me\b|'
-  r'\banother surprise\b(?!.* for\b)|\bsurprise itinerary\b)',
+  r'\banother surprise\b(?!.* for\b(?! (?:me|today|tonight|tomorrow|now)\b))|\bsurprise itinerary\b)',
 );
 
 /// Duas paradas fora do costume da pessoa.
