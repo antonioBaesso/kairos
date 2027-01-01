@@ -21,9 +21,11 @@ import 'package:kairos/features/assistente/presentation/faixa_sugestao.dart';
 import 'package:kairos/features/assistente/presentation/falas.dart';
 import 'package:kairos/features/comentarios/application/comentarios_do_lugar.dart';
 import 'package:kairos/features/comentarios/presentation/escrever_comentario.dart';
+import 'package:kairos/features/comentarios/presentation/levar_comentarios.dart';
 import 'package:kairos/features/comentarios/presentation/secao_comentarios.dart';
 import 'package:kairos/features/conta/application/minha_conta.dart';
 import 'package:kairos/features/conta/presentation/confirmar_email.dart';
+import 'package:kairos/features/conta/presentation/tela_conta.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/favoritos/application/meus_favoritos.dart';
 import 'package:kairos/features/favoritos/presentation/atalho_favoritos.dart';
@@ -208,6 +210,7 @@ Widget raizDoApp(
       faltaConfirmarEmailProvider.overrideWith(
         (ref) => ref.watch(minhaContaProvider.notifier).faltaConfirmar,
       ),
+      extrasDaContaProvider.overrideWithValue(const LevarOsComentarios()),
       ajudaDoEmailProvider.overrideWithValue(const ReenviarConfirmacao()),
       filtroDosComentariosProvider.overrideWith(
         (ref) => ref.watch(preferenciasProvider),

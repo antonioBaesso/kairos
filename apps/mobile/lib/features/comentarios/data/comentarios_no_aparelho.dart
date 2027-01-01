@@ -19,6 +19,7 @@ final class ComentariosNoAparelho implements ComentariosGuardados {
 
   static const _leituras = 'comentarios_lidos';
   static const _apelido = 'comentarios_apelido';
+  static const _depois = 'comentarios_levar_depois';
 
   /// O que foi lido há mais tempo sai.
   static const _maximoDeLugares = 30;
@@ -54,10 +55,8 @@ final class ComentariosNoAparelho implements ComentariosGuardados {
       ],
       // Sem conexão não há de onde continuar
       'proximo': null,
-      'meu': switch (pagina.meu) {
-        final meu? => escreverComentario(meu),
-        null => null,
-      },
+      'meu': null,
+      'meus': pagina.meus.map(escreverComentario).toList(),
     };
     try {
       await _preferencias.setString(
@@ -77,7 +76,7 @@ final class ComentariosNoAparelho implements ComentariosGuardados {
   @override
   Future<void> esquecer() => _fila = _fila.then((_) async {
     try {
-      await _preferencias.clear(allowList: {_leituras, _apelido});
+      await _preferencias.clear(allowList: {_leituras, _apelido, _depois});
     } on PlatformException {
       // A próxima leitura com conexão substitui o que ficou
     }
@@ -96,6 +95,24 @@ final class ComentariosNoAparelho implements ComentariosGuardados {
       // Idem
     }
     return {};
+  }
+
+  @override
+  Future<bool> deixouParaDepois() async {
+    try {
+      return await _preferencias.getBool(_depois) ?? false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> deixarParaDepois() async {
+    try {
+      await _preferencias.setBool(_depois, true);
+    } on PlatformException {
+      // Só se pergunta outra vez
+    }
   }
 
   @override

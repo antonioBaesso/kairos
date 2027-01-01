@@ -32,7 +32,10 @@ PaginaDeComentarios _pagina(List<Comentario> comentarios) =>
       comentarios: comentarios,
       lidaEm: noiteDeDomingo,
       proximo: 'x',
-      meu: comentario('meu', meu: true, oculto: true),
+      meus: [
+        comentario('meu', meu: true, oculto: true),
+        comentario('outro', meu: true),
+      ],
     );
 
 void main() {
@@ -60,6 +63,7 @@ void main() {
     expect(lida.comentarios.single.texto, 'Bom "demais" 🌳');
     expect(lida.lidaEm, noiteDeDomingo);
     expect(lida.meu!.oculto, isTrue);
+    expect(lida.meus.last.id, 'outro');
     expect(lida.proximo, isNull);
     expect(await abrir().apelido(), 'Ana');
   });

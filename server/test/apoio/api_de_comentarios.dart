@@ -4,6 +4,7 @@ import 'package:server/application/acompanhar_pontos.dart';
 import 'package:server/application/buscar_pontos.dart';
 import 'package:server/application/comentar.dart';
 import 'package:server/application/perguntar.dart';
+import 'package:server/application/vincular_aparelho.dart';
 import 'package:server/core/segredo.dart';
 import 'package:server/data/autores_de_toda_parte.dart';
 import 'package:server/data/fonte_demonstracao.dart';
@@ -57,8 +58,17 @@ final class ApiDeComentarios {
                 relogio: relogio,
                 novoId: sortearSegredo,
               ),
-              autores: AutoresDeTodaParte(aparelhos: aparelhos, contas: contas),
+              autores: AutoresDeTodaParte(
+                aparelhos: aparelhos,
+                vinculos: banco,
+                contas: contas,
+              ),
               aparelhos: aparelhos,
+              vincular: VincularAparelho(
+                armazem: banco,
+                aparelhos: aparelhos,
+                relogio: relogio,
+              ),
               segredoDaModeracao: moderacao,
             ),
     );

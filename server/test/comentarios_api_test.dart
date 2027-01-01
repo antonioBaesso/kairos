@@ -35,6 +35,7 @@ void main() {
       ],
       'proximo': null,
       'meu': null,
+      'meus': <Object>[],
     });
     final (_, meu, _) = await servidor.pedir('GET', bar, quem: ana);
     expect((meu as Map)['meu'], criado);

@@ -114,6 +114,70 @@ final class ComentariosServidor implements RepositorioComentarios {
         ),
       );
 
+  @override
+  Future<Result<int>> noAparelho() async {
+    switch (await _cofre.ler()) {
+      case Erro(:final falha):
+        return Erro(falha);
+      case Ok(valor: null):
+        return const Ok(0);
+      case Ok(valor: final credencial?):
+        final r = await _pedir(
+          'GET',
+          'aparelhos/eu',
+          credencial: credencial,
+          ler: _lerQuantos,
+        );
+        // Já foi levado, e a resposta se perdeu
+        return r is Erro<int> && r.falha is _NaoReconhecida ? const Ok(0) : r;
+    }
+  }
+
+  /// A credencial só sai do cofre depois que o servidor confirma.
+  @override
+  Future<Result<int>> levarParaConta() async {
+    switch (await _cofre.ler()) {
+      case Erro(:final falha):
+        return Erro(falha);
+      case Ok(valor: null):
+        return const Ok(0);
+      case Ok(valor: final credencial?):
+        final r = await _pelaConta(
+          (token) => _pedir(
+            'POST',
+            'conta/aparelhos',
+            credencial: token,
+            json: {'credencial': credencial},
+            ler: _lerQuantos,
+          ),
+        );
+        switch (r) {
+          case null:
+            return const Erro(
+              FalhaComentarios(MotivoSemComentario.sessaoTerminou),
+            );
+          // Aqui estes dois falam do aparelho, e não de um comentário
+          case Erro(
+            falha: FalhaComentarios(
+              motivo: MotivoSemComentario.jaComentou ||
+                  MotivoSemComentario.naoExiste,
+            ),
+          ):
+            return const Erro(FalhaComentarios(MotivoSemComentario.foraDoAr));
+          case Ok():
+            await _cofre.apagar();
+            return r;
+          case Erro():
+            return r;
+        }
+    }
+  }
+
+  static int _lerQuantos(Object? json) => switch (json) {
+    {'comentarios': final int quantos} => quantos,
+    _ => throw const FormatException('comentarios'),
+  };
+
   static Map<String, String> _texto(TextoPublico p) => {
     'apelido': p.apelido,
     'texto': p.texto,

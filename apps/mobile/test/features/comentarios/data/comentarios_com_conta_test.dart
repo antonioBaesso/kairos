@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/comentarios/domain/comentario.dart';
@@ -121,5 +123,73 @@ void main() {
     expect(motivo(await s.ler('osm-n1')), MotivoSemComentario.semConexao);
     expect(servidor.pedidos, isEmpty);
     expect(conta.dentro, isTrue);
+  });
+
+  group('levar para a conta', () {
+    test('sabe quantos há, sem criar identidade', () async {
+      final s = servidor.abrir((_) => resposta({'comentarios': 3}));
+      expect(await s.noAparelho(), const Ok(3));
+      expect(
+        servidor.pedidos.single.headers['authorization'],
+        'Bearer do-aparelho',
+      );
+      servidor.cofre.dentro = null;
+      expect(await s.noAparelho(), const Ok(0));
+      expect(servidor.pedidos, hasLength(1));
+      // O vínculo deu certo antes, e a resposta se perdeu
+      servidor.cofre.dentro = 'do-aparelho';
+      final levado = servidor.abrir((_) => resposta({}, 401));
+      expect(await levado.noAparelho(), const Ok(0));
+    });
+
+    test('manda a credencial no corpo e só então a esquece', () async {
+      final s = servidor.abrir(
+        (_) => resposta({'comentarios': 2}),
+        conta: conta,
+      );
+      expect(await s.levarParaConta(), const Ok(2));
+      final pedido = servidor.pedidos.single;
+      expect(pedido.url.path, endsWith('/v1/conta/aparelhos'));
+      expect(pedido.headers['authorization'], 'Bearer conta0');
+      expect(jsonDecode(pedido.body), {'credencial': 'do-aparelho'});
+      expect(servidor.cofre.dentro, isNull);
+      expect(await s.levarParaConta(), const Ok(0));
+    });
+
+    test('se falhar, a credencial fica para tentar de novo', () async {
+      for (final (status, esperado) in [
+        (503, MotivoSemComentario.foraDoAr),
+        (409, MotivoSemComentario.foraDoAr),
+        (429, MotivoSemComentario.demais),
+        (401, MotivoSemComentario.sessaoTerminou),
+      ]) {
+        final s = servidor.abrir((_) => resposta({}, status), conta: conta);
+        expect(motivo(await s.levarParaConta()), esperado);
+        expect(servidor.cofre.dentro, 'do-aparelho');
+      }
+      final caiu = servidor.abrir((_) => resposta({}));
+      expect(
+        motivo(await caiu.levarParaConta()),
+        MotivoSemComentario.sessaoTerminou,
+      );
+      expect(servidor.cofre.dentro, 'do-aparelho');
+    });
+  });
+
+  test('lê mais de um comentário da pessoa no mesmo lugar', () async {
+    final s = servidor.abrir(
+      (_) => resposta({
+        ...pagina,
+        'total': 2,
+        'meu': comentarioNoJson,
+        'meus': [
+          comentarioNoJson,
+          {...comentarioNoJson, 'id': 'c2'},
+        ],
+      }),
+      conta: conta,
+    );
+    final lida = (await s.ler('osm-n1') as Ok<PaginaDeComentarios>).valor;
+    expect([for (final c in lida.meus) c.id], ['c1', 'c2']);
   });
 }

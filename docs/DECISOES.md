@@ -281,3 +281,7 @@
 | 2027-01-01 | T29 | Token de conta que não vale responde 401 também na leitura; credencial de aparelho que não vale segue como nenhuma | O app precisa saber que deve renovar o token |
 | 2027-01-01 | T29 | Com o Google fora do ar, chaves já guardadas continuam valendo depois do prazo | Uma queda do Google não derruba quem já usava; sem chave guardada, 503 |
 | 2027-01-01 | T29 | Chave desconhecida busca de novo no máximo uma vez por minuto | Ids inventados não fazem o servidor pedir sem parar |
+| 2027-01-01 | T30 | O vínculo é uma tabela de aparelho para conta; os comentários guardam quem os escreveu | Nada é reescrito: dois no mesmo lugar não brigam com a regra de um por pessoa, e repetir é inofensivo |
+| 2027-01-01 | T30 | Levar os comentários para a conta não tem volta | Devolver exigiria outra credencial; a tela avisa antes |
+| 2027-01-01 | T30 | A pergunta aparece na tela Conta, e não num aviso sobre o mapa; "Agora não" deixa só o botão | É onde a pessoa está ao entrar ou confirmar o e-mail, e não interrompe o uso |
+| 2027-01-01 | T30 | A conta e os aparelhos dela valem uma denúncia, mesmo as feitas antes do vínculo | Senão a mesma pessoa contaria duas ou três vezes para ocultar |

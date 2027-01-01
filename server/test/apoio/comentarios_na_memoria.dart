@@ -4,14 +4,22 @@ import 'package:server/core/result.dart';
 import 'package:server/data/identidade_de_aparelho.dart';
 import 'package:server/domain/armazem_comentarios.dart';
 import 'package:server/domain/comentario.dart';
+import 'package:server/domain/vinculos.dart';
 
 /// Uma transação por vez, como o banco faz com a mesma linha.
 final class ComentariosNaMemoria
-    implements ArmazemDeComentarios, HashesDeAparelhos, ComentariosGuardados {
+    implements
+        ArmazemDeComentarios,
+        HashesDeAparelhos,
+        Vinculos,
+        ComentariosGuardados {
   final comentarios = <String, Comentario>{};
   final denuncias =
       <(String, String), ({MotivoDaDenuncia motivo, bool encerrada})>{};
   final hashes = <String, String>{};
+
+  /// Do aparelho para a conta.
+  final vinculos = <String, String>{};
   bool foraDoAr = false;
   Future<void> _fila = Future.value();
 
@@ -34,8 +42,30 @@ final class ComentariosNaMemoria
   }
 
   @override
-  Future<Result<String?>> ler(String id) async =>
-      foraDoAr ? _falha : Ok(hashes[id]);
+  Future<Result<({String hash, String? conta})?>> ler(String id) async =>
+      foraDoAr
+      ? _falha
+      : Ok(switch (hashes[id]) {
+          final hash? => (hash: hash, conta: vinculos[id]),
+          null => null,
+        });
+
+  @override
+  Future<Result<Set<String>>> aparelhosDa(String conta) async => foraDoAr
+      ? _falha
+      : Ok({
+          for (final MapEntry(:key, :value) in vinculos.entries)
+            if (value == conta) key,
+        });
+
+  @override
+  Future<String> vincular(String aparelho, String conta, DateTime _) async =>
+      vinculos[aparelho] ??= conta;
+
+  @override
+  Future<int> contarDoAutor(String autor) async => comentarios.values
+      .where((c) => c.autor == autor && c.estado != EstadoDoComentario.apagado)
+      .length;
 
   Iterable<Comentario> _visiveis(LugarComentado lugar) => comentarios.values
       .where((c) => c.lugar == lugar && c.estado == EstadoDoComentario.visivel);
@@ -68,26 +98,34 @@ final class ComentariosNaMemoria
   Future<Comentario?> buscar(String id) async => comentarios[id];
 
   @override
-  Future<Comentario?> doAutor(LugarComentado lugar, String autor) async =>
+  Future<List<Comentario>> dosAutores(
+    LugarComentado lugar,
+    Set<String> autores,
+  ) async =>
       comentarios.values
           .where(
             (c) =>
                 c.lugar == lugar &&
-                c.autor == autor &&
+                autores.contains(c.autor) &&
                 c.estado != EstadoDoComentario.apagado,
           )
+          .toList()
+        ..sort(_maisNovo);
+
+  @override
+  Future<Comentario?> daChave(Set<String> autores, String chave) async =>
+      comentarios.values
+          .where((c) => autores.contains(c.autor) && c.chave == chave)
           .firstOrNull;
 
   @override
-  Future<Comentario?> daChave(String autor, String chave) async => comentarios
-      .values
-      .where((c) => c.autor == autor && c.chave == chave)
-      .firstOrNull;
+  Future<bool> jaDenunciou(String id, Set<String> autores) async =>
+      autores.any((a) => denuncias.containsKey((id, a)));
 
   @override
   Future<bool> inserir(Comentario c) async {
-    if (await daChave(c.autor, c.chave) != null ||
-        await doAutor(c.lugar, c.autor) != null) {
+    if (await daChave({c.autor}, c.chave) != null ||
+        (await dosAutores(c.lugar, {c.autor})).isNotEmpty) {
       return false;
     }
     comentarios[c.id] = c;
@@ -113,7 +151,11 @@ final class ComentariosNaMemoria
       .map((d) => d.value.motivo);
 
   @override
-  Future<int> contarDenuncias(String id) async => _abertas(id).length;
+  Future<int> contarDenuncias(String id) async => {
+    for (final (comentario, autor) in denuncias.keys)
+      if (comentario == id && !denuncias[(comentario, autor)]!.encerrada)
+        vinculos[autor] ?? autor,
+  }.length;
 
   @override
   Future<void> encerrarDenuncias(String id) async => denuncias.updateAll(

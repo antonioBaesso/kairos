@@ -1,5 +1,6 @@
 import 'package:http/http.dart' as http;
 import 'package:server/application/comentar.dart';
+import 'package:server/application/vincular_aparelho.dart';
 import 'package:server/core/log.dart';
 import 'package:server/core/relogio.dart';
 import 'package:server/core/segredo.dart';
@@ -48,9 +49,15 @@ ServicoDeComentarios? criarComentarios(
     ),
     autores: AutoresDeTodaParte(
       aparelhos: aparelhos,
+      vinculos: guardados,
       contas: criarContas(ambiente, relogio, registrar, cliente),
     ),
     aparelhos: aparelhos,
+    vincular: VincularAparelho(
+      armazem: guardados,
+      aparelhos: aparelhos,
+      relogio: relogio,
+    ),
     segredoDaModeracao: segredo.length < tamanhoMinimoDoSegredo
         ? null
         : segredo,

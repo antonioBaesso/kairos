@@ -4,11 +4,12 @@ import 'package:postgres/postgres.dart' as pg show Result;
 import '../core/result.dart';
 import '../domain/armazem_comentarios.dart';
 import '../domain/comentario.dart';
+import '../domain/vinculos.dart';
 import 'banco_postgres.dart';
 import 'identidade_de_aparelho.dart';
 
 final class ComentariosPostgres
-    implements ArmazemDeComentarios, HashesDeAparelhos {
+    implements ArmazemDeComentarios, HashesDeAparelhos, Vinculos {
   const ComentariosPostgres(this._banco);
 
   final BancoPostgres _banco;
@@ -32,13 +33,30 @@ final class ComentariosPostgres
       });
 
   @override
-  Future<Result<String?>> ler(String id) => _banco.transacao((s) async {
-    final linhas = await s.execute(
-      Sql.named('SELECT hash FROM aparelhos WHERE id = @id'),
-      parameters: {'id': id},
-    );
-    return Ok(linhas.firstOrNull?[0] as String?);
-  });
+  Future<Result<({String hash, String? conta})?>> ler(String id) =>
+      _banco.transacao((s) async {
+        final linhas = await s.execute(
+          Sql.named(
+            'SELECT a.hash, v.conta FROM aparelhos a '
+            'LEFT JOIN vinculos v ON v.aparelho = a.id WHERE a.id = @id',
+          ),
+          parameters: {'id': id},
+        );
+        return Ok(switch (linhas.firstOrNull) {
+          final l? => (hash: l[0]! as String, conta: l[1] as String?),
+          null => null,
+        });
+      });
+
+  @override
+  Future<Result<Set<String>>> aparelhosDa(String conta) =>
+      _banco.transacao((s) async {
+        final linhas = await s.execute(
+          Sql.named('SELECT aparelho FROM vinculos WHERE conta = @conta'),
+          parameters: {'conta': conta},
+        );
+        return Ok({for (final l in linhas) l[0]! as String});
+      });
 }
 
 final class _Guardados implements ComentariosGuardados {
@@ -96,17 +114,50 @@ ORDER BY criado_em DESC, id DESC LIMIT @limite''',
   static bool _temNulo(String id) => id.contains('\u0000');
 
   @override
-  Future<Comentario?> doAutor(LugarComentado lugar, String autor) => _um(
-    "fonte = @fonte AND lugar = @lugar AND autor = @autor "
-    "AND estado <> 'apagado'",
-    {'fonte': lugar.fonte, 'lugar': lugar.id, 'autor': autor},
+  Future<List<Comentario>> dosAutores(
+    LugarComentado lugar,
+    Set<String> autores,
+  ) async {
+    final linhas = await _sql(
+      'SELECT * FROM comentarios '
+      'WHERE fonte = @fonte AND lugar = @lugar AND autor = ANY(@autores) '
+      "AND estado <> 'apagado' ORDER BY criado_em DESC, id DESC",
+      {'fonte': lugar.fonte, 'lugar': lugar.id, 'autores': _lista(autores)},
+    );
+    return [for (final l in linhas) _ler(l.toColumnMap())];
+  }
+
+  static TypedValue _lista(Set<String> textos) =>
+      TypedValue(Type.textArray, textos.toList());
+
+  @override
+  Future<Comentario?> daChave(Set<String> autores, String chave) => _um(
+    'autor = ANY(@autores) AND chave = @chave',
+    {'autores': _lista(autores), 'chave': chave},
   );
 
   @override
-  Future<Comentario?> daChave(String autor, String chave) => _um(
-    'autor = @autor AND chave = @chave',
-    {'autor': autor, 'chave': chave},
-  );
+  Future<int> contarDoAutor(String autor) async =>
+      (await _sql(
+            'SELECT count(*) FROM comentarios '
+            "WHERE autor = @autor AND estado <> 'apagado'",
+            {'autor': autor},
+          )).first[0]!
+          as int;
+
+  @override
+  Future<String> vincular(String aparelho, String conta, DateTime agora) async {
+    await _sql(
+      'INSERT INTO vinculos (aparelho, conta, criado_em) '
+      'VALUES (@aparelho, @conta, @agora) ON CONFLICT DO NOTHING',
+      {'aparelho': aparelho, 'conta': conta, 'agora': agora},
+    );
+    return (await _sql(
+          'SELECT conta FROM vinculos WHERE aparelho = @aparelho',
+          {'aparelho': aparelho},
+        )).single[0]!
+        as String;
+  }
 
   @override
   Future<bool> inserir(Comentario c) async {
@@ -159,10 +210,18 @@ ON CONFLICT DO NOTHING''',
   );
 
   @override
+  Future<bool> jaDenunciou(String id, Set<String> autores) async => (await _sql(
+    'SELECT 1 FROM denuncias '
+    'WHERE comentario = @id AND autor = ANY(@autores) LIMIT 1',
+    {'id': id, 'autores': _lista(autores)},
+  )).isNotEmpty;
+
+  @override
   Future<int> contarDenuncias(String id) async =>
       (await _sql(
-            'SELECT count(*) FROM denuncias '
-            'WHERE comentario = @id AND NOT encerrada',
+            'SELECT count(DISTINCT coalesce(v.conta, d.autor)) '
+            'FROM denuncias d LEFT JOIN vinculos v ON v.aparelho = d.autor '
+            'WHERE d.comentario = @id AND NOT d.encerrada',
             {'id': id},
           )).first[0]!
           as int;

@@ -90,6 +90,13 @@ CREATE TABLE IF NOT EXISTS aparelhos (
   criado_em timestamptz NOT NULL
 )''',
   '''
+CREATE TABLE IF NOT EXISTS vinculos (
+  aparelho text PRIMARY KEY REFERENCES aparelhos (id),
+  conta text NOT NULL,
+  criado_em timestamptz NOT NULL
+)''',
+  'CREATE INDEX IF NOT EXISTS vinculos_da_conta ON vinculos (conta)',
+  '''
 CREATE TABLE IF NOT EXISTS comentarios (
   id text PRIMARY KEY,
   fonte text NOT NULL,
