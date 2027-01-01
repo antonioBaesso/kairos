@@ -156,6 +156,21 @@ void main() {
     expect(find.textContaining('Made by artificial'), findsOneWidget);
   });
 
+  testWidgets('a pergunta sobre favoritos também sai em inglês', (
+    tester,
+  ) async {
+    await abrirApp(tester, lingua: _ingles);
+    await tocar(tester, find.text('Bar do Pátio'));
+    await tocar(tester, find.byTooltip('Add to favorites'));
+    await voltarAoMapa(tester);
+    await tocar(tester, find.byTooltip('Ask the assistant'));
+    await tocar(tester, find.text('Plan an itinerary'));
+    await tocar(tester, find.text('Plan an itinerary').last);
+    expect(find.textContaining('Want to use your favorites'), findsOneWidget);
+    await tocar(tester, find.byTooltip('Cancel itinerary'));
+    expect(find.textContaining("I didn't plan"), findsOneWidget);
+  });
+
   group('regras em inglês', () {
     setUp(() => idiomaAtual = Idioma.ingles);
     tearDown(() => idiomaAtual = Idioma.portugues);

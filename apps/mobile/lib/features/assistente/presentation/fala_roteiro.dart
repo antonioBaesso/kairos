@@ -13,10 +13,16 @@ import 'falas.dart';
 
 /// Roteiro com as paradas em ordem. O toque em uma abre o painel do lugar.
 class BalaoDoRoteiro extends ConsumerWidget {
-  const BalaoDoRoteiro(this.paradas, {required this.pedido, super.key});
+  const BalaoDoRoteiro(
+    this.paradas, {
+    required this.pedido,
+    this.favoritos,
+    super.key,
+  });
 
   final List<Parada> paradas;
   final PreferenciasRoteiro pedido;
+  final bool? favoritos;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,7 +76,13 @@ class BalaoDoRoteiro extends ConsumerWidget {
           if (paradas.isNotEmpty)
             ?ref
                 .watch(acaoDoRoteiroProvider)
-                ?.call(RoteiroSugerido.dasRegras(paradas, pedido)),
+                ?.call(
+                  RoteiroSugerido.dasRegras(
+                    paradas,
+                    pedido,
+                    favoritos: favoritos,
+                  ),
+                ),
           const SizedBox(height: Espacos.sm),
           Semantics(
             container: true,

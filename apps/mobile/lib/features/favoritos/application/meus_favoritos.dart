@@ -81,6 +81,9 @@ final class MeusFavoritos extends Notifier<EstadoFavoritos> {
     return const FavoritosCarregando();
   }
 
+  /// Completa depois da leitura e das mudanças em andamento.
+  Future<void> pronto() => _fila;
+
   Future<void> tentarDeNovo() {
     state = const FavoritosCarregando();
     return _fila = _fila.then((_) => _ler());

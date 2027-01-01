@@ -131,23 +131,66 @@ final class Parada {
 /// Escolhe as paradas uma a uma: a melhor para a hora e o lugar em que a
 /// pessoa estará. Só entra quem estiver aberto durante toda a visita ou, sem
 /// horário informado, na hora em que o tipo de lugar costuma funcionar.
-List<Parada> montarRoteiro(PreferenciasRoteiro p, Contexto c) {
+///
+/// Com [usarFavoritos], eles vêm antes, e a lista sai vazia se nenhum couber;
+/// com falso, ficam de fora.
+List<Parada> montarRoteiro(
+  PreferenciasRoteiro p,
+  Contexto c, {
+  Set<String> favoritos = const {},
+  bool? usarFavoritos,
+}) {
+  bool favorito(PontoInteresse l) => favoritos.contains(l.id);
+  if (usarFavoritos == null) return _montar(p, c);
+  if (!usarFavoritos) return _montar(p, c, serve: (l) => !favorito(l));
+  return [
+        _montar(p, c, favorito: favorito),
+        // O caminho mais curto pode passar da hora do único que cabe
+        _montar(p, c, favorito: favorito, comecaPorFavorito: true),
+      ].where((r) => r.any((p) => favorito(p.lugar))).firstOrNull ??
+      const [];
+}
+
+/// Há um favorito do tipo e da distância pedidos, aberto ou não.
+bool temFavoritoPorPerto(
+  PreferenciasRoteiro p,
+  Contexto c,
+  Set<String> favoritos,
+) => c.lugares.any((l) => favoritos.contains(l.id) && _noPedido(p, c, l));
+
+bool _noPedido(PreferenciasRoteiro p, Contexto c, PontoInteresse l) =>
+    (p.tipos.isEmpty || p.tipos.contains(l.categoria)) &&
+    c.centro.distanciaAte(l.local) <= p.km * 1000;
+
+bool _sempre(PontoInteresse _) => true;
+bool _nunca(PontoInteresse _) => false;
+
+List<Parada> _montar(
+  PreferenciasRoteiro p,
+  Contexto c, {
+  bool Function(PontoInteresse) serve = _sempre,
+  bool Function(PontoInteresse) favorito = _nunca,
+  bool comecaPorFavorito = false,
+}) {
   final comeco = _comeco(p, c.agora);
   final fim = comeco.add(Duration(hours: p.horas));
   final restantes = {
     for (final l in c.lugares)
-      if ((p.tipos.isEmpty || p.tipos.contains(l.categoria)) &&
-          c.centro.distanciaAte(l.local) <= p.km * 1000)
+      if (_noPedido(p, c, l) && serve(l))
         // O tipo escolhido agora vale mais que um gosto antigo
         if (c.perfil.com(l)?.nota ?? (p.tipos.isEmpty ? null : 0.0)
             case final gosto?)
-          l: gosto * _minutosPorGosto + l.fama * _minutosPorFama,
+          l:
+              gosto * _minutosPorGosto +
+              l.fama * _minutosPorFama +
+              (favorito(l) ? _minutosPorFavorito : 0),
   };
   final paradas = <Parada>[];
   var (hora, onde) = (comeco, c.centro);
   while (hora.isBefore(fim)) {
     (Parada, double)? melhor;
     for (final MapEntry(key: l, value: desconto) in restantes.entries) {
+      if (comecaPorFavorito && paradas.isEmpty && !favorito(l)) continue;
       final parada = _visitar(l, onde, hora, p.ritmo);
       if (parada.saida.isAfter(fim)) continue;
       final custo = custoDaVisita(parada, paradas);
@@ -171,6 +214,7 @@ List<Parada> montarRoteiro(PreferenciasRoteiro p, Contexto c) {
 /// Quanto a pessoa andaria a mais por algo de que gosta.
 const _minutosPorGosto = 8.0;
 const _minutosPorFama = 4.0;
+const _minutosPorFavorito = 60.0;
 
 DateTime _comeco(PreferenciasRoteiro p, DateTime agora) {
   final local = agora.toLocal();

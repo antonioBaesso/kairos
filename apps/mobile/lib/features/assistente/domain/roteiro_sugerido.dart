@@ -15,16 +15,20 @@ final class RoteiroSugerido {
     required this.transporte,
     required this.tipos,
     required this.km,
+    this.favoritos,
   });
 
-  RoteiroSugerido.dasRegras(List<Parada> paradas, PreferenciasRoteiro pedido)
-    : visitas = [
-        for (final p in paradas)
-          (lugar: p.lugar, chegada: p.chegada, saida: p.saida),
-      ],
-      transporte = Transporte.aPe,
-      tipos = pedido.tipos,
-      km = pedido.km;
+  RoteiroSugerido.dasRegras(
+    List<Parada> paradas,
+    PreferenciasRoteiro pedido, {
+    this.favoritos,
+  }) : visitas = [
+         for (final p in paradas)
+           (lugar: p.lugar, chegada: p.chegada, saida: p.saida),
+       ],
+       transporte = Transporte.aPe,
+       tipos = pedido.tipos,
+       km = pedido.km;
 
   /// O pedido foi em texto livre: os tipos são os das paradas escolhidas.
   RoteiroSugerido.doPlano(Plano plano)
@@ -37,7 +41,8 @@ final class RoteiroSugerido {
           // Trecho curto é sempre a pé, qualquer que seja a escolha
           .firstWhere((m) => m != Transporte.aPe, orElse: () => Transporte.aPe),
       tipos = {for (final p in plano.paradas) p.lugar.categoria},
-      km = math.max(3, _alcance(plano));
+      km = math.max(3, _alcance(plano)),
+      favoritos = plano.favoritos?.resposta;
 
   /// Nunca vazia num roteiro que se possa agendar.
   final List<Visita> visitas;
@@ -48,6 +53,9 @@ final class RoteiroSugerido {
 
   /// Até onde procurar um lugar que substitua outro.
   final int km;
+
+  /// Se a pessoa quis usar os favoritos dela. Nulo se ninguém perguntou.
+  final bool? favoritos;
 
   static int _alcance(Plano plano) => plano.paradas.isEmpty
       ? 0

@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../application/conversa.dart';
 import 'campo_pergunta.dart';
 import 'escolhas_roteiro.dart';
+import 'fala_favoritos.dart';
 import 'fala_plano.dart';
 import 'fala_roteiro.dart';
 import 'falas.dart';
@@ -78,10 +79,16 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
           FalaDaPessoa(:final texto) => BalaoDaPessoa(texto),
           FalaDoAssistente(:final resposta, :final lembrados) =>
             BalaoDaResposta(resposta, lembrados: lembrados),
-          FalaDoRoteiro(:final paradas, :final pedido) => BalaoDoRoteiro(
-            paradas,
-            pedido: pedido,
+          FalaDoRoteiro(:final paradas, :final pedido, :final favoritos) =>
+            BalaoDoRoteiro(paradas, pedido: pedido, favoritos: favoritos),
+          final FalaDosFavoritos f => BalaoDosFavoritos(
+            f,
+            aoResponder: i == falas.length - 1
+                ? (usar) => conversa.responderFavoritos(usar: usar)
+                : null,
+            aoFechar: i == falas.length - 1 ? conversa.cancelarRoteiro : null,
           ),
+          FalaCancelada() => const BalaoCancelado(),
           FalaDoPlano(:final plano) => BalaoDoPlano(
             plano,
             aoEscolher: i == falas.length - 1 ? conversa.perguntar : null,
@@ -199,10 +206,12 @@ class _Apresentacao extends ConsumerWidget {
               const SizedBox(height: Espacos.xs),
               Text(
                 tr(
-                  'What you write and what the assistant remembers about you go to Groq, the artificial intelligence company, in the United States. Your location is not sent to it.',
+                  'What you write and what the assistant remembers about you go to Groq, the artificial intelligence company, in the United States. Your location is not sent to it. Your favorites go only to the Kairos server, to plan the itinerary, and are not stored there.',
                   'O que você escrever e o que o assistente lembra de você vão '
                       'para a Groq, a empresa da inteligência artificial, nos '
-                      'Estados Unidos. Sua localização não vai para ela.',
+                      'Estados Unidos. Sua localização não vai para ela. Seus '
+                      'favoritos vão só ao servidor do Kairos, para montar o '
+                      'roteiro, e não ficam guardados lá.',
                 ),
                 style: textos.bodyMedium?.copyWith(
                   color: cores.textoSecundario,

@@ -207,6 +207,17 @@ Widget raizDoApp(
       filtroLugaresProvider.overrideWith(
         (ref) => ref.watch(preferenciasProvider),
       ),
+      favoritosDaPessoaProvider.overrideWith(
+        (ref) => () async {
+          await ref.read(meusFavoritosProvider.notifier).pronto();
+          return ref.mounted
+              ? ref
+                    .read(favoritosVisiveisProvider)
+                    ?.map((f) => f.ponto.id)
+                    .toList()
+              : null;
+        },
+      ),
       adultosLigadosProvider.overrideWith(
         (ref) => ref.watch(preferenciasProvider).adultos,
       ),
