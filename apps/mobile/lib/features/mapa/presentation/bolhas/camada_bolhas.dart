@@ -26,6 +26,7 @@ class CamadaBolhas extends StatefulWidget {
     required this.aoTocar,
     required this.aoTocarGrupo,
     this.doGosto = const {},
+    this.favoritos = const {},
     this.margens = EdgeInsets.zero,
     this.botao,
     super.key,
@@ -35,6 +36,9 @@ class CamadaBolhas extends StatefulWidget {
 
   /// Ids dos que combinam com a pessoa e ganham a borda de destaque.
   final Set<String> doGosto;
+
+  /// Ids dos que ganham um coração.
+  final Set<String> favoritos;
 
   /// De onde as distâncias são medidas.
   final Coordenada centro;
@@ -202,6 +206,7 @@ class _CamadaBolhasState extends State<CamadaBolhas>
             b.distancia,
             b.diametro,
             widget.doGosto.contains(b.lugar.id),
+            widget.favoritos.contains(b.lugar.id),
             widget.agora,
             _escala,
           ],
@@ -212,6 +217,7 @@ class _CamadaBolhasState extends State<CamadaBolhas>
             child: BolhaComRotulo(
               lugar: b.lugar,
               doGosto: widget.doGosto.contains(b.lugar.id),
+              favorito: widget.favoritos.contains(b.lugar.id),
               metros: b.distancia,
               diametro: b.diametro,
               largura: _altura(b.diametro),
@@ -227,6 +233,7 @@ class _CamadaBolhasState extends State<CamadaBolhas>
           diametro: Bolha.menorDiametro,
           // Por cima: é o único caminho para os que não couberam
           ordem: -1,
+          desliza: false,
           aspecto: [...g.lugares, _escala],
           construir: (_) =>
               BolhaDoGrupo(g, aoTocar: () => widget.aoTocarGrupo(g.lugares)),
@@ -245,7 +252,7 @@ class _CamadaBolhasState extends State<CamadaBolhas>
     final centro = b.centroEm(_camera);
     final lado = _altura(diametro);
     return Positioned(
-      key: ValueKey(id),
+      key: b.chave,
       left: centro.dx - lado / 2,
       top: centro.dy - diametro / 2,
       width: lado,

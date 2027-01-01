@@ -14,6 +14,7 @@ final class Vaga {
     required this.ordem,
     required this.aspecto,
     required this.construir,
+    this.desliza = true,
   });
 
   final String id;
@@ -30,12 +31,19 @@ final class Vaga {
 
   /// Recebe a posição na fila só das que estão entrando.
   final Widget Function(int ordem) construir;
+
+  /// Falso para quem muda muito de lugar: some e brota no novo, em vez de
+  /// atravessar a tela por cima das outras.
+  final bool desliza;
 }
 
 /// Uma bolha na tela. Fica presa a um ponto do mapa, e o [desvio] a leva aos
 /// poucos do lugar antigo ao novo.
 final class NaCena {
-  NaCena._(this.vaga, this.ponto, this.ordem);
+  NaCena._(this.vaga, this.ponto, this.ordem, {this.presenca = 1});
+
+  /// Distingue na tela a que sai da que entra com o mesmo id.
+  final chave = UniqueKey();
 
   Vaga vaga;
   LatLng ponto;
@@ -45,7 +53,7 @@ final class NaCena {
   Offset _velocidade = Offset.zero;
 
   /// 1 inteira, 0 fora da tela.
-  double presenca = 1;
+  double presenca;
   bool saindo = false;
 
   Offset centroEm(MapCamera camera) =>
@@ -62,12 +70,19 @@ final class Cena {
   /// ponto.
   static const _forca = 14.0;
   static const _segundosParaSair = 0.2;
+
+  /// Em dp. Mais perto do que isto, até quem não desliza só se ajeita.
+  static const _perto = 48.0;
   static const _mesmoAspecto = ListEquality<Object?>();
 
   final _naCena = <String, NaCena>{};
 
+  /// As que saem para entrar em outro ponto.
+  final _trocadas = <NaCena>[];
+
   /// Da que fica embaixo à que fica por cima.
   Iterable<NaCena> get todas => [
+    ..._trocadas,
     ..._naCena.values.where((b) => b.saindo),
     ..._naCena.values
         .where((b) => !b.saindo)
@@ -84,6 +99,7 @@ final class Cena {
       }
     } else {
       _naCena.removeWhere((id, _) => !ids.contains(id));
+      _trocadas.clear();
     }
     var entrando = 0;
     for (final v in vagas.sortedBy<num>((v) => v.ordem)) {
@@ -91,6 +107,13 @@ final class Cena {
       final b = _naCena[v.id];
       if (b == null) {
         _naCena[v.id] = NaCena._(v, ponto, entrando++);
+        continue;
+      }
+      if (movimento &&
+          !v.desliza &&
+          (b.centroEm(camera) - v.centro).distance > _perto) {
+        _trocadas.add(b..saindo = true);
+        _naCena[v.id] = NaCena._(v, ponto, 0, presenca: 0);
         continue;
       }
       if (movimento) {
@@ -112,7 +135,8 @@ final class Cena {
   /// Um passo de [segundos]. Falso quando todas já chegaram.
   bool avancar(double segundos) {
     _naCena.removeWhere((_, b) => b.saindo && b.presenca == 0);
-    for (final b in _naCena.values) {
+    _trocadas.removeWhere((b) => b.presenca == 0);
+    for (final b in [..._trocadas, ..._naCena.values]) {
       final passo = segundos / _segundosParaSair;
       b.presenca = (b.presenca + (b.saindo ? -passo : passo)).clamp(0, 1);
       // Mola no amortecimento crítico, resolvida por fórmula: dá o mesmo
@@ -128,6 +152,7 @@ final class Cena {
           .._velocidade = Offset.zero;
       }
     }
-    return _naCena.values.any((b) => b.saindo || !b._quieta);
+    return _trocadas.isNotEmpty ||
+        _naCena.values.any((b) => b.saindo || !b._quieta);
   }
 }

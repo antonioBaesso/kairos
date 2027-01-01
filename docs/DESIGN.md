@@ -32,6 +32,8 @@ passar do ponto. Quem perde a vaga encolhe e some em 200 ms.
 Com "reduzir movimento", nada disso anima.
 Lugar que combina com a memória da pessoa: borda em zigue-zague de 6,5 dp na cor de ação, por fora do aro, que
 fica com 2 dp. A forma, e não só a cor, faz o destaque, por causa do daltonismo. O leitor de tela acrescenta "combina com seu gosto".
+Favorito: coração de 14 dp num disco da cor de ação, no alto à direita; salta em 320 ms ao ser marcado. O leitor de
+tela acrescenta "favorito".
 
 ## Tela
 - Em cima à esquerda: ícone "Explorar outro lugar". Em cima no centro: nome do local e hora da atualização.

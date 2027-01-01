@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
+import 'package:kairos/features/mapa/presentation/bolhas/bolha_com_rotulo.dart';
 import 'package:kairos/features/mapa/presentation/bolhas/bolha_lugar.dart';
 import 'package:kairos/features/mapa/presentation/bolhas/camada_bolhas.dart';
 import 'package:kairos/features/mapa/presentation/bolhas/flutuacao.dart';
@@ -122,6 +123,45 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('o grupo não atravessa a tela por cima das bolhas', (
+    tester,
+  ) async {
+    await abrir(tester);
+    final c = controle(tester);
+    final grupos = find.byType(BolhaDoGrupo);
+    var antes = [
+      for (final e in grupos.evaluate())
+        (e.renderObject! as RenderBox).localToGlobal(Offset.zero),
+    ];
+    var mudou = false;
+    for (var i = 0; i < 120; i++) {
+      // Arrasta, e depois espera tudo parar
+      final anda = i < 80 ? const Offset(4, 3) : Offset.zero;
+      if (i < 80) gesto(c, const Offset(195, 400), 0, anda);
+      await tester.pump(quadro);
+      final agora = [
+        for (final e in grupos.evaluate())
+          (e.renderObject! as RenderBox).localToGlobal(Offset.zero),
+      ];
+      mudou |= agora.length > 1;
+      // Cada um fica preso ao mapa, anda pouco ou acabou de aparecer
+      for (final p in antes) {
+        final perto = agora.where(
+          (a) => min((a - p).distance, (a - p - anda).distance) < 12,
+        );
+        expect(
+          perto.isNotEmpty || agora.length != antes.length,
+          isTrue,
+          reason: 'quadro $i: de $p para $agora',
+        );
+      }
+      antes = agora;
+    }
+    expect(mudou, isTrue, reason: 'o antigo sai enquanto o novo entra');
+    expect(grupos, findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('arrastando, a bolha vai junto com o mapa, sem atraso', (
     tester,

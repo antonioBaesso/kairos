@@ -258,6 +258,9 @@ Widget raizDoApp(
       lugaresDoGostoProvider.overrideWith(
         (ref) => ref.watch(lugaresDoPerfilProvider),
       ),
+      lugaresFavoritosProvider.overrideWith(
+        (ref) => ref.watch(idsFavoritosProvider),
+      ),
       filtroLugaresProvider.overrideWith(
         (ref) => ref.watch(preferenciasProvider),
       ),

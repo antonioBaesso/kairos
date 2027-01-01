@@ -216,6 +216,7 @@ class _MapaState extends ConsumerState<_Mapa> {
                   lugares: encontrados ?? dados.lugares,
                   centro: widget.centro,
                   doGosto: ref.watch(lugaresDoGostoProvider),
+                  favoritos: ref.watch(lugaresFavoritosProvider),
                   agora: ref.watch(agoraProvider),
                   aoTocar: (lugar) => abrirPainel(context, lugar),
                   aoTocarGrupo: (lugares) => abrirLista(context, lugares),

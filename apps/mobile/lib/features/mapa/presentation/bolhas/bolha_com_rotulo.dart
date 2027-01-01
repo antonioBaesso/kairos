@@ -14,6 +14,7 @@ class BolhaComRotulo extends StatelessWidget {
   const BolhaComRotulo({
     required this.lugar,
     required this.doGosto,
+    required this.favorito,
     required this.metros,
     required this.diametro,
     required this.largura,
@@ -24,6 +25,7 @@ class BolhaComRotulo extends StatelessWidget {
 
   final PontoInteresse lugar;
   final bool doGosto;
+  final bool favorito;
   final double metros;
   final double diametro;
   final double largura;
@@ -37,7 +39,13 @@ class BolhaComRotulo extends StatelessWidget {
       container: true,
       button: true,
       onTap: aoTocar,
-      label: lugarFalado(lugar, metros, agora, doGosto: doGosto),
+      label: lugarFalado(
+        lugar,
+        metros,
+        agora,
+        doGosto: doGosto,
+        favorito: favorito,
+      ),
       excludeSemantics: true,
       child: EncolheAoTocar(
         aoTocar: aoTocar,
@@ -45,7 +53,7 @@ class BolhaComRotulo extends StatelessWidget {
           children: [
             SizedBox.square(
               dimension: diametro,
-              child: BolhaLugar(lugar, destaque: doGosto),
+              child: BolhaLugar(lugar, destaque: doGosto, favorito: favorito),
             ),
             const SizedBox(height: Espacos.xxs / 2),
             FittedBox(

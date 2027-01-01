@@ -46,6 +46,11 @@ final favoritosVisiveisProvider = Provider<List<Favorito>?>((ref) {
   );
 });
 
+/// Os ids dos que a tela pode mostrar. Vazio enquanto não dá para saber.
+final idsFavoritosProvider = Provider<Set<String>>(
+  (ref) => {...?ref.watch(favoritosVisiveisProvider)?.map((f) => f.ponto.id)},
+);
+
 sealed class EstadoFavoritos {
   const EstadoFavoritos();
 }
