@@ -13,3 +13,6 @@ final aoEscolherProvider = Provider<void Function(PontoInteresse, Escolha)>(
 /// Lugares que combinam com a pessoa, pela memória dela. As bolhas deles ganham
 /// uma borda de destaque. Ligado em `app/`.
 final lugaresDoGostoProvider = Provider<Set<String>>((ref) => const {});
+
+/// Os favoritos da pessoa. As bolhas deles ganham um coração. Ligado em `app/`.
+final lugaresFavoritosProvider = Provider<Set<String>>((ref) => const {});

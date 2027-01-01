@@ -8,17 +8,17 @@ A living map of the places around you, and an assistant that turns a few words i
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_and_server-2D6B98?logo=dart&logoColor=white)
-![Tests](https://img.shields.io/badge/automated_tests-1155-2D6B98)
+![Tests](https://img.shields.io/badge/automated_tests-1188-2D6B98)
 ![Architecture](https://img.shields.io/badge/Clean_Architecture-enforced_by_script-262C37)
 
 Groq powers the AI inside the app. Claude Code was the development tool used to build it, under my direction — it is not a runtime dependency. [See my part in it](#how-it-was-built-and-my-part-in-it).
 
 **[LinkedIn](https://www.linkedin.com/in/antonio-lorival-baesso/)** · [Leia em português](README.pt-BR.md)
 
-<img src="docs/media/kairos.gif" width="300" alt="Screen recording: floating bubbles on the map, the suggestion bar bringing another place, a place opening and going to favorites, and the AI planning dinner and a bar from one sentence">
+<img src="docs/media/kairos.webp" width="300" alt="Screen recording: floating bubbles on the map, a theatre going to favorites and its bubble gaining a heart, the bubbles following the map on zoom and drag, and the AI planning dinner and a bar from one sentence">
 
 <sub>Recorded on an Android emulator in downtown São Paulo, with real places. No mock-ups.<br>
-The itinerary comes from the live AI, running on the hosted server. The wait for the answer was not cut.</sub>
+The itinerary comes from the live AI, running on the hosted server. The wait for the answer, about 20 seconds, is shortened.</sub>
 
 </div>
 
@@ -28,28 +28,32 @@ I was travelling in São Paulo and wanted a simpler way to find out what to do a
 
 ## What it does
 
-- **Living bubbles.** Real bars, restaurants, cinemas, nightclubs and attractions float around you. The closer the place, the bigger the bubble. They stop moving when the phone asks for reduced motion.
+- **Living bubbles.** Real bars, restaurants, cinemas, nightclubs and attractions float around you. The closer the place, the bigger the bubble. They follow the map as you zoom and drag, then glide into place. They stop moving when the phone asks for reduced motion.
 - **Facts only.** Opening hours, address, website and photos come from open data. When something is unknown, the app says so instead of guessing.
 - **Search by intention.** "bars open now" works, in English and in Portuguese.
 - **Itineraries from a sentence.** "I want to do something different today" becomes stops with times, travel between them and the way back.
 - **Suggestions that fit you.** A bar on the map suggests a place each time you open the app or change city, based on what you told the assistant and the places you usually pick. If you like theatre, it looks for theatres, better-known ones first. One tap brings another.
-- **Favorites.** Tap the heart on a place and find it again from the search bar, even offline.
+- **Favorites.** Tap the heart on a place: its bubble gets a heart too, and you find it again from the search bar, even offline.
 - **Scheduled itineraries.** Pick another day for an itinerary: Kairos checks that day's opening hours, swaps what will be closed and keeps it in the app's calendar. Before planning, it asks whether to use your favorites. Each stop can also go to the phone's calendar.
 - **Surprise me.** Two places outside your usual: no favorites, no places saved in trips and none of the kinds you choose most. It says why in plain facts.
 - **Comments.** Read what others say about a place and leave yours, with just a nickname. Edit or delete it whenever you like, report someone else's, and reread the last ones offline.
-- **Optional account.** Everything works without one. With an email and password, your comments follow you to any phone, and you can bring the ones you wrote before. Deleting the account deletes them too.
+- **Optional account.** Everything works without one: the app invites you to sign in when it opens, and you can turn that off. With an email and password, your comments follow you to any phone, and you can bring the ones you wrote before. Deleting the account deletes them too.
 - **Home screen widget (Android).** Your next itinerary at a glance, or shortcuts to the map and favorites. It uses no network and asks for no permission. The iOS version is written but not built or tested yet.
 - **Search by voice.** Tap the microphone and say what you want. The phone's own voice service turns it into text; Kairos never keeps the audio. In the assistant, the same microphone fills in the message, and you check it before sending.
 - **Trips.** Explore another city and save places. Everything stays on the phone.
 - **English and Portuguese.** The app follows the phone's language, and so does the assistant.
 
-| Map | Place and favorite | Search | Itinerary |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/media/map.webp" width="160" alt="Map with place bubbles and a suggestion bar"> | <img src="docs/media/place.webp" width="160" alt="Details of a theatre saved as a favorite"> | <img src="docs/media/search.webp" width="160" alt="Search results for cinema, with the favorites filter and the microphone"> | <img src="docs/media/itinerary.webp" width="160" alt="Itinerary with a restaurant and a bar"> |
+| Map, with a favorite | Place and favorite | Search |
+|:---:|:---:|:---:|
+| <img src="docs/media/map.webp" width="200" alt="Map with place bubbles, one of them with the favorite heart, and a suggestion bar"> | <img src="docs/media/place.webp" width="200" alt="Details of a theatre saved as a favorite"> | <img src="docs/media/search.webp" width="200" alt="Search results for cinema, with the favorites filter and the microphone"> |
 
-| Scheduled for another day | Comments (demo) | Dark theme | Android widget |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/media/scheduled.webp" width="160" alt="Itinerary scheduled for the next day, with one stop swapped"> | <img src="docs/media/comments.webp" width="160" alt="Comment on a fictional place in the demo"> | <img src="docs/media/map-dark.webp" width="160" alt="Map in the dark theme"> | <img src="docs/media/widget.webp" width="160" alt="Widget showing the next itinerary"> |
+| Itinerary | Scheduled for another day | Comments (demo) |
+|:---:|:---:|:---:|
+| <img src="docs/media/itinerary.webp" width="200" alt="Itinerary with a restaurant and a bar"> | <img src="docs/media/scheduled.webp" width="200" alt="Itinerary scheduled for the next day, with one stop swapped"> | <img src="docs/media/comments.webp" width="200" alt="Comment on a fictional place in the demo"> |
+
+| Optional account | Dark theme | Android widget |
+|:---:|:---:|:---:|
+| <img src="docs/media/sign-in.webp" width="200" alt="Invitation to create an account or sign in, with the options not now and do not show again"> | <img src="docs/media/map-dark.webp" width="200" alt="Map in the dark theme"> | <img src="docs/media/widget.webp" width="200" alt="Widget showing the next itinerary"> |
 
 <sub>Real places, except in the comments image: it comes from the demo, with a fictional cinema and a sample comment, both labelled. In the scheduled itinerary, the bar was swapped for another one when the new day was checked.</sub>
 
@@ -122,7 +126,7 @@ flowchart TB
 
 ## Quality
 
-- **1,155 automated tests:** 862 in the app and 293 in the server.
+- **1,188 automated tests:** 886 in the app and 302 in the server.
 - At least 80% coverage of business rules, required by the build.
 - Each business rule of the new features is [linked to the test that proves it](docs/CONFERENCIA.md).
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.
@@ -185,8 +189,7 @@ The detailed guides are in Portuguese: [how to run](docs/COMO_RODAR.md), [API](d
 
 - iOS shares the same code but hasn't been run on an iPhone yet: development was on Linux.
 - Voice search was tested on the emulator only up to the start of the recording, not with real speech. Sending a stop to Google Calendar still needs a check on a phone with an account.
-- Comments were tested with a local Postgres, not yet with a hosted one or between two phones.
-- Accounts were tested with a stand-in for Firebase, not yet with a real project.
+- Comments and accounts were tested on the hosted server, with a real database and Firebase project, but not yet between two phones.
 - Opening hours and photos depend on what volunteers added to OpenStreetMap, so many places have neither.
 - It relies on free services with quotas. It is a proof of concept, not ready for a large audience.
 - Code identifiers and internal docs are in Portuguese, the language the project started in.
@@ -197,7 +200,7 @@ The code is under the [MIT License](LICENSE). The [demo photos](apps/mobile/asse
 
 Map and places © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Queries by the public Overpass servers of FOSSGIS and [Private.coffee](https://overpass.private.coffee/). Public transport by [Transitous](https://transitous.org/sources). Driving times by [TomTom](https://developer.tomtom.com/).
 
-Photos in the images above, from Wikimedia Commons: [Theatro Municipal](https://commons.wikimedia.org/wiki/File:Teatro_Municipal_de_S%C3%A3o_Paulo_8.jpg) and [Sé Cathedral](https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9,_S%C3%A3o_Paulo.jpg) by Wilfredo Rodríguez (CC0), [Teatro Augusta](https://commons.wikimedia.org/wiki/File:S%C3%A3o_Paulo_Teatro_Augusta-20110503-RM-121939.jpg) by Ermell (CC BY-SA 4.0), [Shopping Light](https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_Alexandre_Mackenzie_34.jpg) by Felixrm (CC BY-SA 4.0), [Mirante do Vale](https://commons.wikimedia.org/wiki/File:Mirante_do_vale_Building(by_felipe_mostarda).JPG) by Felipe Mostarda (CC BY 3.0), [Espaço Itaú](https://commons.wikimedia.org/wiki/File:Espa%C3%A7o_Ita%C3%BA_Augusta_-_Decora%C3%A7%C3%A3o_do_teto.jpg) by Ajmcbarreto (CC BY-SA 4.0), [Sé Cathedral, another view](https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9_13.Nov.2022.jpg) by Geovana li malike (CC BY-SA 4.0), [Museu Judaico](https://commons.wikimedia.org/wiki/File:Museu_Judaico.jpg) by Lucas Landin (CC BY-SA 4.0), [Reserva Cultural](https://commons.wikimedia.org/wiki/File:Entrada_do_Reserva_Cultural_(3389172409).jpg) by CPFL Cultura (CC BY 2.0). Also in the presentation videos: [Cinesystem Botafogo](https://commons.wikimedia.org/wiki/File:Cine_Unibanco_Arteplex.jpg) by Boaventuravinicius (CC BY-SA 4.0) and [Kinoplex Rio Sul](https://commons.wikimedia.org/wiki/File:Kinoplex_Rio_Sul_05_Captura_de_tela_2026-07-28_161459.png) by Canal Cris e Panda (CC BY 4.0). Cropped into circles by the app. These photos keep their own licenses; the MIT License doesn't cover them.
+Photos in the images above, from Wikimedia Commons: [Theatro Municipal](https://commons.wikimedia.org/wiki/File:Teatro_Municipal_de_S%C3%A3o_Paulo_8.jpg) and [Sé Cathedral](https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9,_S%C3%A3o_Paulo.jpg) by Wilfredo Rodríguez (CC0), [Teatro Augusta](https://commons.wikimedia.org/wiki/File:S%C3%A3o_Paulo_Teatro_Augusta-20110503-RM-121939.jpg) by Ermell (CC BY-SA 4.0), [Shopping Light](https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio_Alexandre_Mackenzie_34.jpg) by Felixrm (CC BY-SA 4.0), [Mirante do Vale](https://commons.wikimedia.org/wiki/File:Mirante_do_vale_Building(by_felipe_mostarda).JPG) by Felipe Mostarda (CC BY 3.0), [Espaço Itaú](https://commons.wikimedia.org/wiki/File:Espa%C3%A7o_Ita%C3%BA_Augusta_-_Decora%C3%A7%C3%A3o_do_teto.jpg) by Ajmcbarreto (CC BY-SA 4.0), [Sé Cathedral, another view](https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9_13.Nov.2022.jpg) by Geovana li malike (CC BY-SA 4.0), [Museu Judaico](https://commons.wikimedia.org/wiki/File:Museu_Judaico.jpg) by Lucas Landin (CC BY-SA 4.0), [Reserva Cultural](https://commons.wikimedia.org/wiki/File:Entrada_do_Reserva_Cultural_(3389172409).jpg) by CPFL Cultura (CC BY 2.0), [SESC 24 de Maio](https://commons.wikimedia.org/wiki/File:Inaugura%C3%A7%C3%A3o_do_Sesc_(35905520983).jpg) by Governo do Estado de São Paulo (CC BY 2.0), [Teatro Brasileiro de Comédia](https://commons.wikimedia.org/wiki/File:Teatro_Brasileiro_de_Com%C3%A9dia_01.jpg) by Guilherme Afarelli Venaglia (CC BY-SA 4.0), [Conservatório Dramático](https://commons.wikimedia.org/wiki/File:Conservat%C3%B3rio_Dram%C3%A1tico_e_Musical_de_S%C3%A3o_Paulo_01.jpg) by Giulia Gamba (CC BY-SA 4.0), [Teatro Cultura Artística](https://commons.wikimedia.org/wiki/File:Teatro_Cultura_Art%C3%ADstica_01.jpg) by Marilane Borges (CC BY 2.0), [Teatro Maria Della Costa](https://commons.wikimedia.org/wiki/File:S%C3%A3o_Paulo_-_Teatro_Maria_della_Costa_02.jpg) by Sintegrity (CC BY-SA 4.0), [Theatro São Pedro](https://commons.wikimedia.org/wiki/File:Teatro_S%C3%A3o_Pedro,_SP,_01.jpg) by Dornicke (public domain), [Paribar](https://commons.wikimedia.org/wiki/File:Paribar_and_S%C3%A3o_Paulo_city_downtown_area_10.jpg) (public domain). Also in the presentation videos: [Cinesystem Botafogo](https://commons.wikimedia.org/wiki/File:Cine_Unibanco_Arteplex.jpg) by Boaventuravinicius (CC BY-SA 4.0) and [Kinoplex Rio Sul](https://commons.wikimedia.org/wiki/File:Kinoplex_Rio_Sul_05_Captura_de_tela_2026-07-28_161459.png) by Canal Cris e Panda (CC BY 4.0). Cropped into circles by the app. These photos keep their own licenses; the MIT License doesn't cover them.
 
 ---
 

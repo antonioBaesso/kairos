@@ -14,6 +14,7 @@ String lugarFalado(
   double? metros,
   DateTime agora, {
   bool doGosto = false,
+  bool favorito = false,
 }) => [
   lugar.nome,
   lugar.categoria.nome.toLowerCase(),
@@ -23,6 +24,7 @@ String lugarFalado(
     Fechado() => tr('closed', 'fechado'),
     null => tr('opening hours not provided', 'horário não informado'),
   },
+  if (favorito) tr('favorite', 'favorito'),
   if (doGosto) tr('matches your taste', 'combina com seu gosto'),
 ].join(', ');
 

@@ -184,6 +184,9 @@ void main() {
         movimento: true,
         lugares: LugaresFalsos([_lugar('Bar', 900)]),
       );
+      // Elas chegam ao lugar, e daí em diante só balançam
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
       final reconstruidos = <Type>{};
       debugOnRebuildDirtyWidget = (e, _) =>
           reconstruidos.add(e.widget.runtimeType);

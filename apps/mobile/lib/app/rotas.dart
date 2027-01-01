@@ -6,6 +6,7 @@ import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/aviso.dart';
 import 'package:kairos/features/assistente/presentation/tela_assistente.dart';
 import 'package:kairos/features/assistente/presentation/tela_memoria.dart';
+import 'package:kairos/features/conta/presentation/convite_para_entrar.dart';
 import 'package:kairos/features/conta/presentation/tela_conta.dart';
 import 'package:kairos/features/conta/presentation/tela_entrar.dart';
 import 'package:kairos/features/conta/presentation/tela_excluir_conta.dart';
@@ -32,7 +33,7 @@ final rotasProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: Caminhos.mapa,
-        builder: (context, state) => const TelaMapa(),
+        builder: (context, state) => const ConviteParaEntrar(child: TelaMapa()),
       ),
       GoRoute(
         path: Caminhos.explorar,

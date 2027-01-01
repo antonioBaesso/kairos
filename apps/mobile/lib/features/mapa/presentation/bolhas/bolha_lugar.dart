@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/widgets/icone.dart';
+import 'package:kairos/core/widgets/movimento.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/ponto_interesse.dart';
@@ -10,19 +11,27 @@ import 'aparencia_categoria.dart';
 
 /// Disco da bolha: foto, película de sabão e ícone da categoria.
 class BolhaLugar extends StatelessWidget {
-  const BolhaLugar(this.lugar, {this.destaque = false, super.key});
+  const BolhaLugar(
+    this.lugar, {
+    this.destaque = false,
+    this.favorito = false,
+    super.key,
+  });
 
   final PontoInteresse lugar;
 
   /// Combina com a pessoa: ganha uma borda em zigue-zague por fora do aro.
   final bool destaque;
 
+  /// Ganha um coração no alto à direita.
+  final bool favorito;
+
   static const _aro = 4.0;
 
   @override
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
-    return CustomPaint(
+    final disco = CustomPaint(
       painter: AroBolha(
         aro: cores.pelicula,
         zigzag: destaque ? cores.acao : null,
@@ -55,6 +64,48 @@ class BolhaLugar extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        disco,
+        Align(
+          alignment: Alignment.topRight,
+          child: AnimatedSwitcher(
+            duration: semMovimento(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 320),
+            switchInCurve: Curves.easeOutBack,
+            transitionBuilder: (filho, tamanho) =>
+                ScaleTransition(scale: tamanho, child: filho),
+            child: favorito ? const _Coracao() : const SizedBox.shrink(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A marca de favorito. Salta quando a pessoa toca no coração do painel.
+class _Coracao extends StatelessWidget {
+  const _Coracao();
+
+  /// Na menor bolha, ainda dá para reconhecer a forma.
+  static const _icone = 14.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = CoresApp.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: cores.acao,
+        border: Border.all(color: cores.pelicula, width: 2),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(5),
+        child: Icon(Icons.favorite, color: cores.sobreAcao, size: _icone),
       ),
     );
   }

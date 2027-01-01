@@ -16,10 +16,12 @@ import 'package:kairos/features/comentarios/data/comentarios_demonstracao.dart';
 import 'package:kairos/features/comentarios/data/comentarios_no_aparelho.dart';
 import 'package:kairos/features/comentarios/data/comentarios_servidor.dart';
 import 'package:kairos/features/comentarios/data/credencial.dart';
+import 'package:kairos/features/conta/application/convite.dart';
 import 'package:kairos/features/conta/application/minha_conta.dart';
 import 'package:kairos/features/conta/data/autenticacao_desligada.dart';
 import 'package:kairos/features/conta/data/autenticacao_falsa.dart';
 import 'package:kairos/features/conta/data/autenticacao_firebase.dart';
+import 'package:kairos/features/conta/data/convite_no_aparelho.dart';
 import 'package:kairos/features/conta/data/ligar_firebase.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/configuracoes/data/preferencias_no_aparelho.dart';
@@ -94,6 +96,9 @@ List<Override> aparelhoReal(Configuracao configuracao) => [
       ),
       _ => const AutenticacaoDesligada(),
     },
+  ),
+  repositorioConviteProvider.overrideWith(
+    (ref) => ConviteNoAparelho(SharedPreferencesAsync()),
   ),
   telaInicialProvider.overrideWith((ref) => TelaInicialDoSistema()),
   servicoDeVozProvider.overrideWith((ref) => VozDoAparelho()),

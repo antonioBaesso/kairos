@@ -10,12 +10,13 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// [nome] é o que o leitor de tela anuncia. Com [mostrarNome], ele também
 /// aparece num cabeçalho fixo; sem, o botão flutua sobre o conteúdo.
-Future<void> abrirFolha(
+/// Completa com o que o conteúdo devolver, ou nulo se a pessoa só fechar.
+Future<T?> abrirFolha<T>(
   BuildContext context, {
   required String nome,
   required Widget child,
   bool mostrarNome = false,
-}) => showModalBottomSheet<void>(
+}) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,

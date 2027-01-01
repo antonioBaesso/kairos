@@ -20,7 +20,7 @@ final extrasDaContaProvider = Provider<Widget>(
   (ref) => const SizedBox.shrink(),
 );
 
-/// A conta é opcional: esta é a única tela que fala dela sem a pessoa pedir.
+/// Quem está na conta, e como entrar ou sair dela. A conta é opcional.
 class TelaConta extends ConsumerWidget {
   const TelaConta({super.key});
 

@@ -12,6 +12,7 @@ import 'package:kairos/features/assistente/domain/assistente.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
 import 'package:kairos/features/comentarios/application/comentarios_do_lugar.dart';
+import 'package:kairos/features/conta/application/convite.dart';
 import 'package:kairos/features/conta/application/minha_conta.dart';
 import 'package:kairos/features/conta/data/autenticacao_falsa.dart';
 import 'package:kairos/features/conta/domain/autenticacao.dart';
@@ -39,6 +40,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'assistente.dart';
 import 'comentarios.dart';
+import 'convite.dart';
 import 'falsos.dart';
 import 'favoritos.dart';
 import 'preferencias.dart';
@@ -65,6 +67,7 @@ Future<void> abrirApp(
   VozFalsa? voz,
   TelaInicialFalsa? telaInicial,
   Autenticacao? autenticacao,
+  ConviteFalso? convite,
   ComentariosFalsos? comentarios,
   GuardadosFalsos? comentariosGuardados,
   PreferenciasFalsas? preferencias,
@@ -122,6 +125,10 @@ Future<void> abrirApp(
         ),
         autenticacaoProvider.overrideWithValue(
           autenticacao ?? AutenticacaoFalsa(),
+        ),
+        // Só aparece no teste que o pede, para não cobrir os outros
+        repositorioConviteProvider.overrideWithValue(
+          convite ?? ConviteFalso(recusou: true),
         ),
         telaInicialProvider.overrideWithValue(
           telaInicial ?? TelaInicialFalsa(),
