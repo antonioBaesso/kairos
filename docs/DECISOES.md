@@ -244,5 +244,6 @@
 | 2027-01-01 | T22 | O widget fala com o app por um canal próprio, sem o pacote `home_widget` | O pacote traz o WorkManager, que acrescenta permissões, e a T22 não aceita nenhuma nova |
 | 2027-01-01 | T22 | O app guarda até 20 roteiros permitidos, já escritos; o widget escolhe o primeiro que não terminou | Ele troca de roteiro sozinho, sem acordar o app, e um lugar escondido nem chega aos dados dele |
 | 2027-01-01 | T22 | Se os roteiros não abrirem, o widget mostra os atalhos | Manter o antigo poderia mostrar um roteiro apagado ou escondido |
-| 2027-01-01 | T22 | Ao trocar a língua do aparelho, o roteiro no widget só muda quando o app abre | O texto vem pronto do app, e a alternativa repetiria as regras em Kotlin |
+| 2027-01-01 | T22 | Ao trocar a língua do aparelho com o app fechado, o roteiro no widget só muda quando ele abrir; até lá, pode haver as duas línguas | O texto vem pronto do app, e a alternativa repetiria as regras em Kotlin |
 | 2027-01-01 | T22 | Com letra muito grande e título longo, o widget corta a primeira parada | A data e o selo importam mais, o leitor de tela recebe tudo e dá para aumentar o widget |
+| 2027-01-01 | T22 | Tocar no widget fecha o que outro app tiver aberto por cima do Kairos na mesma tarefa | Sem isso poderia haver duas cópias do Kairos, e a antiga regravaria roteiros já apagados |

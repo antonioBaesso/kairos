@@ -87,7 +87,7 @@ testes comuns (`app/percurso_test.dart`).
 | T21 | Texto longo, 200%, leitor de tela, tema escuro e idioma | `comentarios/presentation/comentarios_test.dart`: "texto longo a 200% cabe", "leitor de tela: título, comentário inteiro e quem denunciar", "trocar o idioma do sistema troca tudo, até o erro"; `app/ingles_test.dart` |
 | T21 | Apagar e editar só dizem que deu certo se deu; a demonstração nunca vai ao servidor | `comentarios/data/comentarios_servidor_test.dart`: "sem a identidade de quem escreveu, não edita nem apaga"; `comentarios/application/comentarios_do_lugar_test.dart`: "sem direito de apagar, o comentário continua na tela"; `app/comentarios_ligados_test.dart` |
 | T22 | Estados com roteiro, sem roteiro, demonstração e roteiro inválido | `android/app/src/test/…/ResumoTest.kt`: os 3 testes, com o mesmo `resumo.json` de `widget_inicial/domain/resumo_test.dart`: "escreve o formato que o Android lê"; visto no emulador |
-| T22 | Tocar abre a tela certa; excluir ou alterar atualiza | `app/widget_inicial_test.dart`: "o widget abre o roteiro, e voltar leva ao mapa", "com o app aberto, fecha o que estiver na frente", "apagar o roteiro tira do widget", "voltar ao app e trocar a língua atualizam o widget" |
+| T22 | Tocar abre a tela certa; excluir ou alterar atualiza | `app/widget_inicial_test.dart`: "o widget abre o roteiro, e voltar leva ao mapa", "com o app aberto, fecha o que estiver na frente", "apagar o roteiro tira do widget", "reagendar muda a data no widget", "voltar ao app e trocar a língua atualizam o widget" |
 | T22 | Proibir +18 tira o roteiro com lugar adulto | `app/widget_inicial_test.dart`: "proibir +18 tira do widget o roteiro com lugar adulto"; `widget_inicial/domain/resumo_test.dart`: "roteiro com lugar adulto escondido não deixa rastro" |
 | T22 | Sem permissão nova; só na tela inicial; cores dos dois temas | `plataforma_test.dart`: "o widget não pede permissão, não aparece bloqueado e usa o tema" |
 
@@ -124,6 +124,8 @@ Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`,
 - **Widget do Android (T22):** em 01/01/2027, no emulador com Android 17, com roteiro, sem roteiro, claro, escuro, letra a
   200%, toques com o app aberto e fechado e exclusão funcionaram. Os testes em Kotlin não fazem parte do `verify.sh` nem do
   GitHub Actions. Não foram vistos a atualização periódica de 30 minutos, o TalkBack nem outras telas iniciais.
+  Todas as conferências foram no tamanho 4x2; o menor tamanho não foi visto. O desenho e os toques só foram vistos no emulador,
+  sem teste automatizado.
 - **Docker:** a imagem não foi construída, porque a máquina de desenvolvimento não tem Docker. Os comandos do
   `Dockerfile` foram executados fora dele, e o servidor compilou.
 - **Uso por muita gente:** não houve teste de carga.
