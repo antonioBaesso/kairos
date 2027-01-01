@@ -306,3 +306,11 @@
 | 2027-01-01 | conta | O convite que chega com a pessoa digitando não aparece nessa abertura | Com a sessão lenta, ele fechava o teclado no meio da pesquisa |
 | 2027-01-01 | README | A gravação encurta a espera pela IA, e a legenda diz isso | A resposta levou uns 20 s; sem corte, ela seria quase só espera |
 | 2027-01-01 | README | A gravação da tela virou WebP animado em vez de GIF | Com o movimento novo, o GIF tinha 6,5 MB, e o limite por arquivo é 2 MB |
+| 2027-01-01 | lembretes | Os roteiros agendados avisam por notificação local, um dia e duas horas antes | Pedido de quem dirige o projeto; a SPEC exclui notificação push, e esta não usa servidor nem push |
+| 2027-01-01 | lembretes | O aviso não tem hora exata, e o Android pode atrasá-lo até cerca de 1 h; por isso são duas horas antes, e não uma | A hora exata pede outra permissão, que o Android reserva a alarmes e agendas |
+| 2027-01-01 | lembretes | A permissão é pedida ao agendar um roteiro ou ao ligar a opção, nunca ao abrir o app | É quando a pessoa entende para que serve |
+| 2027-01-01 | lembretes | Roteiro com lugar adulto escondido não avisa | A notificação aparece para quem olhar a tela, como o widget |
+| 2027-01-01 | lembretes | O `compileSdk` passou a 37 e as datas do Java 8 são convertidas para aparelhos antigos | O `flutter_local_notifications` exige as duas coisas |
+| 2027-01-01 | conta | O app diz ao Firebase o idioma da pessoa antes de cada e-mail | Sem isso, ele sai no idioma do projeto |
+| 2027-01-01 | conta | Nome do remetente, SMTP e domínio dos e-mails ficam no console do Firebase, com os passos em COMO_RODAR | O app não controla o remetente; SMTP por um Gmail próprio é grátis, e nenhuma opção garante a caixa de entrada |
+| 2027-01-01 | README | As telas com senha foram capturadas numa versão temporária sem o bloqueio de capturas, que não entrou no repositório | No app instalado, elas saem pretas |
