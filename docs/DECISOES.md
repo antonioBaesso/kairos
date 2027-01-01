@@ -301,3 +301,5 @@
 | 2027-01-01 | T32 | Fica aceito: um envio anônimo simultâneo à exclusão pode deixar um comentário sem dono | Exige vincular, excluir e enviar no mesmo instante; travar todo envio anônimo custaria mais, e a moderação pode apagá-lo |
 | 2027-01-01 | assistente | Quem responde à pergunta do transporte recebe o roteiro que tinha pedido: o servidor retoma a mensagem anterior | Sozinha, "Transporte público" parecia assunto novo ao modelo, que dizia "entendido" e parava |
 | 2027-01-01 | assistente | Resposta vazia do modelo vira "Não entendi" | O app mostrava um balão sem texto |
+| 2027-01-01 | mapa | Durante o gesto as bolhas ficam presas ao mapa, e a arrumação só é refeita a cada 72 dp, a cada 0,3 de zoom ou quando ele para | Refeita a cada quadro, elas saltavam até 184 dp e piscavam; por instantes, duas podem se encostar |
+| 2027-01-01 | conta | Sem conta, o app convida a entrar uma vez por abertura, só depois do mapa, com "Agora não" e "Não mostrar de novo" | Pedido de quem dirige o projeto; a conta segue opcional, e quem acabou de sair dela não é convidado |
