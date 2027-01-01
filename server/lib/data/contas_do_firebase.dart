@@ -54,7 +54,7 @@ final class ContasDoFirebase implements Autores {
         return chave != null &&
                 _assinou(chave, token.assinado, token.assinatura)
             ? Ok(
-                Autor(
+                Autor.conta(
                   'conta-${_pseudonimo.convert(utf8.encode(token.pessoa))}',
                   confirmado: token.confirmado,
                 ),

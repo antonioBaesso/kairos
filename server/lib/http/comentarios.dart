@@ -2,6 +2,7 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../application/comentar.dart';
+import '../application/vincular_aparelho.dart';
 import '../core/relogio.dart';
 import '../core/result.dart';
 import '../core/segredo.dart';
@@ -10,11 +11,13 @@ import '../domain/comentario.dart';
 import '../domain/texto_publico.dart';
 import 'corpo_json.dart';
 import 'intermediarios.dart';
+import 'rotas_da_conta.dart';
 
 typedef ServicoDeComentarios = ({
   Comentar comentar,
   Autores autores,
   RegistroDeAparelhos aparelhos,
+  VincularAparelho vincular,
 
   /// Nulo desliga a moderação por HTTP.
   String? segredoDaModeracao,
@@ -60,6 +63,8 @@ final class RotasDeComentarios {
   /// Como aparecem no log, sem o lugar nem o comentário.
   static const rotas = {
     'POST /v1/aparelhos',
+    'GET /v1/aparelhos/eu',
+    'POST /v1/conta/aparelhos',
     'GET /v1/lugares/<fonte>/<id>/comentarios',
     'POST /v1/lugares/<fonte>/<id>/comentarios',
     'PUT /v1/comentarios/<id>',
@@ -71,6 +76,8 @@ final class RotasDeComentarios {
 
   void ligar(Router v1) => v1
     ..post('/aparelhos', _com(_registrar))
+    ..get('/aparelhos/eu', _com(_contar))
+    ..post('/conta/aparelhos', _comAutor(_vincular))
     ..get(
       '/lugares/<fonte>/<id>/comentarios',
       (Request p, String fonte, String id) =>
@@ -112,6 +119,24 @@ final class RotasDeComentarios {
     );
   }
 
+  Future<Response> _contar(ServicoDeComentarios s, Request pedido) async =>
+      _json(
+        await s.vincular.contar(_credencial(pedido)),
+        (quantos) => {'comentarios': quantos},
+      );
+
+  Future<Response> _vincular(
+    ServicoDeComentarios s,
+    Request pedido,
+    Autor conta,
+  ) async => switch (await lerAparelho(pedido)) {
+    Erro(:final falha) => respostaFalha(falha),
+    Ok(valor: final credencial) => _json(
+      await s.vincular.vincular(conta, credencial),
+      (quantos) => {'comentarios': quantos},
+    ),
+  };
+
   Future<Response> _listar(
     ServicoDeComentarios s,
     Request pedido,
@@ -152,10 +177,12 @@ final class RotasDeComentarios {
               for (final c in p.comentarios) _comentario(c, autor),
             ],
             'proximo': p.proximo,
-            'meu': switch (p.meu) {
+            // Os apps de antes das contas só conhecem um
+            'meu': switch (p.meus.firstOrNull) {
               final meu? => _comentario(meu, autor),
               null => null,
             },
+            'meus': [for (final c in p.meus) _comentario(c, autor)],
           },
         );
     }
@@ -332,7 +359,7 @@ final class RotasDeComentarios {
     'texto': c.texto,
     'criadoEm': c.criadoEm.toUtc().toIso8601String(),
     'editadoEm': c.editadoEm?.toUtc().toIso8601String(),
-    'meu': c.autor == autor?.id,
+    'meu': autor?.escreveu(c.autor) ?? false,
     'oculto': c.estado == EstadoDoComentario.oculto,
   };
 

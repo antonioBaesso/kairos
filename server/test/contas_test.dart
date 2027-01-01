@@ -9,6 +9,7 @@ import 'package:server/domain/autor.dart';
 import 'package:test/test.dart';
 
 import '../bin/comentarios.dart';
+import 'apoio/comentarios_na_memoria.dart';
 import 'apoio/contrato_comentarios.dart';
 import 'apoio/google_falso.dart';
 import 'apoio/relogio_parado.dart';
@@ -185,7 +186,10 @@ void main() {
   });
 
   test('sem contas ligadas, o token é recusado sem culpar a pessoa', () async {
-    final autores = AutoresDeTodaParte(aparelhos: _Ninguem());
+    final autores = AutoresDeTodaParte(
+      aparelhos: _Ninguem(),
+      vinculos: ComentariosNaMemoria(),
+    );
     expect(
       falha(await autores.reconhecer(google.token('uid'))),
       isA<ContasIndisponiveis>(),

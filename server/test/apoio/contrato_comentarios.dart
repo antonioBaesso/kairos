@@ -78,8 +78,8 @@ void contratoDosComentarios(Future<ArmazemDeComentarios> Function() abrir) {
     expect(pagina.comentarios.single.texto, texto);
     expect(pagina.comentarios.single.criadoEm, c.criadoEm);
     expect(pagina.comentarios.single.editadoEm, isNull);
-    expect(pagina.meu, isNull);
-    expect((await ler(autor: ana)).meu?.id, c.id);
+    expect(pagina.meus, isEmpty);
+    expect((await ler(autor: ana)).meus.single.id, c.id);
   });
 
   test('lista por partes, do mais novo ao mais antigo, sem repetir', () async {
@@ -126,7 +126,7 @@ void contratoDosComentarios(Future<ArmazemDeComentarios> Function() abrir) {
     expect(falha(await publicar(ana, chave: 'chave-2')), isA<Conflito>());
     valor(await publicar(ana, chave: 'chave-3', onde: lugar('n${n++}')));
     valor(await comentar.apagar(ana, c.id));
-    expect((await ler(autor: ana)).meu, isNull);
+    expect((await ler(autor: ana)).meus, isEmpty);
     valor(await publicar(ana, chave: 'chave-4'));
     expect((await ler()).total, 1);
   });
@@ -182,7 +182,7 @@ void contratoDosComentarios(Future<ArmazemDeComentarios> Function() abrir) {
     final pagina = await ler(autor: ana);
     expect(pagina.total, 0);
     expect(pagina.comentarios, isEmpty);
-    expect(pagina.meu?.estado, EstadoDoComentario.oculto);
+    expect(pagina.meus.single.estado, EstadoDoComentario.oculto);
 
     final oculto = valor(await comentar.ocultos())
         .singleWhere((o) => o.comentario.id == c.id);
@@ -230,7 +230,7 @@ void contratoDosComentarios(Future<ArmazemDeComentarios> Function() abrir) {
     valor(await comentar.moderar(c.id, Moderacao.ocultar));
     expect((await ler()).total, 0);
     valor(await comentar.moderar(c.id, Moderacao.apagar));
-    expect((await ler(autor: ana)).meu, isNull);
+    expect((await ler(autor: ana)).meus, isEmpty);
     expect(
       falha(await comentar.moderar(c.id, Moderacao.restaurar)),
       isA<NaoEncontrado>(),

@@ -12,8 +12,8 @@ typedef PaginaDeComentarios = ({
   /// De onde a próxima página continua. Nulo na última.
   String? proximo,
 
-  /// O de quem pede, mesmo fora desta página ou oculto.
-  Comentario? meu,
+  /// Os de quem pede, mesmo fora desta página ou ocultos.
+  List<Comentario> meus,
 });
 
 final class Comentar {
@@ -42,7 +42,7 @@ final class Comentar {
       total: await g.contarVisiveis(lugar),
       comentarios: pagina,
       proximo: lidos.length > limite ? pagina.last.id : null,
-      meu: autor == null ? null : await g.doAutor(lugar, autor.id),
+      meus: autor == null ? const [] : await g.dosAutores(lugar, autor.ids),
     ));
   });
 
@@ -62,19 +62,28 @@ final class Comentar {
       chave: chave,
       criadoEm: _relogio.agora(),
     );
+    // O que o aparelho escreveu antes de ir para a conta também conta
+    if (autor.aparelhos.isNotEmpty) {
+      final antes = await g.dosAutores(lugar, autor.aparelhos);
+      if (antes.isNotEmpty) {
+        return antes.any((c) => c.chave == chave && _mesmo(c, comentario))
+            ? Ok((
+                comentario: antes.firstWhere((c) => c.chave == chave),
+                novo: false,
+              ))
+            : const Erro(_jaComentou);
+      }
+    }
     // O envio repetido pode chegar com o primeiro ainda em andamento: por isso
     // se insere antes de olhar
     if (await g.inserir(comentario)) {
       return Ok((comentario: comentario, novo: true));
     }
-    final anterior = await g.daChave(autor.id, chave);
+    final anterior = await g.daChave({autor.id}, chave);
     if (anterior == null) {
-      return const Erro(Conflito('você já comentou neste lugar'));
+      return const Erro(_jaComentou);
     }
-    return anterior.estado != EstadoDoComentario.apagado &&
-            anterior.lugar == lugar &&
-            anterior.texto == publico.texto &&
-            anterior.apelido == publico.apelido
+    return _mesmo(anterior, comentario)
         ? Ok((comentario: anterior, novo: false))
         : const Erro(Conflito('este envio já foi usado em outro comentário'));
   });
@@ -115,9 +124,10 @@ final class Comentar {
     if (comentario == null || comentario.estado == EstadoDoComentario.apagado) {
       return const Erro(_naoHa);
     }
-    if (comentario.autor == autor.id) {
+    if (autor.escreveu(comentario.autor)) {
       return const Erro(PedidoInvalido('não dá para denunciar o próprio'));
     }
+    if (await g.jaDenunciou(id, autor.ids)) return const Ok(null);
     await g.denunciar(id, autor.id, motivo, _relogio.agora());
     if (comentario.estado == EstadoDoComentario.visivel &&
         await g.contarDenuncias(id) >= denunciasParaOcultar) {
@@ -155,10 +165,17 @@ final class Comentar {
   ) => _armazem.transacao((g) async {
     final comentario = await g.buscar(id);
     if (comentario == null) return const Erro(_naoHa);
-    return comentario.autor == autor.id
+    return autor.escreveu(comentario.autor)
         ? fazer(g, comentario)
         : const Erro(Proibido('só quem escreveu pode mudar o comentário'));
   });
 
+  static bool _mesmo(Comentario anterior, Comentario novo) =>
+      anterior.estado != EstadoDoComentario.apagado &&
+      anterior.lugar == novo.lugar &&
+      anterior.texto == novo.texto &&
+      anterior.apelido == novo.apelido;
+
+  static const _jaComentou = Conflito('você já comentou neste lugar');
   static const _naoHa = NaoEncontrado('comentário não encontrado');
 }
