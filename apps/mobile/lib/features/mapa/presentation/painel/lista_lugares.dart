@@ -33,9 +33,12 @@ Future<void> abrirLista(BuildContext context, List<PontoInteresse> lugares) =>
 
 /// Linha com foto, nome, categoria, distância e situação. Abre o painel.
 class ItemLugar extends ConsumerWidget {
-  const ItemLugar(this.lugar, {super.key});
+  const ItemLugar(this.lugar, {this.aprende = true, super.key});
 
   final PontoInteresse lugar;
+
+  /// Se abrir conta como interesse da pessoa.
+  final bool aprende;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -50,7 +53,7 @@ class ItemLugar extends ConsumerWidget {
     void abrir() {
       // Senão o teclado volta quando o painel fecha
       FocusManager.instance.primaryFocus?.unfocus();
-      abrirPainel(context, lugar);
+      abrirPainel(context, lugar, aprende: aprende);
     }
 
     return Padding(
