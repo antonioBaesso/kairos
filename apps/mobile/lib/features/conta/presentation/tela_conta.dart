@@ -1,11 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kairos/core/caminhos.dart';
 import 'package:kairos/core/idioma.dart';
+import 'package:kairos/core/tema/cores_app.dart';
+import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/aviso.dart';
 import 'package:kairos/core/widgets/pagina.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/minha_conta.dart';
 import '../domain/conta.dart';
+import 'sobre_a_demonstracao.dart';
 
 /// A conta é opcional: esta é a única tela que fala dela sem a pessoa pedir.
 class TelaConta extends ConsumerWidget {
@@ -25,19 +30,85 @@ class TelaConta extends ConsumerWidget {
         titulo: tr('Accounts are off', 'Contas desligadas'),
         texto: const FalhaConta(MotivoSemConta.indisponivel).mensagem,
       ),
-      SemConta() => Aviso(
-        icone: Icons.person_outline,
-        titulo: tr("You're not signed in", 'Você não entrou numa conta'),
-        texto: tr(
-          'You can use the whole app like this.',
-          'Você pode usar o app inteiro assim.',
-        ),
-      ),
-      ComConta(:final conta) => Aviso(
-        icone: Icons.person_outline,
-        titulo: tr("You're signed in", 'Você entrou na conta'),
-        texto: conta.email,
-      ),
+      SemConta() => const _SemConta(),
+      ComConta(:final conta) => _ComConta(conta),
     },
   );
+}
+
+class _SemConta extends StatelessWidget {
+  const _SemConta();
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    return ListView(
+      padding: const EdgeInsets.all(Espacos.md),
+      children: [
+        const SobreADemonstracao(),
+        const SizedBox(height: Espacos.sm),
+        Text(
+          tr("You're not signed in", 'Você não entrou numa conta'),
+          style: textos.titleLarge,
+        ),
+        const SizedBox(height: Espacos.xs),
+        Text(
+          tr(
+            'You can use the whole app like this. With an account, your comments are yours on any phone.',
+            'Você pode usar o app inteiro assim. Com uma conta, os seus '
+                'comentários são seus em qualquer celular.',
+          ),
+          style: textos.bodyMedium,
+        ),
+        const SizedBox(height: Espacos.md),
+        FilledButton(
+          onPressed: () => context.push(Caminhos.criarConta),
+          child: Text(tr('Create account', 'Criar conta')),
+        ),
+        const SizedBox(height: Espacos.sm),
+        OutlinedButton(
+          onPressed: () => context.push(Caminhos.entrar),
+          child: Text(tr('Sign in', 'Entrar')),
+        ),
+      ],
+    );
+  }
+}
+
+class _ComConta extends StatelessWidget {
+  const _ComConta(this.conta);
+
+  final Conta conta;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = CoresApp.of(context);
+    final textos = Theme.of(context).textTheme;
+    return ListView(
+      padding: const EdgeInsets.all(Espacos.md),
+      children: [
+        const SobreADemonstracao(),
+        const SizedBox(height: Espacos.sm),
+        Text(
+          tr("You're signed in as", 'Você entrou como'),
+          style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
+        ),
+        Text(conta.email, style: textos.titleLarge),
+        const SizedBox(height: Espacos.sm),
+        if (!conta.verificado)
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Text(
+              tr(
+                "Your email isn't verified yet. Open the link we sent you.",
+                'O seu e-mail ainda não foi confirmado. Abra o link que '
+                    'enviamos.',
+              ),
+              style: textos.bodyMedium,
+            ),
+          ),
+      ],
+    );
+  }
 }
