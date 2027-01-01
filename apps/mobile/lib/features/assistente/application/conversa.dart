@@ -4,16 +4,21 @@ import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/consulta_lugares.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
-import 'package:kairos/features/mapa/domain/quando.dart';
 import 'package:riverpod/riverpod.dart';
 
 import '../domain/assistente.dart';
+import '../domain/favoritos_no_roteiro.dart';
 import '../domain/perfil.dart';
 import '../domain/plano.dart';
 import '../domain/regras_locais.dart';
 import '../domain/roteiro.dart';
+import '../domain/surpresa.dart';
 import '../domain/tema.dart';
+import 'fala.dart';
 import 'memoria.dart';
+import 'surpreender.dart';
+
+export 'fala.dart';
 
 final assistenteProvider = Provider<Assistente>(
   (ref) => throw StateError('assistenteProvider precisa ser injetado'),
@@ -26,11 +31,22 @@ final planejadorProvider = Provider<Planejador>(
 /// A pessoa quer ver lugares adultos. Ligado em `app/`.
 final adultosLigadosProvider = Provider((ref) => false);
 
+/// Os ids dos favoritos que a pessoa pode ver, do mais perto ao mais longe.
+/// Nulo se não der para abri-los. Ligado em `app/`.
+final favoritosDaPessoaProvider = Provider<Future<List<String>?> Function()>(
+  (ref) =>
+      () async => const [],
+);
+
 /// A hora da última resposta, para dizer "hoje" ou "amanhã".
 final agoraDaConversaProvider = Provider((ref) {
   ref.watch(conversaProvider);
   return ref.watch(relogioProvider).agora();
 });
+
+FalhaAssistente get semLocal => FalhaAssistente(
+  tr("I don't know where you are yet.", 'Ainda não sei onde você está.'),
+);
 
 /// O que está no mapa agora. Ligado em `app/`.
 final noMapaProvider = Provider<NoMapa>(
@@ -58,51 +74,6 @@ final class EstadoConversa {
   final bool pensando;
 }
 
-sealed class Fala {
-  const Fala();
-}
-
-final class FalaDaPessoa extends Fala {
-  const FalaDaPessoa(this.texto);
-
-  final String texto;
-}
-
-final class FalaDoAssistente extends Fala {
-  const FalaDoAssistente(this.resposta, {this.lembrados = const []});
-
-  final Resposta resposta;
-
-  /// Gostos que a pessoa acabou de contar e que o app guardou.
-  final List<String> lembrados;
-}
-
-final class FalaDoRoteiro extends Fala {
-  const FalaDoRoteiro(
-    this.paradas, {
-    this.pedido = const PreferenciasRoteiro(),
-  });
-
-  final PreferenciasRoteiro pedido;
-
-  /// Vazia quando nada coube no pedido.
-  final List<Parada> paradas;
-}
-
-/// Feita pela inteligência artificial, com a memória da pessoa.
-final class FalaDoPlano extends Fala {
-  const FalaDoPlano(this.plano);
-
-  final Plano plano;
-}
-
-/// Fica no lugar da resposta que não veio.
-final class FalaComFalha extends Fala {
-  const FalaComFalha(this.falha);
-
-  final Falha falha;
-}
-
 /// A conversa dura enquanto o app está aberto e recomeça em outra cidade.
 final class Conversa extends Notifier<EstadoConversa> {
   static const tamanhoDaMensagem = 500;
@@ -123,29 +94,83 @@ final class Conversa extends Notifier<EstadoConversa> {
     await _responder([...state.falas, FalaDaPessoa(mensagem)], mensagem);
   }
 
+  Future<void> surpreender([
+    PedidoDeSurpresa pedido = const PedidoDeSurpresa(),
+  ]) async {
+    if (state.pensando) return;
+    final agora = ref.read(relogioProvider).agora();
+    // O botão pode ficar na tela até o horário dele passar
+    if (pedido.inicio case final i? when !i.isAfter(agora)) {
+      pedido = PedidoDeSurpresa(km: pedido.km);
+    }
+    final texto = pedido.porEscrito(agora);
+    await _responder([
+      ...state.falas,
+      FalaDaPessoa(texto, surpresa: pedido),
+    ], texto);
+  }
+
   /// Refaz a pergunta que falhou, sem repeti-la na tela.
   Future<void> tentarDeNovo() async {
     if (state.pensando) return;
     if (state.falas case [
       ...final antes,
       FalaDaPessoa(:final texto) && final pergunta,
-      FalaComFalha(),
+      FalaComFalha(:final usarFavoritos),
     ]) {
-      await _responder([...antes, pergunta], texto);
+      await _responder([...antes, pergunta], texto, usar: usarFavoritos);
     }
   }
 
-  Future<void> _responder(List<Fala> falas, String mensagem) async {
+  /// Monta o roteiro que esperava a resposta. Vale só para ele.
+  Future<void> responderFavoritos({required bool usar}) async {
+    if (state.pensando) return;
+    if (state.falas case [
+      ...final antes,
+      FalaDaPessoa(:final texto) && final pergunta,
+      FalaDosFavoritos(),
+    ]) {
+      await _responder([...antes, pergunta], texto, usar: usar);
+    }
+  }
+
+  void cancelarRoteiro() {
+    if (state.falas case [...final antes, FalaDosFavoritos()]) {
+      state = EstadoConversa(falas: [...antes, const FalaCancelada()]);
+    }
+  }
+
+  Future<void> _responder(
+    List<Fala> falas,
+    String mensagem, {
+    bool? usar,
+  }) async {
     final vez = _vez;
     state = EstadoConversa(falas: falas, pensando: true);
-    final resposta = await _respostaPara(
-      mensagem,
-      falas.sublist(0, falas.length - 1),
-    );
+    final antes = falas.sublist(0, falas.length - 1);
+    final quer = usar ?? _disseSobreFavoritos(mensagem, antes);
+    final surpresa = switch (falas.last) {
+      FalaDaPessoa(surpresa: final pedido?) => pedido,
+      _ when pedeSurpresa(mensagem) => PedidoDeSurpresa.ler(
+        mensagem,
+        ref.read(relogioProvider).agora(),
+      ),
+      _ => null,
+    };
+    var resposta = surpresa == null
+        ? await _respostaPara(mensagem, antes, quer)
+        : await ref.read(surpreenderProvider)(surpresa, antes);
+    if (resposta case FalaComFalha(:final falha)) {
+      resposta = FalaComFalha(falha, usarFavoritos: quer);
+    }
     if (!ref.mounted) return;
     // Quem pergunta por cinema mostra interesse; quem conta um gosto já o tem
     // guardado
-    if (resposta is! FalaComFalha && !dizGosto(mensagem)) {
+    if (surpresa == null &&
+        resposta is! FalaComFalha &&
+        // O mesmo pedido volta com a resposta
+        resposta is! FalaDosFavoritos &&
+        !dizGosto(mensagem)) {
       await ref
           .read(memoriaProvider.notifier)
           .escolheu(Tema.citadosEm(semRecusas(mensagem)), _pontosDaPergunta);
@@ -156,15 +181,41 @@ final class Conversa extends Notifier<EstadoConversa> {
 
   static const _pontosDaPergunta = 2;
 
-  Future<Fala> _respostaPara(String mensagem, List<Fala> antes) async {
+  /// Vale também o que ela disse antes de o app perguntar outra coisa, como o
+  /// transporte.
+  static bool? _disseSobreFavoritos(String mensagem, List<Fala> antes) {
+    if (querFavoritos(mensagem) case final quer?) return quer;
+    for (final f in antes.reversed) {
+      switch (f) {
+        case FalaDaPessoa(:final texto):
+          if (querFavoritos(texto) case final quer?) return quer;
+        case FalaDoPlano(:final plano)
+            when plano.paradas.isEmpty && plano.opcoes.isNotEmpty:
+          continue;
+        case _:
+          return null;
+      }
+    }
+    return null;
+  }
+
+  Future<Fala> _respostaPara(
+    String mensagem,
+    List<Fala> antes,
+    bool? usar,
+  ) async {
     final mapa = ref.read(noMapaProvider);
     final centro = mapa.centro;
     if (centro == null) {
+      return FalaComFalha(semLocal);
+    }
+    final favoritos = await ref.read(favoritosDaPessoaProvider)();
+    if (favoritos == null && usar != null) {
       return FalaComFalha(
         FalhaAssistente(
           tr(
-            "I don't know where you are yet.",
-            'Ainda não sei onde você está.',
+            "Couldn't open your favorites.",
+            'Não foi possível abrir seus favoritos.',
           ),
         ),
       );
@@ -177,11 +228,24 @@ final class Conversa extends Notifier<EstadoConversa> {
       perfil: Perfil.de(m),
     );
     var contexto = comMemoria(await memoria.pronta());
-    switch (await _planejar(mensagem, contexto, antes)) {
+    switch (await _planejar(
+      mensagem,
+      contexto,
+      antes,
+      favoritos ?? const [],
+      usar,
+    )) {
       case Erro(:final falha):
         return FalaComFalha(falha);
       case Ok(:final valor?):
-        return FalaDoPlano(valor);
+        return switch (valor.favoritos) {
+          SobreFavoritos.perguntar => FalaDosFavoritos(
+            perguntaDosFavoritos,
+            cabe: true,
+          ),
+          SobreFavoritos.nenhum => FalaDosFavoritos(valor.texto, cabe: false),
+          _ => FalaDoPlano(valor),
+        };
       case Ok(valor: null):
         break;
     }
@@ -196,7 +260,7 @@ final class Conversa extends Notifier<EstadoConversa> {
       return FalaDoAssistente(RegrasLocais.sugerir(mensagem, contexto));
     }
     if (PreferenciasRoteiro.ler(mensagem) case final pedido?) {
-      return FalaDoRoteiro(montarRoteiro(pedido, contexto), pedido: pedido);
+      return _montar(pedido, contexto, {...?favoritos}, usar);
     }
     return switch (await ref
         .read(assistenteProvider)
@@ -206,15 +270,48 @@ final class Conversa extends Notifier<EstadoConversa> {
     };
   }
 
+  static Fala _montar(
+    PreferenciasRoteiro pedido,
+    Contexto contexto,
+    Set<String> favoritos,
+    bool? usar,
+  ) {
+    List<Parada> montar(bool? usar) => montarRoteiro(
+      pedido,
+      contexto,
+      favoritos: favoritos,
+      usarFavoritos: usar,
+    );
+    final paradas = montar(usar);
+    if (usar == null &&
+        [
+          ...paradas,
+          ...montar(true),
+        ].any((p) => favoritos.contains(p.lugar.id))) {
+      return FalaDosFavoritos(perguntaDosFavoritos, cabe: true);
+    }
+    if ((usar ?? false) && paradas.isEmpty) {
+      return FalaDosFavoritos(
+        nenhumFavorito(
+          noHorario: temFavoritoPorPerto(pedido, contexto, favoritos),
+        ),
+        cabe: false,
+      );
+    }
+    return FalaDoRoteiro(paradas, pedido: pedido, favoritos: usar);
+  }
+
   static const _falasEnviadas = 8;
 
   Future<Result<Plano?>> _planejar(
     String mensagem,
     Contexto contexto,
     List<Fala> antes,
+    List<String> favoritos,
+    bool? usar,
   ) async {
     final memoria = ref.read(memoriaProvider.notifier);
-    final escritas = [for (final f in antes) ?_escrita(f)];
+    final escritas = [for (final f in antes) ?porEscrito(f)];
     final resposta = await ref
         .read(planejadorProvider)
         .planejar(
@@ -229,6 +326,15 @@ final class Conversa extends Notifier<EstadoConversa> {
               (f) => f is FalaDoPlano && f.plano.paradas.isNotEmpty,
             ),
             adultos: ref.read(adultosLigadosProvider),
+            favoritos: favoritos,
+            usarFavoritos: usar,
+            favoritosAntes: antes.reversed
+                .whereType<FalaDoPlano>()
+                .where((f) => f.plano.paradas.isNotEmpty)
+                .firstOrNull
+                ?.plano
+                .favoritos
+                ?.resposta,
           ),
         );
     if (resposta case Ok(valor: final plano?)) {
@@ -242,29 +348,6 @@ final class Conversa extends Notifier<EstadoConversa> {
     }
     return resposta;
   }
-}
-
-/// O roteiro por escrito, para a pessoa poder pedir mudanças nele.
-FalaAnterior? _escrita(Fala fala) {
-  final (daPessoa, texto) = switch (fala) {
-    FalaDaPessoa(:final texto) => (true, texto),
-    FalaDoPlano(:final plano) => (
-      false,
-      [
-        plano.texto,
-        for (final p in plano.paradas)
-          '${horaEscrita(p.chegada, p.lugar.fusoMinutos)} ${p.lugar.nome}',
-      ].join('\n'),
-    ),
-    FalaDoAssistente(:final resposta) => (false, resposta.texto),
-    FalaDoRoteiro() || FalaComFalha() => (false, ''),
-  };
-  if (texto.isEmpty) return null;
-  const maximo = 600;
-  return (
-    daPessoa: daPessoa,
-    texto: texto.length <= maximo ? texto : texto.substring(0, maximo),
-  );
 }
 
 /// As últimas escolhas, para ajustar um roteiro sem começar do zero.

@@ -8,6 +8,7 @@ import '../application/planejar.dart';
 import '../core/log.dart';
 import '../core/relogio.dart';
 import '../core/result.dart';
+import 'comentarios.dart';
 import 'consulta_pontos.dart';
 import 'intermediarios.dart';
 import 'json_pontos.dart';
@@ -22,6 +23,7 @@ Handler criarApi({
   required Relogio relogio,
   required Registrar registrar,
   Planejar? planejar,
+  ServicoDeComentarios? comentarios,
   int pedidosPorMinuto = 60,
   int perguntasPorMinuto = 10,
   int roteirosPorDia = 20,
@@ -57,6 +59,7 @@ Handler criarApi({
           return switch (await buscarPontos(
             consulta.area,
             consulta.categorias,
+            alemDe: consulta.alemDe,
           )) {
             Ok(:final valor) => respostaJson(200, pontosParaJson(valor)),
             Erro(:final falha) => respostaFalha(falha),
@@ -74,6 +77,12 @@ Handler criarApi({
         limitarRoteiros((pedido) => _planejar(pedido, planejar)),
       ),
     );
+
+  RotasDeComentarios(
+    comentarios,
+    relogio: relogio,
+    cabecalhoIp: cabecalhoIp,
+  ).ligar(v1);
 
   // /health fica fora do limite para não derrubar a verificação do servidor
   final rotas = Router(notFoundHandler: _naoEncontrado)
@@ -100,6 +109,7 @@ Handler criarApi({
             'GET /v1/pontos/stream',
             'POST /v1/assistente',
             'POST /v1/roteiro',
+            ...RotasDeComentarios.rotas,
           },
         ),
       )

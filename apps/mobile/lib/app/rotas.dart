@@ -116,6 +116,16 @@ final rotasProvider = Provider<GoRouter>((ref) {
   return rotas;
 });
 
+/// Abre [destino] sobre o mapa, como se a pessoa tivesse ido dele até lá, e
+/// fecha o que estiver aberto: voltar leva ao mapa.
+void abrirDeFora(GoRouter rotas, String destino) {
+  rotas.routerDelegate.navigatorKey.currentState?.popUntil(
+    (r) => r.settings is Page,
+  );
+  rotas.go(Caminhos.mapa);
+  if (destino != Caminhos.mapa) rotas.push(destino);
+}
+
 Future<void> _verNoMapa(
   Ref ref,
   BuildContext context,

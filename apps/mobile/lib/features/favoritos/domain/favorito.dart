@@ -78,7 +78,8 @@ List<Favorito> favoritosVisiveis(
   return porNome;
 }
 
-/// Os favoritos ficam só no aparelho.
+/// Os favoritos ficam guardados só no aparelho. Um pedido de roteiro leva ao
+/// servidor os ids dos visíveis, e ele não os guarda.
 abstract interface class RepositorioFavoritos {
   Future<Result<List<Favorito>>> ler();
   Future<Result<void>> gravar(List<Favorito> favoritos);

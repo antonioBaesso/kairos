@@ -181,3 +181,69 @@
 | 2027-01-01 | T14 | Roteiro com lugar adulto escondido aparece como "Roteiro indisponível", com dia e hora, e pode ser recalculado ou apagado | Ele ocupa o horário, e sumir faria o aviso de choque parecer defeito |
 | 2027-01-01 | T14 | Roteiros de demonstração e reais não aparecem juntos nem se chocam | Dados de demonstração nunca se misturam aos reais |
 | 2027-01-01 | T14 | "Meus roteiros" fica em Explorar, ao lado de "Minhas viagens" | É onde já está o que a pessoa planejou |
+| 2027-01-01 | T15 | A folha de envio lista as paradas, e cada toque abre uma no calendário | O Android só abre o editor com um evento de cada vez |
+| 2027-01-01 | T15 | No iOS 16 ou anterior, o app diz que não dá para enviar | Ali a tela do sistema só abre com acesso de leitura à agenda, que o plano proíbe pedir |
+| 2027-01-01 | T15 | O roteiro guarda quais paradas foram abertas no calendário, com a hora | É o que permite avisar de repetição e de evento antigo depois de reagendar |
+| 2027-01-01 | T15 | Evento de demonstração leva "Demonstração:" no nome | Fora do app não há selo, e o lugar pareceria real |
+| 2027-01-01 | T15 | Pacote `add_2_calendar`, sem nenhuma permissão | Abre a tela do sistema nos dois aparelhos; um canal próprio no iOS não poderia ser compilado aqui |
+| 2027-01-01 | T15 | Se o app não consegue anotar o envio, manda conferir o calendário, e não tentar de novo | O evento já foi aberto, e repetir criaria outro |
+| 2027-01-01 | T16 | O servidor responde que há um favorito que cabe, e o app repete o pedido com a resposta | Só ele sabe as etapas, o horário e o raio do pedido em texto livre; custa uma ida a mais ao modelo |
+| 2027-01-01 | T16 | O app manda ao servidor do Kairos os ids de até 200 favoritos visíveis; a IA não sabe que são favoritos | Só assim dá para garantir ou excluir um; os escondidos não saem do aparelho |
+| 2027-01-01 | T16 | Ajustar um roteiro da conversa mantém a resposta dele, sem perguntar | O plano só pede a pergunta em roteiro novo |
+| 2027-01-01 | T16 | No ajuste, os favoritos vêm antes, mas não são obrigatórios | A pessoa pode estar pedindo para trocar justo o favorito |
+| 2027-01-01 | T16 | Ao reagendar, se nenhum favorito abre no dia, o app avisa e oferece seguir sem eles, só naquele cálculo | O plano proíbe trocar em silêncio, e a resposta original não muda |
+| 2027-01-01 | T16 | Um lugar do roteiro "sem favoritos" que virou favorito depois continua nele ao reagendar | A pessoa gostou dele ali: tirá-lo seria o contrário do que ela quer |
+| 2027-01-01 | T17 | A surpresa é sempre montada pelas regras do app, com ou sem IA | O que fica de fora não pode depender do modelo, e o resultado é o mesmo sem internet para a IA |
+| 2027-01-01 | T17 | Sem dois lugares em 3 km, procura dois em 5 km; só depois aceita um | O padrão são duas paradas, e o plano permite ampliar uma vez |
+| 2027-01-01 | T17 | 10 km só quando a pessoa toca em "até 10 km" | O plano limita a 5 km a ampliação automática e pede que se ofereça mudar a distância |
+| 2027-01-01 | T17 | Pela surpresa, abrir o lugar ou tocar em "Como chegar" não conta na memória; agendar vale 3 pontos | O plano diz que só salvar ou agendar conta |
+| 2027-01-01 | T17 | Se favoritos ou viagens não abrem, a surpresa não é montada | Um lugar conhecido poderia aparecer como novidade |
+| 2027-01-01 | T17 | Favoritos adultos escondidos também ficam de fora da surpresa, sem ser citados | Só servem para excluir, e nada sobre eles aparece |
+| 2027-01-01 | T17 | O que a pessoa disse não gostar também fica de fora | Surpresa não é ignorar o que ela já recusou |
+| 2027-01-01 | T17 | O app manda `raio` e `alemDe` só na surpresa; `alemDe` é novo no servidor | O limite de 40 por categoria acabava antes dos 3 km num centro denso, e ampliar não trazia nada novo |
+| 2027-01-01 | T17 | Agendar ou reagendar uma surpresa só troca uma parada por outra novidade; sem nenhuma, a parada sai | Um lugar de viagem ou de costume entraria como consolo |
+| 2027-01-01 | T17 | Com os adultos desligados, toda resposta da conversa que tem um deles some e dá lugar a um aviso | Ela foi montada quando a opção estava ligada; vale para roteiros e sugestões também |
+| 2027-01-01 | T17 | Quem costuma ir a pontos turísticos não recebe nenhum lugar dessa categoria, menos teatro | A tela chama todos de ponto turístico, e o motivo se contradiria |
+| 2027-01-01 | T17 | Sem rede para ir mais longe, mostra o único lugar de perto, sem aviso | O lugar serve, e "Outra surpresa" tenta a rede de novo |
+| 2027-01-01 | T18 | Pacote `speech_to_text`, com o registro de depuração desligado e sem Bluetooth | Usa o serviço de voz do próprio aparelho, sem chave nem servidor; o Bluetooth pediria mais uma permissão |
+| 2027-01-01 | T18 | A voz é uma funcionalidade própria (`features/voz`), ligada ao campo de busca em `app/` | A T19 usa a mesma, e uma funcionalidade só pode importar o `domain` de outra |
+| 2027-01-01 | T18 | O texto parcial aparece só na folha; o campo muda quando a fala termina | Cancelar não precisa desfazer nada |
+| 2027-01-01 | T18 | Recusada a permissão, o app não a pede de novo até ser reaberto, e mostra sempre o caminho dos ajustes | O Android não diz com segurança se a recusa é para sempre, e o caminho serve para os dois casos |
+| 2027-01-01 | T18 | A gravação para sozinha com 4 s de silêncio ou 30 s no total | O iOS não avisa que a pessoa parou de falar |
+| 2027-01-01 | T18 | O texto que está sendo reconhecido não é lido pelo leitor de tela | O microfone ouviria a voz do leitor |
+| 2027-01-01 | T18 | As ligações ao aparelho saíram de `app.dart` para `aparelho.dart` | O arquivo ia passar de 400 linhas |
+| 2027-01-01 | T18 | Falou, parou e nada foi reconhecido: o app espera 4 s pelo texto; com texto parcial, 2,5 s | O pacote não diz de qual captura é um resultado; esperar reduz a chance de ele cair na seguinte |
+| 2027-01-01 | T18 | Deitado em 640x360 com o teclado aberto, a lupa, o microfone e o botão de limpar deixam pouco espaço, e o texto rola no campo | Todos são necessários ou ajudam, e é uma tela rara |
+| 2027-01-01 | T18 | "Quero uma surpresa para hoje" e "para mim" passam a ser pedidos (correção da T17) | O "para" só indica outra pessoa quando não vem seguido de tempo ou de "mim" |
+| 2027-01-01 | T19 | O ditado entra depois do que já estava escrito, em vez de substituir | Permite ditar em partes, e nada digitado se perde |
+| 2027-01-01 | T19 | O que passa de 500 caracteres é cortado na última palavra que cabe | O servidor recusa mais que isso, e um aviso sob o campo diz que parte ficou de fora |
+| 2027-01-01 | T19 | O microfone só abre de novo depois que a folha anterior termina de fechar | A captura cancelada ainda existe durante a animação, e a folha nova a herdaria |
+| 2027-01-01 | T19 | "Surpresa para amanhã" começa às 14:00 e "à noite" às 19:00 (correção da T17) | São os mesmos horários que o app já oferece quando não acha nada |
+| 2027-01-01 | T20 | Postgres, pelo pacote `postgres` | É relacional, tem oferta gratuita e o pacote é Dart puro: o servidor continua num só executável |
+| 2027-01-01 | T20 | Os testes do Postgres ficam em `server/test_banco`, fora do `verify.sh` | A verificação roda sem banco, e um teste pulado esconderia a falta dele; as mesmas regras rodam na memória em `test/` |
+| 2027-01-01 | T20 | As regras ficam em `Comentar`, e o banco só guarda | As mesmas regras valem nos testes e no Postgres, e trocar de banco não as muda |
+| 2027-01-01 | T20 | Três denúncias ocultam, e restaurar encerra as anteriores | Senão a primeira denúncia depois da revisão ocultaria o comentário de novo |
+| 2027-01-01 | T20 | `GET /v1/moderacao/comentarios` lista os ocultos | Sem isso, quem modera não teria como achar os comentários a revisar |
+| 2027-01-01 | T20 | Apagar limpa o apelido e o texto e mantém a linha | Um envio repetido por falha de rede traria de volta o que a pessoa apagou |
+| 2027-01-01 | T20 | Quem teve o comentário ocultado pode apagá-lo e publicar outro | Apagar é direito da pessoa, e o novo também pode ser denunciado |
+| 2027-01-01 | T20 | 20 identidades novas por dia por IP | Três identidades ocultam um comentário; mais que isso atrapalharia quem divide a mesma rede |
+| 2027-01-01 | T20 | O servidor não confere se o lugar existe, só o formato do id | Exigiria uma consulta ao OpenStreetMap por comentário |
+| 2027-01-01 | T20 | A `docs/SPEC.md` ainda deixa avaliações de usuários fora da versão | Só o responsável pode mudá-la; o plano v2 pede os comentários |
+| 2027-01-01 | T20 | O filtro de endereços deixa passar "exemplo . com" e "Exemplo.Com" | Fechar tudo recusaria frases comuns sem espaço depois do ponto; o app não abre endereços de comentários, e há denúncia |
+| 2027-01-01 | T20 | Os limites ficam na memória e recomeçam com o servidor | Há uma cópia só do servidor, e guardá-los exigiria gravar o IP |
+| 2027-01-01 | T20 | "Surpresa para mais tarde" usa o próximo horário oferecido, 14:00 ou 19:00 (correção da T17) | São os mesmos horários que o app já oferece quando não acha nada |
+| 2027-01-01 | T21 | A identidade dos comentários só nasce quando a pessoa publica ou denuncia, e fica no cofre do sistema (`flutter_secure_storage`) | Ler não deve criar nada no servidor, e o segredo é o que prova de quem é o comentário |
+| 2027-01-01 | T21 | Se o cofre não abrir, o envio falha em vez de criar outra identidade | Trocar a identidade tiraria da pessoa os comentários dela |
+| 2027-01-01 | T21 | O rascunho de um comentário novo dura enquanto o app está aberto; o de uma edição, enquanto a folha está aberta | Cancelar uma edição não pode guardar nada, e ninguém pediu rascunho entre sessões |
+| 2027-01-01 | T21 | Sem conexão, mostra até 20 comentários dos últimos 30 lugares abertos | Basta para consultar, e o aparelho não acumula sem fim |
+| 2027-01-01 | T21 | O próprio comentário aparece primeiro, fora da ordem da lista | A pessoa o encontra sem percorrer as páginas |
+| 2027-01-01 | T21 | O app não lembra, ao reabrir o lugar, o que a pessoa já denunciou | O servidor aceita a repetição sem contar duas vezes |
+| 2027-01-01 | T21 | Dois comentários de exemplo no Bar do Pátio, com o selo | Mostra a lista na demonstração; os outros lugares mostram o estado vazio |
+| 2027-01-01 | T21 | Editar e apagar nunca criam outra identidade: sem a de quem escreveu, o app diz que o comentário continua público | Uma identidade nova não é a da pessoa, e o app diria que apagou o que ainda está no ar |
+| 2027-01-01 | T21 | No Android, o cofre não se apaga quando falha (`resetOnError: false`); se quebrar de vez, só reinstalar volta a deixar comentar | O padrão do pacote trocaria a identidade sem avisar |
+| 2027-01-01 | T22 | O widget fala com o app por um canal próprio, sem o pacote `home_widget` | O pacote traz o WorkManager, que acrescenta permissões, e a T22 não aceita nenhuma nova |
+| 2027-01-01 | T22 | O app guarda até 20 roteiros permitidos, já escritos; o widget escolhe o primeiro que não terminou | Ele troca de roteiro sozinho, sem acordar o app, e um lugar escondido nem chega aos dados dele |
+| 2027-01-01 | T22 | Se os roteiros não abrirem, o widget mostra os atalhos | Manter o antigo poderia mostrar um roteiro apagado ou escondido |
+| 2027-01-01 | T22 | Ao trocar a língua do aparelho com o app fechado, o roteiro no widget só muda quando ele abrir; até lá, pode haver as duas línguas | O texto vem pronto do app, e a alternativa repetiria as regras em Kotlin |
+| 2027-01-01 | T22 | Com letra muito grande e título longo, o widget corta a primeira parada | A data e o selo importam mais, o leitor de tela recebe tudo e dá para aumentar o widget |
+| 2027-01-01 | T22 | Tocar no widget fecha o que outro app tiver aberto por cima do Kairos na mesma tarefa | Sem isso poderia haver duas cópias do Kairos, e a antiga regravaria roteiros já apagados |

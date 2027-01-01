@@ -13,19 +13,22 @@ import 'falas.dart';
 
 /// Roteiro com as paradas em ordem. O toque em uma abre o painel do lugar.
 class BalaoDoRoteiro extends ConsumerWidget {
-  const BalaoDoRoteiro(this.paradas, {required this.pedido, super.key});
+  const BalaoDoRoteiro(
+    this.paradas, {
+    required this.pedido,
+    this.favoritos,
+    super.key,
+  });
 
   final List<Parada> paradas;
   final PreferenciasRoteiro pedido;
+  final bool? favoritos;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cores = CoresApp.of(context);
     final textos = Theme.of(context).textTheme;
     final item = ref.watch(itemDoLugarProvider);
-    final secundario = textos.bodyMedium?.copyWith(
-      color: cores.textoSecundario,
-    );
     return Balao(
       cor: cores.superficieDestaque,
       child: Column(
@@ -45,24 +48,10 @@ class BalaoDoRoteiro extends ConsumerWidget {
           ),
           for (final (i, p) in paradas.indexed) ...[
             const SizedBox(height: Espacos.md),
-            // Lido logo antes do lugar, e não junto com as outras paradas
-            Semantics(
-              container: true,
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: tr(
-                        '${i + 1}. ${_hora(p.chegada, p)} to ${_hora(p.saida, p)}',
-                        '${i + 1}. ${_hora(p.chegada, p)} às '
-                            '${_hora(p.saida, p)}',
-                      ),
-                      style: textos.titleMedium,
-                    ),
-                    TextSpan(text: '\n${_detalhe(p)}', style: secundario),
-                  ],
-                ),
-              ),
+            CabecalhoDaParada(
+              i + 1,
+              p,
+              detalhe: '${aPeEscrito(p.minutosAPe)} · ${horarioDaParada(p)}',
             ),
             const SizedBox(height: Espacos.xxs),
             item(p.lugar),
@@ -70,19 +59,15 @@ class BalaoDoRoteiro extends ConsumerWidget {
           if (paradas.isNotEmpty)
             ?ref
                 .watch(acaoDoRoteiroProvider)
-                ?.call(RoteiroSugerido.dasRegras(paradas, pedido)),
+                ?.call(
+                  RoteiroSugerido.dasRegras(
+                    paradas,
+                    pedido,
+                    favoritos: favoritos,
+                  ),
+                ),
           const SizedBox(height: Espacos.sm),
-          Semantics(
-            container: true,
-            child: Text(
-              tr(
-                "Made by the app's own rules, without artificial intelligence. Times are estimates.",
-                'Feito por regras do app, sem inteligência artificial. Os '
-                    'tempos são estimados.',
-              ),
-              style: secundario,
-            ),
-          ),
+          const FeitoPorRegras(),
         ],
       ),
     );
@@ -106,23 +91,78 @@ class BalaoDoRoteiro extends ConsumerWidget {
           '${_hora(ultima.saida, ultima)}:',
     );
   }
+}
 
-  static String _hora(DateTime instante, Parada p) =>
-      horaEscrita(instante, p.lugar.fusoMinutos);
+String _hora(DateTime instante, Parada p) =>
+    horaEscrita(instante, p.lugar.fusoMinutos);
 
-  static String _detalhe(Parada p) => [
-    p.minutosAPe <= 1
-        ? tr('Right next door', 'Ao lado')
-        : tr(
-            'About ${p.minutosAPe} min on foot',
-            'Cerca de ${p.minutosAPe} min a pé',
-          ),
-    if (p.lugar.horario == null)
-      tr(
+String aPeEscrito(int minutos) => minutos <= 1
+    ? tr('Right next door', 'Ao lado')
+    : tr('About $minutos min on foot', 'Cerca de $minutos min a pé');
+
+String horarioDaParada(Parada p) => p.lugar.horario == null
+    ? tr(
         'opening hours not provided, check before you go',
         'horário não informado, confira antes de ir',
       )
-    else
-      tr('open at that time', 'aberto nesse horário'),
-  ].join(' · ');
+    : tr('open at that time', 'aberto nesse horário');
+
+/// Lido logo antes do lugar, e não junto com as outras paradas.
+class CabecalhoDaParada extends StatelessWidget {
+  const CabecalhoDaParada(
+    this.numero,
+    this.parada, {
+    required this.detalhe,
+    super.key,
+  });
+
+  final int numero;
+  final Parada parada;
+  final String detalhe;
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    final (de, ate) = (
+      _hora(parada.chegada, parada),
+      _hora(parada.saida, parada),
+    );
+    return Semantics(
+      container: true,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: tr('$numero. $de to $ate', '$numero. $de às $ate'),
+              style: textos.titleMedium,
+            ),
+            TextSpan(
+              text: '\n$detalhe',
+              style: textos.bodyMedium?.copyWith(
+                color: CoresApp.of(context).textoSecundario,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class FeitoPorRegras extends StatelessWidget {
+  const FeitoPorRegras({super.key});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    child: Text(
+      tr(
+        "Made by the app's own rules, without artificial intelligence. Times are estimates.",
+        'Feito por regras do app, sem inteligência artificial. Os '
+            'tempos são estimados.',
+      ),
+      style: Theme.of(context).textTheme.bodyMedium
+          ?.copyWith(color: CoresApp.of(context).textoSecundario),
+    ),
+  );
 }

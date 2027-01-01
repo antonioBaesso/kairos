@@ -12,6 +12,7 @@ enum Icones {
   cinema,
   comida,
   globo,
+  microfone,
   musica,
   pin,
   relogio,

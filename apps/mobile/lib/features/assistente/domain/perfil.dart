@@ -81,27 +81,37 @@ final class Perfil {
       !_termos.any((t) => t.gosta) &&
       !_habitos.values.any((peso) => peso >= minimo);
 
+  /// A pessoa disse que não gosta disso. Vale também para lugar adulto.
+  bool recusa(PontoInteresse lugar) {
+    final escrito = _escrito(lugar);
+    return Tema.doLugar(lugar).any(_recusados.contains) ||
+        _termos.any((t) => !t.gosta && _cita(escrito, t));
+  }
+
+  static String _escrito(PontoInteresse lugar) => simplificar(
+    [
+      lugar.nome,
+      ...lugar.temas,
+      for (final p in lugar.programacao) p.titulo,
+    ].join(' '),
+  );
+
+  static bool _cita(String escrito, _Termo t) =>
+      RegExp('\\b${RegExp.escape(t.palavra)}\\b').hasMatch(escrito);
+
   /// Nula quando a pessoa disse que não gosta disso. Lugar adulto também: gostar
   /// de cinema não é gostar desse, e só um pedido o traz.
   Afinidade? com(PontoInteresse lugar) {
     final temas = Tema.doLugar(lugar);
     if (lugar.adulto || temas.any(_recusados.contains)) return null;
-    final escrito = simplificar(
-      [
-        lugar.nome,
-        ...lugar.temas,
-        for (final p in lugar.programacao) p.titulo,
-      ].join(' '),
-    );
+    final escrito = _escrito(lugar);
     Afinidade melhor = (nota: 0, motivo: null);
     void tentar(double nota, String motivo) {
       if (nota > melhor.nota) melhor = (nota: nota, motivo: motivo);
     }
 
     for (final t in _termos) {
-      if (!RegExp('\\b${RegExp.escape(t.palavra)}\\b').hasMatch(escrito)) {
-        continue;
-      }
+      if (!_cita(escrito, t)) continue;
       if (!t.gosta) return null;
       // Sem repetir a frase: ela pode ser íntima, e isto aparece no mapa
       tentar(_termo, tr('Matches your taste', 'Combina com o que você contou'));

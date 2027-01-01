@@ -74,10 +74,11 @@ void main() {
       'Agora, até 22:00',
       'Trio ao vivo',
       'Atualizado às',
-      'Demonstração',
     ]) {
       expect(noPainel(texto), findsOneWidget, reason: texto);
     }
+    // O do lugar e o dos comentários
+    expect(noPainel('Demonstração'), findsNWidgets(2));
     expect(
       find.descendant(of: painel, matching: find.text('Bar')),
       findsOneWidget,

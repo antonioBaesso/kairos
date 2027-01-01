@@ -5,10 +5,13 @@ import '../domain/ponto.dart';
 
 /// Parâmetros de `/v1/pontos`, já validados.
 final class ConsultaPontos {
-  const ConsultaPontos(this.area, this.categorias);
+  const ConsultaPontos(this.area, this.categorias, {this.alemDe = 0});
 
   final Area area;
   final Set<Categoria> categorias;
+
+  /// Em metros: só interessam os lugares mais longe que isto.
+  final int alemDe;
 
   static const raioPadrao = 3000;
   static const raioMinimo = 100;
@@ -31,6 +34,12 @@ final class ConsultaPontos {
         ),
       );
     }
+    final alemDe = int.tryParse(q['alemDe'] ?? '0');
+    if (alemDe == null || alemDe < 0 || alemDe >= raio) {
+      return const Erro(
+        PedidoInvalido('alemDe deve ser um número inteiro menor que o raio'),
+      );
+    }
     final categorias = _categorias(q['categorias']);
     if (categorias == null) {
       final nomes = Categoria.values.map((c) => c.name).join(', ');
@@ -40,6 +49,7 @@ final class ConsultaPontos {
       ConsultaPontos(
         Area(centro: Coordenada(lat, lng), raioMetros: raio),
         categorias,
+        alemDe: alemDe,
       ),
     );
   }

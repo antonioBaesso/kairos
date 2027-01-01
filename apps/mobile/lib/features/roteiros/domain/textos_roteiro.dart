@@ -2,7 +2,7 @@ import 'package:kairos/core/dia.dart';
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/features/mapa/domain/quando.dart';
 
-import '../domain/roteiro_agendado.dart';
+import 'roteiro_agendado.dart';
 
 /// "Restaurante e cinema". Com um lugar escondido, não diz nada dele.
 String tituloDoRoteiro(RoteiroAgendado r, {required bool permitido}) {

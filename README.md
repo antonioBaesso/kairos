@@ -8,7 +8,7 @@ A living map of the places around you, and an assistant that turns a few words i
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_and_server-2D6B98?logo=dart&logoColor=white)
-![Tests](https://img.shields.io/badge/automated_tests-755-2D6B98)
+![Tests](https://img.shields.io/badge/automated_tests-988-2D6B98)
 ![Architecture](https://img.shields.io/badge/Clean_Architecture-enforced_by_script-262C37)
 
 Groq powers the AI inside the app. Claude Code was the development tool used to build it, under my direction — it is not a runtime dependency. [See my part in it](#how-it-was-built-and-my-part-in-it).
@@ -34,7 +34,11 @@ I was travelling in São Paulo and wanted a simpler way to find out what to do a
 - **Itineraries from a sentence.** "I want to do something different today" becomes stops with times, travel between them and the way back.
 - **Suggestions that fit you.** A bar on the map suggests a place each time you open the app or change city, based on what you told the assistant and the places you usually pick. If you like theatre, it looks for theatres, better-known ones first. One tap brings another.
 - **Favorites.** Tap the heart on a place and find it again from the search bar, even offline.
-- **Scheduled itineraries.** Pick another day for an itinerary: Kairos checks that day's opening hours, swaps what will be closed and keeps it in the app's calendar.
+- **Scheduled itineraries.** Pick another day for an itinerary: Kairos checks that day's opening hours, swaps what will be closed and keeps it in the app's calendar. Before planning, it asks whether to use your favorites. Each stop can also go to the phone's calendar.
+- **Surprise me.** Two places outside your usual: no favorites, no places saved in trips and none of the kinds you choose most. It says why in plain facts.
+- **Comments.** Read what others say about a place and leave yours, with just a nickname. Edit or delete it whenever you like, report someone else's, and reread the last ones offline.
+- **Home screen widget (Android).** Your next itinerary at a glance, or shortcuts to the map and favorites. It uses no network and asks for no permission.
+- **Search by voice.** Tap the microphone and say what you want. The phone's own voice service turns it into text; Kairos never keeps the audio. In the assistant, the same microphone fills in the message, and you check it before sending.
 - **Trips.** Explore another city and save places. Everything stays on the phone.
 - **English and Portuguese.** The app follows the phone's language, and so does the assistant.
 
@@ -94,19 +98,21 @@ flowchart TB
 | Expected failures are values (`Result`) | Every error has a screen and a test, and exceptions mean bugs |
 | Clock, location and network are injected | Tests don't use the internet or wait for real time |
 
-**Stack:** Flutter, Riverpod, go_router, flutter_map, shelf, Docker and GitHub Actions.
+**Stack:** Flutter, Riverpod, go_router, flutter_map, shelf, Postgres, Docker and GitHub Actions.
 
 ## Security and privacy
 
 - Keys live in server environment variables. A commit hook looks for secrets before anything is recorded.
 - Limits per person, request size limits and strict validation of every input.
 - Text from outside sources is treated as data, never as instructions to the model.
+- The microphone is on only while you speak and stops if you leave the app. The phone's voice service may send the audio to its provider, and the app says so before asking for permission.
+- Comments need no account: the server keeps only a hash of each device's secret, and never an IP address or location.
 - Coordinates never go to the logs and are not stored on the server.
 - Photo fetching from websites is protected against access to internal networks.
 
 ## Quality
 
-- **755 automated tests:** 541 in the app and 214 in the server.
+- **988 automated tests:** 735 in the app and 253 in the server.
 - At least 80% coverage of business rules, required by the build.
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.
 - One command, `./scripts/verify.sh full`, checks format, analysis, architecture, tests and coverage, builds the APK, walks through the app on the emulator and starts the server.

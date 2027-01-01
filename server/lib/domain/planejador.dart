@@ -47,6 +47,20 @@ typedef FalaAnterior = ({bool daPessoa, String texto});
 /// O que a pessoa contou de si. Os sensíveis só são guardados com o sim dela.
 typedef Aprendido = ({String texto, bool sensivel});
 
+/// Os lugares de que a pessoa gosta e o que ela disse sobre usá-los agora. O
+/// servidor não os guarda, e o modelo não fica sabendo que são favoritos.
+final class Favoritos {
+  const Favoritos({this.ids = const {}, this.usar, this.antes});
+
+  final Set<String> ids;
+
+  /// Nulo quando ela ainda não disse.
+  final bool? usar;
+
+  /// O que valeu para o roteiro que este pedido pode ajustar.
+  final bool? antes;
+}
+
 final class PedidoDePlano {
   const PedidoDePlano({
     required this.mensagem,
@@ -57,6 +71,7 @@ final class PedidoDePlano {
     this.transporte,
     this.temRoteiro = false,
     this.adultos = false,
+    this.favoritos = const Favoritos(),
   });
 
   final String mensagem;
@@ -71,6 +86,7 @@ final class PedidoDePlano {
   /// Há um roteiro em [conversa] que este pedido pode ajustar.
   final bool temRoteiro;
   final bool adultos;
+  final Favoritos favoritos;
 
   /// A pessoa pediu lugares LGBT nesta conversa. Se só os gostos dizem isso,
   /// eles vêm antes, mas os comuns também servem.
@@ -220,6 +236,20 @@ final class ParadaPlanejada {
   final Trajeto trajeto;
 }
 
+enum SobreFavoritos {
+  /// Há um que cabe: o app pergunta antes de montar.
+  perguntar,
+
+  /// A pessoa quer usá-los, e nenhum cabe.
+  nenhum,
+
+  /// O roteiro tem pelo menos um.
+  usados,
+
+  /// Ficaram de fora porque a pessoa pediu.
+  fora,
+}
+
 /// O que o app mostra.
 final class Plano {
   const Plano({
@@ -230,6 +260,7 @@ final class Plano {
     this.volta,
     this.aprendidos = const [],
     this.transporte,
+    this.favoritos,
   });
 
   final Acao acao;
@@ -243,4 +274,7 @@ final class Plano {
 
   /// O que a pessoa disse agora, para o app guardar.
   final Transporte? transporte;
+
+  /// Nulo quando não fizeram diferença.
+  final SobreFavoritos? favoritos;
 }

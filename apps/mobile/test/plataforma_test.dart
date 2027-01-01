@@ -38,6 +38,42 @@ void main() {
     );
   });
 
+  test('nenhum dos dois pede acesso à agenda', () {
+    final manifesto = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(manifesto, contains('android.intent.action.INSERT'));
+    expect(manifesto, isNot(contains('_CALENDAR')));
+    expect(
+      File('ios/Runner/Info.plist').readAsStringSync(),
+      isNot(contains('NSCalendars')),
+    );
+  });
+
+  test('o microfone é opcional e explicado nos dois', () {
+    final manifesto = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(manifesto, contains('android.permission.RECORD_AUDIO'));
+    expect(
+      manifesto,
+      matches(r'android.hardware.microphone" android:required="false"'),
+    );
+    expect(manifesto, contains('android.speech.RecognitionService'));
+    expect(manifesto, isNot(contains('BLUETOOTH')));
+    final info = File('ios/Runner/Info.plist').readAsStringSync();
+    final portugues = File('ios/Runner/pt-BR.lproj/InfoPlist.strings')
+        .readAsStringSync();
+    for (final chave in [
+      'NSMicrophoneUsageDescription',
+      'NSSpeechRecognitionUsageDescription',
+    ]) {
+      expect(
+        info,
+        matches(RegExp('<key>$chave</key>\\s*<string>[^<]{20,}</string>')),
+      );
+      expect(portugues, matches('$chave = "[^"]{20,}";'));
+    }
+  });
+
   test('nome próprio nos dois sistemas', () {
     expect(
       File('android/app/src/main/AndroidManifest.xml').readAsStringSync(),
@@ -127,5 +163,37 @@ void main() {
     expect(((cores['colors'] as List).last as Map)['appearances'], [
       {'appearance': 'luminosity', 'value': 'dark'},
     ]);
+  });
+  test('o widget não pede permissão, não aparece bloqueado e usa o tema', () {
+    final manifesto = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(
+      RegExp('<uses-permission').allMatches(manifesto),
+      hasLength(4),
+      reason: 'internet, localização (duas) e microfone',
+    );
+    const pasta = 'android/app/src/main/res';
+    expect(
+      File('$pasta/xml/widget_kairos.xml').readAsStringSync(),
+      contains('android:widgetCategory="home_screen"'),
+    );
+    for (final (arquivo, cores) in [
+      ('values', coresClaras),
+      ('values-night', coresEscuras),
+    ]) {
+      final xml = File('$pasta/$arquivo/colors.xml').readAsStringSync();
+      for (final (nome, cor) in [
+        ('fundo', cores.painel),
+        ('texto', cores.texto),
+        ('secundario', cores.textoSecundario),
+        ('acao', cores.acao),
+        ('sobre_acao', cores.sobreAcao),
+        ('selo', cores.selo),
+        ('sobre_selo', cores.sobreSelo),
+      ]) {
+        final hex = (cor.toARGB32() & 0xFFFFFF).toRadixString(16).toUpperCase();
+        expect(xml, contains('"widget_$nome">#${hex.padLeft(6, '0')}<'));
+      }
+    }
   });
 }

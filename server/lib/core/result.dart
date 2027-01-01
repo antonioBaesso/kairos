@@ -34,3 +34,23 @@ final class FonteIndisponivel extends Falha {
 final class AssistenteIndisponivel extends Falha {
   const AssistenteIndisponivel(super.mensagem);
 }
+
+final class NaoReconhecido extends Falha {
+  const NaoReconhecido(super.mensagem);
+}
+
+final class Proibido extends Falha {
+  const Proibido(super.mensagem);
+}
+
+final class NaoEncontrado extends Falha {
+  const NaoEncontrado(super.mensagem);
+}
+
+final class Conflito extends Falha {
+  const Conflito(super.mensagem);
+}
+
+final class ComentariosIndisponiveis extends Falha {
+  const ComentariosIndisponiveis(super.mensagem);
+}

@@ -13,13 +13,13 @@ Future<http.Response> pedirComPrazo(
   Uri endereco, {
   required Duration prazo,
   Object? json,
+  Map<String, String> cabecalhos = const {},
 }) async {
   final desistir = Completer<void>();
-  final pedido = http.AbortableRequest(
-    metodo,
-    endereco,
-    abortTrigger: desistir.future,
-  )..headers['accept-language'] = idiomaAtual.codigo;
+  final pedido =
+      http.AbortableRequest(metodo, endereco, abortTrigger: desistir.future)
+        ..headers['accept-language'] = idiomaAtual.codigo
+        ..headers.addAll(cabecalhos);
   if (json != null) {
     pedido
       ..headers['content-type'] = 'application/json; charset=utf-8'

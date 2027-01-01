@@ -41,7 +41,18 @@ void main() {
     usar(InMemorySharedPreferencesAsync.empty());
     expect((await abrir().ler() as Ok<List<RoteiroAgendado>>).valor, isEmpty);
     final roteiros = [
-      marcado('1', inicio, [bar, enseada], partida: rio, retiradas: 1),
+      () {
+        final r = marcado(
+          '1',
+          inicio,
+          [bar, enseada],
+          partida: rio,
+          retiradas: 1,
+          favoritos: false,
+          surpresa: true,
+        );
+        return r.comEnvio(r.paradas.first);
+      }(),
       marcado(
         '2',
         emSaoPaulo(2027, 1, 5, 12),
@@ -76,10 +87,14 @@ void main() {
         parada(r)['lugar']! as Map<String, Object?>;
     final estragos = <void Function(Map<String, Object?>)>[
       (r) => r.remove('inicio'),
+      (r) => r['surpresa'] = 'sim',
       (r) => r['inicio'] = 'ontem',
       (r) => r['paradas'] = <Object?>[],
       (r) => r['pedidas'] = <Object?>[],
       (r) => r['pedidas'] = [1],
+      (r) => r['favoritos'] = 1,
+      (r) => r['enviados'] = 1,
+      (r) => r['enviados'] = [1],
       (r) => r['transporte'] = 'foguete',
       (r) => r['tipos'] = ['padaria'],
       (r) => r['partida'] = {'nome': 'x'},
@@ -111,6 +126,22 @@ void main() {
         reason: t,
       );
     }
+  });
+
+  test('roteiro guardado antes de existir o envio continua abrindo', () async {
+    usar(InMemorySharedPreferencesAsync.empty());
+    final antigo = marcado('1', inicio, [bar]);
+    await abrir().gravar([antigo]);
+    final texto = (await SharedPreferencesAsync().getString('roteiros'))!;
+    final json = (jsonDecode(texto) as List).single as Map<String, Object?>
+      ..remove('enviados')
+      ..remove('favoritos');
+    usar(
+      InMemorySharedPreferencesAsync.withData({
+        'roteiros': jsonEncode([json]),
+      }),
+    );
+    expect((await abrir().ler() as Ok<List<RoteiroAgendado>>).valor, [antigo]);
   });
 
   test('sem acesso ao aparelho, ler e gravar falham com mensagem', () async {

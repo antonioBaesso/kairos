@@ -11,6 +11,7 @@ import 'package:kairos/features/assistente/application/memoria.dart';
 import 'package:kairos/features/assistente/domain/assistente.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
+import 'package:kairos/features/comentarios/application/comentarios_do_lugar.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/favoritos/application/meus_favoritos.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
@@ -24,17 +25,23 @@ import 'package:kairos/features/mapa/presentation/pesquisa/painel_pesquisa.dart'
 import 'package:kairos/features/mapa/presentation/widgets/cabecalho_mapa.dart';
 import 'package:kairos/features/mapa/presentation/widgets/foto_lugar.dart';
 import 'package:kairos/features/mapa/presentation/widgets/mapa_base.dart';
+import 'package:kairos/features/roteiros/application/enviar_ao_calendario.dart';
 import 'package:kairos/features/roteiros/application/meus_roteiros.dart';
 import 'package:kairos/features/viagens/application/minhas_viagens.dart';
 import 'package:kairos/features/viagens/domain/viagem.dart';
+import 'package:kairos/features/widget_inicial/application/manter_widget.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:kairos/features/voz/application/ditado.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'assistente.dart';
+import 'comentarios.dart';
 import 'falsos.dart';
 import 'favoritos.dart';
 import 'preferencias.dart';
 import 'roteiros.dart';
+import 'tela_inicial.dart';
+import 'voz.dart';
 
 /// Abre o app inteiro, sem tocar no aparelho nem na rede.
 Future<void> abrirApp(
@@ -51,6 +58,11 @@ Future<void> abrirApp(
   RepositorioViagens? viagens,
   FavoritosFalsos? favoritos,
   RoteirosFalsos? roteiros,
+  CalendarioFalso? calendario,
+  VozFalsa? voz,
+  TelaInicialFalsa? telaInicial,
+  ComentariosFalsos? comentarios,
+  GuardadosFalsos? comentariosGuardados,
   PreferenciasFalsas? preferencias,
   Assistente assistente = const RegrasLocais(),
   Planejador planejador = const SemPlanejador(),
@@ -97,6 +109,19 @@ Future<void> abrirApp(
         ),
         repositorioFavoritosProvider.overrideWithValue(
           favoritos ?? FavoritosFalsos(),
+        ),
+        repositorioComentariosProvider.overrideWith(
+          (ref, _) => comentarios ??= ComentariosFalsos(),
+        ),
+        comentariosGuardadosProvider.overrideWithValue(
+          comentariosGuardados ?? GuardadosFalsos(),
+        ),
+        telaInicialProvider.overrideWithValue(
+          telaInicial ?? TelaInicialFalsa(),
+        ),
+        servicoDeVozProvider.overrideWithValue(voz ?? VozFalsa()),
+        calendarioDoAparelhoProvider.overrideWithValue(
+          calendario ?? CalendarioFalso(),
         ),
         repositorioRoteirosProvider.overrideWithValue(
           roteiros ?? RoteirosFalsos(),

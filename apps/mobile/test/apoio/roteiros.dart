@@ -7,6 +7,7 @@ import 'package:kairos/features/mapa/domain/cidade.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/horario.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
+import 'package:kairos/features/roteiros/domain/calendario_do_aparelho.dart';
 import 'package:kairos/features/roteiros/domain/roteiro_agendado.dart';
 
 import 'falsos.dart';
@@ -32,6 +33,22 @@ final class RoteirosFalsos implements RepositorioRoteiros {
     if (falha case final falha?) return Erro(falha);
     guardados = roteiros;
     return const Ok(null);
+  }
+}
+
+final class CalendarioFalso implements CalendarioDoAparelho {
+  /// Falso é a pessoa que cancelou.
+  Result<bool> resposta = const Ok(true);
+
+  /// Quando existe, a resposta só chega depois de completado.
+  Completer<void>? espera;
+  final abertos = <EventoDeCalendario>[];
+
+  @override
+  Future<Result<bool>> abrir(EventoDeCalendario evento) async {
+    abertos.add(evento);
+    await espera?.future;
+    return resposta;
   }
 }
 
@@ -73,6 +90,7 @@ RoteiroSugerido sugerir(
   Set<Categoria> tipos = const {},
   Transporte transporte = Transporte.aPe,
   int km = 2,
+  bool? favoritos,
 }) => RoteiroSugerido(
   visitas: [
     for (final (i, l) in lugares.indexed)
@@ -85,6 +103,7 @@ RoteiroSugerido sugerir(
   transporte: transporte,
   tipos: tipos,
   km: km,
+  favoritos: favoritos,
 );
 
 /// Uma hora em cada um dos [lugares], a partir de [inicio].
@@ -96,6 +115,8 @@ RoteiroAgendado marcado(
   bool ficticio = true,
   int retiradas = 0,
   Set<Categoria> tipos = const {},
+  bool? favoritos,
+  bool surpresa = false,
 }) => RoteiroAgendado(
   id: id,
   inicio: inicio,
@@ -123,4 +144,6 @@ RoteiroAgendado marcado(
   calculadoEm: noiteDeDomingo,
   ficticio: ficticio,
   retiradas: retiradas,
+  favoritos: favoritos,
+  surpresa: surpresa,
 );

@@ -8,6 +8,7 @@ import 'json_pontos.dart';
 
 const _falas = 8;
 const _gostos = 30;
+const _favoritos = 200;
 
 /// Corpo de `POST /v1/roteiro`, já validado.
 Future<Result<PedidoDePlano>> lerPedidoDePlano(Request pedido) async {
@@ -39,6 +40,13 @@ Future<Result<PedidoDePlano>> lerPedidoDePlano(Request pedido) async {
   if (json['transporte'] != null && transporte == null) {
     return invalido('transporte aceita: publico, carro, a_pe');
   }
+  final favoritos = _lerFavoritos(json['favoritos']);
+  if (favoritos == null) {
+    return invalido(
+      'favoritos deve ter "ids", com até $_favoritos textos de 100 '
+      'caracteres, "usar" e "antes"',
+    );
+  }
   return Ok(
     PedidoDePlano(
       mensagem: base.mensagem,
@@ -49,9 +57,24 @@ Future<Result<PedidoDePlano>> lerPedidoDePlano(Request pedido) async {
       transporte: transporte,
       temRoteiro: json['temRoteiro'] == true,
       adultos: json['adultos'] == true,
+      favoritos: favoritos,
     ),
   );
 }
+
+/// Sem o campo, como nas versões antigas do app, não há favoritos.
+Favoritos? _lerFavoritos(Object? json) => switch (json) {
+  null => const Favoritos(),
+  {
+    'ids': final List<Object?> ids,
+    'usar': final bool? usar,
+    'antes': final bool? antes,
+  }
+      when ids.length <= _favoritos &&
+          ids.every((i) => i is String && i.length <= 100) =>
+    Favoritos(ids: ids.cast<String>().toSet(), usar: usar, antes: antes),
+  _ => null,
+};
 
 List<FalaAnterior>? _conversa(Object? json) {
   if (json is! List || json.length > _falas) return null;
@@ -91,6 +114,7 @@ Map<String, Object?> planoParaJson(Plano p) => {
     for (final a in p.aprendidos) {'texto': a.texto, 'sensivel': a.sensivel},
   ],
   'transporte': p.transporte?.codigo,
+  'favoritos': p.favoritos?.name,
 };
 
 Map<String, Object?> _trajeto(Trajeto t) => {

@@ -50,10 +50,13 @@ final class BuscarPontos {
   final int maximoPorCategoria;
 
   /// Os lugares da área mais próximos do centro, do mais perto ao mais longe.
+  /// Com [alemDe], em metros, só os que passam dessa distância: num centro
+  /// denso, o limite por categoria acaba antes de chegar lá.
   Future<Result<PontosEncontrados>> call(
     Area area,
-    Set<Categoria> categorias,
-  ) async {
+    Set<Categoria> categorias, {
+    int alemDe = 0,
+  }) async {
     final List<Ponto> pontos;
     switch (await fonte.buscar(area)) {
       case Ok(:final valor):
@@ -61,11 +64,16 @@ final class BuscarPontos {
       case Erro(:final falha):
         return Erro(falha);
     }
-    final proximos = [
-      for (final p in pontos)
-        if (categorias.contains(p.categoria))
-          (ponto: p, distancia: area.centro.distanciaAte(p.local)),
-    ]..removeWhere((e) => e.distancia > area.raioMetros);
+    final proximos =
+        [
+          for (final p in pontos)
+            if (categorias.contains(p.categoria))
+              (ponto: p, distancia: area.centro.distanciaAte(p.local)),
+        ]..removeWhere(
+          (e) =>
+              e.distancia > area.raioMetros ||
+              alemDe > 0 && e.distancia <= alemDe,
+        );
     proximos.sort((a, b) => a.distancia.compareTo(b.distancia));
     final usadas = <(Categoria, bool), int>{};
     proximos.retainWhere((e) {

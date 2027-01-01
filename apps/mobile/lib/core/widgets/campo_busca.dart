@@ -13,6 +13,7 @@ class CampoBusca extends StatelessWidget {
     this.foco,
     this.aoConfirmar,
     this.fim,
+    this.voz,
     super.key,
   });
 
@@ -28,6 +29,9 @@ class CampoBusca extends StatelessWidget {
   /// dá o espaço dela.
   final Widget? fim;
 
+  /// O microfone. Fica sempre à vista, com ou sem texto.
+  final Widget? voz;
+
   @override
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
@@ -36,6 +40,8 @@ class CampoBusca extends StatelessWidget {
           borderRadius: BorderRadius.circular(Cantos.campo),
           borderSide: BorderSide(color: cor, width: largura),
         );
+    // Com o microfone, a dica em letra grande precisa do espaço da lupa
+    final textoGrande = MediaQuery.textScalerOf(context).scale(1) > 1.5;
     return ListenableBuilder(
       listenable: controle,
       builder: (context, _) => Semantics(
@@ -57,22 +63,29 @@ class CampoBusca extends StatelessWidget {
             ),
             filled: true,
             fillColor: cores.painelItem,
-            prefixIcon: fim != null && controle.text.isEmpty
+            prefixIcon:
+                controle.text.isEmpty &&
+                    (fim != null || voz != null && textoGrande)
                 ? null
                 : Padding(
                     padding: const EdgeInsets.all(Espacos.sm),
                     child: Icone(Icones.busca, cor: cores.acao),
                   ),
-            suffixIcon: controle.text.isEmpty
-                ? fim
-                : IconButton(
-                    tooltip: tr('Clear search', 'Limpar busca'),
-                    icon: const Icon(Icons.close),
-                    onPressed: () {
-                      controle.clear();
-                      aoDigitar('');
-                    },
-                  ),
+            suffixIcon: _acoes(
+              controle.text.isEmpty
+                  ? fim
+                  : IconButton(
+                      tooltip: tr('Clear search', 'Limpar busca'),
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size.square(alvoDeToque),
+                      ),
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        controle.clear();
+                        aoDigitar('');
+                      },
+                    ),
+            ),
             enabledBorder: borda(cores.acao.withValues(alpha: 0.4)),
             focusedBorder: borda(cores.acao, 2),
           ),
@@ -80,4 +93,10 @@ class CampoBusca extends StatelessWidget {
       ),
     );
   }
+
+  /// O microfone fica sempre no mesmo lugar da árvore: se mudasse enquanto a
+  /// pessoa fala, o texto não teria para onde voltar.
+  Widget? _acoes(Widget? ultima) => voz == null
+      ? ultima
+      : Row(mainAxisSize: MainAxisSize.min, children: [voz!, ?ultima]);
 }

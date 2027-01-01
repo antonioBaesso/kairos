@@ -45,6 +45,10 @@ final class LugaresFalsos implements RepositorioLugares {
   Completer<void>? espera;
   final pedidos = <Coordenada>[];
 
+  /// O que só aparece quando se procura mais longe que o padrão.
+  List<PontoInteresse> longe = const [];
+  final raios = <int?>[];
+
   /// Conexões abertas agora, e onde cada uma começou.
   final conexoes = <MultiStreamController<Result<NovidadeLugares>>>[];
   final conectadosEm = <Coordenada>[];
@@ -78,11 +82,25 @@ final class LugaresFalsos implements RepositorioLugares {
       });
 
   @override
-  Future<Result<LugaresProximos>> buscar(Coordenada centro) async {
+  Future<Result<LugaresProximos>> buscar(
+    Coordenada centro, {
+    int? metros,
+    int? alemDe,
+  }) async {
     pedidos.add(centro);
+    raios.add(metros);
     final agora = resposta;
     await espera?.future;
-    return agora;
+    return switch (agora) {
+      Ok(:final valor) when metros != null => Ok(
+        LugaresProximos(
+          lugares: [...valor.lugares, ...longe],
+          atualizadoEm: valor.atualizadoEm,
+          demonstracao: valor.demonstracao,
+        ),
+      ),
+      _ => agora,
+    };
   }
 }
 

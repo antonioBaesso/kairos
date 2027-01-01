@@ -8,7 +8,7 @@ Um mapa vivo dos lugares ao seu redor e um assistente que transforma poucas pala
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_e_servidor-2D6B98?logo=dart&logoColor=white)
-![Testes](https://img.shields.io/badge/testes_automatizados-755-2D6B98)
+![Testes](https://img.shields.io/badge/testes_automatizados-988-2D6B98)
 ![Arquitetura](https://img.shields.io/badge/Clean_Architecture-verificada_por_script-262C37)
 
 A Groq roda a IA dentro do app. O Claude Code foi a ferramenta usada para construir o app, sob minha direção — não é dependência em tempo de execução. [Veja a minha parte](#como-foi-feito-e-a-minha-parte).
@@ -34,7 +34,11 @@ Eu estava viajando em São Paulo e queria um jeito mais simples de descobrir o q
 - **Roteiro a partir de uma frase.** "Hoje quero fazer algo diferente" vira paradas com horário, trajeto entre elas e a volta.
 - **Sugestões com a sua cara.** Uma barra no mapa sugere um lugar cada vez que você abre o app ou troca de cidade, pelo que você contou ao assistente e pelos lugares que costuma escolher. Se você gosta de teatro, ela procura teatros, os mais conhecidos primeiro. Um toque traz outra.
 - **Favoritos.** Toque no coração de um lugar e reencontre-o pela barra de pesquisa, mesmo sem conexão.
-- **Roteiros agendados.** Escolha outro dia para um roteiro: o Kairos confere os horários desse dia, troca o que estiver fechado e guarda no calendário do app.
+- **Roteiros agendados.** Escolha outro dia para um roteiro: o Kairos confere os horários desse dia, troca o que estiver fechado e guarda no calendário do app. Antes de montar, pergunta se deve usar seus favoritos. Cada parada também pode ir para o calendário do celular.
+- **Me surpreenda.** Dois lugares fora do seu costume: sem favoritos, sem lugares guardados em viagens e sem os tipos que você mais escolhe. O motivo é dito em fatos.
+- **Comentários.** Leia o que dizem de um lugar e deixe o seu, só com um apelido. Edite ou apague quando quiser, denuncie o de outra pessoa e releia os últimos sem conexão.
+- **Widget na tela inicial (Android).** O próximo roteiro à vista, ou atalhos para o mapa e os favoritos. Não usa rede nem pede permissão.
+- **Busca por voz.** Toque no microfone e diga o que quer. Quem transforma em texto é o serviço de voz do próprio aparelho; o Kairos nunca guarda o áudio. No assistente, o mesmo microfone preenche a mensagem, e você confere antes de enviar.
 - **Viagens.** Explore outra cidade e guarde lugares. Tudo fica no celular.
 - **Inglês e português.** O app segue a língua do aparelho, e o assistente também.
 
@@ -94,19 +98,21 @@ flowchart TB
 | Falhas esperadas são valores (`Result`) | Todo erro tem tela e teste, e exceção significa defeito |
 | Relógio, localização e rede injetados | Os testes não usam a internet nem esperam o tempo real |
 
-**Tecnologias:** Flutter, Riverpod, go_router, flutter_map, shelf, Docker e GitHub Actions.
+**Tecnologias:** Flutter, Riverpod, go_router, flutter_map, shelf, Postgres, Docker e GitHub Actions.
 
 ## Segurança e privacidade
 
 - As chaves ficam em variáveis de ambiente do servidor. Um gancho de commit procura segredos antes de cada registro.
 - Limite de pedidos por pessoa, limite de tamanho e validação estrita de toda entrada.
 - Texto vindo de fontes externas é tratado como dado, nunca como instrução para o modelo.
+- O microfone fica ligado só enquanto você fala e para se você sair do app. O serviço de voz do aparelho pode enviar o áudio ao provedor dele, e o app diz isso antes de pedir a permissão.
+- Os comentários não exigem conta: o servidor guarda só o hash do segredo de cada aparelho, e nunca o IP nem a localização.
 - As coordenadas não vão para os logs nem ficam guardadas no servidor.
 - A busca de fotos em sites é protegida contra acesso a redes internas.
 
 ## Qualidade
 
-- **755 testes automatizados:** 541 no app e 214 no servidor.
+- **988 testes automatizados:** 735 no app e 253 no servidor.
 - Cobertura mínima de 80% nas regras de negócio, exigida pelo build.
 - Acessibilidade testada: texto a 200% em tela pequena, leitor de tela, contraste e menos movimento.
 - Um só comando, `./scripts/verify.sh full`, confere formato, análise, arquitetura, testes e cobertura, gera o APK, percorre o app no emulador e liga o servidor.

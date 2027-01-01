@@ -10,7 +10,6 @@ import 'package:kairos/core/widgets/selo_demonstracao.dart';
 import 'package:kairos/core/widgets/surgir.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../application/como_chegar.dart';
 import '../../application/escolhas.dart';
 import '../../application/local_atual.dart';
 import '../../application/lugares_no_mapa.dart';
@@ -21,6 +20,7 @@ import '../bolhas/aparencia_categoria.dart';
 import '../textos.dart';
 import '../widgets/foto_lugar.dart';
 import 'acao_extra.dart';
+import 'botao_como_chegar.dart';
 import 'cartao_programacao.dart';
 import 'detalhes_do_lugar.dart';
 import 'links_do_lugar.dart';
@@ -29,21 +29,30 @@ Future<void> abrirPainel(
   BuildContext context,
   PontoInteresse lugar, {
   bool ficticio = false,
+  bool aprende = true,
 }) => abrirFolha(
   context,
   nome: lugar.nome,
-  child: PainelLugar(lugar, ficticio: ficticio),
+  child: PainelLugar(lugar, ficticio: ficticio, aprende: aprende),
 );
 
 /// Tudo o que se sabe do lugar. Acompanha as atualizações enquanto está aberto.
 class PainelLugar extends ConsumerStatefulWidget {
-  const PainelLugar(this.inicial, {this.ficticio = false, super.key});
+  const PainelLugar(
+    this.inicial, {
+    this.ficticio = false,
+    this.aprende = true,
+    super.key,
+  });
 
   /// Como o lugar estava ao abrir.
   final PontoInteresse inicial;
 
   /// Se [inicial] é de demonstração. Vale até a fonte falar dele.
   final bool ficticio;
+
+  /// Se abrir conta como interesse da pessoa.
+  final bool aprende;
 
   @override
   ConsumerState<PainelLugar> createState() => _PainelLugarState();
@@ -59,7 +68,9 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
   @override
   void initState() {
     super.initState();
-    ref.read(aoEscolherProvider)(widget.inicial, Escolha.abriu);
+    if (widget.aprende) {
+      ref.read(aoEscolherProvider)(widget.inicial, Escolha.abriu);
+    }
   }
 
   @override
@@ -204,6 +215,7 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                 ContatosDoLugar(detalhes),
                 // Um lugar fictício não existe lá
                 if (!ficticio) LinhaAvaliacoes(lugar),
+                ?ref.watch(secaoExtraProvider)?.call(lugar, ficticio: ficticio),
                 if (fonte != null)
                   Text(
                     tr(
@@ -216,7 +228,7 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
             ),
           ),
         ),
-        _BotaoComoChegar(lugar, ficticio: ficticio),
+        BotaoComoChegar(lugar, ficticio: ficticio, aprende: widget.aprende),
       ],
     );
   }
@@ -344,53 +356,6 @@ class _Linha extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _BotaoComoChegar extends ConsumerWidget {
-  const _BotaoComoChegar(this.lugar, {required this.ficticio});
-
-  final PontoInteresse lugar;
-  final bool ficticio;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final falha = ref.watch(comoChegarProvider);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Espacos.md,
-        Espacos.xs,
-        Espacos.md,
-        Espacos.md,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (falha != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: Espacos.xs),
-              child: Semantics(
-                container: true,
-                liveRegion: true,
-                child: Text(
-                  falha.mensagem,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
-            ),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: () =>
-                  ref.read(comoChegarProvider.notifier).abrir(lugar),
-              child: Text(tr('Directions', 'Como chegar')),
-            ),
-          ),
-          ?ref.watch(acaoExtraProvider)?.call(lugar, ficticio: ficticio),
-        ],
       ),
     );
   }

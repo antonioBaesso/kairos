@@ -146,6 +146,18 @@ void main() {
     expect(evento['fim'], '2026-12-28T08:00:00.000Z');
   });
 
+  test('alemDe deixa de fora os de perto', () async {
+    Future<Set<Object?>> ids(String q) async {
+      final (_, corpo) = await pedir(api(), '/v1/pontos?$paulista&$q');
+      return {for (final p in corpo['pontos'] as List) (p as Map)['id']};
+    }
+
+    final todos = await ids('raio=5000');
+    final perto = await ids('raio=800');
+    expect(perto, isNotEmpty);
+    expect(await ids('raio=5000&alemDe=800'), todos.difference(perto));
+  });
+
   test('raio e categorias filtram', () async {
     final (_, perto) = await pedir(api(), '/v1/pontos?$paulista&raio=300');
     expect(pontosDe(perto).map((p) => p['nome']), ['Bar do Pátio']);
@@ -173,6 +185,8 @@ void main() {
     ('lat=0&lng=0&raio=99', 'raio'),
     ('lat=0&lng=0&raio=20001', 'raio'),
     ('lat=0&lng=0&raio=1.5', 'raio'),
+    ('lat=0&lng=0&alemDe=3000', 'alemDe'),
+    ('lat=0&lng=0&alemDe=-1', 'alemDe'),
     ('lat=0&lng=0&categorias=bar,praia', 'categorias'),
   ]) {
     test('400 em "$consulta" explica o campo $campo', () async {

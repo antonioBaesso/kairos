@@ -6,7 +6,9 @@ import 'package:kairos/features/mapa/domain/horario.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 
 import 'assistente.dart';
+import 'plano.dart';
 import 'tema.dart';
+import 'trajeto_estimado.dart';
 
 enum Ritmo {
   tranquilo('Relaxed', 'Tranquilo', 1.4),
@@ -124,31 +126,75 @@ final class Parada {
   final DateTime chegada;
   final DateTime saida;
 
-  /// Do ponto anterior até aqui, estimados.
+  /// Do ponto anterior até aqui, estimados. A pé, a não ser que quem montou o
+  /// roteiro diga outro transporte.
   final int minutosAPe;
 }
 
 /// Escolhe as paradas uma a uma: a melhor para a hora e o lugar em que a
 /// pessoa estará. Só entra quem estiver aberto durante toda a visita ou, sem
 /// horário informado, na hora em que o tipo de lugar costuma funcionar.
-List<Parada> montarRoteiro(PreferenciasRoteiro p, Contexto c) {
+///
+/// Com [usarFavoritos], eles vêm antes, e a lista sai vazia se nenhum couber;
+/// com falso, ficam de fora.
+List<Parada> montarRoteiro(
+  PreferenciasRoteiro p,
+  Contexto c, {
+  Set<String> favoritos = const {},
+  bool? usarFavoritos,
+}) {
+  bool favorito(PontoInteresse l) => favoritos.contains(l.id);
+  if (usarFavoritos == null) return _montar(p, c);
+  if (!usarFavoritos) return _montar(p, c, serve: (l) => !favorito(l));
+  return [
+        _montar(p, c, favorito: favorito),
+        // O caminho mais curto pode passar da hora do único que cabe
+        _montar(p, c, favorito: favorito, comecaPorFavorito: true),
+      ].where((r) => r.any((p) => favorito(p.lugar))).firstOrNull ??
+      const [];
+}
+
+/// Há um favorito do tipo e da distância pedidos, aberto ou não.
+bool temFavoritoPorPerto(
+  PreferenciasRoteiro p,
+  Contexto c,
+  Set<String> favoritos,
+) => c.lugares.any((l) => favoritos.contains(l.id) && _noPedido(p, c, l));
+
+bool _noPedido(PreferenciasRoteiro p, Contexto c, PontoInteresse l) =>
+    (p.tipos.isEmpty || p.tipos.contains(l.categoria)) &&
+    c.centro.distanciaAte(l.local) <= p.km * 1000;
+
+bool _sempre(PontoInteresse _) => true;
+bool _nunca(PontoInteresse _) => false;
+
+List<Parada> _montar(
+  PreferenciasRoteiro p,
+  Contexto c, {
+  bool Function(PontoInteresse) serve = _sempre,
+  bool Function(PontoInteresse) favorito = _nunca,
+  bool comecaPorFavorito = false,
+}) {
   final comeco = _comeco(p, c.agora);
   final fim = comeco.add(Duration(hours: p.horas));
   final restantes = {
     for (final l in c.lugares)
-      if ((p.tipos.isEmpty || p.tipos.contains(l.categoria)) &&
-          c.centro.distanciaAte(l.local) <= p.km * 1000)
+      if (_noPedido(p, c, l) && serve(l))
         // O tipo escolhido agora vale mais que um gosto antigo
         if (c.perfil.com(l)?.nota ?? (p.tipos.isEmpty ? null : 0.0)
             case final gosto?)
-          l: gosto * _minutosPorGosto + l.fama * _minutosPorFama,
+          l:
+              gosto * _minutosPorGosto +
+              l.fama * _minutosPorFama +
+              (favorito(l) ? _minutosPorFavorito : 0),
   };
   final paradas = <Parada>[];
   var (hora, onde) = (comeco, c.centro);
   while (hora.isBefore(fim)) {
     (Parada, double)? melhor;
     for (final MapEntry(key: l, value: desconto) in restantes.entries) {
-      final parada = _visitar(l, onde, hora, p.ritmo);
+      if (comecaPorFavorito && paradas.isEmpty && !favorito(l)) continue;
+      final parada = visitar(l, onde, hora, p.ritmo);
       if (parada.saida.isAfter(fim)) continue;
       final custo = custoDaVisita(parada, paradas);
       if (custo == null) continue;
@@ -171,6 +217,7 @@ List<Parada> montarRoteiro(PreferenciasRoteiro p, Contexto c) {
 /// Quanto a pessoa andaria a mais por algo de que gosta.
 const _minutosPorGosto = 8.0;
 const _minutosPorFama = 4.0;
+const _minutosPorFavorito = 60.0;
 
 DateTime _comeco(PreferenciasRoteiro p, DateTime agora) {
   final local = agora.toLocal();
@@ -179,16 +226,22 @@ DateTime _comeco(PreferenciasRoteiro p, DateTime agora) {
       : agora;
 }
 
-Parada _visitar(PontoInteresse l, Coordenada de, DateTime hora, Ritmo ritmo) {
-  // Ruas dão mais volta que a linha reta; 75 m por minuto é passo de passeio
-  final aPe = (de.distanciaAte(l.local) * 1.3 / 75).ceil();
-  final chegada = emCincoMinutos(hora.add(Duration(minutes: aPe)));
+/// Uma visita de duração comum, saindo de [de] às [hora].
+Parada visitar(
+  PontoInteresse l,
+  Coordenada de,
+  DateTime hora,
+  Ritmo ritmo, [
+  Transporte transporte = Transporte.aPe,
+]) {
+  final minutos = trajetoEstimado(de, l.local, transporte).minutos;
+  final chegada = emCincoMinutos(hora.add(Duration(minutes: minutos)));
   final fica = _demora[l.categoria]! * ritmo._demora;
   return Parada(
     lugar: l,
     chegada: chegada,
     saida: chegada.add(Duration(minutes: (fica / 5).round() * 5)),
-    minutosAPe: aPe,
+    minutosAPe: minutos,
   );
 }
 

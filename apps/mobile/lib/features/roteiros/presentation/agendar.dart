@@ -16,6 +16,7 @@ import 'package:kairos/features/mapa/domain/quando.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/meus_roteiros.dart';
+import '../domain/calcular.dart';
 import '../domain/roteiro_agendado.dart';
 
 /// Aparece na conversa, embaixo de um roteiro.
@@ -34,9 +35,14 @@ class BotaoAgendar extends ConsumerWidget {
           titulo: tr('Schedule itinerary', 'Agendar roteiro'),
           inicio: roteiro.visitas.first.chegada,
           fusoMinutos: fusoDe(roteiro.visitas.map((v) => v.lugar)),
-          marcar: (quando, desistiu) => ref
+          marcar: (quando, desistiu, {required semFavorito}) => ref
               .read(meusRoteirosProvider.notifier)
-              .agendar(roteiro, quando, desistiu: desistiu),
+              .agendar(
+                roteiro,
+                quando,
+                desistiu: desistiu,
+                semFavorito: semFavorito,
+              ),
         );
         if (id != null && context.mounted) {
           await context.push(Caminhos.roteiro(id));
@@ -60,15 +66,21 @@ Future<void> abrirReagendamento(
   inicio: roteiro.inicio,
   fusoMinutos: roteiro.fusoMinutos,
   dia: roteiro.dia,
-  marcar: (quando, desistiu) => ref
+  marcar: (quando, desistiu, {required semFavorito}) => ref
       .read(meusRoteirosProvider.notifier)
-      .reagendar(roteiro.id, quando, desistiu: desistiu),
+      .reagendar(
+        roteiro.id,
+        quando,
+        desistiu: desistiu,
+        semFavorito: semFavorito,
+      ),
 );
 
 typedef _Marcar = Future<Result<RoteiroAgendado>> Function(
   DiaEHora quando,
-  bool Function() desistiu,
-);
+  bool Function() desistiu, {
+  required bool semFavorito,
+});
 
 /// Devolve o id do roteiro marcado. Nulo se a pessoa desistir.
 Future<String?> _abrir(
@@ -123,7 +135,7 @@ class _QuandoState extends ConsumerState<_Quando> {
   late TimeOfDay _hora = TimeOfDay.fromDateTime(
     horaLocal(widget.inicio, widget.fusoMinutos),
   );
-  String? _erro;
+  Falha? _falha;
   bool _calculando = false;
 
   Future<void> _escolherDia() async {
@@ -144,7 +156,7 @@ class _QuandoState extends ConsumerState<_Quando> {
     if (escolhido == null || !mounted) return;
     setState(() {
       _dia = escolhido;
-      _erro = null;
+      _falha = null;
     });
   }
 
@@ -157,26 +169,32 @@ class _QuandoState extends ConsumerState<_Quando> {
     if (escolhida == null || !mounted) return;
     setState(() {
       _hora = escolhida;
-      _erro = null;
+      _falha = null;
     });
   }
 
-  Future<void> _marcar() async {
+  Future<void> _marcar({bool semFavorito = false}) async {
     final dia = _dia;
     if (dia == null) {
-      setState(() => _erro = tr('Choose the day.', 'Escolha o dia.'));
+      setState(
+        () => _falha = FalhaRoteiro(tr('Choose the day.', 'Escolha o dia.')),
+      );
       return;
     }
     setState(() {
-      _erro = null;
+      _falha = null;
       _calculando = true;
     });
-    final marcou = await widget.marcar((
-      dia: dia,
-      hora: _hora.hour,
-      minuto: _hora.minute,
-      // Fechar a folha no meio do cálculo é desistir
-    ), () => !mounted);
+    final marcou = await widget.marcar(
+      (
+        dia: dia,
+        hora: _hora.hour,
+        minuto: _hora.minute,
+        // Fechar a folha no meio do cálculo é desistir
+      ),
+      () => !mounted,
+      semFavorito: semFavorito,
+    );
     if (!mounted) return;
     switch (marcou) {
       case Ok(:final valor):
@@ -184,7 +202,7 @@ class _QuandoState extends ConsumerState<_Quando> {
         Navigator.pop(context);
       case Erro(:final falha):
         setState(() {
-          _erro = falha.mensagem;
+          _falha = falha;
           _calculando = false;
         });
     }
@@ -242,10 +260,18 @@ class _QuandoState extends ConsumerState<_Quando> {
                 textAlign: TextAlign.center,
               ),
             ),
+            if (_falha is SemFavoritoNoDia)
+              TextButton(
+                onPressed: () => _marcar(semFavorito: true),
+                child: Text(
+                  tr('Continue without favorites', 'Seguir sem favoritos'),
+                  textAlign: TextAlign.center,
+                ),
+              ),
           ],
         ),
       ),
-      RecadoErro(_erro),
+      RecadoErro(_falha?.mensagem),
     ],
   );
 }

@@ -163,7 +163,8 @@ void main() {
     expect(selo, findsOneWidget);
     await tocar(tester, find.text('Bar da Enseada'));
     expect(find.byType(PainelLugar), findsOneWidget);
-    expect(selo, findsOneWidget);
+    // O do lugar e o dos comentários
+    expect(selo, findsNWidgets(2));
   });
 
   testWidgets('guarda junto se o lugar é de demonstração', (tester) async {

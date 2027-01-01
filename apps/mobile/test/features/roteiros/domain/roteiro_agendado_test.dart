@@ -4,7 +4,7 @@ import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/filtro_lugares.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/roteiros/domain/roteiro_agendado.dart';
-import 'package:kairos/features/roteiros/presentation/textos_roteiro.dart';
+import 'package:kairos/features/roteiros/domain/textos_roteiro.dart';
 
 import '../../../apoio/falsos.dart';
 import '../../../apoio/roteiros.dart';

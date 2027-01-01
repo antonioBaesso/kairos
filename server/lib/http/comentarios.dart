@@ -1,0 +1,346 @@
+import 'package:shelf/shelf.dart';
+import 'package:shelf_router/shelf_router.dart';
+
+import '../application/comentar.dart';
+import '../core/relogio.dart';
+import '../core/result.dart';
+import '../core/segredo.dart';
+import '../domain/autor.dart';
+import '../domain/comentario.dart';
+import '../domain/texto_publico.dart';
+import 'corpo_json.dart';
+import 'intermediarios.dart';
+
+typedef ServicoDeComentarios = ({
+  Comentar comentar,
+  Autores autores,
+  RegistroDeAparelhos aparelhos,
+
+  /// Nulo desliga a moderação por HTTP.
+  String? segredoDaModeracao,
+});
+
+typedef LimitesDeComentarios = ({
+  int escritasPorMinutoDoIp,
+  int escritasPorHoraDoAutor,
+  int aparelhosPorDiaDoIp,
+});
+
+/// Publicar, ler, denunciar e moderar. Sem [servico], tudo responde 503.
+final class RotasDeComentarios {
+  RotasDeComentarios(
+    this._servico, {
+    required Relogio relogio,
+    this._cabecalhoIp,
+    LimitesDeComentarios limites = (
+      escritasPorMinutoDoIp: 20,
+      escritasPorHoraDoAutor: 30,
+      aparelhosPorDiaDoIp: 20,
+    ),
+  }) : _doIp = Limitador(relogio, maximo: limites.escritasPorMinutoDoIp),
+       _doAutor = Limitador(
+         relogio,
+         maximo: limites.escritasPorHoraDoAutor,
+         janela: const Duration(hours: 1),
+       ),
+       _aparelhosDoIp = Limitador(
+         relogio,
+         maximo: limites.aparelhosPorDiaDoIp,
+         janela: const Duration(days: 1),
+       );
+
+  final ServicoDeComentarios? _servico;
+  final String? _cabecalhoIp;
+  final Limitador _doIp;
+  final Limitador _doAutor;
+
+  /// Três identidades ocultam um comentário: criá-las não pode ser de graça.
+  final Limitador _aparelhosDoIp;
+
+  /// Como aparecem no log, sem o lugar nem o comentário.
+  static const rotas = {
+    'POST /v1/aparelhos',
+    'GET /v1/lugares/<fonte>/<id>/comentarios',
+    'POST /v1/lugares/<fonte>/<id>/comentarios',
+    'PUT /v1/comentarios/<id>',
+    'DELETE /v1/comentarios/<id>',
+    'POST /v1/comentarios/<id>/denuncias',
+    'GET /v1/moderacao/comentarios',
+    'POST /v1/moderacao/comentarios/<id>',
+  };
+
+  void ligar(Router v1) => v1
+    ..post('/aparelhos', _com(_registrar))
+    ..get(
+      '/lugares/<fonte>/<id>/comentarios',
+      (Request p, String fonte, String id) =>
+          _com((s, p) => _listar(s, p, fonte, id))(p),
+    )
+    ..post(
+      '/lugares/<fonte>/<id>/comentarios',
+      (Request p, String fonte, String id) =>
+          _comAutor((s, p, a) => _publicar(s, p, a, fonte, id))(p),
+    )
+    ..put(
+      '/comentarios/<id>',
+      (Request p, String id) => _comAutor((s, p, a) => _editar(s, p, a, id))(p),
+    )
+    ..delete(
+      '/comentarios/<id>',
+      (Request p, String id) => _comAutor(
+        (s, _, a) async => _semCorpo(await s.comentar.apagar(a, id)),
+      )(p),
+    )
+    ..post(
+      '/comentarios/<id>/denuncias',
+      (Request p, String id) =>
+          _comAutor((s, p, a) => _denunciar(s, p, a, id))(p),
+    )
+    ..get('/moderacao/comentarios', _comModeracao((s, _) => _ocultos(s)))
+    ..post(
+      '/moderacao/comentarios/<id>',
+      (Request p, String id) => _comModeracao((s, p) => _moderar(s, p, id))(p),
+    );
+
+  Future<Response> _registrar(ServicoDeComentarios s, Request pedido) async {
+    final falta = _aparelhosDoIp.contar(ipDoPedido(pedido, _cabecalhoIp));
+    if (falta != null) return respostaDemais(falta);
+    return _json(
+      await s.aparelhos.registrar(),
+      (credencial) => {'credencial': credencial},
+      status: 201,
+    );
+  }
+
+  Future<Response> _listar(
+    ServicoDeComentarios s,
+    Request pedido,
+    String fonte,
+    String id,
+  ) async {
+    final consulta = pedido.url.queryParameters;
+    final limite = int.tryParse(consulta['limite'] ?? '20');
+    if (limite == null || limite < 1 || limite > Comentar.maximoPorPagina) {
+      return respostaErro(
+        400,
+        'limite deve ser um inteiro de 1 a ${Comentar.maximoPorPagina}',
+      );
+    }
+    switch (LugarComentado.ler(fonte, id)) {
+      case Erro(:final falha):
+        return respostaFalha(falha);
+      case Ok(valor: final lugar):
+        // Ler não exige identidade: uma que não vale é como nenhuma
+        final Autor? autor;
+        switch (await s.autores.reconhecer(_credencial(pedido))) {
+          case Erro(:final falha):
+            return respostaFalha(falha);
+          case Ok(:final valor):
+            autor = valor;
+        }
+        return _json(
+          await s.comentar.listar(
+            lugar,
+            limite: limite,
+            autor: autor,
+            depoisDe: consulta['depois'],
+          ),
+          (p) => {
+            'total': p.total,
+            'comentarios': [
+              for (final c in p.comentarios) _comentario(c, autor),
+            ],
+            'proximo': p.proximo,
+            'meu': switch (p.meu) {
+              final meu? => _comentario(meu, autor),
+              null => null,
+            },
+          },
+        );
+    }
+  }
+
+  Future<Response> _publicar(
+    ServicoDeComentarios s,
+    Request pedido,
+    Autor autor,
+    String fonte,
+    String id,
+  ) async {
+    final chave = pedido.headers['idempotency-key'] ?? '';
+    if (!RegExp(r'^[A-Za-z0-9_-]{16,64}$').hasMatch(chave)) {
+      return respostaErro(
+        400,
+        'Idempotency-Key deve ter de 16 a 64 letras, números, _ ou -',
+      );
+    }
+    switch (LugarComentado.ler(fonte, id)) {
+      case Erro(:final falha):
+        return respostaFalha(falha);
+      case Ok(valor: final lugar):
+        return switch (await _lerTexto(pedido)) {
+          Erro(:final falha) => respostaFalha(falha),
+          Ok(valor: final publico) => switch (await s.comentar.publicar(
+            autor,
+            lugar,
+            publico,
+            chave: chave,
+          )) {
+            Erro(:final falha) => respostaFalha(falha),
+            Ok(:final valor) => respostaJson(
+              valor.novo ? 201 : 200,
+              _comentario(valor.comentario, autor),
+            ),
+          },
+        };
+    }
+  }
+
+  Future<Response> _editar(
+    ServicoDeComentarios s,
+    Request pedido,
+    Autor autor,
+    String id,
+  ) async => switch (await _lerTexto(pedido)) {
+    Erro(:final falha) => respostaFalha(falha),
+    Ok(valor: final publico) => _json(
+      await s.comentar.editar(autor, id, publico),
+      (c) => _comentario(c, autor),
+    ),
+  };
+
+  Future<Response> _denunciar(
+    ServicoDeComentarios s,
+    Request pedido,
+    Autor autor,
+    String id,
+  ) async => switch (await _lerNome(
+    pedido,
+    'motivo',
+    MotivoDaDenuncia.values.asNameMap(),
+  )) {
+    Erro(:final falha) => respostaFalha(falha),
+    Ok(valor: final motivo) => _semCorpo(
+      await s.comentar.denunciar(autor, id, motivo),
+    ),
+  };
+
+  Future<Response> _ocultos(ServicoDeComentarios s) async => _json(
+    await s.comentar.ocultos(),
+    (ocultos) => {
+      'comentarios': [
+        for (final o in ocultos)
+          {
+            ..._comentario(o.comentario, null),
+            'lugar': '${o.comentario.lugar.fonte}/${o.comentario.lugar.id}',
+            'denuncias': {
+              for (final MapEntry(:key, :value) in o.motivos.entries)
+                key.name: value,
+            },
+          },
+      ],
+    },
+  );
+
+  Future<Response> _moderar(
+    ServicoDeComentarios s,
+    Request pedido,
+    String id,
+  ) async =>
+      switch (await _lerNome(pedido, 'acao', Moderacao.values.asNameMap())) {
+        Erro(:final falha) => respostaFalha(falha),
+        Ok(valor: final acao) => _semCorpo(await s.comentar.moderar(id, acao)),
+      };
+
+  Future<Response> Function(Request) _com(
+    Future<Response> Function(ServicoDeComentarios, Request) fazer,
+  ) =>
+      (pedido) async => _servico == null
+      ? respostaErro(503, 'os comentários estão desligados')
+      : fazer(_servico, pedido);
+
+  Future<Response> Function(Request) _comAutor(
+    Future<Response> Function(ServicoDeComentarios, Request, Autor) fazer,
+  ) => _com((s, pedido) async {
+    final faltaIp = _doIp.contar(ipDoPedido(pedido, _cabecalhoIp));
+    if (faltaIp != null) return respostaDemais(faltaIp);
+    switch (await s.autores.reconhecer(_credencial(pedido))) {
+      case Erro(:final falha):
+        return respostaFalha(falha);
+      case Ok(valor: null):
+        return respostaFalha(
+          const NaoReconhecido('identidade não reconhecida'),
+        );
+      case Ok(valor: final autor?):
+        final falta = _doAutor.contar(autor.id);
+        return falta == null ? fazer(s, pedido, autor) : respostaDemais(falta);
+    }
+  });
+
+  /// Sem segredo configurado, as rotas não existem.
+  Future<Response> Function(Request) _comModeracao(
+    Future<Response> Function(ServicoDeComentarios, Request) fazer,
+  ) => (pedido) async {
+    final segredo = _servico?.segredoDaModeracao;
+    if (segredo == null) return respostaErro(404, 'endereço não encontrado');
+    final falta = _doIp.contar(ipDoPedido(pedido, _cabecalhoIp));
+    if (falta != null) return respostaDemais(falta);
+    return iguaisEmTempoFixo(segredo, _credencial(pedido))
+        ? fazer(_servico!, pedido)
+        : respostaFalha(const NaoReconhecido('segredo não reconhecido'));
+  };
+
+  static String _credencial(Request pedido) {
+    final cabecalho = pedido.headers['authorization'] ?? '';
+    return cabecalho.startsWith('Bearer ') ? cabecalho.substring(7).trim() : '';
+  }
+
+  static Future<Result<TextoPublico>> _lerTexto(Request pedido) async =>
+      switch (await lerCorpo(pedido)) {
+        Erro(:final falha) => Erro(falha),
+        Ok(valor: final json) => lerTextoPublico(
+          json['apelido'],
+          json['texto'],
+        ),
+      };
+
+  static Future<Result<T>> _lerNome<T>(
+    Request pedido,
+    String campo,
+    Map<String, T> valores,
+  ) async {
+    switch (await lerCorpo(pedido)) {
+      case Erro(:final falha):
+        return Erro(falha);
+      case Ok(valor: final json):
+        final valor = valores[json[campo]];
+        return valor == null
+            ? invalido('$campo deve ser um de: ${valores.keys.join(', ')}')
+            : Ok(valor);
+    }
+  }
+
+  static Map<String, Object?> _comentario(Comentario c, Autor? autor) => {
+    'id': c.id,
+    'apelido': c.apelido,
+    'texto': c.texto,
+    'criadoEm': c.criadoEm.toUtc().toIso8601String(),
+    'editadoEm': c.editadoEm?.toUtc().toIso8601String(),
+    'meu': c.autor == autor?.id,
+    'oculto': c.estado == EstadoDoComentario.oculto,
+  };
+
+  static Response _json<T>(
+    Result<T> r,
+    Object? Function(T) escrever, {
+    int status = 200,
+  }) => switch (r) {
+    Ok(:final valor) => respostaJson(status, escrever(valor)),
+    Erro(:final falha) => respostaFalha(falha),
+  };
+
+  static Response _semCorpo(Result<void> r) => switch (r) {
+    Ok() => Response(204),
+    Erro(:final falha) => respostaFalha(falha),
+  };
+}

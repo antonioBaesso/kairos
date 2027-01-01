@@ -37,6 +37,27 @@ final contextoRoteirosProvider = Provider<ContextoRoteiros>(
   (ref) => throw StateError('contextoRoteirosProvider precisa ser injetado'),
 );
 
+/// Os ids dos favoritos que a pessoa pode ver, depois de lidos do aparelho.
+/// Nulo se não der para abri-los. Ligado em `app/`.
+final favoritosNosRoteirosProvider = Provider<Future<Set<String>?> Function()>(
+  (ref) =>
+      () async => const {},
+);
+
+/// Diz se um lugar ainda é novidade para a pessoa, para trocar uma parada de
+/// uma surpresa. Nulo se não der para saber. Ligado em `app/`.
+final novidadeNosRoteirosProvider =
+    Provider<Future<bool Function(PontoInteresse)?> Function()>(
+      (ref) =>
+          () async =>
+              (_) => true,
+    );
+
+/// Chamado com as paradas de uma surpresa que a pessoa agendou, para o app
+/// aprender com isso. Ligado em `app/`.
+final aoAgendarSurpresaProvider =
+    Provider<void Function(Iterable<PontoInteresse>)>((ref) => (_) {});
+
 /// Os lugares em volta de um ponto, com o horário de agora. Ligado em `app/`.
 final lugaresPertoProvider =
     Provider<Future<Result<LugaresProximos>> Function(Coordenada)>(
@@ -103,26 +124,33 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
   }
 
   /// Calcula [sugerido] para [quando] e guarda. Devolve o que ficou marcado.
-  /// Se [desistiu] antes de gravar, nada muda.
+  /// Se [desistiu] antes de gravar, nada muda. [semFavorito] aceita um dia em
+  /// que nenhum dos favoritos dele estará aberto.
   Future<Result<RoteiroAgendado>> agendar(
     RoteiroSugerido sugerido,
     DiaEHora quando, {
     bool Function()? desistiu,
+    bool semFavorito = false,
   }) {
     final contexto = ref.read(contextoRoteirosProvider);
     final agora = ref.read(relogioProvider).agora();
-    return _enfileirar(
-      () async => _marcar(
+    return _enfileirar(() async {
+      final marcou = await _marcar(
         id: _idNovo(agora),
         sugerido: sugerido,
         quando: quando,
         desistiu: desistiu,
+        semFavorito: semFavorito,
         partida: contexto.cidade,
         ficticio: contexto.demonstracao,
         // São os mesmos de que a conversa tirou o roteiro
         lugares: contexto.noMapa,
-      ),
-    );
+      );
+      if (marcou case Ok(:final valor) when sugerido.surpresa && ref.mounted) {
+        ref.read(aoAgendarSurpresaProvider)(valor.paradas.map((p) => p.lugar));
+      }
+      return marcou;
+    });
   }
 
   /// Calcula de novo, com os horários de agora. Se não der, nada muda.
@@ -130,6 +158,7 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
     String id,
     DiaEHora quando, {
     bool Function()? desistiu,
+    bool semFavorito = false,
   }) => _enfileirar(() async {
     final r = switch (state) {
       final RoteirosProntos s => s.comId(id),
@@ -166,15 +195,29 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
             transporte: r.transporte,
             tipos: r.tipos,
             km: r.km,
+            favoritos: r.favoritos,
+            surpresa: r.surpresa,
           ),
           quando: quando,
           desistiu: desistiu,
+          semFavorito: semFavorito,
           partida: r.partida,
           ficticio: r.ficticio,
+          enviados: r.enviados,
           lugares: valor.lugares,
         );
     }
   });
+
+  /// A parada foi aberta no calendário do aparelho.
+  Future<Result<void>> enviou(String id, ParadaAgendada parada) =>
+      _enfileirar(() async {
+        final antes = state;
+        if (antes is! RoteirosProntos) return Erro(_indisponivel);
+        return _gravar([
+          for (final r in antes.todos) r.id == id ? r.comEnvio(parada) : r,
+        ]);
+      });
 
   Future<Result<void>> apagar(String id) => _enfileirar(() async {
     final antes = state;
@@ -198,9 +241,11 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
     required RoteiroSugerido sugerido,
     required DiaEHora quando,
     required bool Function()? desistiu,
+    required bool semFavorito,
     required Cidade? partida,
     required bool ficticio,
     required List<PontoInteresse> lugares,
+    Set<Envio> enviados = const {},
   }) async {
     final antes = state;
     if (antes is! RoteirosProntos) return Erro(_indisponivel);
@@ -223,6 +268,23 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
       case Ok(:final valor):
         inicio = valor;
     }
+    final favoritos = sugerido.favoritos == null
+        ? const <String>{}
+        : await ref.read(favoritosNosRoteirosProvider)();
+    final surpreende = sugerido.surpresa
+        ? await ref.read(novidadeNosRoteirosProvider)()
+        : (PontoInteresse _) => true;
+    if (favoritos == null || surpreende == null) {
+      // Sem eles, não dá para cumprir o que a pessoa respondeu
+      return Erro(
+        FalhaRoteiro(
+          tr(
+            "Couldn't open your favorites. Nothing was changed.",
+            'Não foi possível abrir seus favoritos. Nada foi alterado.',
+          ),
+        ),
+      );
+    }
     final contexto = ref.read(contextoRoteirosProvider);
     final Calculado calculado;
     switch (calcularPara(
@@ -233,7 +295,10 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
         lugares: lugares,
         filtro: contexto.filtro,
         gosto: contexto.gosto,
+        favorito: (l) => favoritos.contains(l.id),
+        surpreende: surpreende,
       ),
+      semFavorito: semFavorito,
     )) {
       case Erro(:final falha):
         return Erro(falha);
@@ -250,8 +315,11 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
       transporte: sugerido.transporte,
       tipos: sugerido.tipos,
       km: sugerido.km,
+      favoritos: sugerido.favoritos,
+      surpresa: sugerido.surpresa,
       calculadoEm: agora,
       ficticio: ficticio,
+      enviados: enviados,
     );
     final outros = [...antes.todos.where((r) => r.id != id)];
     final choque = outros.firstWhereOrNull(

@@ -211,3 +211,20 @@ class VouLembrar extends StatelessWidget {
     ),
   );
 }
+
+/// No lugar de uma resposta com um lugar que a pessoa escolheu não ver mais.
+class BalaoEscondido extends StatelessWidget {
+  const BalaoEscondido({super.key});
+
+  @override
+  Widget build(BuildContext context) => Balao(
+    cor: CoresApp.of(context).superficieDestaque,
+    child: Text(
+      tr(
+        'This answer has a place you chose to hide.',
+        'Esta resposta tem um lugar que você escolheu esconder.',
+      ),
+      style: Theme.of(context).textTheme.bodyMedium,
+    ),
+  );
+}

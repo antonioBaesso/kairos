@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/dia.dart';
 import 'package:kairos/core/idioma.dart';
+import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
@@ -16,10 +17,12 @@ import 'package:kairos/features/mapa/domain/quando.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/meus_roteiros.dart';
+import '../domain/calcular.dart';
 import '../domain/roteiro_agendado.dart';
 import 'agendar.dart';
 import 'com_roteiros.dart';
-import 'textos_roteiro.dart';
+import 'enviar.dart';
+import '../domain/textos_roteiro.dart';
 
 /// Mostra os detalhes do lugar.
 typedef AbrirLugar = void Function(
@@ -63,20 +66,20 @@ class _Detalhes extends ConsumerStatefulWidget {
 }
 
 class _DetalhesState extends ConsumerState<_Detalhes> {
-  String? _erro;
+  Falha? _falha;
   bool _calculando = false;
 
   MeusRoteiros get _roteiros => ref.read(meusRoteirosProvider.notifier);
 
   void _mostrar(Result<Object?> resultado) => setState(
-    () => _erro = switch (resultado) {
+    () => _falha = switch (resultado) {
       Ok() => null,
-      Erro(:final falha) => falha.mensagem,
+      Erro(:final falha) => falha,
     },
   );
 
   /// Mesmo dia e hora, com os horários de agora.
-  Future<void> _replanejar() async {
+  Future<void> _replanejar({bool semFavorito = false}) async {
     setState(() => _calculando = true);
     final r = widget.roteiro;
     final hora = horaLocal(r.inicio, r.fusoMinutos);
@@ -84,7 +87,7 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
       dia: r.dia,
       hora: hora.hour,
       minuto: hora.minute,
-    ));
+    ), semFavorito: semFavorito);
     if (!mounted) return;
     _calculando = false;
     _mostrar(refez);
@@ -97,10 +100,17 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
         scrollable: true,
         title: Text(tr('Delete this itinerary?', 'Apagar este roteiro?')),
         content: Text(
-          tr(
-            'It will be deleted from this device.',
-            'Ele será apagado deste aparelho.',
-          ),
+          [
+            tr(
+              'It will be deleted from this device.',
+              'Ele será apagado deste aparelho.',
+            ),
+            if (widget.roteiro.enviados.isNotEmpty)
+              tr(
+                'What you saved in your calendar stays there.',
+                'O que você salvou no calendário continua lá.',
+              ),
+          ].join(' '),
         ),
         actions: [
           TextButton(
@@ -170,6 +180,24 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
               : () => abrirReagendamento(context, ref, r),
           child: Text(tr('Reschedule', 'Reagendar')),
         ),
+        if (permitido && r.futuroEm(ref.watch(agoraProvider)))
+          TextButton(
+            onPressed: _calculando ? null : () => abrirEnvio(context, r),
+            child: Text(
+              tr('Send to calendar', 'Enviar ao calendário'),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        if (_falha is SemFavoritoNoDia)
+          TextButton(
+            onPressed: _calculando
+                ? null
+                : () => _replanejar(semFavorito: true),
+            child: Text(
+              tr('Continue without favorites', 'Seguir sem favoritos'),
+              textAlign: TextAlign.center,
+            ),
+          ),
         TextButton(
           onPressed: _calculando ? null : _replanejar,
           child: Text(
@@ -188,7 +216,7 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(child: lista),
-        RecadoErro(_erro),
+        RecadoErro(_falha?.mensagem),
       ],
     );
   }

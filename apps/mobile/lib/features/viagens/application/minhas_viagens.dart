@@ -48,17 +48,21 @@ final class ViagensProntas extends EstadoViagens {
 final class MinhasViagens extends Notifier<EstadoViagens> {
   /// Uma gravação por vez, para uma não apagar a outra.
   Future<void> _fila = Future.value();
+  Future<void> _leitura = Future.value();
 
   @override
   EstadoViagens build() {
     // O estado inicial precisa existir antes de a leitura mudá-lo
-    Future.microtask(_ler);
+    _leitura = Future.microtask(_ler);
     return const ViagensCarregando();
   }
 
+  /// Completa depois da leitura.
+  Future<void> pronto() => _leitura;
+
   Future<void> tentarDeNovo() {
     state = const ViagensCarregando();
-    return _ler();
+    return _leitura = _ler();
   }
 
   String novoId() =>

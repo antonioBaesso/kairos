@@ -73,17 +73,36 @@ List<Candidato> antesDeEscolher(
   Etapa etapa, {
   required bool adultos,
   bool soLgbt = false,
+  Set<String> favoritos = const {},
+  bool? usarFavoritos,
   int maximo = 8,
 }) {
   final servem = candidatos
       .where((c) => adultos || !c.ponto.adulto)
+      .where((c) => usarFavoritos != false || !favoritos.contains(c.ponto.id))
       .where((c) => c.ponto.horario?.abertoEm(etapa.chegada) ?? true);
   final mantido = lugarMantido(servem, etapa);
+  final outros = servem.where(
+    (c) => c != mantido && (!soLgbt || !etapa.lgbt || c.lgbt),
+  );
+  final primeiro = usarFavoritos ?? false
+      ? favoritosEntre(outros, favoritos)
+      : const <Candidato>[];
   return [
     ?mantido,
-    ...servem.where((c) => c != mantido && (!soLgbt || !etapa.lgbt || c.lgbt)),
+    ...primeiro,
+    ...outros.where((c) => !primeiro.contains(c)),
   ].take(maximo).toList();
 }
+
+/// Os favoritos que têm o que a etapa pede, e não só o tipo de lugar.
+List<Candidato> favoritosEntre(
+  Iterable<Candidato> candidatos,
+  Set<String> ids,
+) => [
+  for (final c in candidatos)
+    if (c.combina && ids.contains(c.ponto.id)) c,
+];
 
 /// O lugar do roteiro anterior que a pessoa não pediu para trocar.
 Candidato? lugarMantido(Iterable<Candidato> candidatos, Etapa etapa) {
@@ -137,3 +156,8 @@ final _assuntos = RegExp(
   r'medicat\w*|left-wing|right-wing|democrat\w*|republican\w*|indigenous|'
   r'native american|swinger\w*)\b',
 );
+
+/// O modelo às vezes elogia um lugar que não tem o que foi pedido: aqui quem
+/// fala é o código.
+bool foraDoPedido(Candidato c, Etapa etapa) =>
+    !c.combina && etapa.palavras.isNotEmpty;

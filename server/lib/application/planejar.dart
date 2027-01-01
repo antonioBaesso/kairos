@@ -1,8 +1,8 @@
 import '../core/idioma.dart';
 import '../core/result.dart';
-import '../domain/coordenada.dart';
 import '../domain/planejador.dart';
 import '../domain/ponto.dart';
+import 'agenda.dart';
 import 'ganchos.dart';
 
 /// Conduz um pedido de roteiro: o modelo entende e escolhe; o código busca os
@@ -17,12 +17,6 @@ final class Planejar {
   final Planejador planejador;
   final BuscaDeEtapas busca;
   final Map<Transporte, Trajetos> trajetos;
-
-  /// Até esta distância, ir a pé é mais rápido que esperar.
-  static const _aPeAte = 900.0;
-  static const _aPeSemOutroJeito = 2000.0;
-  static const _tentativasPorEtapa = 3;
-  static const _permanenciaMinima = 30;
 
   /// Devolve nulo quando a cota do modelo acabou: o app usa o modo básico.
   Future<Result<Plano?>> call(PedidoDePlano pedido) async {
@@ -83,13 +77,21 @@ final class Planejar {
       );
     }
 
+    final favoritos = pedido.favoritos;
+    // Quem ajusta um roteiro já respondeu quando ele foi montado
+    final ajuste = pedido.temRoteiro && etapas.any((e) => e.manter != null);
+    final usar = favoritos.usar ?? (ajuste ? favoritos.antes : null);
+    // No ajuste, a pessoa pode estar trocando justo o favorito
+    final exige = favoritos.usar ?? false;
     final soLgbt = pedido.pediuLgbt;
     final bool escondidos;
+    final List<List<Candidato>> achados;
     final List<List<Candidato>> candidatos;
     switch (await busca.buscar(pedido.centro, etapas)) {
       case Erro(:final falha):
         return Erro(falha);
       case Ok(:final valor):
+        achados = valor;
         candidatos = [
           for (final (i, etapa) in etapas.indexed)
             antesDeEscolher(
@@ -97,10 +99,42 @@ final class Planejar {
               etapa,
               adultos: pedido.adultos,
               soLgbt: soLgbt,
+              favoritos: favoritos.ids,
+              usarFavoritos: usar,
             ),
         ];
         escondidos =
             !pedido.adultos && valor.any((l) => l.any((c) => c.ponto.adulto));
+    }
+    if (usar == null && !ajuste) {
+      final cabe = etapas.indexed.any(
+        (e) => favoritosEntre(
+          antesDeEscolher(
+            achados[e.$1],
+            e.$2,
+            adultos: pedido.adultos,
+            soLgbt: soLgbt,
+            favoritos: favoritos.ids,
+            usarFavoritos: true,
+          ),
+          favoritos.ids,
+        ).isNotEmpty,
+      );
+      if (cabe) return Ok(_perguntar);
+    }
+    bool temFavorito(Iterable<Ponto> pontos) =>
+        pontos.any((p) => favoritos.ids.contains(p.id));
+    Plano semFavorito() => _semFavorito(
+      noHorario: achados.any(
+        (l) => favoritosEntre(
+          l.where((c) => pedido.adultos || !c.ponto.adulto),
+          favoritos.ids,
+        ).isNotEmpty,
+      ),
+    );
+    if (exige &&
+        !temFavorito(candidatos.expand((l) => l).map((c) => c.ponto))) {
+      return Ok(semFavorito());
     }
     final nada = escondidos
         ? tr(
@@ -127,7 +161,16 @@ final class Planejar {
     }
 
     final Montagem montagem;
-    switch (await planejador.montar(pedido, etapas, candidatos)) {
+    switch (await planejador.montar(pedido, etapas, [
+      for (final l in candidatos)
+        // Entre favoritos, o modelo escolhe só favoritos
+        switch (exige
+            ? favoritosEntre(l, favoritos.ids)
+            : const <Candidato>[]) {
+          [] => l,
+          final so => so,
+        },
+    ])) {
       case Erro(:final falha):
         return Erro(falha);
       case Ok(valor: null):
@@ -135,24 +178,38 @@ final class Planejar {
       case Ok(:final valor?):
         montagem = valor;
     }
-    final paradas = await _agendar(
+    final agenda = Agenda(busca: busca, trajetos: trajetos);
+    Future<List<ParadaPlanejada>> agendar(List<List<Candidato>> l) => agenda(
       pedido,
       etapas,
-      candidatos,
+      l,
       montagem.escolhas,
       transporte,
+      usarFavoritos: usar,
     );
+    var paradas = await agendar(candidatos);
+    bool serve() => temFavorito(paradas.map((p) => p.ponto));
+    // As paradas de antes podem atrasar a chegada ao favorito: começa por ele
+    for (var i = 1; exige && !serve() && i < etapas.length; i++) {
+      if (favoritosEntre(candidatos[i], favoritos.ids).isEmpty) continue;
+      paradas = await agendar([
+        for (final (j, l) in candidatos.indexed) j < i ? const [] : l,
+      ]);
+    }
+    if (exige && !serve()) {
+      return Ok(semFavorito());
+    }
     if (paradas.isEmpty) return Ok(falar(Acao.conversa, nada));
-    final foraDoPedido = {
+    final semOPedido = {
       for (final (i, l) in candidatos.indexed)
         for (final c in l)
-          if (_foraDoPedido(c, etapas[i])) c.ponto.id,
+          if (foraDoPedido(c, etapas[i])) c.ponto.id,
     };
     return Ok(
       Plano(
         acao: Acao.roteiro,
         texto: [
-          if (paradas.every((p) => foraDoPedido.contains(p.ponto.id)))
+          if (paradas.every((p) => semOPedido.contains(p.ponto.id)))
             tr(
               "I didn't find exactly what you asked for, but here is another "
                   'option.',
@@ -169,7 +226,7 @@ final class Planejar {
           if (entendido.etapas.any((e) => e.tipo == TipoEtapa.outro)) naoSei,
         ].join(' '),
         paradas: paradas,
-        volta: await _ir(
+        volta: await agenda.ir(
           paradas.last.ponto.local,
           pedido.centro,
           paradas.last.saida,
@@ -178,208 +235,40 @@ final class Planejar {
         ),
         aprendidos: aprendidos,
         transporte: aprendeuTransporte,
+        favoritos: switch (usar) {
+          null => null,
+          true => serve() ? SobreFavoritos.usados : null,
+          false => SobreFavoritos.fora,
+        },
       ),
     );
   }
 
-  Future<List<ParadaPlanejada>> _agendar(
-    PedidoDePlano pedido,
-    List<Etapa> etapas,
-    List<List<Candidato>> candidatos,
-    List<Escolha> escolhas,
-    Transporte transporte,
-  ) async {
-    final paradas = <ParadaPlanejada>[];
-    final usados = <String>{};
-    for (final (i, etapa) in etapas.indexed) {
-      final escolha = escolhas.where((e) => e.etapa == i).firstOrNull;
-      var opcoes = depoisDeEscolher(
-        candidatos[i],
-        lugarMantido(candidatos[i], etapa)?.ponto.id ?? escolha?.id,
-        usados,
-      );
-      final perto = await _pertoDaAnterior(
-        pedido,
-        etapa,
-        paradas.lastOrNull?.ponto.local,
-        opcoes,
-      );
-      opcoes = [...perto.where((c) => !usados.contains(c.ponto.id)), ...opcoes];
-      for (final c in opcoes.take(_tentativasPorEtapa)) {
-        final anterior = paradas.lastOrNull;
-        final trajeto = await _chegar(
-          anterior?.ponto.local ?? pedido.centro,
-          c.ponto.local,
-          etapa.chegada,
-          // Não dá para sair antes de agora nem de aproveitar o lugar anterior
-          anterior?.chegada.add(const Duration(minutes: _permanenciaMinima)) ??
-              pedido.momento.instante,
-          transporte,
-        );
-        if (trajeto == null || !_aberto(c, trajeto.chegada)) continue;
-        if (anterior != null) {
-          paradas.last = _ate(anterior, trajeto.saida);
-        }
-        usados.add(c.ponto.id);
-        paradas.add(
-          ParadaPlanejada(
-            ponto: c.ponto,
-            chegada: trajeto.chegada,
-            saida: _ateFechar(
-              c.ponto,
-              trajeto.chegada,
-              trajeto.chegada.add(Duration(minutes: etapa.minutos)),
-            ),
-            motivo: _foraDoPedido(c, etapa)
-                ? tr(
-                    'Not exactly what you asked for, but it is the same kind '
-                        'of place.',
-                    'Não é exatamente o que você pediu, mas é o mesmo tipo '
-                        'de lugar.',
-                  )
-                : perto.contains(c)
-                ? tr(
-                    'It is close to the previous stop.',
-                    'Fica perto da parada anterior.',
-                  )
-                : c.ponto.id == escolha?.id &&
-                      !falaDeOutro(
-                        escolha!.motivo,
-                        candidatos.expand((l) => l),
-                        [c.ponto],
-                      )
-                ? escolha.motivo
-                : c == lugarMantido([c], etapa)
-                ? tr(
-                    'Still in from the previous itinerary.',
-                    'Continua do roteiro anterior.',
-                  )
-                : tr(
-                    'An option for this time.',
-                    'Uma opção para esse horário.',
-                  ),
-            trajeto: trajeto,
+  /// Sem o que se aprendeu: o pedido volta inteiro com a resposta da pessoa.
+  static Plano get _perguntar => Plano(
+    acao: Acao.pergunta,
+    texto: tr(
+      'Want to use your favorites in this itinerary?',
+      'Quer usar seus favoritos neste roteiro?',
+    ),
+    favoritos: SobreFavoritos.perguntar,
+  );
+
+  static Plano _semFavorito({required bool noHorario}) => Plano(
+    acao: Acao.pergunta,
+    texto: noHorario
+        ? tr(
+            'None of your favorites fits the times of this itinerary: they '
+                'will be closed or too far to reach in time.',
+            'Nenhum favorito seu cabe nos horários deste roteiro: estarão '
+                'fechados ou não dá para chegar a tempo.',
+          )
+        : tr(
+            'None of your favorites matches the kinds of place and the '
+                'distance of this itinerary.',
+            'Nenhum favorito seu combina com os tipos de lugar e a distância '
+                'deste roteiro.',
           ),
-        );
-        break;
-      }
-    }
-    return paradas;
-  }
-
-  /// As opções vêm do ponto de partida. Para comer no meio do passeio, ninguém
-  /// volta ao hotel: procura de novo onde a pessoa vai estar.
-  Future<List<Candidato>> _pertoDaAnterior(
-    PedidoDePlano pedido,
-    Etapa etapa,
-    Coordenada? anterior,
-    List<Candidato> opcoes,
-  ) async {
-    if (anterior == null ||
-        etapa.manter != null ||
-        !_comida.contains(etapa.tipo) ||
-        opcoes.isNotEmpty &&
-            anterior.distanciaAte(opcoes.first.ponto.local) <=
-                _longeParaComer) {
-      return const [];
-    }
-    // Sem nada que combine em lugar nenhum, o mais perto é o melhor
-    final serveQualquer = !opcoes.any((c) => c.combina);
-    return switch (await busca.buscar(anterior, [etapa])) {
-      Ok(valor: [final achados]) => [
-        for (final c in antesDeEscolher(
-          achados,
-          etapa,
-          adultos: pedido.adultos,
-          soLgbt: pedido.pediuLgbt,
-        ))
-          if (c.combina || serveQualquer) c,
-      ],
-      _ => const [],
-    };
-  }
-
-  static const _longeParaComer = 2000.0;
-  static const _comida = {
-    TipoEtapa.restaurante,
-    TipoEtapa.cafe,
-    TipoEtapa.sorveteria,
-  };
-
-  /// O modelo às vezes elogia um lugar que não tem o que foi pedido: aqui quem
-  /// fala é o código.
-  static bool _foraDoPedido(Candidato c, Etapa etapa) =>
-      !c.combina && etapa.palavras.isNotEmpty;
-
-  /// Aberto ao chegar e meia hora depois, para não encontrar a porta fechando.
-  static bool _aberto(Candidato c, DateTime chegada) {
-    final horario = c.ponto.horario;
-    return horario == null ||
-        horario.abertoEm(chegada) &&
-            horario.abertoEm(
-              chegada.add(const Duration(minutes: _permanenciaMinima)),
-            );
-  }
-
-  /// A [saida], ou a hora em que o lugar fecha, se for antes. Quem chega já
-  /// sabe que ele fica aberto pela permanência mínima.
-  static DateTime _ateFechar(Ponto ponto, DateTime chegada, DateTime saida) {
-    final horario = ponto.horario;
-    if (horario == null) return saida;
-    const passo = Duration(minutes: 1);
-    var fim = chegada.add(const Duration(minutes: _permanenciaMinima));
-    while (fim.isBefore(saida) && horario.abertoEm(fim)) {
-      fim = fim.add(passo);
-    }
-    return fim.isBefore(saida) ? fim : saida;
-  }
-
-  /// Fica até a hora de ir para o próximo. Com muita folga, sai antes, e o
-  /// tempo livre aparece entre os dois.
-  static ParadaPlanejada _ate(ParadaPlanejada p, DateTime proximaSaida) {
-    final folga = proximaSaida.difference(p.saida);
-    return folga > const Duration(hours: 1)
-        ? p
-        : ParadaPlanejada(
-            ponto: p.ponto,
-            chegada: p.chegada,
-            saida: _ateFechar(p.ponto, p.chegada, proximaSaida),
-            motivo: p.motivo,
-            trajeto: p.trajeto,
-          );
-  }
-
-  Future<Trajeto?> _chegar(
-    Coordenada de,
-    Coordenada para,
-    DateTime ate,
-    DateTime aPartirDe,
-    Transporte transporte,
-  ) async {
-    final naHora = await _ir(de, para, ate, transporte, saindo: false);
-    return naHora == null || naHora.saida.isBefore(aPartirDe)
-        ? _ir(de, para, aPartirDe, transporte, saindo: true)
-        : naHora;
-  }
-
-  Future<Trajeto?> _ir(
-    Coordenada de,
-    Coordenada para,
-    DateTime hora,
-    Transporte transporte, {
-    required bool saindo,
-  }) async {
-    final metros = de.distanciaAte(para);
-    final aPe = trajetos[Transporte.aPe];
-    if (metros <= _aPeAte) return aPe?.entre(de, para, hora, saindo: saindo);
-    final trajeto = await trajetos[transporte]?.entre(
-      de,
-      para,
-      hora,
-      saindo: saindo,
-    );
-    return trajeto == null && metros <= _aPeSemOutroJeito
-        ? aPe?.entre(de, para, hora, saindo: saindo)
-        : trajeto;
-  }
+    favoritos: SobreFavoritos.nenhum,
+  );
 }
