@@ -9,10 +9,16 @@ import 'acao_extra.dart';
 
 /// Abre a rota no app de mapas. Abaixo dele fica a ação de outra parte do app.
 class BotaoComoChegar extends ConsumerWidget {
-  const BotaoComoChegar(this.lugar, {required this.ficticio, super.key});
+  const BotaoComoChegar(
+    this.lugar, {
+    required this.ficticio,
+    required this.aprende,
+    super.key,
+  });
 
   final PontoInteresse lugar;
   final bool ficticio;
+  final bool aprende;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,8 +49,9 @@ class BotaoComoChegar extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: FilledButton(
-              onPressed: () =>
-                  ref.read(comoChegarProvider.notifier).abrir(lugar),
+              onPressed: () => ref
+                  .read(comoChegarProvider.notifier)
+                  .abrir(lugar, aprende: aprende),
               child: Text(tr('Directions', 'Como chegar')),
             ),
           ),

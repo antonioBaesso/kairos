@@ -85,6 +85,7 @@ final class LugaresFalsos implements RepositorioLugares {
   Future<Result<LugaresProximos>> buscar(
     Coordenada centro, {
     int? metros,
+    int? alemDe,
   }) async {
     pedidos.add(centro);
     raios.add(metros);

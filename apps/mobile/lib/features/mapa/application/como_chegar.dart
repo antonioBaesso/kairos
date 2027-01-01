@@ -23,7 +23,8 @@ final class ComoChegar extends Notifier<Falha?> {
     return null;
   }
 
-  Future<void> abrir(PontoInteresse lugar) async {
+  /// Com [aprende] falso, ir até lá não conta como escolha da pessoa.
+  Future<void> abrir(PontoInteresse lugar, {bool aprende = true}) async {
     // Um toque repetido não abre o mapa duas vezes
     if (_abrindo) return;
     _abrindo = true;
@@ -31,7 +32,7 @@ final class ComoChegar extends Notifier<Falha?> {
     final r = await ref.read(appDeMapasProvider).comoChegar(lugar);
     if (!ref.mounted) return;
     _abrindo = false;
-    if (r is Ok) ref.read(aoEscolherProvider)(lugar, Escolha.foiAte);
+    if (aprende && r is Ok) ref.read(aoEscolherProvider)(lugar, Escolha.foiAte);
     state = switch (r) {
       Ok() => null,
       Erro(:final falha) => falha,

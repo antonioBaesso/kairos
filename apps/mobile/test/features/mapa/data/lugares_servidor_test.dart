@@ -220,8 +220,9 @@ void main() {
         return json(_exemplo);
       }),
       Uri.parse('https://api.exemplo.com'),
-    ).buscar(ondeEstou, metros: 5000);
+    ).buscar(ondeEstou, metros: 5000, alemDe: 3000);
     expect(pedido.queryParameters['raio'], '5000');
+    expect(pedido.queryParameters['alemDe'], '3000');
   });
 
   test('cada problema vira uma mensagem', () async {

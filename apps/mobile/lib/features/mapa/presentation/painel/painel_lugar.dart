@@ -227,7 +227,7 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
             ),
           ),
         ),
-        BotaoComoChegar(lugar, ficticio: ficticio),
+        BotaoComoChegar(lugar, ficticio: ficticio, aprende: widget.aprende),
       ],
     );
   }

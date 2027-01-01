@@ -98,8 +98,13 @@ final class NadaMudou extends NovidadeLugares {
 }
 
 abstract interface class RepositorioLugares {
-  /// [metros] é o raio; sem ele, vale o padrão da fonte.
-  Future<Result<LugaresProximos>> buscar(Coordenada centro, {int? metros});
+  /// [metros] é o raio; sem ele, vale o padrão da fonte. Com [alemDe], a
+  /// fonte pode trazer só os lugares mais longe que isso.
+  Future<Result<LugaresProximos>> buscar(
+    Coordenada centro, {
+    int? metros,
+    int? alemDe,
+  });
 
   /// Manda a lista completa e depois as novidades. Termina quando a conexão
   /// cai; se foi por uma falha, ela vem antes do fim.

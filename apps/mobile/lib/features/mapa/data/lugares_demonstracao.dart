@@ -29,6 +29,7 @@ final class LugaresDemonstracao implements RepositorioLugares {
   Future<Result<LugaresProximos>> buscar(
     Coordenada centro, {
     int? metros,
+    int? alemDe,
   }) async => Ok(_emVoltaDe(centro));
 
   @override
