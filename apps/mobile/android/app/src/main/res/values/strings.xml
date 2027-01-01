@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_descricao">Your next itinerary, or shortcuts to the map and favorites</string>
+    <string name="widget_mapa">Map</string>
+    <string name="widget_favoritos">Favorites</string>
+    <string name="widget_demonstracao">Demo</string>
+    <string name="widget_parada">First stop: %1$s</string>
+</resources>

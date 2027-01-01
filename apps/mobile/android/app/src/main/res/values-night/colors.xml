@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="abertura">#262C37</color>
+    <!-- As do widget, iguais às de cores.dart -->
+    <color name="widget_fundo">#323B49</color>
+    <color name="widget_texto">#D1DDE9</color>
+    <color name="widget_secundario">#A3B6C9</color>
+    <color name="widget_acao">#89B7DE</color>
+    <color name="widget_sobre_acao">#262C37</color>
+    <color name="widget_selo">#2D6B98</color>
+    <color name="widget_sobre_selo">#FFFFFF</color>
 </resources>

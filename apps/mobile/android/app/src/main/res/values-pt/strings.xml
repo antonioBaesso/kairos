@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_descricao">Seu próximo roteiro, ou atalhos para o mapa e os favoritos</string>
+    <string name="widget_mapa">Mapa</string>
+    <string name="widget_favoritos">Favoritos</string>
+    <string name="widget_demonstracao">Demonstração</string>
+    <string name="widget_parada">Primeira parada: %1$s</string>
+</resources>

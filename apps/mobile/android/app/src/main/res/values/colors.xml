@@ -3,4 +3,12 @@
     <color name="icone_fundo">#2D6B98</color>
     <!-- O fundo do app, para a abertura não piscar em branco -->
     <color name="abertura">#F4F7FA</color>
+    <!-- As do widget, iguais às de cores.dart -->
+    <color name="widget_fundo">#F4F7FA</color>
+    <color name="widget_texto">#262C37</color>
+    <color name="widget_secundario">#4A5768</color>
+    <color name="widget_acao">#2D6B98</color>
+    <color name="widget_sobre_acao">#FFFFFF</color>
+    <color name="widget_selo">#89B7DE</color>
+    <color name="widget_sobre_selo">#262C37</color>
 </resources>

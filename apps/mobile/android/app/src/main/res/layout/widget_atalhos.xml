@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_fundo"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <!-- Se a letra grande não couber, o corte é embaixo: o selo e a data ficam -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/selo"
+            style="@style/WidgetSelo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/mapa"
+                style="@style/WidgetAtalho"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="8dp"
+                android:text="@string/widget_mapa" />
+
+            <TextView
+                android:id="@+id/favoritos"
+                style="@style/WidgetAtalho"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:text="@string/widget_favoritos" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

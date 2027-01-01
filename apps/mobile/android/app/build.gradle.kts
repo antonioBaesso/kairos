@@ -47,3 +47,9 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    // O org.json do Android não roda fora de um aparelho
+    testImplementation("org.json:json:20250517")
+}

@@ -164,4 +164,36 @@ void main() {
       {'appearance': 'luminosity', 'value': 'dark'},
     ]);
   });
+  test('o widget não pede permissão, não aparece bloqueado e usa o tema', () {
+    final manifesto = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(
+      RegExp('<uses-permission').allMatches(manifesto),
+      hasLength(4),
+      reason: 'internet, localização (duas) e microfone',
+    );
+    const pasta = 'android/app/src/main/res';
+    expect(
+      File('$pasta/xml/widget_kairos.xml').readAsStringSync(),
+      contains('android:widgetCategory="home_screen"'),
+    );
+    for (final (arquivo, cores) in [
+      ('values', coresClaras),
+      ('values-night', coresEscuras),
+    ]) {
+      final xml = File('$pasta/$arquivo/colors.xml').readAsStringSync();
+      for (final (nome, cor) in [
+        ('fundo', cores.painel),
+        ('texto', cores.texto),
+        ('secundario', cores.textoSecundario),
+        ('acao', cores.acao),
+        ('sobre_acao', cores.sobreAcao),
+        ('selo', cores.selo),
+        ('sobre_selo', cores.sobreSelo),
+      ]) {
+        final hex = (cor.toARGB32() & 0xFFFFFF).toRadixString(16).toUpperCase();
+        expect(xml, contains('"widget_$nome">#${hex.padLeft(6, '0')}<'));
+      }
+    }
+  });
 }
