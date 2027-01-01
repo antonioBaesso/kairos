@@ -1,24 +1,24 @@
 import 'dart:math';
 
 import 'package:flutter_map/flutter_map.dart';
-import 'package:kairos/core/idioma.dart';
-import 'package:kairos/core/tema/cores_app.dart';
-import 'package:kairos/core/tema/medidas.dart';
-import 'package:kairos/core/widgets/encolhe_ao_tocar.dart';
+import 'package:kairos/core/widgets/movimento.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/coordenada.dart';
 import '../../domain/layout_bolhas.dart';
 import '../../domain/ponto_interesse.dart';
-import '../textos.dart';
-import 'bolha_lugar.dart';
+import 'bolha_com_rotulo.dart';
+import 'cena.dart';
 import 'crescimento.dart';
 import 'flutuacao.dart';
 
-/// Bolhas sobre o mapa. Fica dentro do `FlutterMap` e se recalcula sozinha
-/// quando ele se move ou aproxima.
-class CamadaBolhas extends StatelessWidget {
+/// Bolhas sobre o mapa, dentro do `FlutterMap`.
+///
+/// Enquanto a pessoa arrasta ou aproxima, elas ficam presas ao mapa. A
+/// arrumação só é refeita a cada trecho andado e quando ele para: refeita a
+/// cada quadro, as bolhas pulavam e piscavam.
+class CamadaBolhas extends StatefulWidget {
   const CamadaBolhas({
     required this.lugares,
     required this.centro,
@@ -49,26 +49,121 @@ class CamadaBolhas extends StatelessWidget {
   /// Onde está o botão flutuante, que as bolhas não podem cobrir.
   final Rect? botao;
 
+  @override
+  State<CamadaBolhas> createState() => _CamadaBolhasState();
+}
+
+class _CamadaBolhasState extends State<CamadaBolhas>
+    with SingleTickerProviderStateMixin {
   static const _alturaRotulo = 38.0;
   static const _maiorTexto = 2.0;
 
-  @override
-  Widget build(BuildContext context) {
-    final camera = MapCamera.of(context);
-    final area = margens.deflateRect(Offset.zero & camera.nonRotatedSize);
-    if (area.width <= 0 || area.height <= 0) return const SizedBox.shrink();
+  /// Quanto o mapa anda até a arrumação ser refeita, em dp e em zoom.
+  static const _trecho = 72.0;
+  static const _trechoDeZoom = 0.3;
 
+  /// Segundos sem o mapa se mexer para dizer que ele parou.
+  static const _pausa = 0.1;
+
+  final _cena = Cena();
+  late final _relogio = createTicker(_passar);
+  Duration _ultimo = Duration.zero;
+
+  /// Há quanto tempo o mapa está parado. Nulo se nada mudou desde a arrumação.
+  double? _parado;
+  late MapCamera _camera;
+  MapCamera? _daArrumacao;
+  double _escala = 1;
+  bool _movimento = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _camera = MapCamera.of(context);
     final escala = MediaQuery.textScalerOf(context)
         .scale(1)
         .clamp(1.0, _maiorTexto);
+    final movimento = !semMovimento(context);
+    final mudouATela = escala != _escala || movimento != _movimento;
+    _escala = escala;
+    _movimento = movimento;
+    if (mudouATela || !movimento || _andouUmTrecho) {
+      _arrumar();
+    } else {
+      _parado = 0;
+      _ligar();
+    }
+  }
+
+  @override
+  void didUpdateWidget(CamadaBolhas anterior) {
+    super.didUpdateWidget(anterior);
+    _arrumar();
+  }
+
+  @override
+  void dispose() {
+    _relogio.dispose();
+    super.dispose();
+  }
+
+  bool get _andouUmTrecho {
+    final antes = _daArrumacao;
+    if (antes == null || antes.nonRotatedSize != _camera.nonRotatedSize) {
+      return true;
+    }
+    final meio = _camera.nonRotatedSize.center(Offset.zero);
+    return (_camera.zoom - antes.zoom).abs() >= _trechoDeZoom ||
+        (_camera.latLngToScreenOffset(antes.center) - meio).distance >= _trecho;
+  }
+
+  void _arrumar() {
+    _parado = null;
+    _daArrumacao = _camera;
+    _cena.arrumar(_vagas(), _camera, movimento: _movimento);
+    if (_movimento) {
+      _ligar();
+    } else {
+      _relogio.stop();
+    }
+  }
+
+  void _ligar() {
+    if (_relogio.isActive) return;
+    _ultimo = Duration.zero;
+    _relogio.start();
+  }
+
+  void _passar(Duration desdeOInicio) {
+    final segundos = (desdeOInicio - _ultimo).inMicroseconds / 1e6;
+    _ultimo = desdeOInicio;
+    if (segundos <= 0) return;
+    setState(() {
+      if (_parado case final parado?) {
+        _parado = parado + segundos;
+        if (_parado! >= _pausa) _arrumar();
+      }
+      if (!_cena.avancar(segundos) && _parado == null) _relogio.stop();
+    });
+  }
+
+  double _altura(double diametro) => diametro + _alturaRotulo * _escala;
+
+  List<Vaga> _vagas() {
+    final camera = _camera;
+    final centro = widget.centro;
+    final area = widget.margens.deflateRect(
+      Offset.zero & camera.nonRotatedSize,
+    );
+    if (area.width <= 0 || area.height <= 0) return const [];
     QuadroMapa quadro(Offset origem) => QuadroMapa(
       largura: area.width,
       altura: area.height,
       origem: Point(origem.dx - area.left, origem.dy - area.top),
       metrosPorPixel: _metrosPorPixel(camera.zoom, centro.lat),
       // Duas vizinhas podem flutuar uma na direção da outra
-      alturaRotulo: _alturaRotulo * escala + 2 * Flutuacao.alcance,
-      obstaculo: switch (botao) {
+      alturaRotulo: _alturaRotulo * _escala + 2 * Flutuacao.alcance,
+      obstaculo: switch (widget.botao) {
         null => null,
         final b => (
           centro: Point(b.center.dx - area.left, b.center.dy - area.top),
@@ -88,205 +183,89 @@ class CamadaBolhas extends StatelessWidget {
       quadroAtual = quadro(area.center);
     }
     final layout = calcularLayout(
-      lugares,
+      widget.lugares,
       centro: centro,
-      agora: agora,
+      agora: widget.agora,
       partida: partida,
       quadro: quadroAtual,
     );
-
-    Widget posicionar(
-      String chave,
-      Point<double> p,
-      double diametro,
-      Widget filho,
-    ) {
-      final largura = diametro + _alturaRotulo * escala;
-      return Positioned(
-        key: ValueKey(chave),
-        left: area.left + p.x - largura / 2,
-        top: area.top + p.y - diametro / 2,
-        width: largura,
-        height: diametro + _alturaRotulo * escala,
-        // Acima disso o rótulo cobriria a bolha vizinha
-        child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: _maiorTexto,
-          child: filho,
-        ),
-      );
-    }
-
-    return RitmoFlutuacao(
-      builder: (ritmo) => Stack(
-        children: [
-          // As mais próximas por cima
-          for (final (i, b) in layout.bolhas.indexed.toList().reversed)
-            posicionar(
-              b.lugar.id,
-              b.posicao,
-              b.diametro,
-              Flutuacao(
-                ritmo: ritmo,
-                semente: b.lugar.id,
-                child: Crescimento(
-                  diametro: b.diametro,
-                  altura: b.diametro + _alturaRotulo * escala,
-                  ordem: i,
-                  child: _BolhaComRotulo(
-                    lugar: b.lugar,
-                    doGosto: doGosto.contains(b.lugar.id),
-                    metros: b.distancia,
-                    diametro: b.diametro,
-                    largura: b.diametro + _alturaRotulo * escala,
-                    agora: agora,
-                    aoTocar: () => aoTocar(b.lugar),
-                  ),
-                ),
-              ),
-            ),
-          if (layout.grupo case final g?)
-            posicionar(
-              'grupo',
-              g.posicao,
-              Bolha.menorDiametro,
-              _Grupo(g, aoTocar: () => aoTocarGrupo(g.lugares)),
-            ),
-        ],
-      ),
-    );
-  }
-
-  static double _metrosPorPixel(double zoom, double lat) =>
-      156543.03392 * cos(lat * pi / 180) / pow(2, zoom);
-}
-
-class _BolhaComRotulo extends StatelessWidget {
-  const _BolhaComRotulo({
-    required this.lugar,
-    required this.doGosto,
-    required this.metros,
-    required this.diametro,
-    required this.largura,
-    required this.agora,
-    required this.aoTocar,
-  });
-
-  final PontoInteresse lugar;
-  final bool doGosto;
-  final double metros;
-  final double diametro;
-  final double largura;
-  final DateTime agora;
-  final VoidCallback aoTocar;
-
-  @override
-  Widget build(BuildContext context) {
-    final cores = CoresApp.of(context);
-    return Semantics(
-      container: true,
-      button: true,
-      onTap: aoTocar,
-      label: lugarFalado(lugar, metros, agora, doGosto: doGosto),
-      excludeSemantics: true,
-      child: EncolheAoTocar(
-        aoTocar: aoTocar,
-        child: Column(
-          children: [
-            SizedBox.square(
-              dimension: diametro,
-              child: BolhaLugar(lugar, destaque: doGosto),
-            ),
-            const SizedBox(height: Espacos.xxs / 2),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              // Encolhe até 80% e só então abrevia; o nome inteiro está no
-              // painel e no leitor de tela
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: largura / 0.8),
-                child: _Etiqueta(
-                  lugar.nome,
-                  fundo: cores.texto,
-                  cor: cores.fundo,
-                ),
-              ),
-            ),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: _Etiqueta(
-                distanciaCurta(metros),
-                fundo: cores.superficie,
-                cor: cores.textoSecundario,
-              ),
-            ),
+    Offset naTela(Point<double> p) => area.topLeft + Offset(p.x, p.y);
+    return [
+      for (final (i, b) in layout.bolhas.indexed)
+        Vaga(
+          id: b.lugar.id,
+          centro: naTela(b.posicao),
+          diametro: b.diametro,
+          ordem: i,
+          aspecto: [
+            b.lugar,
+            b.distancia,
+            b.diametro,
+            widget.doGosto.contains(b.lugar.id),
+            widget.agora,
+            _escala,
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Etiqueta extends StatelessWidget {
-  const _Etiqueta(this.texto, {required this.fundo, required this.cor});
-
-  final String texto;
-  final Color fundo;
-  final Color cor;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: ShapeDecoration(color: fundo, shape: const StadiumBorder()),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Espacos.xs, vertical: 1),
-      child: Text(
-        texto,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: cor),
-      ),
-    ),
-  );
-}
-
-class _Grupo extends StatelessWidget {
-  const _Grupo(this.grupo, {required this.aoTocar});
-
-  final GrupoBolhas grupo;
-  final VoidCallback aoTocar;
-
-  @override
-  Widget build(BuildContext context) {
-    final cores = CoresApp.of(context);
-    final n = grupo.lugares.length;
-    return Semantics(
-      container: true,
-      button: true,
-      onTap: aoTocar,
-      label:
-          '${n == 1 ? tr('1 more place', 'Mais 1 lugar') : tr('$n more places', 'Mais $n lugares')}: '
-          '${grupo.lugares.map((l) => l.nome).join(', ')}',
-      excludeSemantics: true,
-      child: EncolheAoTocar(
-        aoTocar: aoTocar,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: cores.acao,
-              border: Border.all(color: cores.pelicula, width: Espacos.xxs),
+          construir: (ordem) => Crescimento(
+            diametro: b.diametro,
+            altura: _altura(b.diametro),
+            ordem: ordem,
+            child: BolhaComRotulo(
+              lugar: b.lugar,
+              doGosto: widget.doGosto.contains(b.lugar.id),
+              metros: b.distancia,
+              diametro: b.diametro,
+              largura: _altura(b.diametro),
+              agora: widget.agora,
+              aoTocar: () => widget.aoTocar(b.lugar),
             ),
-            child: SizedBox.square(
-              dimension: Bolha.menorDiametro,
-              child: Padding(
-                padding: const EdgeInsets.all(Espacos.xs),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    grupo.rotulo,
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(color: cores.sobreAcao),
-                  ),
-                ),
+          ),
+        ),
+      if (layout.grupo case final g?)
+        Vaga(
+          id: 'grupo',
+          centro: naTela(g.posicao),
+          diametro: Bolha.menorDiametro,
+          // Por cima: é o único caminho para os que não couberam
+          ordem: -1,
+          aspecto: [...g.lugares, _escala],
+          construir: (_) =>
+              BolhaDoGrupo(g, aoTocar: () => widget.aoTocarGrupo(g.lugares)),
+        ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) => RitmoFlutuacao(
+    builder: (ritmo) =>
+        Stack(children: [for (final b in _cena.todas) _posicionar(b, ritmo)]),
+  );
+
+  Widget _posicionar(NaCena b, Animation<double> ritmo) {
+    final Vaga(:id, :diametro) = b.vaga;
+    final centro = b.centroEm(_camera);
+    final lado = _altura(diametro);
+    return Positioned(
+      key: ValueKey(id),
+      left: centro.dx - lado / 2,
+      top: centro.dy - diametro / 2,
+      width: lado,
+      height: lado,
+      child: IgnorePointer(
+        ignoring: b.saindo,
+        child: ExcludeSemantics(
+          excluding: b.saindo,
+          child: Opacity(
+            opacity: b.presenca,
+            alwaysIncludeSemantics: true,
+            child: Transform.scale(
+              scale: 0.7 + 0.3 * b.presenca,
+              alignment: Alignment(0, diametro / lado - 1),
+              // Acima disso o rótulo cobriria a bolha vizinha
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: _maiorTexto,
+                child: id == 'grupo'
+                    ? b.filho
+                    : Flutuacao(ritmo: ritmo, semente: id, child: b.filho),
               ),
             ),
           ),
@@ -294,4 +273,7 @@ class _Grupo extends StatelessWidget {
       ),
     );
   }
+
+  static double _metrosPorPixel(double zoom, double lat) =>
+      156543.03392 * cos(lat * pi / 180) / pow(2, zoom);
 }

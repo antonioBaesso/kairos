@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
+import 'package:kairos/features/mapa/presentation/bolhas/bolha_com_rotulo.dart';
 import 'package:kairos/features/mapa/presentation/bolhas/bolha_lugar.dart';
 import 'package:kairos/features/mapa/presentation/painel/lista_lugares.dart';
 import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
@@ -341,9 +342,7 @@ void main() {
       esperarTextoInteiro(tester);
       // Sem espaço para bolhas, o grupo leva à lista
       expect(
-        find.byWidgetPredicate(
-          (w) => w is BolhaLugar || w.runtimeType.toString() == '_Grupo',
-        ),
+        find.byWidgetPredicate((w) => w is BolhaLugar || w is BolhaDoGrupo),
         findsWidgets,
       );
       await tester.tap(campo);
