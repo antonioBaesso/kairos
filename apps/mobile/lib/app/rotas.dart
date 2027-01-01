@@ -8,6 +8,7 @@ import 'package:kairos/features/assistente/presentation/tela_assistente.dart';
 import 'package:kairos/features/assistente/presentation/tela_memoria.dart';
 import 'package:kairos/features/conta/presentation/tela_conta.dart';
 import 'package:kairos/features/conta/presentation/tela_entrar.dart';
+import 'package:kairos/features/conta/presentation/tela_recuperar_senha.dart';
 import 'package:kairos/features/configuracoes/presentation/tela_configuracoes.dart';
 import 'package:kairos/features/favoritos/presentation/tela_favoritos.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
@@ -55,6 +56,16 @@ final rotasProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Caminhos.criarConta,
         builder: (context, state) => const TelaEntrar(criar: true),
+      ),
+      GoRoute(
+        path: Caminhos.recuperarSenha,
+        // O e-mail não vai no endereço, que pode ser registrado
+        builder: (context, state) => TelaRecuperarSenha(
+          email: switch (state.extra) {
+            final String email => email,
+            _ => '',
+          },
+        ),
       ),
       GoRoute(
         path: Caminhos.memoria,

@@ -29,6 +29,10 @@ class _TelaEntrarState extends ConsumerState<TelaEntrar> {
   final _senha = TextEditingController();
   final _repetida = TextEditingController();
 
+  late final _formulario = formularioDaContaProvider(
+    widget.criar ? Formulario.criar : Formulario.entrar,
+  );
+
   /// Os avisos só aparecem depois da primeira tentativa.
   bool _tentou = false;
 
@@ -62,7 +66,7 @@ class _TelaEntrarState extends ConsumerState<TelaEntrar> {
   Future<void> _enviar() async {
     setState(() => _tentou = true);
     if ((_erroEmail ?? _erroSenha ?? _erroRepetida) != null) return;
-    final formulario = ref.read(formularioDaContaProvider.notifier);
+    final formulario = ref.read(_formulario.notifier);
     final deuCerto = widget.criar
         ? await formulario.criar(_email.text, _senha.text)
         : await formulario.entrar(_email.text, _senha.text);
@@ -74,7 +78,7 @@ class _TelaEntrarState extends ConsumerState<TelaEntrar> {
 
   @override
   Widget build(BuildContext context) {
-    final (:enviando, :falha) = ref.watch(formularioDaContaProvider);
+    final (:enviando, :falha, enviado: _) = ref.watch(_formulario);
     final textos = Theme.of(context).textTheme;
     final criar = widget.criar;
     return Pagina(
@@ -144,6 +148,19 @@ class _TelaEntrarState extends ConsumerState<TelaEntrar> {
                               : tr('Sign in', 'Entrar'),
                         ),
                       ),
+                      if (!criar)
+                        TextButton(
+                          onPressed: enviando
+                              ? null
+                              : () => context.push(
+                                  Caminhos.recuperarSenha,
+                                  extra: _email.text.trim(),
+                                ),
+                          child: Text(
+                            tr('I forgot my password', 'Esqueci minha senha'),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
                       TextButton(
                         onPressed: enviando
                             ? null

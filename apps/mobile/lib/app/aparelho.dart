@@ -86,7 +86,7 @@ List<Override> aparelhoReal(Configuracao configuracao) => [
   autenticacaoProvider.overrideWith(
     (ref) => switch (configuracao) {
       // Na demonstração o Firebase nem é ligado
-      Configuracao(demo: true) => AutenticacaoFalsa(),
+      Configuracao(demo: true) => AutenticacaoFalsa(confirmaSozinha: true),
       Configuracao(:final conta?) => AutenticacaoFirebase(
         () => ligarFirebase(conta),
       ),
