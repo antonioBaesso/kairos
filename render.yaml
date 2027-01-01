@@ -18,6 +18,12 @@ services:
         sync: false
       - key: SEGREDO_DA_MODERACAO
         sync: false
+      # Contas opcionais, pelo plano gratuito do Firebase; vazios as desligam.
+      # Trocar o segredo separa as contas dos comentários delas
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: SEGREDO_DE_CONTA
+        sync: false
       # Endereço web ou e-mail de quem mantém o servidor, para a Wikimedia
       - key: CONTATO
         sync: false

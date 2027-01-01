@@ -49,6 +49,7 @@ Future<void> main() async {
     Platform.environment,
     relogio,
     registrarNaSaida,
+    direto,
   );
   final cabecalhoIp = Platform.environment['CABECALHO_IP']?.trim() ?? '';
   final api = criarApi(

@@ -149,6 +149,8 @@ final class ComentariosServidor implements RepositorioComentarios {
         case Ok(valor: final token):
           final r = await fazer(token);
           if (r case Erro(falha: _NaoReconhecida())) continue;
+          // O token de antes de confirmar ainda diz que falta
+          if (r case Erro(falha: _faltaConfirmar) when !novo) continue;
           return r;
       }
     }
@@ -254,6 +256,9 @@ final class ComentariosServidor implements RepositorioComentarios {
         204 => Ok(ler(null)),
         >= 200 && < 300 => Ok(ler(jsonDecode(utf8.decode(r.bodyBytes)))),
         401 => const Erro(_NaoReconhecida()),
+        403 when r.body.contains('"email_nao_confirmado"') => const Erro(
+          _faltaConfirmar,
+        ),
         final status => Erro(FalhaComentarios(_motivo(status))),
       };
       return lido;
@@ -263,6 +268,10 @@ final class ComentariosServidor implements RepositorioComentarios {
       return const Erro(FalhaComentarios(MotivoSemComentario.semConexao));
     }
   }
+
+  static const _faltaConfirmar = FalhaComentarios(
+    MotivoSemComentario.emailNaoConfirmado,
+  );
 
   static MotivoSemComentario _motivo(int status) => switch (status) {
     400 => MotivoSemComentario.recusado,

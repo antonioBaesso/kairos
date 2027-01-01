@@ -75,6 +75,7 @@ do app. Os valores do Firebase são a exceção: não são segredo, só dizem de
 | `CONTATO` | a Wikimedia aceita 10 pedidos por minuto, e fotos e resumos podem faltar; com ele, 200 | um endereço web ou e-mail seu, que vai no `user-agent` dos pedidos às fontes públicas |
 | `DATABASE_URL` | não há comentários | um Postgres: `postgres://usuario:senha@host/banco`. A conexão é cifrada; sem isso no banco, acrescente `?sslmode=disable` |
 | `SEGREDO_DA_MODERACAO` | não dá para moderar comentários | um segredo seu de 32 caracteres ou mais: `openssl rand -hex 32` |
+| `FIREBASE_PROJECT_ID` e `SEGREDO_DE_CONTA` | quem entrou numa conta não comenta; sem conta, sim | o id do projeto do Firebase, o mesmo do app, e um segredo seu de 32 caracteres ou mais: `openssl rand -hex 32`. Guarde-o: trocá-lo separa as contas dos comentários delas |
 | `PORT` | 8080 | |
 | `CABECALHO_IP` | os limites usam o IP da conexão | só atrás de um intermediário: o cabeçalho em que ele informa o IP da pessoa |
 | `DEMO` | usa fontes reais; `true` troca por lugares fictícios | |
