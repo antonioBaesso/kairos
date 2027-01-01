@@ -8,7 +8,7 @@ Um mapa vivo dos lugares ao seu redor e um assistente que transforma poucas pala
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_e_servidor-2D6B98?logo=dart&logoColor=white)
-![Testes](https://img.shields.io/badge/testes_automatizados-1207-2D6B98)
+![Testes](https://img.shields.io/badge/testes_automatizados-1209-2D6B98)
 ![Arquitetura](https://img.shields.io/badge/Clean_Architecture-verificada_por_script-262C37)
 
 A Groq roda a IA dentro do app. O Claude Code foi a ferramenta usada para construir o app, sob minha direção — não é dependência em tempo de execução. [Veja a minha parte](#como-foi-feito-e-a-minha-parte).
@@ -145,7 +145,7 @@ sequenceDiagram
 - **Quem faz o quê.** O Firebase guarda o e-mail e a senha e envia os e-mails. O servidor só confere o token, sozinho, e transforma o id da conta em um pseudônimo, com HMAC-SHA256 e uma chave secreta.
 - **Atrás de um contrato.** A funcionalidade `conta` só conhece a interface `Autenticacao`. O Firebase é um adaptador; a demonstração e os testes usam outro, em memória, e os dois passam nos mesmos testes de contrato.
 - **E-mail confirmado para comentar.** Sem isso, dá para ler, mas não publicar pela conta.
-- **Nenhuma pista a estranhos.** Senha errada e e-mail desconhecido recebem a mesma mensagem, e a recuperação de senha também.
+- **Nenhuma pista ao entrar.** Senha errada e e-mail desconhecido recebem a mesma mensagem, e a recuperação de senha responde igual nos dois casos. Só ao criar a conta o app diz que o e-mail já está em uso.
 - **Ação delicada pede a senha de novo.** É assim ao excluir a conta, e o servidor só aceita a exclusão até 5 minutos depois da entrada.
 
 ## Segurança e privacidade
@@ -162,7 +162,7 @@ sequenceDiagram
 
 ## Qualidade
 
-- **1.207 testes automatizados:** 905 no app e 302 no servidor.
+- **1.209 testes automatizados:** 907 no app e 302 no servidor.
 - Cobertura mínima de 80% nas regras de negócio, exigida pelo build.
 - Cada regra de negócio das funções novas está [ligada ao teste que a comprova](docs/CONFERENCIA.md).
 - Acessibilidade testada: texto a 200% em tela pequena, leitor de tela, contraste e menos movimento.

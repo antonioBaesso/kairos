@@ -8,7 +8,7 @@ A living map of the places around you, and an assistant that turns a few words i
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_and_server-2D6B98?logo=dart&logoColor=white)
-![Tests](https://img.shields.io/badge/automated_tests-1207-2D6B98)
+![Tests](https://img.shields.io/badge/automated_tests-1209-2D6B98)
 ![Architecture](https://img.shields.io/badge/Clean_Architecture-enforced_by_script-262C37)
 
 Groq powers the AI inside the app. Claude Code was the development tool used to build it, under my direction — it is not a runtime dependency. [See my part in it](#how-it-was-built-and-my-part-in-it).
@@ -145,7 +145,7 @@ sequenceDiagram
 - **Who does what.** Firebase keeps the email and password and sends the emails. The server only checks the token, by itself, and turns the account ID into a pseudonym with HMAC-SHA256 and a secret key.
 - **Behind a contract.** The `conta` feature knows only the `Autenticacao` interface. Firebase is one adapter; the demo and the tests use another, in memory, and both pass the same contract tests.
 - **Confirmed email to comment.** Without it, you can read but not publish from the account.
-- **No hints to strangers.** A wrong password and an unknown email get the same message, and so does password recovery.
+- **No hints when signing in.** A wrong password and an unknown email get the same message, and password recovery answers the same either way. Only creating an account says that an email is already taken.
 - **Sensitive actions ask again.** Deleting the account requires the password, and the server accepts it only within 5 minutes of signing in.
 
 ## Security and privacy
@@ -162,7 +162,7 @@ sequenceDiagram
 
 ## Quality
 
-- **1,207 automated tests:** 905 in the app and 302 in the server.
+- **1,209 automated tests:** 907 in the app and 302 in the server.
 - At least 80% coverage of business rules, required by the build.
 - Each business rule of the new features is [linked to the test that proves it](docs/CONFERENCIA.md).
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.
