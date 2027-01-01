@@ -1,9 +1,9 @@
-# Como rodar
+# How to run
 
-Precisa do [Flutter](https://docs.flutter.dev/get-started/install) 3.50 e, para Android, do Android SDK
-(`flutter doctor` mostra o que falta).
+You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 and, for Android, the Android SDK
+(`flutter doctor` shows what is missing).
 
-## 1. Demonstração, sem servidor nem chave
+## 1. Demo, with no server and no keys
 
 ```bash
 cd apps/mobile
@@ -11,11 +11,11 @@ flutter pub get
 flutter run
 ```
 
-Os lugares são fictícios e a tela mostra o selo "Demonstração". As imagens do mapa vêm da internet.
+The places are fictional and the screen shows the "Demo" badge. The map images come from the internet.
 
-## 2. Com lugares de verdade
+## 2. With real places
 
-Suba o servidor:
+Start the server:
 
 ```bash
 cd server
@@ -23,211 +23,212 @@ dart pub get
 dart run bin/server.dart
 ```
 
-Ou com Docker:
+Or with Docker:
 
 ```bash
 docker build -t kairos-servidor server
 docker run --init --rm -p 8080:8080 kairos-servidor
 ```
 
-`curl http://localhost:8080/health` deve responder `{"status":"ok"}`.
+`curl http://localhost:8080/health` should answer `{"status":"ok"}`.
 
-Depois abra o app apontando para ele:
+Then open the app pointing to it:
 
 ```bash
 cd apps/mobile
 flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080
 ```
 
-| Onde o app roda | `API_URL` |
+| Where the app runs | `API_URL` |
 |---|---|
-| Emulador Android | `http://10.0.2.2:8080` |
-| Simulador do iPhone | `http://localhost:8080` |
-| Aparelho na mesma rede | `http://<IP do computador>:8080` |
-| Publicado | endereço `https` do servidor |
+| Android emulator | `http://10.0.2.2:8080` |
+| iPhone simulator | `http://localhost:8080` |
+| Device on the same network | `http://<computer's IP>:8080` |
+| Published | the server's `https` address |
 
-### Opções do app (`--dart-define`)
+### App options (`--dart-define`)
 
-| Nome | Padrão | Para quê |
+| Name | Default | What for |
 |---|---|---|
-| `DEMO` | `true` | `false` usa o servidor; outro valor é recusado |
-| `API_URL` | vazio | endereço do servidor, sem `?` nem `#`; obrigatório com `DEMO=false` |
-| `TILE_URL` | OpenStreetMap | imagens do mapa, com `{z}`, `{x}` e `{y}`; `{s}`, `{r}` e `{d}` são opcionais |
-| `AUTH_PROVEDOR` | vazio | `firebase` liga as contas; vazio, o app funciona sem elas |
-| `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_APP_ID` | vazio | os do seu projeto; obrigatórios com `AUTH_PROVEDOR=firebase` |
+| `DEMO` | `true` | `false` uses the server; any other value is rejected |
+| `API_URL` | empty | server address, without `?` or `#`; required with `DEMO=false` |
+| `TILE_URL` | OpenStreetMap | map images, with `{z}`, `{x}` and `{y}`; `{s}`, `{r}` and `{d}` are optional |
+| `AUTH_PROVEDOR` | empty | `firebase` turns accounts on; empty, the app works without them |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_APP_ID` | empty | those of your project; required with `AUTH_PROVEDOR=firebase` |
 
-As imagens padrão são do servidor público do OpenStreetMap, que
-[não serve para um app publicado](https://operations.osmfoundation.org/policies/tiles). Antes de publicar, contrate um
-fornecedor de mapas e informe `TILE_URL`.
+The default images come from OpenStreetMap's public server, which
+[isn't meant for a published app](https://operations.osmfoundation.org/policies/tiles). Before publishing, hire a
+map provider and set `TILE_URL`.
 
-## 3. Chaves (opcionais)
+## 3. Keys (optional)
 
-As chaves ficam **só no servidor**, em variáveis de ambiente. Nunca passe uma chave por `--dart-define`: ela iria dentro
-do app. Os valores do Firebase são a exceção: não são segredo, só dizem de qual projeto é o app.
+Keys stay **only on the server**, in environment variables. Never pass a key through `--dart-define`: it would end up
+inside the app. The Firebase values are the exception: they aren't secret, they only say which project the app belongs to.
 
-| Variável | Sem ela | Onde conseguir |
+| Variable | Without it | Where to get it |
 |---|---|---|
-| `GROQ_API_KEY` | a IA fica desligada, e o app responde no modo básico, por regras | [console.groq.com](https://console.groq.com/), grátis |
-| `GROQ_MODEL` | usa `openai/gpt-oss-120b` | nome de um modelo da Groq com saída estruturada estrita |
-| `TOMTOM_API_KEY` | o tempo de carro é estimado pela distância | [developer.tomtom.com](https://developer.tomtom.com/), grátis |
-| `TICKETMASTER_API_KEY` | não há eventos | [developer.ticketmaster.com](https://developer.ticketmaster.com/) |
-| `FOTOS_DOS_SITES` | desligada: só fotos de licença livre; `true` usa também as dos sites oficiais, que não têm licença | não precisa de chave |
-| `CONTATO` | a Wikimedia aceita 10 pedidos por minuto, e fotos e resumos podem faltar; com ele, 200 | um endereço web ou e-mail seu, que vai no `user-agent` dos pedidos às fontes públicas |
-| `DATABASE_URL` | não há comentários | um Postgres: `postgres://usuario:senha@host/banco`. A conexão é cifrada; sem isso no banco, acrescente `?sslmode=disable` |
-| `SEGREDO_DA_MODERACAO` | não dá para moderar comentários | um segredo seu de 32 caracteres ou mais: `openssl rand -hex 32` |
-| `FIREBASE_PROJECT_ID` e `SEGREDO_DE_CONTA` | quem entrou numa conta não comenta; sem conta, sim | o id do projeto do Firebase, o mesmo do app, e um segredo seu de 32 caracteres ou mais: `openssl rand -hex 32`. Guarde-o: trocá-lo separa as contas dos comentários delas |
+| `GROQ_API_KEY` | the AI is off, and the app answers in basic mode, by rules | [console.groq.com](https://console.groq.com/), free |
+| `GROQ_MODEL` | uses `openai/gpt-oss-120b` | name of a Groq model with strict structured output |
+| `TOMTOM_API_KEY` | driving time is estimated from the distance | [developer.tomtom.com](https://developer.tomtom.com/), free |
+| `TICKETMASTER_API_KEY` | there are no events | [developer.ticketmaster.com](https://developer.ticketmaster.com/) |
+| `FOTOS_DOS_SITES` | off: only freely licensed photos; `true` also uses those from official websites, which have no licence | needs no key |
+| `CONTATO` | Wikimedia accepts 10 requests per minute, and photos and summaries may be missing; with it, 200 | a web address or email of yours, sent in the `user-agent` of requests to public sources |
+| `DATABASE_URL` | there are no comments | a Postgres: `postgres://user:password@host/database`. The connection is encrypted; if the database doesn't support it, add `?sslmode=disable` |
+| `SEGREDO_DA_MODERACAO` | comments can't be moderated | a secret of yours with 32 characters or more: `openssl rand -hex 32` |
+| `FIREBASE_PROJECT_ID` and `SEGREDO_DE_CONTA` | people signed in to an account can't comment; without an account, they can | the Firebase project ID, the same as the app's, and a secret of yours with 32 characters or more: `openssl rand -hex 32`. Keep it: changing it separates accounts from their comments |
 | `PORT` | 8080 | |
-| `CABECALHO_IP` | os limites usam o IP da conexão | só atrás de um intermediário: o cabeçalho em que ele informa o IP da pessoa |
-| `DEMO` | usa fontes reais; `true` troca por lugares fictícios | |
+| `CABECALHO_IP` | limits use the connection's IP | only behind a proxy: the header in which it reports the person's IP |
+| `DEMO` | uses real sources; `true` switches to fictional places | |
 
-`.env.example` lista todas. O servidor não lê arquivos: copie o exemplo, preencha e entregue ao Docker com
-`docker run --env-file <arquivo> …`, ou exporte as variáveis antes do `dart run`.
+`.env.example` lists them all. The server doesn't read files: copy the example, fill it in and hand it to Docker with
+`docker run --env-file <file> …`, or export the variables before `dart run`.
 
-O chatbot usa o Transitous para ônibus e metrô, sem chave. Ele só aceita projetos de código aberto e não comerciais.
+The chatbot uses Transitous for buses and subway, with no key. It only accepts open-source, non-commercial projects.
 
-As fotos vêm do Wikimedia Commons, também sem chave, e o app as baixa direto de lá.
-O OpenStreetMap funciona sem chave, por dois servidores públicos: se o principal recusar, vale o do Private.coffee. Para muita gente ao mesmo tempo, será
-preciso um servidor Overpass próprio.
+Photos come from Wikimedia Commons, also with no key, and the app downloads them straight from there.
+OpenStreetMap works with no key, through two public servers: if the main one refuses, Private.coffee's is used. For many
+people at the same time, you will need your own Overpass server.
 
-### Servidor no Render, de graça
+### Server on Render, for free
 
-O `render.yaml` descreve o serviço. No [painel do Render](https://dashboard.render.com/), escolha **New > Blueprint**,
-ligue este repositório e cole as chaves quando ele pedir. O endereço `https` que ele criar é o `API_URL` do app.
+`render.yaml` describes the service. In the [Render dashboard](https://dashboard.render.com/), choose **New > Blueprint**,
+connect this repository and paste the keys when asked. The `https` address it creates is the app's `API_URL`.
 
-O plano gratuito dorme depois de 15 minutos sem uso e leva cerca de um minuto para acordar; o app avisa enquanto espera.
+The free plan sleeps after 15 minutes without use and takes about a minute to wake up; the app says so while it waits.
 
-### Comentários
+### Comments
 
-Crie um Postgres, no Render ou em outro lugar, e informe `DATABASE_URL`. As tabelas são criadas no primeiro uso. O
-Postgres gratuito do Render é apagado depois de um prazo: confira as condições e a cópia de segurança antes de publicar.
+Create a Postgres database, on Render or elsewhere, and set `DATABASE_URL`. The tables are created on first use. Render's
+free Postgres is deleted after a period: check the terms and the backup before publishing.
 
-Três denúncias ocultam um comentário. Para revisar:
+Three reports hide a comment. To review:
 
 ```bash
 curl -H "authorization: Bearer $SEGREDO_DA_MODERACAO" $SERVIDOR/v1/moderacao/comentarios
 curl -H "authorization: Bearer $SEGREDO_DA_MODERACAO" -d '{"acao":"restaurar"}' $SERVIDOR/v1/moderacao/comentarios/<id>
 ```
 
-### Contas, de graça
+### Accounts, for free
 
-As contas são opcionais e ficam no Firebase Authentication, no plano **Spark**, que não pede meio de pagamento.
+Accounts are optional and live in Firebase Authentication, on the **Spark** plan, which asks for no payment method.
 
-1. No [console do Firebase](https://console.firebase.google.com/), crie um projeto. Recuse o Google Analytics.
-2. Confira no rodapé do menu que o plano é **Spark**. **Não toque em "Fazer upgrade"** nem associe uma conta de
-   faturamento: no Blaze, o uso passa a ser cobrado.
-3. Em **Authentication > Sign-in method**, ative só **E-mail/senha**. Deixe desligados "Link do e-mail" e telefone.
-4. Em **Authentication > Settings > Password policy**, exija ao menos 8 caracteres, como o app. Deixe ligada a
-   proteção contra enumeração de e-mails.
-5. Em **Configurações do projeto > Seus apps**, adicione um app Android com o pacote `br.com.baesso.kairos` (e um de
-   iOS, se for usar). Não baixe o `google-services.json`: o app não precisa dele.
-6. Copie o ID do projeto, a chave de API da Web e o ID do app, que é diferente no Android e no iOS:
+1. In the [Firebase console](https://console.firebase.google.com/), create a project. Decline Google Analytics.
+2. Check at the bottom of the menu that the plan is **Spark**. **Don't tap "Upgrade"** or link a billing
+   account: on Blaze, usage starts being charged.
+3. In **Authentication > Sign-in method**, turn on only **Email/Password**. Leave "Email link" and phone off.
+4. In **Authentication > Settings > Password policy**, require at least 8 characters, like the app. Leave
+   email enumeration protection on.
+5. In **Project settings > Your apps**, add an Android app with the package `br.com.baesso.kairos` (and an
+   iOS one, if you will use it). Don't download `google-services.json`: the app doesn't need it.
+6. Copy the project ID, the Web API key and the app ID, which is different on Android and iOS:
 
 ```bash
 flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080 \
-  --dart-define=AUTH_PROVEDOR=firebase --dart-define=FIREBASE_PROJECT_ID=meu-projeto \
+  --dart-define=AUTH_PROVEDOR=firebase --dart-define=FIREBASE_PROJECT_ID=my-project \
   --dart-define=FIREBASE_API_KEY=... --dart-define=FIREBASE_APP_ID=1:123:android:abc
 ```
 
-7. No servidor, defina `FIREBASE_PROJECT_ID`, o mesmo do app, e `SEGREDO_DE_CONTA`, além da `DATABASE_URL`.
+7. On the server, set `FIREBASE_PROJECT_ID`, the same as the app's, and `SEGREDO_DE_CONTA`, besides `DATABASE_URL`.
 
-Sem esses valores no app, a tela Conta avisa que as contas não estão disponíveis, e o resto funciona.
+Without these values in the app, the Account screen says accounts aren't available, and the rest works.
 
-**Cotas do plano Spark**, conferidas em 01/01/2027 nas páginas de
-[limites](https://firebase.google.com/docs/auth/limits) e [preços](https://firebase.google.com/pricing). Valem para o
-projeto inteiro e podem mudar:
+**Spark plan quotas**, checked on 2027-01-01 on the
+[limits](https://firebase.google.com/docs/auth/limits) and [pricing](https://firebase.google.com/pricing) pages. They apply
+to the whole project and may change:
 
-| O quê | Limite |
+| What | Limit |
 |---|---|
-| Contas criadas por endereço IP | 100 por hora |
-| E-mails de confirmação | 1.000 por dia |
-| E-mails de recuperação de senha | 150 por dia |
-| Meio de pagamento | nenhum |
+| Accounts created per IP address | 100 per hour |
+| Confirmation emails | 1,000 per day |
+| Password recovery emails | 150 per day |
+| Payment method | none |
 
-**Esgotar uma cota gera erro, não cobrança**, porque o Spark não tem meio de pagamento. O app pede para tentar mais
-tarde, e dá para continuar usando-o sem conta. Para não gastar os e-mails à toa, o app espera 60 segundos entre um e
-outro. O servidor não gasta cota: confere o token com as chaves públicas do Google, que guarda em memória pelo prazo que
-o próprio Google informa.
+**Running out of a quota causes an error, not a charge**, because Spark has no payment method. The app asks the person to
+try later, and it can still be used without an account. To avoid wasting emails, the app waits 60 seconds between one and
+the next. The server uses no quota: it checks the token with Google's public keys, which it keeps in memory for the period
+Google itself states.
 
-### E-mails com o nome Kairos e fora do spam
+### Emails with the name Kairos and out of spam
 
-Nada disto fica no código: é tudo no [console do Firebase](https://console.firebase.google.com/).
+None of this is in the code: it is all in the [Firebase console](https://console.firebase.google.com/).
 
-**O nome.** Em **Configurações do projeto > Geral**, troque o **Nome voltado ao público** de `project-…` ou
-`kairos-8e8c6` para `Kairos`: é ele que aparece no assunto e no texto. Em **Authentication > Templates**, abra
-"Verificação de endereço de e-mail", toque no lápis e ponha `Kairos` em **Nome do remetente**. Repita em "Redefinição
-de senha". O app já pede o e-mail no idioma da pessoa.
+**The name.** In **Project settings > General**, change the **Public-facing name** from `project-…` or
+`kairos-8e8c6` to `Kairos`: this is what appears in the subject and the text. In **Authentication > Templates**, open
+"Email address verification", tap the pencil and enter `Kairos` as the **Sender name**. Do the same in "Password
+reset". The app already asks for the email in the person's language.
 
-**O spam.** O remetente padrão, `noreply@…firebaseapp.com`, é um endereço de projeto que ninguém conhece. Há dois
-caminhos, e nenhum garante a caixa de entrada, porque quem decide é o provedor de quem recebe:
+**Spam.** The default sender, `noreply@…firebaseapp.com`, is a project address nobody knows. There are two
+ways, and neither guarantees the inbox, because the recipient's provider decides:
 
-1. **Um Gmail só para o app, de graça.** Crie a conta, ligue a verificação em duas etapas e gere uma
-   [senha de app](https://support.google.com/accounts/answer/185833). Em **Authentication > Templates > Configurações de
-   SMTP**, ative e informe o endereço, `smtp.gmail.com`, porta `587`, segurança `STARTTLS`, o endereço de novo como
-   usuário e a senha de app. O e-mail passa a sair desse Gmail, que tem limite diário próprio. Trocar a senha da conta
-   Google anula a senha de app, e os e-mails param até você gerar outra.
-2. **Um domínio próprio, pago.** É o que mais ajuda. Em **Templates**, no lápis, escolha
-   [personalizar o domínio](https://firebase.google.com/docs/auth/email-custom-domain) e crie os registros DNS que o
-   Firebase mostrar.
+1. **A Gmail account just for the app, for free.** Create the account, turn on 2-Step Verification and generate an
+   [app password](https://support.google.com/accounts/answer/185833). In **Authentication > Templates > SMTP
+   settings**, turn it on and enter the address, `smtp.gmail.com`, port `587`, security `STARTTLS`, the address again as
+   the user and the app password. Emails then leave from that Gmail account, which has its own daily limit. Changing the
+   Google account password revokes the app password, and emails stop until you generate another.
+2. **Your own domain, paid.** This helps the most. In **Templates**, at the pencil, choose to
+   [customize the domain](https://firebase.google.com/docs/auth/email-custom-domain) and create the DNS records
+   Firebase shows.
 
-A senha de app fica só no console: nunca no repositório, no app ou no Render. Depois, crie uma conta de teste e veja
-onde o e-mail chega. Se cair no spam, marque "Não é spam".
+The app password stays only in the console: never in the repository, the app or Render. Afterwards, create a test account
+and see where the email arrives. If it lands in spam, mark it "Not spam".
 
-**Antes de publicar, confira:**
+**Before publishing, check:**
 
-- [ ] **Sem Blaze:** o console mostra o plano Spark, sem conta de faturamento associada.
-- [ ] **Sem SMS:** o login por telefone está desligado.
-- [ ] **E-mails:** o nome é `Kairos`, e um e-mail de teste chegou. Domínio pago não é necessário.
-- [ ] **Sem outros provedores:** só E-mail/senha está ligado.
-- [ ] O projeto não usa Firestore, Storage, Functions nem Analytics.
-- [ ] `SEGREDO_DE_CONTA` está guardado em lugar seguro, fora do repositório.
+- [ ] **No Blaze:** the console shows the Spark plan, with no billing account linked.
+- [ ] **No SMS:** phone sign-in is off.
+- [ ] **Emails:** the name is `Kairos`, and a test email arrived. A paid domain isn't required.
+- [ ] **No other providers:** only Email/Password is on.
+- [ ] The project doesn't use Firestore, Storage, Functions or Analytics.
+- [ ] `SEGREDO_DE_CONTA` is stored somewhere safe, outside the repository.
 
-## 4. APK do Android
+## 4. Android APK
 
 ```bash
 cd apps/mobile
-flutter build apk --release                      # demonstração
-flutter build apk --release --dart-define=DEMO=false --dart-define=API_URL=https://seu-servidor
+flutter build apk --release                      # demo
+flutter build apk --release --dart-define=DEMO=false --dart-define=API_URL=https://your-server
 ```
 
-O arquivo sai em `build/app/outputs/flutter-apk/app-release.apk`. Ele é assinado com a chave de desenvolvimento: serve
-para instalar e testar, não para a Play Store.
+The file comes out at `build/app/outputs/flutter-apk/app-release.apk`. It is signed with the development key: good
+for installing and testing, not for the Play Store.
 
 ## 5. iOS
 
-Só compila em um Mac com Xcode:
+It only builds on a Mac with Xcode:
 
 ```bash
 cd apps/mobile
-flutter build ios --release --no-codesign        # confere se compila
-open ios/Runner.xcworkspace                      # escolha seu time em Signing & Capabilities e rode no iPhone
+flutter build ios --release --no-codesign        # checks that it builds
+open ios/Runner.xcworkspace                      # choose your team in Signing & Capabilities and run on the iPhone
 ```
 
-O GitHub Actions também compila o iOS, sem assinatura, nos PRs para `main`.
+GitHub Actions also builds iOS, unsigned, on PRs to `main`.
 
-## 6. Testes
+## 6. Tests
 
 ```bash
-./scripts/verify.sh quick    # formato, análise, arquitetura e testes
-./scripts/verify.sh full     # o acima, cobertura, APK e servidor no ar
+./scripts/verify.sh quick    # format, analysis, architecture and tests
+./scripts/verify.sh full     # the above, coverage, APK and server up
 ```
 
-O `verify.sh` não precisa de banco: as regras dos comentários rodam na memória. Os mesmos testes rodam num Postgres de
-verdade, vazio e só para isso, com um comando à parte:
+`verify.sh` needs no database: the comment rules run in memory. The same tests run on a real, empty Postgres
+used only for this, with a separate command:
 
 ```bash
 cd server
-DATABASE_URL='postgres://usuario@localhost/teste?sslmode=disable' dart test test_banco
+DATABASE_URL='postgres://user@localhost/test?sslmode=disable' dart test test_banco
 ```
 
-O widget do Android tem testes em Kotlin, também à parte. O Gradle precisa de um JDK completo, como o do Android Studio:
+The Android widget has Kotlin tests, also separate. Gradle needs a full JDK, like Android Studio's:
 
 ```bash
 cd apps/mobile/android
 JAVA_HOME=/opt/android-studio/jbr ./gradlew :app:testDebugUnitTest
 ```
 
-Com um emulador Android aberto, o `full` também percorre o app na tela. Nesse caso, o `app-debug.apk` que sobra é o do
-teste, que não passa da abertura: para usar o app, gere o APK como na seção 4. Para rodar só o percurso:
+With an Android emulator open, `full` also walks through the app on screen. In that case, the `app-debug.apk` left over is
+the test one, which doesn't get past the launch screen: to use the app, build the APK as in section 4. To run only the
+walkthrough:
 
 ```bash
 cd apps/mobile && flutter test integration_test

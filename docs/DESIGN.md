@@ -1,43 +1,43 @@
 # Design
 
-Se `FIGMA_URL` estiver em `.harness/config.env` e as ferramentas do Figma responderem, o Figma manda nesta página:
-leia o arquivo, extraia tokens e siga as telas. Se não responderem, use o que está abaixo e registre em `docs/DECISOES.md`.
+If `FIGMA_URL` is set in `.harness/config.env` and the Figma tools respond, Figma overrides this page:
+read the file, extract tokens and follow the screens. If they don't respond, use what is below and record it in `docs/DECISOES.md`.
 
-## Ideia
-O mapa é quieto, em tons de mar; as bolhas são a única coisa viva. Nada de cartões, sombras ou brilho fora delas.
+## Idea
+The map is quiet, in sea tones; the bubbles are the only living thing. No cards, shadows or shine outside them.
 
-## Tokens (`app/tema/`; nenhum valor solto nas telas)
-| Uso | Valor |
+## Tokens (`app/tema/`; no loose values in the screens)
+| Use | Value |
 |---|---|
-| Paleta | espuma `#D1DDE9`, mar aberto `#89B7DE`, oceano profundo `#2D6B98`, grafite naval `#262C37` |
-| Fundo claro / escuro | `#F4F7FA` / `#262C37` |
-| Mapa claro / escuro | `#D1DDE9` / `#262C37` |
-| Superfície clara / escura | `#FFFFFF` e `#E4ECF3` / `#323B49` |
-| Texto claro / escuro | `#262C37` e `#4A5768` / `#D1DDE9` e `#A3B6C9` |
-| Ação clara / escura | `#2D6B98`, texto branco / `#89B7DE`, texto `#262C37` |
-| Selo claro / escuro | `#89B7DE`, texto `#262C37` / `#2D6B98`, texto branco |
-| Balada, bar, restaurante, cinema, turismo | `#E86AA6`, `#F2894B`, `#7CCB8B`, `#7FA8F5`, `#5CC8C2` |
+| Palette | foam `#D1DDE9`, open sea `#89B7DE`, deep ocean `#2D6B98`, naval graphite `#262C37` |
+| Background light / dark | `#F4F7FA` / `#262C37` |
+| Map light / dark | `#D1DDE9` / `#262C37` |
+| Surface light / dark | `#FFFFFF` and `#E4ECF3` / `#323B49` |
+| Text light / dark | `#262C37` and `#4A5768` / `#D1DDE9` and `#A3B6C9` |
+| Action light / dark | `#2D6B98`, white text / `#89B7DE`, text `#262C37` |
+| Badge light / dark | `#89B7DE`, text `#262C37` / `#2D6B98`, white text |
+| Nightclub, bar, restaurant, cinema, attraction | `#E86AA6`, `#F2894B`, `#7CCB8B`, `#7FA8F5`, `#5CC8C2` |
 
-Espaços: 4, 8, 12, 16, 24, 32. Cantos: painel 24, campos 16. Alvo de toque: 48 dp no mínimo.
-As cores valem mais que as do Figma. A categoria nunca é indicada só pela cor (use ícone junto).
+Spacing: 4, 8, 12, 16, 24, 32. Corners: panel 24, fields 16. Touch target: at least 48 dp.
+These colours take precedence over Figma's. A category is never shown by colour alone (use an icon with it).
 
-## Bolha
-Foto recortada em círculo; película fina com reflexo claro no alto à esquerda e borda iridescente de 1,5 dp;
-ícone da categoria embaixo. Sem foto: cor da categoria + ícone. Flutuação de até 4 dp, ciclo de 4 a 6 s,
-fases diferentes. Ao tocar: encolhe para 0,94, volta com leveza e o painel sobe.
-Tamanho: de 56 a 112 dp, maior quanto mais perto; aberto usa a escala inteira, sem horário 80% e fechado 40%.
-Entrada: brota em 480 ms, da mais próxima à mais distante. Ao abrir ou fechar, muda de tamanho em 480 ms.
-No zoom e ao arrastar, a bolha fica presa ao mapa; quando ele para, desliza até o lugar novo em cerca de 0,4 s, sem
-passar do ponto. Quem perde a vaga encolhe e some em 200 ms.
-Com "reduzir movimento", nada disso anima.
-Lugar que combina com a memória da pessoa: borda em zigue-zague de 6,5 dp na cor de ação, por fora do aro, que
-fica com 2 dp. A forma, e não só a cor, faz o destaque, por causa do daltonismo. O leitor de tela acrescenta "combina com seu gosto".
-Favorito: coração de 14 dp num disco da cor de ação, no alto à direita; salta em 320 ms ao ser marcado. O leitor de
-tela acrescenta "favorito".
+## Bubble
+Photo cropped in a circle; thin film with a light reflection at the top left and an iridescent 1.5 dp border;
+category icon at the bottom. Without a photo: category colour + icon. Floats up to 4 dp, in cycles of 4 to 6 s,
+with different phases. On tap: shrinks to 0.94, springs back gently and the panel rises.
+Size: 56 to 112 dp, bigger the closer it is; open uses the full scale, no opening hours 80% and closed 40%.
+Entrance: sprouts in 480 ms, from the closest to the farthest. On opening or closing, it changes size in 480 ms.
+On zoom and drag, the bubble stays attached to the map; when the map stops, it glides to its new place in about 0.4 s,
+without overshooting. A bubble that loses its spot shrinks and disappears in 200 ms.
+With "reduce motion", none of this animates.
+A place that matches the person's memory: a 6.5 dp zigzag border in the action colour, outside the ring, which
+is 2 dp. The shape, not just the colour, makes it stand out, because of colour blindness. The screen reader adds "matches your taste".
+Favorite: a 14 dp heart on a disc in the action colour, at the top right; it pops in 320 ms when marked. The screen
+reader adds "favorite".
 
-## Tela
-- Em cima à esquerda: ícone "Explorar outro lugar". Em cima no centro: nome do local e hora da atualização.
-- Embaixo: barra de pesquisa. Acima dela, à direita: botão do assistente e, ao lado dele,
-  a barra com uma sugestão do perfil da pessoa, em duas linhas. Em tela baixa ou com texto grande, a barra sai.
-- Todo estado tem tela: carregando, vazio, erro, sem conexão, sem permissão.
-- Texto do sistema a 200% não pode cortar conteúdo. Leitor de tela lê "Bar do Zé, bar, a 300 metros, aberto".
+## Screen
+- Top left: "Explore somewhere else" icon. Top centre: name of the place and time of the update.
+- Bottom: search bar. Above it, on the right: the assistant button and, next to it,
+  the bar with a suggestion from the person's profile, in two lines. On short screens or with large text, the bar goes away.
+- Every state has a screen: loading, empty, error, offline, no permission.
+- System text at 200% must not cut content. The screen reader says "Bar do Zé, bar, 300 metres away, open".

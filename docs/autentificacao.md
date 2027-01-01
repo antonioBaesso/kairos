@@ -1,194 +1,194 @@
-# Autenticação de usuários — plano e tarefas
+# User authentication: plan and tasks
 
-## Resumo
+## Summary
 
-Login **opcional** para o Kairos, usando apenas serviços gratuitos hospedados e sem cobrança adicional. O app continua utilizável deslogado: mapa, busca, favoritos, viagens, roteiros e comentários anônimos seguem funcionando. A conta serve para o usuário levar a identidade dos comentários entre aparelhos e, futuramente, outros dados que ele escolher.
+**Optional** login for Kairos, using only free hosted services with no extra charge. The app remains usable when signed out: map, search, favorites, trips, itineraries and anonymous comments keep working. The account lets users take their comment identity from one device to another and, in the future, other data they choose.
 
-### Serviços escolhidos
+### Chosen services
 
-- **Firebase Authentication, plano Spark** (Google): cadastro e login com e-mail e senha, verificação de e-mail e recuperação de senha. Não exige cartão de crédito e não ativa faturamento; se a cota acabar, o pedido falha, sem gerar cobrança.
-- **Servidor Dart atual (shelf, Render gratuito)**: só verifica o token do Firebase, usando as chaves públicas do Google em cache. Não guarda senha nem e-mail.
-- **Postgres atual**: guarda apenas o identificador pseudônimo da conta, vínculos com aparelhos e o estado de exclusão.
+- **Firebase Authentication, Spark plan** (Google): sign-up and sign-in with email and password, email verification and password recovery. It requires no credit card and doesn't turn on billing; if the quota runs out, the request fails without generating a charge.
+- **Current Dart server (shelf, free Render)**: only verifies the Firebase token, using Google's public keys from cache. It stores no password or email.
+- **Current Postgres**: stores only the account's pseudonymous identifier, links to devices and the deletion state.
 
-Fora do escopo para manter custo zero: plano Blaze, telefone/SMS, SMTP próprio, domínio próprio, login com Google/Apple. O login com Apple exige conta paga de desenvolvedor; login social no iOS também traz exigência de paridade na loja.
+Out of scope to keep the cost at zero: Blaze plan, phone/SMS, own SMTP, own domain, Google/Apple sign-in. Apple sign-in requires a paid developer account; social login on iOS also brings a parity requirement in the store.
 
-### Alternativas descartadas
+### Discarded alternatives
 
-| Opção | Por que não |
+| Option | Why not |
 |---|---|
-| Autenticação própria no servidor Dart + Postgres | Exige implementar senha, sessão, recuperação e envio de e-mail com segurança; o envio provavelmente exigiria domínio verificado |
-| Supabase Auth | Projeto gratuito pausa por inatividade e o envio de e-mail padrão é limitado; produção tende a pedir SMTP/domínio próprio |
-| Auth0 | Mais complexo e sujeito a mudanças de plano/cota; sem vantagem para este app |
+| Own authentication on the Dart server + Postgres | Requires implementing passwords, sessions, recovery and email sending securely; sending would probably require a verified domain |
+| Supabase Auth | The free project pauses when inactive and the default email sending is limited; production tends to require own SMTP/domain |
+| Auth0 | More complex and subject to plan/quota changes; no advantage for this app |
 
-> `docs/SPEC.md` ainda lista login como fora da versão. Como a spec não pode ser editada pelas tarefas, a ampliação de escopo deve ficar registrada em `docs/DECISOES.md`, como já aconteceu com comentários.
+> `docs/SPEC.md` still lists login as out of this version. Since tasks can't edit the spec, the wider scope must be recorded in `docs/DECISOES.md`, as already happened with comments.
 
-## Arquitetura
+## Architecture
 
 ```
-App Flutter
-  └─ feature conta (domain/application/data/presentation)
-       ├─ contrato Autenticacao ──► adaptador Firebase (produção)
-       │                       └──► adaptador falso (DEMO e testes)
-       └─ comentários usam conta OU identidade de aparelho
+Flutter app
+  └─ conta (account) feature (domain/application/data/presentation)
+       ├─ Autenticacao contract ──► Firebase adapter (production)
+       │                       └──► fake adapter (DEMO and tests)
+       └─ comments use the account OR the device identity
 
-Servidor Dart (shelf)
-  ├─ Autores composto:
-  │    ├─ IdentidadeDeAparelho (credencial atual)
-  │    └─ ContaDoFirebase (Bearer JWT, chaves públicas em cache)
-  ├─ contas: id interno pseudônimo, sem e-mail/nome
-  ├─ vinculos: aparelho -> conta
-  └─ exclusão: estado da conta + apagamento dos comentários
+Dart server (shelf)
+  ├─ composite Autores (authors):
+  │    ├─ IdentidadeDeAparelho (current device credential)
+  │    └─ ContaDoFirebase (Bearer JWT, cached public keys)
+  ├─ contas (accounts): internal pseudonymous id, no email/name
+  ├─ vinculos (links): device -> account
+  └─ deletion: account state + deletion of the comments
 
 Firebase Auth (Google, Spark)
-  └─ cadastro, login, verificação de e-mail, recuperação de senha
-     (e-mail e senha nunca passam pelo servidor do Kairos)
+  └─ sign-up, sign-in, email verification, password recovery
+     (email and password never go through the Kairos server)
 ```
 
-O login em si acontece direto entre app e Firebase e não depende do Render estar acordado. O servidor só participa ao ler/gravar dados autenticados (comentários, vínculo, exclusão).
+The login itself happens directly between app and Firebase and doesn't depend on Render being awake. The server only takes part when reading/writing authenticated data (comments, links, deletion).
 
-## Regras que valem para todas as tarefas
+## Rules that apply to every task
 
-- Testes primeiro; nenhum teste novo acessa internet nem espera tempo real.
-- `DEMO=true` e testes usam o adaptador falso; Firebase só é inicializado com `DEMO=false`.
-- Nada de e-mail, senha, token ou localização em log; tokens nunca em URL.
-- Texto a 200%, leitor de tela, tema claro/escuro, português e inglês.
-- Cada tarefa em branch própria, `./scripts/verify.sh quick` verde, `git status` limpo e decisão registrada em `docs/DECISOES.md`.
-- Localização, favoritos, viagens, roteiros e memória do assistente não são enviados ao servidor por causa do login.
-- Serviços existentes (comentários anônimos, moderação, rate limit) continuam passando nos testes atuais.
+- Tests first; no new test uses the internet or waits for real time.
+- `DEMO=true` and tests use the fake adapter; Firebase is only initialised with `DEMO=false`.
+- No email, password, token or location in logs; tokens never in URLs.
+- Text at 200%, screen reader, light/dark theme, Portuguese and English.
+- Each task on its own branch, `./scripts/verify.sh quick` green, `git status` clean and the decision recorded in `docs/DECISOES.md`.
+- Location, favorites, trips, itineraries and the assistant's memory aren't sent to the server because of the login.
+- Existing services (anonymous comments, moderation, rate limit) keep passing the current tests.
 
-## Visão geral das tarefas
+## Overview of the tasks
 
-| ID | Slug | Depende | Entrega |
+| ID | Slug | Depends on | Delivers |
 |---|---|---|---|
-| T25 | `conta-fundacao` | T21 | Contratos, provedor falso, configuração gratuita do Firebase e adaptador |
-| T26 | `conta-entrar-criar` | T25 | Criar conta e entrar com e-mail e senha |
-| T27 | `conta-recuperar-verificar` | T26 | Recuperar senha e verificar e-mail |
-| T28 | `conta-sessao` | T26, T27 | Sessão persistente, tela de conta e sair |
-| T29 | `conta-servidor` | T25, T21 | Servidor valida token e comenta com conta |
-| T30 | `conta-vincular-comentarios` | T29, T26 | Levar comentários do aparelho para a conta |
-| T31 | `conta-excluir` | T28, T29, T30 | Excluir conta e apagar dados |
-| T32 | `conta-operacao-gratuita` | Todas | Blindagem, cotas, documentação e conferência real |
+| T25 | `conta-fundacao` | T21 | Contracts, fake provider, free Firebase setup and adapter |
+| T26 | `conta-entrar-criar` | T25 | Create an account and sign in with email and password |
+| T27 | `conta-recuperar-verificar` | T26 | Recover password and verify email |
+| T28 | `conta-sessao` | T26, T27 | Persistent session, account screen and sign-out |
+| T29 | `conta-servidor` | T25, T21 | Server validates the token and comments with an account |
+| T30 | `conta-vincular-comentarios` | T29, T26 | Bring the device's comments to the account |
+| T31 | `conta-excluir` | T28, T29, T30 | Delete the account and its data |
+| T32 | `conta-operacao-gratuita` | All | Hardening, quotas, documentation and a real check |
 
 ---
 
-## T25 — Fundação da conta e adaptador de autenticação gratuita
+## T25: Account foundation and free authentication adapter
 
-**Depende:** T21 (identidade de aparelho dos comentários).
+**Depends on:** T21 (device identity for comments).
 
-**Regras:** criar a funcionalidade `conta` seguindo Clean Architecture; o domínio não conhece Firebase. Contrato `Autenticacao` com criar conta, entrar, sair, recuperar senha, reenviar verificação, observar sessão e excluir conta. Erros esperados como `Result`. Configuração por `--dart-define` (`AUTH_PROVEDOR`, projeto, API key, app ID), sem segredo no repositório. Adaptador Firebase isolado em `data/`; adaptador falso para `DEMO` e testes.
+**Rules:** create the `conta` feature following Clean Architecture; the domain doesn't know Firebase. `Autenticacao` contract with create account, sign in, sign out, recover password, resend verification, watch the session and delete account. Expected errors as `Result`. Configuration through `--dart-define` (`AUTH_PROVEDOR`, project, API key, app ID), with no secret in the repository. Firebase adapter isolated in `data/`; fake adapter for `DEMO` and tests.
 
-**Aceite:**
+**Acceptance:**
 
-- Contratos e erros de domínio existem e são testados: e-mail em uso, credencial inválida, e-mail não verificado, sem conexão, muitas tentativas, sessão expirada e operação cancelada.
-- Trocar o adaptador falso pelo Firebase não muda nenhuma tela nem caso de uso; `scripts/check_arch.py` passa e só `data/` importa pacotes do Firebase.
-- `DEMO=true` nunca inicializa Firebase nem exige `dart-define`; `DEMO=false` sem configuração mantém o app utilizável deslogado e explica que a conta está indisponível.
-- Passo a passo documentado para criar projeto gratuito no Firebase, **sem ativar faturamento/Blaze**, e cotas vigentes anotadas em `docs/DECISOES.md`.
-- Testes do contrato rodam contra o adaptador falso, sem rede, e cobrem mapeamento de todos os erros.
+- Domain contracts and errors exist and are tested: email in use, invalid credential, unverified email, no connection, too many attempts, expired session and cancelled operation.
+- Swapping the fake adapter for Firebase changes no screen or use case; `scripts/check_arch.py` passes and only `data/` imports Firebase packages.
+- `DEMO=true` never initialises Firebase or requires `dart-define`; `DEMO=false` without configuration keeps the app usable when signed out and explains that accounts are unavailable.
+- Documented step by step for creating a free Firebase project, **without turning on billing/Blaze**, and current quotas noted in `docs/DECISOES.md`.
+- Contract tests run against the fake adapter, with no network, and cover the mapping of every error.
 
-## T26 — Criar conta e entrar com e-mail e senha
+## T26: Create an account and sign in with email and password
 
-**Depende:** T25.
+**Depends on:** T25.
 
-**Regras:** telas acessíveis a partir de “Conta”; cadastro com e-mail, senha e confirmação; login com e-mail e senha; mostrar/ocultar senha; integração com gerenciador de senhas; normalização de e-mail (aparar espaços e minúsculas). Cadastro bem-sucedido entra na conta e mostra o aviso de e-mail não verificado. Não bloquear navegação do app enquanto deslogado.
+**Rules:** screens reachable from "Account"; sign-up with email, password and confirmation; sign-in with email and password; show/hide password; password manager integration; email normalisation (trim spaces and lowercase). A successful sign-up signs in and shows the unverified email notice. Don't block navigation in the app while signed out.
 
-**Aceite:**
+**Acceptance:**
 
-- Cadastro válido cria a conta, devolve para a tela anterior e mostra estado logado; e-mail já cadastrado e senha fraca exibem mensagens claras em pt-BR e inglês.
-- Login válido atualiza a sessão; credenciais erradas mostram mensagem genérica, sem dizer se o e-mail existe; falha de rede mantém os campos preenchidos e permite tentar de novo.
-- Toque duplo envia só uma vez; botão fica ocupado e desabilitado durante o envio; cancelar/voltar não deixa operação pendente agindo na tela.
-- Senha não aparece no log, não é colada em texto visível por padrão e o campo permite alternar visualização; leitor de tela identifica os campos e o botão de mostrar senha.
-- Nenhum dado local (localização, favoritos, viagens, roteiros, memória) é enviado no cadastro ou login.
-- Testes de ViewModel e widget com adaptador falso cobrem validação, sucesso, erro, carregamento, duplo toque, texto a 200% e telas pequenas com teclado aberto.
+- A valid sign-up creates the account, returns to the previous screen and shows the signed-in state; an email already registered and a weak password show clear messages in pt-BR and English.
+- A valid sign-in updates the session; wrong credentials show a generic message, without saying whether the email exists; a network failure keeps the fields filled in and allows another try.
+- A double tap submits only once; the button is busy and disabled while submitting; cancelling/going back leaves no pending operation acting on the screen.
+- The password doesn't appear in the log, isn't pasted as visible text by default and the field allows toggling visibility; the screen reader identifies the fields and the show-password button.
+- No local data (location, favorites, trips, itineraries, memory) is sent on sign-up or sign-in.
+- ViewModel and widget tests with the fake adapter cover validation, success, error, loading, double tap, text at 200% and small screens with the keyboard open.
 
-## T27 — Recuperar senha e verificar e-mail
+## T27: Recover password and verify email
 
-**Depende:** T26.
+**Depends on:** T26.
 
-**Regras:** “Esqueci minha senha” envia o e-mail pelo mecanismo padrão do Firebase, sem SMTP/domínio próprio. O cadastro envia verificação; o banner de e-mail não verificado permanece até a confirmação e pode ser reenviado com espera entre envios. Ao voltar para o app ou puxar para atualizar, consulta o estado do usuário.
+**Rules:** "I forgot my password" sends the email through Firebase's default mechanism, with no own SMTP/domain. Sign-up sends the verification; the unverified email banner stays until confirmation and can be resent, with a wait between emails. On returning to the app or pulling to refresh, it checks the user's state.
 
-**Aceite:**
+**Acceptance:**
 
-- Pedido de recuperação mostra a mesma mensagem de confirmação exista ou não a conta, com espera mínima entre pedidos; voltar leva ao login.
-- Reenvio de verificação tem espera e mostra quanto falta; após verificar e atualizar, o banner desaparece sem precisar sair da conta.
-- Conta com e-mail não verificado vê a explicação ao tentar publicar comentário e tem atalho para reenviar; nenhuma ação é perdida.
-- Link expirado ou falha de envio mostra orientação para pedir outro, sem culpar o usuário nem expor detalhes técnicos.
-- Nenhum e-mail, token de ação ou conteúdo de mensagem entra em log.
-- Testes com adaptador falso e relógio falso cobrem cooldown, reenvio, atualização ao retomar o app e acessibilidade.
+- A recovery request shows the same confirmation message whether or not the account exists, with a minimum wait between requests; going back leads to sign-in.
+- Resending the verification has a wait and shows how long is left; after verifying and refreshing, the banner disappears without having to sign out.
+- An account with an unverified email sees the explanation when trying to publish a comment and has a shortcut to resend; no action is lost.
+- An expired link or a sending failure shows guidance to request another, without blaming the user or exposing technical details.
+- No email, action token or message content goes to the log.
+- Tests with a fake adapter and a fake clock cover the cooldown, resending, refreshing when resuming the app and accessibility.
 
-## T28 — Sessão persistente, tela de conta e sair
+## T28: Persistent session, account screen and sign-out
 
-**Depende:** T26 e T27.
+**Depends on:** T26 and T27.
 
-**Regras:** o provedor persiste a sessão; ao reabrir o app, a conta continua logada. A tela “Conta” mostra e-mail, situação de verificação e ações: reenviar verificação, levar comentários (T30), sair e excluir conta (T31). Sair limpa a sessão e caches ligados à conta, sem apagar dados locais do aparelho.
+**Rules:** the provider persists the session; on reopening the app, the account is still signed in. The "Account" screen shows the email, verification status and actions: resend verification, bring comments (T30), sign out and delete account (T31). Signing out clears the session and caches tied to the account, without deleting local data on the device.
 
-**Aceite:**
+**Acceptance:**
 
-- Matar e reabrir o app mantém a conta logada; sem internet, a sessão salva continua visível e o app não desloga sozinho.
-- Sair limpa a sessão do provedor e qualquer resposta/cache de conta; nenhuma tela seguinte mostra dados antigos da conta; identidade anônima de comentários não é perdida sem vínculo.
-- Resposta 401 do servidor tenta renovar o token uma vez; se continuar inválido, sai da conta com mensagem e sem laço infinito de requisições.
-- Token e e-mail não aparecem em log, URL ou widget; não há captura de tela do campo de senha.
-- Testes com sessão falsa cobrem restauração, expiração, modo offline, saída, tela de conta em pt-BR/en, tema escuro, acessibilidade e texto a 200%.
+- Killing and reopening the app keeps the account signed in; with no internet, the saved session stays visible and the app doesn't sign out by itself.
+- Signing out clears the provider's session and any account response/cache; no later screen shows old account data; the anonymous comment identity isn't lost if it wasn't linked.
+- A 401 from the server tries to renew the token once; if it is still invalid, it signs out with a message and no endless loop of requests.
+- Token and email don't appear in logs, URLs or widgets; the password field can't be captured in screenshots.
+- Tests with a fake session cover restoring, expiry, offline mode, sign-out, the account screen in pt-BR/en, dark theme, accessibility and text at 200%.
 
-## T29 — Servidor valida sessão e protege comentários
+## T29: Server validates the session and protects comments
 
-**Depende:** T25 e T21.
+**Depends on:** T25 and T21.
 
-**Regras:** o servidor aceita, no mesmo cabeçalho `Authorization`, a credencial atual de aparelho e o token do Firebase. Token do Firebase é conferido localmente: assinatura com chaves públicas do Google em cache, emissor, público, expiração e emissão. O servidor guarda só um id interno pseudônimo da conta; e-mail e nome ficam no Firebase/aparelho. Conta com e-mail não verificado pode ler, mas não publicar/editar/apagar comentário. Comentários anônimos continuam iguais.
+**Rules:** the server accepts, in the same `Authorization` header, the current device credential and the Firebase token. The Firebase token is checked locally: signature with Google's cached public keys, issuer, audience, expiry and issue time. The server stores only an internal pseudonymous account id; email and name stay in Firebase/on the device. An account with an unverified email can read but not publish/edit/delete comments. Anonymous comments stay the same.
 
-**Aceite:**
+**Acceptance:**
 
-- Token válido vira uma conta estável, igual em todo pedido e em qualquer aparelho; token inválido, expirado, de outro projeto ou malformado devolve 401 com erro genérico.
-- Chave desconhecida provoca uma atualização do cache; se o Google estiver fora e não houver chave em cache, devolve 503, não 401; depois de aquecido, não busca chaves a cada pedido.
-- `FIREBASE_PROJECT_ID` e `SEGREDO_DE_CONTA` são opcionais: sem eles, o servidor sobe, comentários anônimos funcionam e tokens de conta são recusados com 503 explicando que contas estão desligadas.
-- Publicar, editar, apagar e denunciar com conta funcionam entre aparelhos; autoria de outro continua 403; conta não verificada recebe 401/403 específico e legível pela API.
-- Limites por conta (além do limite por IP) valem para escritas, com 429 e `Retry-After`; criar outra conta no mesmo IP não fura o limite de IP.
-- Logs não trazem e-mail, token, uid do provedor, texto ou lugar; testes usam verificador/chaves falsos e relógio injetado, sem internet; testes de Postgres ficam em `server/test_banco`; `docs/API.md` documenta o novo formato de autorização e os erros.
+- A valid token becomes a stable account, the same on every request and any device; an invalid, expired, malformed token or one from another project returns 401 with a generic error.
+- An unknown key triggers one cache refresh; if Google is down and there is no cached key, it returns 503, not 401; once warmed up, it doesn't fetch keys on every request.
+- `FIREBASE_PROJECT_ID` and `SEGREDO_DE_CONTA` are optional: without them, the server starts, anonymous comments work and account tokens are refused with a 503 explaining that accounts are off.
+- Publishing, editing, deleting and reporting with an account work across devices; someone else's authorship is still 403; an unverified account gets a specific 401/403 the API consumer can read.
+- Limits per account (besides the limit per IP) apply to writes, with 429 and `Retry-After`; creating another account on the same IP doesn't bypass the IP limit.
+- Logs contain no email, token, provider uid, text or place; tests use fake verifier/keys and an injected clock, with no internet; Postgres tests live in `server/test_banco`; `docs/API.md` documents the new authorisation format and the errors.
 
-## T30 — Levar comentários do aparelho para a conta
+## T30: Bring the device's comments to the account
 
-**Depende:** T29 e T26.
+**Depends on:** T29 and T26.
 
-**Regras:** quando a pessoa loga com e-mail verificado e existe identidade anônima com comentários guardados no aparelho, o app oferece uma vez “Levar seus comentários deste aparelho para sua conta?”; “Agora não” mantém tudo como está e a ação fica disponível na tela de conta. O vínculo é explícito, transacional e idempotente, e invalida a credencial de aparelho para uso isolado. Depois do vínculo, só a conta gerencia esses comentários, inclusive em outro aparelho. Se a conta já tiver comentário no mesmo lugar, os dois continuam visíveis e gerenciáveis, sem apagar nem ocultar nenhum.
+**Rules:** when the person signs in with a verified email and there is an anonymous identity with comments on the device, the app offers once "Bring the comments from this phone to your account?"; "Not now" keeps everything as is and the action stays available on the account screen. The link is explicit, transactional and idempotent, and invalidates the device credential for use on its own. After linking, only the account manages those comments, including on another device. If the account already has a comment on the same place, both stay visible and manageable, without deleting or hiding either.
 
-**Aceite:**
+**Acceptance:**
 
-- Vínculo bem-sucedido faz os comentários antigos aparecerem como “meus” em outro aparelho e permite editá-los/apagá-los com a conta; a credencial de aparelho sozinha passa a receber 401/403.
-- Repetir o pedido devolve o mesmo resultado e não duplica nem perde comentário; conflito no mesmo lugar mantém ambos, com texto, apelido, estado e datas intactos.
-- Falha de rede/banco não consome a credencial de aparelho nem perde comentários; o app oferece tentar de novo.
-- Depois do vínculo, sair da conta faz o próximo comentário anônimo nascer de uma identidade nova; os comentários vinculados continuam só com a conta.
-- Sem identidade ou sem comentários no aparelho, nenhuma pergunta aparece; texto acessível, pt-BR/en, testes de widget e de servidor (memória e Postgres), logs sem texto de comentário.
+- A successful link makes the old comments appear as "mine" on another device and allows editing/deleting them with the account; the device credential on its own starts getting 401/403.
+- Repeating the request returns the same result and doesn't duplicate or lose comments; a conflict on the same place keeps both, with text, nickname, state and dates intact.
+- A network/database failure doesn't use up the device credential or lose comments; the app offers to try again.
+- After linking, signing out makes the next anonymous comment start from a new identity; the linked comments remain only with the account.
+- With no identity or no comments on the device, no question appears; accessible text, pt-BR/en, widget and server tests (memory and Postgres), logs without comment text.
 
-## T31 — Excluir conta e apagar dados
+## T31: Delete the account and its data
 
-**Depende:** T28, T29 e T30.
+**Depends on:** T28, T29 and T30.
 
-**Regras:** exclusão exige confirmação destrutiva e reautenticação recente do provedor (senha). Ordem: servidor apaga dados da conta de forma idempotente; depois o app apaga a conta no Firebase e limpa a sessão local. Política: comentários da conta e dos aparelhos vinculados são apagados pelo mesmo mecanismo de “apagar comentário” (limpa apelido/texto, mantém a linha para impedir reenvio); vínculos são removidos; denúncias feitas pela conta deixam de identificá-la, sem desfazer moderação já aplicada. Dados locais do aparelho (favoritos, viagens, roteiros, memória) não pertencem à conta e permanecem, com aviso claro na tela.
+**Rules:** deletion requires a destructive confirmation and recent reauthentication with the provider (password). Order: the server deletes the account's data idempotently; then the app deletes the account in Firebase and clears the local session. Policy: comments from the account and its linked devices are deleted by the same "delete comment" mechanism (clears nickname/text, keeps the row to prevent resubmission); links are removed; reports made by the account no longer identify it, without undoing moderation already applied. Local data on the device (favorites, trips, itineraries, memory) doesn't belong to the account and stays, with a clear notice on screen.
 
-**Aceite:**
+**Acceptance:**
 
-- Cancelar ou falhar a reautenticação não altera nada; confirmação deixa explícito que a ação não pode ser desfeita.
-- Após excluir: login antigo é recusado, conta não pode ser recriada com o mesmo token excluído, comentários e apelidos vinculados não aparecem mais, vínculos foram apagados e e-mails/tokens não ficaram em log.
-- Token ainda não expirado de conta excluída é rejeitado pelo servidor imediatamente; repetir a exclusão é idempotente.
-- Falha antes de apagar no provedor mantém a sessão e permite tentar de novo; falha ao apagar no provedor depois da limpeza do servidor mostra estado claro e permite repetir sem corromper dados.
-- A tela explica que dados locais ficam no aparelho e oferece caminho para limpá-los separadamente, se existir; testes de widget/ViewModel e servidor (memória e Postgres).
+- Cancelling or failing the reauthentication changes nothing; the confirmation makes it explicit that the action can't be undone.
+- After deletion: the old login is refused, the account can't be recreated with the same deleted token, linked comments and nicknames no longer appear, links were deleted and no emails/tokens were left in logs.
+- An unexpired token of a deleted account is rejected by the server immediately; repeating the deletion is idempotent.
+- A failure before deleting at the provider keeps the session and allows another try; a failure deleting at the provider after the server clean-up shows a clear state and allows repeating without corrupting data.
+- The screen explains that local data stays on the device and offers a way to clear it separately, if there is one; widget/ViewModel and server tests (memory and Postgres).
 
-## T32 — Blindagem, cotas gratuitas e conferência real
+## T32: Hardening, free quotas and a real check
 
-**Depende:** T25 a T31.
+**Depends on:** T25 to T31.
 
-**Regras:** fechar documentação, limites e operação para garantir custo zero. Revisar rate limits, cache de chaves, mensagens de cota/erro, `.env.example` sem segredos, `render.yaml` com novas variáveis como `sync: false`, `docs/API.md`, `docs/COMO_RODAR.md` e privacidade no README. Validar com um projeto Firebase Spark real, conferindo que não há conta de faturamento/Blaze.
+**Rules:** close documentation, limits and operation to guarantee zero cost. Review rate limits, key cache, quota/error messages, `.env.example` without secrets, `render.yaml` with the new variables as `sync: false`, `docs/API.md`, `docs/COMO_RODAR.md` and privacy in the README. Validate with a real Firebase Spark project, checking that there is no billing account/Blaze.
 
-**Aceite:**
+**Acceptance:**
 
-- Documentação lista todas as variáveis, o passo a passo do Firebase gratuito, cotas conferidas com data, aviso de que esgotar cota gera erro e não cobrança, e checklist “sem Blaze, sem SMS, sem SMTP/domínio pago”.
-- App e servidor não quebram com Firebase não configurado, sem internet ou com cota esgotada: login mostra erro visível em pt-BR/en e o restante do app continua funcionando deslogado.
-- `./scripts/verify.sh quick` e `verify.sh full` passam; nenhum teste novo depende de rede; servidor sobe sem variáveis de conta.
-- Teste manual em Android real com projeto gratuito: criar conta, verificar e-mail, entrar, matar/reabrir, publicar comentário, vincular comentário anônimo, ver em outro aparelho/emulador, sair, recuperar senha e excluir conta. Se não houver Mac, a validação em aparelho iOS fica registrada como pendente, como nas tarefas de widget.
-- `docs/DECISOES.md` registra: Firebase/Spark, login opcional, somente e-mail e senha, política de vínculo de comentários, política de exclusão, cotas e ausência de serviços pagos.
+- The documentation lists every variable, the step by step for free Firebase, quotas checked with a date, a notice that running out of a quota causes an error and not a charge, and a "no Blaze, no SMS, no paid SMTP/domain" checklist.
+- App and server don't break with Firebase not configured, no internet or an exhausted quota: login shows a visible error in pt-BR/en and the rest of the app keeps working signed out.
+- `./scripts/verify.sh quick` and `verify.sh full` pass; no new test depends on the network; the server starts without the account variables.
+- Manual test on a real Android with a free project: create an account, verify the email, sign in, kill/reopen, publish a comment, link an anonymous comment, see it on another device/emulator, sign out, recover the password and delete the account. Without a Mac, validation on an iOS device is recorded as pending, as in the widget tasks.
+- `docs/DECISOES.md` records: Firebase/Spark, optional login, email and password only, comment linking policy, deletion policy, quotas and the absence of paid services.
 
-## Ordem de execução sugerida
+## Suggested order
 
-1. **Sprint 1 — conta funcionando no aparelho:** T25, T26, T27.
-2. **Sprint 2 — sessão e servidor:** T28, T29.
-3. **Sprint 3 — comentários e exclusão:** T30, T31.
-4. **Sprint 4 — operação gratuita e validação real:** T32.
+1. **Sprint 1, account working on the device:** T25, T26, T27.
+2. **Sprint 2, session and server:** T28, T29.
+3. **Sprint 3, comments and deletion:** T30, T31.
+4. **Sprint 4, free operation and real validation:** T32.

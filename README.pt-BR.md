@@ -215,11 +215,11 @@ flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080
 
 **Com comentários:** defina no servidor a `DATABASE_URL` de um banco Postgres. Sem ela, o app avisa que os comentários não estão disponíveis, e o resto funciona. `SEGREDO_DA_MODERACAO` liga a moderação.
 
-**Com contas:** crie um projeto gratuito no Firebase (plano Spark, sem meio de pagamento) e informe os quatro valores públicos dele ao app, e `FIREBASE_PROJECT_ID` e `SEGREDO_DE_CONTA` ao servidor. Veja o [passo a passo](docs/COMO_RODAR.md#contas-de-graça).
+**Com contas:** crie um projeto gratuito no Firebase (plano Spark, sem meio de pagamento) e informe os quatro valores públicos dele ao app, e `FIREBASE_PROJECT_ID` e `SEGREDO_DE_CONTA` ao servidor. Veja o [passo a passo](docs/COMO_RODAR.md#accounts-for-free) (em inglês).
 
 **Na internet:** o [`render.yaml`](render.yaml) descreve uma publicação gratuita no Render.
 
-Guias detalhados: [como rodar](docs/COMO_RODAR.md), [API](docs/API.md), [arquitetura](docs/ARQUITETURA.md), [especificação](docs/SPEC.md), [requisitos e seus testes](docs/CONFERENCIA.md).
+Guias detalhados, em inglês, menos a arquitetura e a especificação: [como rodar](docs/COMO_RODAR.md), [API](docs/API.md), [arquitetura](docs/ARQUITETURA.md), [especificação](docs/SPEC.md), [requisitos e seus testes](docs/CONFERENCIA.md).
 
 ## Limites
 

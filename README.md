@@ -215,11 +215,11 @@ flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080
 
 **With comments:** set `DATABASE_URL` to a Postgres database on the server. Without it, the app says comments are unavailable and everything else works. `SEGREDO_DA_MODERACAO` turns on moderation.
 
-**With accounts:** create a free Firebase project (Spark plan, no payment method) and pass its four public values to the app, plus `FIREBASE_PROJECT_ID` and `SEGREDO_DE_CONTA` to the server. The [step by step](docs/COMO_RODAR.md#contas-de-graça) is in Portuguese.
+**With accounts:** create a free Firebase project (Spark plan, no payment method) and pass its four public values to the app, plus `FIREBASE_PROJECT_ID` and `SEGREDO_DE_CONTA` to the server. See the [step by step](docs/COMO_RODAR.md#accounts-for-free).
 
 **Online:** [`render.yaml`](render.yaml) describes a free deployment on Render.
 
-The detailed guides are in Portuguese: [how to run](docs/COMO_RODAR.md), [API](docs/API.md), [architecture](docs/ARQUITETURA.md), [specification](docs/SPEC.md), [requirements and their tests](docs/CONFERENCIA.md).
+Detailed guides: [how to run](docs/COMO_RODAR.md), [API](docs/API.md), [architecture](docs/english/ARCHITECTURE.md), [specification](docs/english/SPEC.md), [rules the AI follows](docs/english/AI_RULES.md), [requirements and their tests](docs/CONFERENCIA.md).
 
 ## Honest limits
 
@@ -229,7 +229,7 @@ The detailed guides are in Portuguese: [how to run](docs/COMO_RODAR.md), [API](d
 - Comments and accounts were tested on the hosted server, with a real database and Firebase project, but not yet between two phones.
 - Opening hours and photos depend on what volunteers added to OpenStreetMap, so many places have neither.
 - It relies on free services with quotas. It is a proof of concept, not ready for a large audience.
-- Code identifiers and internal docs are in Portuguese, the language the project started in.
+- Code identifiers and comments are in Portuguese, the language the project started in. The docs are in English.
 
 ## License and credits
 

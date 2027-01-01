@@ -1,231 +1,231 @@
-# Plano de novas funcionalidades do Kairos
+# Plan for the new Kairos features
 
-Organização em **5 sprints e 12 tarefas verticais (T13–T24)**. Cada tarefa gera uma entrega utilizável, em branch e PR próprios. O chat por texto já existe; a tarefa de voz acrescenta ditado a ele, sem reconstruir o assistente.
+Organised in **5 sprints and 12 vertical tasks (T13–T24)**. Each task delivers something usable, on its own branch and PR. Text chat already exists; the voice task adds dictation to it, without rebuilding the assistant.
 
-## Premissas confirmadas
+## Confirmed assumptions
 
-- **Comentários públicos**, sem tela de login agora, mas com identidade desacoplada para receber login no futuro.
-- **Widget para Android e iOS na mesma entrega**, ainda que a validação iOS dependa de macOS/Xcode.
-- **Calendário**: agendamento dentro do app + opção de enviar ao calendário do aparelho.
-- **Voz**: busca por voz no mapa e ditado no campo de mensagem do assistente.
-- **Comentários em todos os lugares**, não só na categoria ponto turístico.
-- O widget mostra o próximo roteiro agendado e atalhos para mapa e favoritos.
+- **Public comments**, with no login screen for now, but with a decoupled identity ready to receive a login in the future.
+- **Android and iOS widget in the same delivery**, even if iOS validation depends on macOS/Xcode.
+- **Calendar**: scheduling inside the app + the option to send to the device's calendar.
+- **Voice**: voice search on the map and dictation in the assistant's message field.
+- **Comments on every place**, not just in the tourist attraction category.
+- The widget shows the next scheduled itinerary and shortcuts to the map and favorites.
 
-## Regras que valem para todas as tarefas
+## Rules that apply to every task
 
-1. **Proibição de +18 é global.** Com “Mostrar lugares adultos” desligado, lugar adulto não aparece no mapa, busca, favoritos, roteiro, surpresa, comentários, widget ou calendário. O favorito continua guardado, apenas oculto. Se um roteiro salvo contiver lugar adulto que passou a estar oculto, ele fica indisponível até ser replanejado; nada do lugar vaza no título ou na descrição.
-2. **Nada inventado.** Lugar, horário e sugestão vêm dos dados carregados. Sem opção adequada, a tela diz isso. `DEMO=true` continua com selo “Demonstração”; dados de demonstração nunca se misturam aos reais.
-3. **Privacidade e segundo plano.** Nada de localização em segundo plano. Widget e voz não fazem chamadas novas ao servidor. Áudio não é guardado nem enviado ao servidor do Kairos. Comentários não entram no prompt do assistente.
-4. **Arquitetura e acessibilidade.** Clean Architecture por funcionalidade, contratos no `domain`, adaptadores falsos nos testes. Texto a 200%, leitor de tela, contraste, tema claro/escuro, português e inglês.
-5. **Falha esperada é estado visível.** Carregando, vazio, erro, tentar de novo e offline onde fizer sentido. Nenhuma falha apaga dado já salvo sem confirmação.
-
----
-
-## Sprint 1 — Favoritos e roteiro marcado
-
-### T13 — Favoritar lugares e abrir favoritos pela pesquisa
-
-**Depende:** nada.
-
-**Regras:** favorito é local, sem login e sem servidor. Guarda uma cópia mínima do lugar para listar e abrir detalhes offline: fonte, id, nome, categoria, endereço, coordenadas, foto e marca adulto. O identificador é `(fonte, id)`, não só `id`. A lista abre por um atalho “Favoritos” ao tocar na barra de pesquisa; é ordenada por distância quando há localização, senão por nome.
-
-**Aceite:**
-
-- Coração no painel alterna favorito, persiste após reiniciar, não duplica e desfaz a mudança com mensagem se a gravação falhar.
-- O atalho mostra a contagem; a lista abre o painel, remove favorito e tem estado vazio explicativo.
-- Favorito de outra cidade continua acessível offline; “Ver no mapa” leva até ele.
-- Lugar adulto oculto não aparece nem entra na contagem; volta quando a opção é religada.
-- Testes de reabertura do armazenamento, ViewModel e widget com acessibilidade e texto a 200%.
-
-### T14 — Agendar roteiro para outro dia, com calendário interno
-
-**Depende:** T13 para o fluxo completo.
-
-**Regras:** roteiro gerado pode ser agendado de hoje até 90 dias à frente, com data e hora de início escolhidas. O roteiro é **recalculado para o dia da semana e a hora escolhidos**; não basta copiar as paradas de hoje. Mostra o ponto de partida usado e não usa “minha localização atual” como se fosse garantida no futuro. Planos salvos ficam no aparelho com cópia das paradas e a data em que foram calculados. Não se agenda no passado. Dois roteiros não podem se sobrepor no horário. O calendário interno mostra marcações por dia e lista, com abrir, reagendar e apagar.
-
-**Aceite:**
-
-- Data fora do intervalo, horário inválido ou choque de horário são recusados com mensagem.
-- Lugar fechado no novo dia é substituído no replanejamento; sem roteiro possível, mostra o motivo e não salva nada.
-- Mês com marcação abre a lista do dia; reagendar refaz a verificação; apagar pede confirmação; tudo persiste após reiniciar.
-- Roteiro salvo não muda sozinho quando os dados do lugar mudam: mostra a data do cálculo e permite replanejar.
-- Testes com relógio falso cobrindo virada de dia, horário que passa da meia-noite, ano bissexto e lugar adulto ocultado.
-
-### T15 — Enviar roteiro para o calendário do aparelho
-
-**Depende:** T14.
-
-**Regras:** ação explícita em roteiro salvo e ainda futuro. Envia **um evento por parada**, com início, fim, nome do lugar e endereço; a descrição leva o nome do roteiro. O app abre a interface do calendário do sistema e não lê a agenda, não pede permissão de leitura e não sincroniza alterações. Se o roteiro for editado depois, os eventos antigos não são atualizados. Reexportar pode duplicar, então há aviso. Como o app não sabe se a pessoa confirmou, a mensagem é “Enviado ao calendário”, nunca “Adicionado”.
-
-**Aceite:**
-
-- Cancelar na tela do sistema não altera nada; concluir gera os eventos com horários e locais corretos.
-- Nenhuma permissão de leitura de calendário é pedida; não há sincronização em segundo plano.
-- Roteiro com lugar adulto oculto não exporta nem revela o nome.
-- Avisos de reexportação e de roteiro alterado aparecem antes de continuar.
-- Envio testado com adaptador falso; interface nativa validada no Android e no iOS antes de encerrar a tarefa.
+1. **The 18+ ban is global.** With "Show adult places" off, an adult place doesn't appear on the map, in search, favorites, itineraries, surprises, comments, the widget or the calendar. The favorite stays saved, only hidden. If a saved itinerary contains an adult place that is now hidden, it is unavailable until replanned; nothing about the place leaks in the title or description.
+2. **Nothing invented.** Places, times and suggestions come from the loaded data. With no suitable option, the screen says so. `DEMO=true` keeps the "Demo" badge; demo data is never mixed with real data.
+3. **Privacy and background.** No background location. Widget and voice make no new calls to the server. Audio isn't stored or sent to the Kairos server. Comments don't go into the assistant's prompt.
+4. **Architecture and accessibility.** Clean Architecture by feature, contracts in the `domain`, fake adapters in tests. Text at 200%, screen reader, contrast, light/dark theme, Portuguese and English.
+5. **An expected failure is a visible state.** Loading, empty, error, try again and offline where it makes sense. No failure deletes saved data without confirmation.
 
 ---
 
-## Sprint 2 — Roteiro com a sua cara
+## Sprint 1: Favorites and scheduled itinerary
 
-### T16 — Perguntar se o roteiro deve usar favoritos
+### T13: Mark places as favorites and open favorites from search
 
-**Depende:** T13 e T14.
+**Depends on:** nothing.
 
-**Regras:** antes de montar um roteiro novo, se existir pelo menos um favorito compatível com destino, raio, categoria, horário escolhido e filtro +18, o app pergunta “Quer usar seus favoritos neste roteiro?” com duas ações claras. Não há opção marcada por padrão. Fechar a pergunta cancela a geração. A resposta vale só para aquele roteiro; não vira preferência. Pedido explícito na mensagem (“use meus favoritos” ou “sem favoritos”) dispensa a pergunta. Reagendar um roteiro existente preserva a resposta original; criar outro pergunta de novo.
+**Rules:** favorites are local, with no login and no server. They keep a minimal copy of the place to list it and open its details offline: source, id, name, category, address, coordinates, photo and adult mark. The identifier is `(source, id)`, not just `id`. The list opens from a "Favorites" shortcut when tapping the search bar; it is sorted by distance when there is a location, otherwise by name.
 
-- **Usar favoritos:** favoritos compatíveis ganham prioridade e, se houver paradas, pelo menos uma é favorita. Se nenhum couber, o app diz o motivo e oferece gerar sem favoritos; não troca silenciosamente.
-- **Não usar:** favoritos ficam fora das paradas desse roteiro.
-- O modo surpresa nunca pergunta e nunca usa favoritos.
+**Acceptance:**
 
-**Aceite:**
+- The heart on the panel toggles the favorite, persists after restarting, doesn't duplicate and undoes the change with a message if saving fails.
+- The shortcut shows the count; the list opens the panel, removes favorites and has an explanatory empty state.
+- A favorite from another city is still reachable offline; "See on the map" goes to it.
+- A hidden adult place doesn't appear or count; it comes back when the option is turned on again.
+- Tests for reopening the storage, ViewModel and widget, with accessibility and text at 200%.
 
-- Sem favorito compatível, nenhuma pergunta aparece.
-- “Usar” garante ao menos um favorito quando existe plano possível; “não usar” não produz parada favorita.
-- Favorito adulto oculto não conta, não é oferecido e não é escolhido.
-- O assistente só escolhe favoritos entre os ids enviados pelo servidor; regra local e caminho com IA têm o mesmo resultado.
-- Testes cobrem cancelar, resposta explícita, compatibilidade por horário e replanejamento.
+### T14: Schedule an itinerary for another day, with an in-app calendar
 
-### T17 — “Me surpreenda”
+**Depends on:** T13 for the full flow.
 
-**Depende:** T14; não depende de T16.
+**Rules:** a generated itinerary can be scheduled from today up to 90 days ahead, with a chosen date and start time. The itinerary is **recalculated for the chosen day of the week and time**; copying today's stops isn't enough. It shows the starting point used and doesn't treat "my current location" as guaranteed in the future. Saved plans stay on the device with a copy of the stops and the date they were calculated. Nothing can be scheduled in the past. Two itineraries can't overlap in time. The in-app calendar shows what is booked by day and as a list, with open, reschedule and delete.
 
-**Regras:** botão visível e comando no chat. Monta um roteiro fora do costume usando só lugares reais: exclui favoritos, lugares guardados em viagens, categorias que a pessoa mais escolheu — as que atingiram o limite de costume já usado pela memória — e sugestões anteriores da sessão. Sem histórico suficiente, exclui favoritos e lugares salvos e não finge personalização. Não usa favoritos nem pergunta sobre eles.
+**Acceptance:**
 
-Padrão: 2 paradas, até 3 horas e 3 km. Se não houver opção, pode ampliar uma vez até 5 km, mostrando a distância usada. Se ainda assim não houver, mostra “Não encontrei nada diferente por perto” e oferece mudar horário/distância; não volta para categoria costumeira. “Outra surpresa” exclui a anterior da sessão. Só salvar/agendar conta como escolha na memória; apenas visualizar não altera nada. O motivo da surpresa é factual: “você costuma escolher bares; este é um ponto turístico”.
+- A date out of range, an invalid time or a time clash is refused with a message.
+- A place closed on the new day is replaced when replanning; with no possible itinerary, it shows the reason and saves nothing.
+- A month with a booking opens the day's list; rescheduling checks again; deleting asks for confirmation; everything persists after restarting.
+- A saved itinerary doesn't change by itself when the place's data changes: it shows the calculation date and allows replanning.
+- Tests with a fake clock covering day changes, times past midnight, leap years and a hidden adult place.
 
-**Aceite:**
+### T15: Send an itinerary to the device's calendar
 
-- Sem histórico, nenhum favorito ou lugar de viagem é escolhido.
-- Com histórico, o roteiro evita as categorias costumeiras e explica isso sem inventar traços de personalidade.
-- Com +18 proibido, nenhum lugar adulto entra; permitido, pode entrar com marcação, sem ser obrigatório.
-- Sem opção após a ampliação, nenhum lugar conhecido ou favorito é usado como consolo.
-- “Outra surpresa” muda o lugar quando existe alternativa; salvar reutiliza o agendamento de T14.
-- Testes com memória fixa, relógio falso e semente fixa; caminho sem IA continua funcionando.
+**Depends on:** T14.
 
----
+**Rules:** an explicit action on a saved itinerary that is still in the future. It sends **one event per stop**, with start, end, place name and address; the description has the itinerary's name. The app opens the system's calendar interface and doesn't read the calendar, doesn't ask for read permission and doesn't sync changes. If the itinerary is edited later, the old events aren't updated. Exporting again may duplicate, so there is a warning. Since the app doesn't know whether the person confirmed, the message is "Sent to calendar", never "Added".
 
-## Sprint 3 — Voz
+**Acceptance:**
 
-### T18 — Busca por voz no mapa
-
-**Depende:** nada.
-
-**Regras:** microfone na barra de pesquisa. Antes do diálogo do sistema, explica que o microfone só é usado enquanto a pessoa fala, que o Kairos não guarda o áudio e que o reconhecimento usa o serviço de voz do aparelho, que pode enviar áudio ao provedor do sistema. “Parar” aceita o texto reconhecido e faz a busca normal; “Cancelar” restaura a pesquisa anterior. Ao iniciar, a gravação é única; para ao sair da tela, bloquear o aparelho ou mandar o app para segundo plano. Idioma acompanha o app.
-
-**Aceite:**
-
-- Texto final substitui a consulta e filtra bolhas e lista como a busca digitada.
-- Cancelar não altera a pesquisa; permissão negada mantém o teclado e não repete o pedido a cada toque; permissão negada para sempre oferece caminho para ajustes.
-- Microfone indisponível, sem fala, sem rede ou erro mostram mensagem e preservam a digitação.
-- Nenhum áudio é gravado, registrado em log ou enviado ao servidor do Kairos.
-- Testes com adaptador de voz falso cobrem permissões, cancelamento, ciclo de vida, idioma e falhas.
-
-### T19 — Ditar mensagem para o assistente
-
-**Depende:** T18 pelo serviço de voz.
-
-**Regras:** mesmo microfone dentro do campo de mensagem. O texto reconhecido entra no campo editável e **não é enviado sozinho**; a pessoa revisa e toca em enviar. Cancelar restaura o rascunho anterior; erro mantém o que já estava escrito. Permissões, transparência, limite de uma captura por vez e parada ao sair da tela são iguais aos de T18. O envio continua pelo caminho atual do chat, incluindo as restrições de ids e o modo básico sem IA.
-
-**Aceite:**
-
-- Ditado preenche o campo, pode ser corrigido e só sai ao tocar em enviar.
-- Cancelar preserva o rascunho; falha de envio não perde o texto e permite tentar de novo.
-- Sem permissão ou sem serviço de voz, o chat por texto continua normal.
-- Mensagem ditada obedece às mesmas regras do chat digitado, inclusive não citar lugar fora da lista.
-- Testes de ViewModel e widget com adaptador falso e leitor de tela.
+- Cancelling on the system screen changes nothing; finishing creates the events with the right times and places.
+- No calendar read permission is requested; there is no background sync.
+- An itinerary with a hidden adult place isn't exported and doesn't reveal the name.
+- Warnings about exporting again and about a changed itinerary appear before continuing.
+- Sending tested with a fake adapter; native interface validated on Android and iOS before closing the task.
 
 ---
 
-## Sprint 4 — Comentários públicos
+## Sprint 2: Itineraries that fit you
 
-### T20 — Servidor de comentários, identidade e moderação
+### T16: Ask whether the itinerary should use favorites
 
-**Depende:** banco relacional persistente configurado por `DATABASE_URL`. Sem banco, a API responde indisponível e o app não finge ter comentários.
+**Depends on:** T13 and T14.
 
-**Regras:** comentário público ligado ao lugar `(fonte, id)`, sem estrelas, curtidas, respostas ou fotos. Texto puro de 1 a 500 caracteres; HTML e URLs são recusados. Apelido de 2 a 30 caracteres. Uma pessoa mantém um comentário ativo por lugar, podendo editar ou apagar o próprio. Envio repetido por falha de rede usa chave de idempotência e não duplica.
+**Rules:** before building a new itinerary, if there is at least one favorite compatible with the destination, radius, category, chosen time and 18+ filter, the app asks "Want to use your favorites in this itinerary?" with two clear actions. No option is selected by default. Closing the question cancels the generation. The answer applies only to that itinerary; it doesn't become a preference. An explicit request in the message ("use my favorites" or "no favorites") skips the question. Rescheduling an existing itinerary preserves the original answer; creating another asks again.
 
-**Sem login nesta entrega:** a primeira publicação cria uma identidade opaca de aparelho, com segredo guardado no armazenamento seguro do celular. O servidor guarda só o hash, nunca o segredo. O domínio conhece um contrato de autor, não “token de instalação”; no futuro o login troca esse adaptador e associa comentários à conta sem reescrever regras nem tela. Não há e-mail, senha, recuperação de conta nem promessa de manter autoria após reinstalar.
+- **Use favorites:** compatible favorites get priority and, if there are stops, at least one is a favorite. If none fits, the app says why and offers to generate without favorites; it doesn't swap silently.
+- **Don't use:** favorites are left out of that itinerary's stops.
+- Surprise mode never asks and never uses favorites.
 
-Moderação: qualquer pessoa denuncia com motivo; uma denúncia por autor e comentário; três autores distintos ocultam o comentário. Endpoint administrativo protegido por segredo permite ocultar, restaurar ou apagar, sem painel visual nesta fase. Limites por autor e IP devolvem 429. Não guardar coordenadas, IP ou texto de comentário em log.
+**Acceptance:**
 
-**Aceite:**
+- With no compatible favorite, no question appears.
+- "Use" guarantees at least one favorite when a plan is possible; "don't use" produces no favorite stop.
+- A hidden adult favorite doesn't count, isn't offered and isn't chosen.
+- The assistant only picks favorites among the ids sent by the server; the local rule and the AI path have the same result.
+- Tests cover cancelling, an explicit answer, compatibility by time and replanning.
 
-- Ler, publicar, editar, apagar, denunciar e listar com paginação funcionam; só o autor edita ou apaga.
-- Validação, idempotência, limite de denúncias, ocultação, restauração administrativa e 429 estão cobertos por teste.
-- Reiniciar o servidor preserva comentários e denúncias; indisponibilidade do banco vira erro tratado, não comentário perdido.
-- Teste com adaptador de identidade trocado por uma identidade de login comprova que o domínio não muda.
-- Em demonstração, nada é enviado ao servidor nem misturado com comentários reais.
+### T17: "Surprise me"
 
-### T21 — Comentários no painel do lugar
+**Depends on:** T14; doesn't depend on T16.
 
-**Depende:** T20.
+**Rules:** a visible button and a chat command. It builds an itinerary outside the usual using only real places: it excludes favorites, places saved in trips, the categories the person chose most (those that reached the habit threshold already used by the memory) and the session's earlier suggestions. Without enough history, it excludes favorites and saved places and doesn't pretend to personalise. It doesn't use favorites or ask about them.
 
-**Regras:** seção “Comentários” em todos os lugares, com contagem. Leitura não exige apelido; escrever explica que o texto será público e pede apelido e aceite das regras uma vez. Seus comentários têm editar e apagar; os alheios, denunciar. Erro de envio mantém o rascunho e a nova tentativa não duplica. Lista carrega por partes e guarda a última leitura para consulta offline com hora da atualização; publicar exige conexão. Lugar adulto oculto não abre a seção. Em demonstração, comentários ficam só no aparelho e levam o selo.
+Default: 2 stops, up to 3 hours and 3 km. If there is no option, it may widen once up to 5 km, showing the distance used. If there is still none, it shows "I didn't find anything different nearby" and offers to change the time/distance; it doesn't fall back to a usual category. "Another surprise" excludes the session's previous one. Only saving/scheduling counts as a choice in the memory; just viewing changes nothing. The reason for the surprise is factual: "you usually choose bars; this is a tourist attraction".
 
-**Aceite:**
+**Acceptance:**
 
-- Estados vazio, carregando, erro, offline, fim da lista e tentar de novo existem e são testados.
-- Criar, editar, apagar e denunciar refletem a lista sem recarregar a tela inteira; cancelar edição não salva.
-- Falha ao publicar preserva o texto; repetir não cria comentário duplicado.
-- Contagem e lista não incluem ocultos; lugar adulto bloqueado não consulta nem mostra comentários.
-- Textos longos, 200%, leitor de tela, tema escuro e troca de idioma testados.
-
----
-
-## Sprint 5 — Widget e fechamento
-
-### T22 — Widget de tela inicial no Android
-
-**Depende:** T13, T14 e T17.
-
-**Regras:** widget somente na tela inicial. Com roteiro futuro ou em andamento, mostra nome do roteiro, data/hora absolutas e primeira parada; tocar abre o roteiro. Sem roteiro válido, mostra atalhos “Mapa” e “Favoritos”, sem sugestão inventada. Roteiro com lugar adulto oculto é pulado. O widget lê uma cópia local dos dados: não acessa rede, localização, comentários nem servidor. Em demonstração, leva o selo. Atualiza quando o app muda dados, ao voltar ao app e pela atualização periódica do sistema; usa data absoluta, sem depender de “hoje” para continuar correto se a atualização atrasar.
-
-**Aceite:**
-
-- Estados com roteiro, sem roteiro, demonstração e roteiro inválido renderizam corretamente.
-- Tocar no roteiro e nos atalhos abre a tela certa; excluir ou alterar roteiro atualiza o widget.
-- Ligar a proibição de +18 remove nomes e títulos de roteiros com lugar adulto.
-- Nenhuma chamada de rede, localização ou permissão nova em segundo plano.
-- Testes do contrato do snapshot, do mapeamento de estado e validação no emulador Android com tema claro/escuro e acessibilidade.
-
-### T23 — Widget de tela inicial no iOS
-
-**Depende:** T22 pelo contrato de dados e deep links.
-
-**Regras:** mesma apresentação e mesmas regras de privacidade, em extensão WidgetKit com dados compartilhados por App Group. O app grava o snapshot e pede atualização das linhas do tempo; o sistema decide quando atualizar. Sem dados compartilhados, mostra o estado vazio, nunca conteúdo falso. Somente tela inicial, não tela bloqueada.
-
-**Aceite:**
-
-- Build em macOS/Xcode, extensão assinada, App Group e deep links funcionando em simulador ou aparelho.
-- Estados, +18, demonstração, tema escuro e atualização após mudança no app validados no iOS.
-- Sem Mac/Xcode disponível, a tarefa permanece aberta; não se declara concluída só com o código escrito.
-
-### T24 — Regressão, documentação e fechamento
-
-**Depende:** todas as anteriores.
-
-**Regras:** percorrer os fluxos completos: favoritar → achar pela pesquisa → usar no roteiro → agendar → exportar → aparecer no widget; surpresa com +18 proibido; busca por voz e ditado; comentar, editar, denunciar. Atualizar `docs/API.md`, `docs/DECISOES.md`, `docs/CONFERENCIA.md` e README. Mudanças que contrariam `docs/SPEC.md` precisam de atualização da spec pelo responsável, pois o agente não pode editá-la.
-
-**Aceite:** matriz de cada regra de negócio ligada ao teste que a comprova; `./scripts/verify.sh full` verde; fluxo de ponta a ponta no Android e validação iOS onde houver ambiente; nenhum teste pulado, nenhum item sem dono.
+- With no history, no favorite or trip place is chosen.
+- With history, the itinerary avoids the usual categories and explains it without inventing personality traits.
+- With 18+ banned, no adult place comes in; when allowed, one may come in, marked, without being mandatory.
+- With no option after widening, no known place or favorite is used as a consolation.
+- "Another surprise" changes the place when there is an alternative; saving reuses the scheduling from T14.
+- Tests with fixed memory, a fake clock and a fixed seed; the path without AI keeps working.
 
 ---
 
-## Quando uma tarefa termina
+## Sprint 3: Voice
 
-Uma tarefa **só está pronta depois de mesclada na branch principal**, não quando os testes passam localmente. Para cada uma:
+### T18: Voice search on the map
 
-1. Branch `feat/Txx-slug` criada a partir da principal atualizada, uma tarefa por sessão.
-2. Testes que provam os critérios escritos primeiro; depois implementação e refatoração.
-3. Commits pequenos em Conventional Commits, assunto em português.
-4. `./scripts/verify.sh quick` verde; `full` nas tarefas de integração e no fechamento. `qa-runtime` e `commit-validator` executados, apontamentos corrigidos.
-5. Revisão aprovada, `git status` limpo, sem segredo nem arquivo proibido alterado.
-6. O executor faz push, abre o PR, espera CI verde e faz o merge. O agente não faz push nem merge por conta própria.
-7. Só então a tarefa é marcada como pronta e a dependente começa. Correção de revisão volta para a mesma branch e para o mesmo PR.
+**Depends on:** nothing.
 
-## Pontos de atenção
+**Rules:** a microphone in the search bar. Before the system dialog, it explains that the microphone is only used while the person speaks, that Kairos doesn't store the audio and that recognition uses the device's voice service, which may send audio to the system's provider. "Stop" accepts the recognised text and runs the normal search; "Cancel" restores the previous search. Once started, there is a single recording; it stops when leaving the screen, locking the device or sending the app to the background. The language follows the app.
 
-- **Comentários públicos mudam a natureza do produto:** exigem banco persistente, moderação e política de conteúdo. Sem `DATABASE_URL`, a função fica desligada e informa isso; não pode cair para memória ou para comentário privado escondido.
-- **iOS:** widget e calendário nativo exigem Mac com Xcode. Isso precisa estar disponível no sprint 5 e na validação de T15; caso contrário, essas tarefas ficam bloqueadas, não “quase prontas”.
-- **Ordem sugerida:** T13–T15 primeiro porque alimentam favoritos no roteiro, surpresa e widget. Voz e comentários são independentes e podem andar em paralelo se houver mais de uma pessoa, desde que cada tarefa continue em branch e PR próprios.
+**Acceptance:**
+
+- The final text replaces the query and filters bubbles and list like a typed search.
+- Cancelling doesn't change the search; a denied permission keeps the keyboard and doesn't repeat the request on every tap; a permanently denied permission offers a way to the settings.
+- Microphone unavailable, no speech, no network or an error shows a message and preserves what was typed.
+- No audio is recorded, logged or sent to the Kairos server.
+- Tests with a fake voice adapter cover permissions, cancelling, lifecycle, language and failures.
+
+### T19: Dictate a message to the assistant
+
+**Depends on:** T18 for the voice service.
+
+**Rules:** the same microphone inside the message field. The recognised text goes into the editable field and **isn't sent by itself**; the person reviews it and taps send. Cancelling restores the previous draft; an error keeps what was already written. Permissions, transparency, the limit of one capture at a time and stopping when leaving the screen are the same as in T18. Sending still goes through the chat's current path, including the id restrictions and the basic mode without AI.
+
+**Acceptance:**
+
+- Dictation fills in the field, can be corrected and only goes out when tapping send.
+- Cancelling preserves the draft; a sending failure doesn't lose the text and allows another try.
+- Without permission or a voice service, text chat works as usual.
+- A dictated message follows the same rules as typed chat, including not mentioning places outside the list.
+- ViewModel and widget tests with a fake adapter and a screen reader.
+
+---
+
+## Sprint 4: Public comments
+
+### T20: Comment server, identity and moderation
+
+**Depends on:** a persistent relational database set through `DATABASE_URL`. Without a database, the API answers unavailable and the app doesn't pretend to have comments.
+
+**Rules:** a public comment tied to the place `(source, id)`, with no stars, likes, replies or photos. Plain text of 1 to 500 characters; HTML and URLs are refused. Nickname of 2 to 30 characters. A person keeps one active comment per place and can edit or delete their own. A submission repeated because of a network failure uses an idempotency key and doesn't duplicate.
+
+**No login in this delivery:** the first publication creates an opaque device identity, with a secret kept in the phone's secure storage. The server stores only the hash, never the secret. The domain knows an author contract, not an "installation token"; in the future, login replaces that adapter and ties comments to the account without rewriting rules or screens. There is no email, password, account recovery or promise to keep authorship after reinstalling.
+
+Moderation: anyone can report with a reason; one report per author and comment; three distinct authors hide the comment. An administrative endpoint protected by a secret allows hiding, restoring or deleting, with no visual panel at this stage. Limits per author and IP return 429. Don't keep coordinates, IPs or comment text in logs.
+
+**Acceptance:**
+
+- Reading, publishing, editing, deleting, reporting and listing with pagination work; only the author edits or deletes.
+- Validation, idempotency, the report limit, hiding, administrative restoring and 429 are covered by tests.
+- Restarting the server preserves comments and reports; an unavailable database becomes a handled error, not a lost comment.
+- A test with the identity adapter swapped for a login identity proves that the domain doesn't change.
+- In the demo, nothing is sent to the server or mixed with real comments.
+
+### T21: Comments on the place panel
+
+**Depends on:** T20.
+
+**Rules:** a "Comments" section on every place, with a count. Reading requires no nickname; writing explains that the text will be public and asks for a nickname and acceptance of the rules once. Your comments have edit and delete; other people's, report. A sending error keeps the draft and the new attempt doesn't duplicate. The list loads in parts and keeps the last reading for offline use with the update time; publishing requires a connection. A hidden adult place doesn't open the section. In the demo, comments stay only on the device and carry the badge.
+
+**Acceptance:**
+
+- Empty, loading, error, offline, end of list and try again states exist and are tested.
+- Creating, editing, deleting and reporting update the list without reloading the whole screen; cancelling an edit doesn't save.
+- A failure to publish preserves the text; repeating doesn't create a duplicate comment.
+- Count and list don't include hidden ones; a blocked adult place doesn't query or show comments.
+- Long texts, 200%, screen reader, dark theme and language switch tested.
+
+---
+
+## Sprint 5: Widget and closing
+
+### T22: Home screen widget on Android
+
+**Depends on:** T13, T14 and T17.
+
+**Rules:** home screen widget only. With a future or ongoing itinerary, it shows the itinerary's name, absolute date/time and first stop; tapping opens the itinerary. With no valid itinerary, it shows "Map" and "Favorites" shortcuts, with no invented suggestion. An itinerary with a hidden adult place is skipped. The widget reads a local copy of the data: it doesn't access the network, location, comments or the server. In the demo, it carries the badge. It updates when the app changes data, on returning to the app and through the system's periodic update; it uses an absolute date, without relying on "today" to stay correct if the update is late.
+
+**Acceptance:**
+
+- The states with an itinerary, without one, demo and invalid itinerary render correctly.
+- Tapping the itinerary and the shortcuts opens the right screen; deleting or changing an itinerary updates the widget.
+- Turning on the 18+ ban removes names and titles of itineraries with an adult place.
+- No new network call, location or permission in the background.
+- Tests for the snapshot contract, the state mapping and validation on the Android emulator with light/dark theme and accessibility.
+
+### T23: Home screen widget on iOS
+
+**Depends on:** T22 for the data contract and deep links.
+
+**Rules:** same presentation and same privacy rules, in a WidgetKit extension with data shared through an App Group. The app writes the snapshot and requests a timeline update; the system decides when to update. With no shared data, it shows the empty state, never fake content. Home screen only, not the lock screen.
+
+**Acceptance:**
+
+- Build on macOS/Xcode, signed extension, App Group and deep links working on a simulator or device.
+- States, 18+, demo, dark theme and updating after a change in the app validated on iOS.
+- With no Mac/Xcode available, the task stays open; it isn't declared complete with only the code written.
+
+### T24: Regression, documentation and closing
+
+**Depends on:** all the previous ones.
+
+**Rules:** go through the complete flows: mark a favorite → find it through search → use it in the itinerary → schedule → export → see it on the widget; surprise with 18+ banned; voice search and dictation; comment, edit, report. Update `docs/API.md`, `docs/DECISOES.md`, `docs/CONFERENCIA.md` and the README. Changes that contradict `docs/SPEC.md` need the person responsible to update the spec, since the agent can't edit it.
+
+**Acceptance:** a matrix linking each business rule to the test that proves it; `./scripts/verify.sh full` green; end-to-end flow on Android and iOS validation where there is an environment; no skipped test, no item without an owner.
+
+---
+
+## When a task is finished
+
+A task is **only done after it is merged into the main branch**, not when the tests pass locally. For each one:
+
+1. A `feat/Txx-slug` branch created from the updated main branch, one task per session.
+2. Tests proving the criteria written first; then implementation and refactoring.
+3. Small commits in Conventional Commits, subject in Portuguese.
+4. `./scripts/verify.sh quick` green; `full` for integration tasks and at closing. `qa-runtime` and `commit-validator` run, findings fixed.
+5. Review approved, `git status` clean, no secret or forbidden file changed.
+6. The runner pushes, opens the PR, waits for green CI and merges. The agent doesn't push or merge on its own.
+7. Only then is the task marked as done and the dependent one started. Review fixes go back to the same branch and the same PR.
+
+## Points of attention
+
+- **Public comments change the nature of the product:** they require a persistent database, moderation and a content policy. Without `DATABASE_URL`, the feature is off and says so; it can't fall back to memory or to a hidden private comment.
+- **iOS:** the widget and native calendar require a Mac with Xcode. This needs to be available in sprint 5 and for validating T15; otherwise, those tasks are blocked, not "almost done".
+- **Suggested order:** T13–T15 first because they feed favorites into the itinerary, surprise and widget. Voice and comments are independent and can run in parallel if there is more than one person, as long as each task stays on its own branch and PR.
