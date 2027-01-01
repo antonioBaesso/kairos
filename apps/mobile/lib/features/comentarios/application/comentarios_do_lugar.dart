@@ -1,0 +1,262 @@
+import 'dart:math';
+
+import 'package:kairos/core/result.dart';
+import 'package:riverpod/riverpod.dart';
+
+import '../domain/comentario.dart';
+import '../domain/repositorio_comentarios.dart';
+
+/// Com verdadeiro, o de demonstração, que não sai do aparelho.
+final repositorioComentariosProvider =
+    Provider.family<RepositorioComentarios, bool>(
+      (ref, ficticio) => throw StateError(
+        'repositorioComentariosProvider precisa ser injetado',
+      ),
+    );
+
+final comentariosGuardadosProvider = Provider<ComentariosGuardados>(
+  (ref) =>
+      throw StateError('comentariosGuardadosProvider precisa ser injetado'),
+);
+
+/// Identifica um envio, para a repetição não duplicar.
+final novaChaveProvider = Provider<String Function()>((ref) {
+  final acaso = Random.secure();
+  return () =>
+      [for (var i = 0; i < 32; i++) acaso.nextInt(16).toRadixString(16)].join();
+});
+
+/// O que a pessoa escreveu e ainda não publicou, por lugar. Dura enquanto o app
+/// está aberto.
+final rascunhosProvider = Provider<Map<LugarComentado, String>>((ref) => {});
+
+final comentariosDoLugarProvider = NotifierProvider.autoDispose
+    .family<ComentariosDoLugar, EstadoComentarios, LugarComentado>(
+      ComentariosDoLugar.new,
+    );
+
+final class EstadoComentarios {
+  const EstadoComentarios({
+    this.pagina,
+    this.carregando = false,
+    this.carregandoMais = false,
+    this.falha,
+    this.falhaNoResto,
+    this.denunciados = const {},
+    this.varias = false,
+  });
+
+  /// Nula enquanto nada foi lido.
+  final PaginaDeComentarios? pagina;
+  final bool carregando;
+  final bool carregandoMais;
+
+  /// Com [pagina], ela é a guardada no aparelho.
+  final Falha? falha;
+  final Falha? falhaNoResto;
+
+  /// Por esta pessoa, desde que o painel abriu.
+  final Set<String> denunciados;
+
+  /// Já passou da primeira parte: o fim merece um aviso.
+  final bool varias;
+
+  EstadoComentarios com({
+    PaginaDeComentarios? pagina,
+    bool? carregando,
+    bool? carregandoMais,
+    Falha? Function()? falha,
+    Falha? Function()? falhaNoResto,
+    Set<String>? denunciados,
+    bool? varias,
+  }) => EstadoComentarios(
+    pagina: pagina ?? this.pagina,
+    carregando: carregando ?? this.carregando,
+    carregandoMais: carregandoMais ?? this.carregandoMais,
+    falha: falha == null ? this.falha : falha(),
+    falhaNoResto: falhaNoResto == null ? this.falhaNoResto : falhaNoResto(),
+    denunciados: denunciados ?? this.denunciados,
+    varias: varias ?? this.varias,
+  );
+}
+
+final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
+  ComentariosDoLugar(this.lugar);
+
+  final LugarComentado lugar;
+
+  /// Muda quando a lista muda, para uma leitura antiga não desfazer a mudança.
+  int _vez = 0;
+  ({TextoPublico publico, String chave})? _envio;
+
+  RepositorioComentarios get _repositorio =>
+      ref.read(repositorioComentariosProvider(lugar.ficticio));
+
+  @override
+  EstadoComentarios build() {
+    Future.microtask(carregar);
+    return const EstadoComentarios(carregando: true);
+  }
+
+  Future<void> carregar() async {
+    if (!ref.mounted) return;
+    final vez = ++_vez;
+    state = state.com(
+      carregando: true,
+      carregandoMais: false,
+      falhaNoResto: () => null,
+    );
+    final lido = await _repositorio.ler(lugar.id);
+    if (!_vale(vez)) return;
+    switch (lido) {
+      case Ok(valor: final pagina):
+        state = EstadoComentarios(
+          pagina: pagina,
+          denunciados: state.denunciados,
+        );
+        await _guardar();
+      case Erro(:final falha):
+        final pagina =
+            state.pagina ??
+            (lugar.ficticio
+                ? null
+                : await ref.read(comentariosGuardadosProvider).ler(lugar.id));
+        if (!_vale(vez)) return;
+        state = state.com(
+          pagina: pagina,
+          carregando: false,
+          falha: () => falha,
+        );
+    }
+  }
+
+  Future<void> carregarMais() async {
+    final antes = state.pagina;
+    if (antes?.proximo == null || state.carregando || state.carregandoMais) {
+      return;
+    }
+    final vez = ++_vez;
+    state = state.com(carregandoMais: true, falhaNoResto: () => null);
+    final lido = await _repositorio.ler(lugar.id, depoisDe: antes!.proximo);
+    if (!_vale(vez)) return;
+    switch (lido) {
+      case Ok(valor: final resto):
+        final ids = {for (final c in antes.comentarios) c.id};
+        state = state.com(
+          carregandoMais: false,
+          varias: true,
+          pagina: PaginaDeComentarios(
+            total: resto.total,
+            comentarios: [
+              ...antes.comentarios,
+              ...resto.comentarios.where((c) => !ids.contains(c.id)),
+            ],
+            lidaEm: resto.lidaEm,
+            proximo: resto.proximo,
+            meu: resto.meu,
+          ),
+        );
+      case Erro(:final falha):
+        state = state.com(carregandoMais: false, falhaNoResto: () => falha);
+    }
+  }
+
+  /// Nulo se deu certo. Repetir o mesmo texto não publica duas vezes.
+  Future<Falha?> publicar(TextoPublico publico) async {
+    final anterior = _envio;
+    final envio = _envio = anterior != null && anterior.publico == publico
+        ? anterior
+        : (publico: publico, chave: ref.read(novaChaveProvider)());
+    final rascunhos = ref.read(rascunhosProvider);
+    final r = await _repositorio.publicar(
+      lugar.id,
+      publico,
+      chave: envio.chave,
+    );
+    if (r is Ok) rascunhos.remove(lugar);
+    if (!ref.mounted) return null;
+    switch (r) {
+      case Ok(:final valor):
+        _envio = null;
+        final tinha = state.pagina?.meu != null;
+        await _trocarMeu(valor, somar: tinha ? 0 : 1);
+        return null;
+      case Erro(:final falha):
+        if (_motivo(falha) != MotivoSemComentario.jaComentou) return falha;
+        await carregar();
+        if (!ref.mounted) return null;
+        // Um envio anterior chegou sem a resposta voltar
+        final meu = state.pagina?.meu;
+        if (meu == null ||
+            (apelido: meu.apelido, texto: meu.texto) != publico) {
+          return falha;
+        }
+        rascunhos.remove(lugar);
+        return null;
+    }
+  }
+
+  Future<Falha?> editar(Comentario comentario, TextoPublico publico) async {
+    final r = await _repositorio.editar(comentario.id, publico);
+    if (!ref.mounted) return null;
+    switch (r) {
+      case Ok(:final valor):
+        await _trocarMeu(valor);
+        return null;
+      case Erro(:final falha):
+        if (_motivo(falha) == MotivoSemComentario.naoExiste) await carregar();
+        return falha;
+    }
+  }
+
+  Future<Falha?> apagar(Comentario comentario) async {
+    final r = await _repositorio.apagar(comentario.id);
+    if (!ref.mounted) return null;
+    if (r case Erro(:final falha)
+        when _motivo(falha) != MotivoSemComentario.naoExiste) {
+      return falha;
+    }
+    await _trocarMeu(null, somar: comentario.oculto ? 0 : -1);
+    return null;
+  }
+
+  Future<Falha?> denunciar(
+    Comentario comentario,
+    MotivoDaDenuncia motivo,
+  ) async {
+    final r = await _repositorio.denunciar(comentario.id, motivo);
+    if (!ref.mounted) return null;
+    if (r case Erro(:final falha)) return falha;
+    state = state.com(denunciados: {...state.denunciados, comentario.id});
+    return null;
+  }
+
+  Future<void> _trocarMeu(Comentario? meu, {int somar = 0}) async {
+    final antes = state.pagina;
+    if (antes == null) return carregar();
+    _vez++;
+    state = state.com(
+      carregando: false,
+      carregandoMais: false,
+      pagina: PaginaDeComentarios(
+        total: max(0, antes.total + somar),
+        comentarios: [...antes.comentarios.where((c) => !c.meu)],
+        lidaEm: antes.lidaEm,
+        proximo: antes.proximo,
+        meu: meu,
+      ),
+    );
+    await _guardar();
+  }
+
+  Future<void> _guardar() async {
+    if (state.pagina case final pagina? when !lugar.ficticio) {
+      await ref.read(comentariosGuardadosProvider).guardar(lugar.id, pagina);
+    }
+  }
+
+  bool _vale(int vez) => ref.mounted && vez == _vez;
+
+  static MotivoSemComentario? _motivo(Falha f) =>
+      f is FalhaComentarios ? f.motivo : null;
+}
