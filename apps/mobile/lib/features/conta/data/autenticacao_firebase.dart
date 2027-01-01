@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:kairos/core/result.dart';
@@ -12,10 +14,15 @@ final class AutenticacaoFirebase implements Autenticacao {
 
   final Future<FirebaseAuth> Function() _abrir;
   Future<FirebaseAuth>? _aberto;
+  final _ligado = Completer<FirebaseAuth>();
 
   /// Uma falha ao ligar não impede de tentar de novo.
-  Future<FirebaseAuth> get _auth =>
-      _aberto ??= _abrir().onError<Object>((e, p) {
+  Future<FirebaseAuth> get _auth => _aberto ??= _abrir()
+      .then((auth) {
+        if (!_ligado.isCompleted) _ligado.complete(auth);
+        return auth;
+      })
+      .onError<Object>((e, p) {
         _aberto = null;
         Error.throwWithStackTrace(e, p);
       });
@@ -24,16 +31,21 @@ final class AutenticacaoFirebase implements Autenticacao {
   bool get disponivel => true;
 
   @override
-  Stream<Conta?> get sessao async* {
-    try {
-      final auth = await _auth;
+  Stream<Conta?> get sessao => Stream.multi((ouvinte) {
+    StreamSubscription<Conta?>? mudancas;
+    ouvinte.onCancel = () => mudancas?.cancel();
+    _ligado.future.then((auth) {
+      if (!ouvinte.hasListener) return;
       // Ao contrário de authStateChanges, também avisa do e-mail confirmado
-      yield* auth.userChanges().map(_conta);
-    } on Exception {
-      // Sem o provedor, a pessoa usa o app como quem não entrou
-      yield null;
-    }
-  }
+      mudancas = auth
+          .userChanges()
+          .map(_conta)
+          .listen(ouvinte.add, onError: ouvinte.addError);
+    });
+    // Sem o provedor, a pessoa usa o app como quem não entrou, até uma nova
+    // tentativa conseguir ligá-lo
+    _auth.then<void>((_) {}, onError: (Object _) => ouvinte.add(null));
+  });
 
   static Conta? _conta(User? u) => u == null
       ? null

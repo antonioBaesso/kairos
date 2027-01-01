@@ -67,8 +67,15 @@ void main() {
         return firebase;
       });
       expect(vezes, 0);
-      expect(await a.sessao.first, isNull);
+      final vistas = <String?>[];
+      final s = a.sessao.listen((c) => vistas.add(c?.email));
+      addTearDown(s.cancel);
+      await pumpEventQueue();
+      expect(vistas, [null]);
       expect(await a.criar(email, senha), isA<Ok<Conta>>());
+      // Quem já esperava a sessão fica sabendo
+      await pumpEventQueue();
+      expect(vistas.last, email);
       expect(vezes, 2);
     });
   });
