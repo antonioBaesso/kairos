@@ -48,6 +48,11 @@ testes comuns (`app/percurso_test.dart`).
 | T15 | Nenhuma permissão de leitura da agenda | `plataforma_test.dart`: "nenhum dos dois pede acesso à agenda"; `roteiros/data/calendario_do_sistema_test.dart`: "no iOS antigo, recusa em vez de pedir acesso à agenda" |
 | T15 | Roteiro com lugar adulto escondido não é enviado | `roteiros/presentation/enviar_test.dart`: "com lugar escondido, não dá para enviar" |
 | T15 | Avisos de repetição e de roteiro alterado | `roteiros/presentation/enviar_test.dart`: "enviar de novo avisa que pode duplicar", "recalcular depois do envio avisa dos eventos antigos" |
+| T16 | Sem favorito compatível, nenhuma pergunta aparece | `assistente/application/favoritos_na_conversa_test.dart`: "sem favorito que caiba, não pergunta"; `server/test/favoritos_no_plano_test.dart`: "pergunta só quando um favorito cabe, antes de escolher" |
+| T16 | "Usar" garante ao menos um; "não usar" não traz nenhum | `assistente/domain/favoritos_no_roteiro_test.dart`: "usar: garante o único favorito que fecha cedo", "não usar: o favorito fica de fora, mesmo sendo o único"; `server/test/favoritos_no_plano_test.dart`: "usar: o favorito vem primeiro, e o modelo só vê favoritos", "não usar: nenhum favorito entra, nem perto da anterior" |
+| T16 | Favorito adulto oculto não conta, não é oferecido nem escolhido | `assistente/presentation/favoritos_test.dart`: "favorito adulto escondido não é contado nem oferecido"; `server/test/favoritos_no_plano_test.dart`: "fechado, adulto escondido ou fora do pedido não conta" |
+| T16 | Com e sem IA, o mesmo resultado | `assistente/application/favoritos_na_conversa_test.dart`: grupos "pelas regras do app" e "com inteligência artificial" |
+| T16 | Cancelar, resposta explícita, horário e replanejamento | `assistente/application/favoritos_na_conversa_test.dart`: "cancelar não monta nem conta como escolha", "o pedido explícito dispensa a pergunta"; `roteiros/application/meus_roteiros_test.dart`: "reagendar mantém a resposta sobre os favoritos"; `assistente/presentation/favoritos_test.dart`: "no dia em que o favorito fecha, pergunta antes de trocar" |
 
 Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`, e o mesmo vale para `viagens`,
 `assistente`, `favoritos` e `roteiros`.

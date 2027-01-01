@@ -186,3 +186,9 @@
 | 2027-01-01 | T15 | O roteiro guarda quais paradas foram abertas no calendário, com a hora | É o que permite avisar de repetição e de evento antigo depois de reagendar |
 | 2027-01-01 | T15 | Evento de demonstração leva "Demonstração:" no nome | Fora do app não há selo, e o lugar pareceria real |
 | 2027-01-01 | T15 | Pacote `add_2_calendar`, sem nenhuma permissão | Abre a tela do sistema nos dois aparelhos; um canal próprio no iOS não poderia ser compilado aqui |
+| 2027-01-01 | T15 | Se o app não consegue anotar o envio, manda conferir o calendário, e não tentar de novo | O evento já foi aberto, e repetir criaria outro |
+| 2027-01-01 | T16 | O servidor responde que há um favorito que cabe, e o app repete o pedido com a resposta | Só ele sabe as etapas, o horário e o raio do pedido em texto livre; custa uma ida a mais ao modelo |
+| 2027-01-01 | T16 | O app manda ao servidor do Kairos os ids de até 200 favoritos visíveis; a IA não sabe que são favoritos | Só assim dá para garantir ou excluir um; os escondidos não saem do aparelho |
+| 2027-01-01 | T16 | Ajustar um roteiro da conversa mantém a resposta dele, sem perguntar | O plano só pede a pergunta em roteiro novo |
+| 2027-01-01 | T16 | Ao reagendar, se nenhum favorito abre no dia, o app avisa e oferece seguir sem eles, só naquele cálculo | O plano proíbe trocar em silêncio, e a resposta original não muda |
+| 2027-01-01 | T16 | Um lugar do roteiro "sem favoritos" que virou favorito depois continua nele ao reagendar | A pessoa gostou dele ali: tirá-lo seria o contrário do que ela quer |
