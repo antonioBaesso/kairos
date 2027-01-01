@@ -80,6 +80,11 @@ testes comuns (`app/percurso_test.dart`).
 | T20 | Reiniciar preserva; banco fora do ar é erro tratado | `test_banco/comentarios_postgres_test.dart`: "reiniciar o servidor preserva tudo", "banco fora do ar vira falha tratada, sem vazar o endereço"; `test/comentarios_api_test.dart`: "sem banco ou com ele fora do ar, 503 em tudo" |
 | T20 | Trocar a identidade por um login não muda as regras | `test/comentarios_api_test.dart`: "com outra identidade, as regras são as mesmas" |
 | T20 | Nada na demonstração, nem no log | `test/comentarios_api_test.dart`: "a demonstração e a falta de banco desligam os comentários", "o log não traz texto, apelido, lugar, IP nem credencial" |
+| T21 | Estados vazio, carregando, erro, offline, fim da lista e tentar de novo | `comentarios/presentation/comentarios_test.dart`: "carregando, vazio, e o convite para ser o primeiro", "erro sem nada guardado, e tentar de novo", "sem conexão mostra o que foi lido, e quando", "mostra por partes até o fim da lista" |
+| T21 | Criar, editar, apagar e denunciar mudam só a lista; cancelar não salva | `comentarios/presentation/comentarios_test.dart`: "editar muda a lista; cancelar não salva", "apagar confirma antes; a falha aparece no comentário", "denunciar pergunta o motivo e agradece"; `comentarios/application/comentarios_do_lugar_test.dart`: "editar, apagar e denunciar mudam só a lista" |
+| T21 | A falha preserva o texto, e repetir não duplica | `comentarios/presentation/comentarios_test.dart`: "a primeira vez pede apelido e regras; a falha mantém o texto"; `comentarios/application/comentarios_do_lugar_test.dart`: "o resultado de um envio perdido não duplica", "reaberto o painel, o envio que já chegou conta como feito" |
+| T21 | Ocultos fora da contagem; adulto escondido não consulta | `comentarios/presentation/comentarios_test.dart`: "o meu, oculto, aparece só para mim e fora da contagem", "lugar adulto escondido não mostra nem consulta" |
+| T21 | Texto longo, 200%, leitor de tela, tema escuro e idioma | `comentarios/presentation/comentarios_test.dart`: "texto longo a 200% cabe", "leitor de tela: título, comentário inteiro e quem denunciar", "trocar o idioma do sistema troca tudo, até o erro"; `app/ingles_test.dart` |
 
 Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`, e o mesmo vale para `viagens`,
 `assistente`, `favoritos` e `roteiros`.
@@ -108,6 +113,9 @@ Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`,
 - **Comentários (T20):** em 01/01/2027, os testes de `test_banco` e o servidor compilado rodaram num Postgres 17 local, com
   reinício do servidor e queda do banco. Eles não fazem parte do `verify.sh` nem do GitHub Actions, que não têm banco. Falta
   ver num banco hospedado, com conexão cifrada.
+- **Comentários no app (T21):** em 01/01/2027, no emulador Android e com o servidor e o Postgres locais, publicar, falhar ao
+  editar sem servidor, ler sem conexão, reiniciar o app e apagar funcionaram. Não foram vistos no iOS, nem entre dois
+  aparelhos, nem com o leitor de tela de verdade.
 - **Docker:** a imagem não foi construída, porque a máquina de desenvolvimento não tem Docker. Os comandos do
   `Dockerfile` foram executados fora dele, e o servidor compilou.
 - **Uso por muita gente:** não houve teste de carga.

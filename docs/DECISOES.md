@@ -232,3 +232,10 @@
 | 2027-01-01 | T20 | O filtro de endereços deixa passar "exemplo . com" e "Exemplo.Com" | Fechar tudo recusaria frases comuns sem espaço depois do ponto; o app não abre endereços de comentários, e há denúncia |
 | 2027-01-01 | T20 | Os limites ficam na memória e recomeçam com o servidor | Há uma cópia só do servidor, e guardá-los exigiria gravar o IP |
 | 2027-01-01 | T20 | "Surpresa para mais tarde" usa o próximo horário oferecido, 14:00 ou 19:00 (correção da T17) | São os mesmos horários que o app já oferece quando não acha nada |
+| 2027-01-01 | T21 | A identidade dos comentários só nasce quando a pessoa publica ou denuncia, e fica no cofre do sistema (`flutter_secure_storage`) | Ler não deve criar nada no servidor, e o segredo é o que prova de quem é o comentário |
+| 2027-01-01 | T21 | Se o cofre não abrir, o envio falha em vez de criar outra identidade | Trocar a identidade tiraria da pessoa os comentários dela |
+| 2027-01-01 | T21 | O rascunho de um comentário novo dura enquanto o app está aberto; o de uma edição, enquanto a folha está aberta | Cancelar uma edição não pode guardar nada, e ninguém pediu rascunho entre sessões |
+| 2027-01-01 | T21 | Sem conexão, mostra até 20 comentários dos últimos 30 lugares abertos | Basta para consultar, e o aparelho não acumula sem fim |
+| 2027-01-01 | T21 | O próprio comentário aparece primeiro, fora da ordem da lista | A pessoa o encontra sem percorrer as páginas |
+| 2027-01-01 | T21 | O app não lembra, ao reabrir o lugar, o que a pessoa já denunciou | O servidor aceita a repetição sem contar duas vezes |
+| 2027-01-01 | T21 | Dois comentários de exemplo no Bar do Pátio, com o selo | Mostra a lista na demonstração; os outros lugares mostram o estado vazio |
