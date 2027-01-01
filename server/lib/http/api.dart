@@ -57,6 +57,7 @@ Handler criarApi({
           return switch (await buscarPontos(
             consulta.area,
             consulta.categorias,
+            alemDe: consulta.alemDe,
           )) {
             Ok(:final valor) => respostaJson(200, pontosParaJson(valor)),
             Erro(:final falha) => respostaFalha(falha),

@@ -26,6 +26,7 @@ mensagens de erro não mudam.
 | `lat` | sim | -90 a 90 |
 | `lng` | sim | -180 a 180 |
 | `raio` | não | metros, inteiro de 100 a 20000; padrão 3000 |
+| `alemDe` | não | metros, inteiro de 0 até menos que o `raio`; padrão 0. Só traz lugares mais longe que isso. Não vale em `/v1/pontos/stream` |
 | `categorias` | não | lista separada por vírgula: `balada`, `bar`, `restaurante`, `cinema`, `turismo`; padrão: todas |
 
 ```json
