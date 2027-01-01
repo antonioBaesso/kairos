@@ -276,6 +276,9 @@ void main() {
     final espera = lugares.espera = Completer<void>();
     await tocar(tester, botao('Reagendar roteiro'));
     expect(find.text('Conferindo os horários…'), findsOneWidget);
+    // Um segundo toque não pede de novo
+    final espere = botao('Conferindo os horários…');
+    expect(tester.widget<FilledButton>(espere).onPressed, isNull);
     await tocar(tester, find.byTooltip('Fechar'));
     espera.complete();
     await tester.pumpAndSettle();

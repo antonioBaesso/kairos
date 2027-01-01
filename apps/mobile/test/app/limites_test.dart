@@ -12,7 +12,7 @@ void main() {
     expect(arquivos, isNotEmpty, reason: pasta);
     for (final f in arquivos) {
       for (final linha in f.readAsLinesSync()) {
-        if (linha.startsWith('import ')) yield linha;
+        if (RegExp('^(import|export) ').hasMatch(linha)) yield linha;
       }
     }
   }
@@ -29,11 +29,13 @@ void main() {
     }
   });
 
-  test('voz, widget, favoritos e roteiros guardados não usam a rede', () {
+  test('voz, widget, favoritos e roteiros não abrem conexão própria', () {
     for (final funcao in ['voz', 'widget_inicial', 'favoritos', 'roteiros']) {
       for (final linha in imports('lib/features/$funcao')) {
         expect(linha, isNot(contains('package:http')), reason: funcao);
         expect(linha, isNot(contains('pedido_http')), reason: funcao);
+        expect(linha, isNot(contains('HttpClient')), reason: funcao);
+        expect(linha, isNot(contains('_servidor.dart')), reason: funcao);
       }
     }
   });

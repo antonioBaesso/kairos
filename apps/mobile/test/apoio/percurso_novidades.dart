@@ -121,7 +121,7 @@ Future<void> percorrerNovidades(WidgetTester tester) async {
   await tocar(find.byTooltip('Voltar'));
   expect(find.byType(TelaMapa), findsOneWidget);
 
-  // Surpresa: sem o favorito e sem o adulto
+  // Surpresa sem o adulto; sem favoritos, quem prova é surpresa_test.dart
   await tocar(find.byTooltip('Perguntar ao assistente'));
   await tocar(find.byTooltip('Me surpreenda'));
   expect(find.textContaining('segredo'), findsNothing);
