@@ -257,3 +257,9 @@
 | 2027-01-01 | T24 | Lugar adulto guardado em viagem antes desta correção continua visível até ser guardado de novo | A marca não foi gravada na época, e adivinhar pelo nome ou pela categoria seria inventar |
 | 2027-01-01 | T24 | Recalcular um roteiro "sem favoritos" mantém uma parada que virou favorita depois | A resposta vale para a escolha das paradas; trocar uma que a pessoa já aceitou seria surpresa |
 | 2027-01-01 | README | A imagem dos comentários vem da demonstração, com o selo na tela; as outras usam lugares reais | Comentário de exemplo num lugar real pareceria opinião de alguém |
+| 2027-01-01 | T25 | Login opcional entra no escopo, embora `docs/SPEC.md` o liste como fora | O plano em `docs/autentificacao.md` pede; a spec só pode ser mudada à mão |
+| 2027-01-01 | T25 | Contas no Firebase Authentication, plano Spark, só com e-mail e senha | É gratuito, não pede meio de pagamento e cuida de senha, sessão e e-mails |
+| 2027-01-01 | T25 | Cotas do Spark lidas em 2027-01-01: 3.000 usuários ativos por dia, 100 contas novas por hora por IP, 1.000 e-mails de confirmação e 150 de recuperação de senha por dia | De firebase.google.com/docs/auth/limits, que não traz data e avisa que pode mudar; a de usuários por dia é citada para o Identity Platform |
+| 2027-01-01 | T25 | A configuração do Firebase vem por `--dart-define`, sem `google-services.json` | Nada do projeto de ninguém fica no repositório; o app compila sem ela |
+| 2027-01-01 | T25 | `AUTH_PROVEDOR=firebase` com valores faltando mostra erro de configuração; vazio, o app segue sem contas | Quem pediu contas precisa saber que errou; quem não pediu não perde nada |
+| 2027-01-01 | T25 | Na demonstração, as contas ficam na memória e somem ao fechar o app | Guardar uma senha, mesmo de mentira, não vale o risco |
