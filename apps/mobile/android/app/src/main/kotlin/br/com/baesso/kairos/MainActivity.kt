@@ -2,6 +2,7 @@ package br.com.baesso.kairos
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -36,6 +37,20 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+        // O outro lado é `tela_sem_captura.dart`
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "kairos/tela")
+            .setMethodCallHandler { chamada, resposta ->
+                if (chamada.method == "semCaptura") {
+                    if (chamada.arguments == true) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    } else {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    }
+                    resposta.success(null)
+                } else {
+                    resposta.notImplemented()
+                }
+            }
     }
 
     override fun onNewIntent(intent: Intent) {
