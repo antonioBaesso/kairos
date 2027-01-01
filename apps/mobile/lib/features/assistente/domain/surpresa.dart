@@ -15,6 +15,28 @@ import 'tema.dart';
 final class PedidoDeSurpresa {
   const PedidoDeSurpresa({this.inicio, this.km = 3});
 
+  /// O dia e o turno que a pessoa disse. Sem nenhum, ou se já passou, é agora.
+  factory PedidoDeSurpresa.ler(String mensagem, DateTime agora) {
+    final texto = simplificar(mensagem);
+    final dias =
+        RegExp(r'\b(?:depois de amanha|day after tomorrow)\b').hasMatch(texto)
+        ? 2
+        : RegExp(r'\b(?:amanha|tomorrow)\b').hasMatch(texto)
+        ? 1
+        : 0;
+    final noite = RegExp(r'\b(?:noite|night|tonight|evening)\b')
+        .hasMatch(texto);
+    if (dias == 0 && !noite) return const PedidoDeSurpresa();
+    final local = agora.toLocal();
+    final inicio = DateTime(
+      local.year,
+      local.month,
+      local.day + dias,
+      noite ? 19 : 14,
+    );
+    return PedidoDeSurpresa(inicio: inicio.isAfter(agora) ? inicio : null);
+  }
+
   static const horas = 3;
   static const paradas = 2;
 
@@ -68,7 +90,7 @@ final _pede = RegExp(
   r'(?:\bme surpreend(?:a|er)\b|^(?:entao |vai |por favor,? )?me surpreende\b|'
   r'\bsurpreend[ae][ -]me\b|\bme fa(?:ca|z) uma surpresa\b|'
   r'\b(?:outra|quero uma) surpresa\b'
-  r'(?!.*\b(?:para|pra|pro)\b(?! (?:mim|hoje|amanha|agora|mais tarde)\b))|'
+  r'(?!.*\b(?:para|pra|pro)\b(?! (?:mim|hoje|amanha|agora)\b))|'
   r'\broteiro[ -]surpresa\b|\bsurprise me\b|'
   r'\banother surprise\b(?!.* for\b(?! (?:me|today|tonight|tomorrow|now)\b))|\bsurprise itinerary\b)',
 );

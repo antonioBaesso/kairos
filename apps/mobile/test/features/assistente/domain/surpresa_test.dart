@@ -108,6 +108,29 @@ void main() {
     );
   });
 
+  test('o dia e o turno ditos viram o começo', () {
+    final agora = DateTime(2026, 12, 27, 15);
+    DateTime? inicio(String m, [DateTime? as_]) =>
+        PedidoDeSurpresa.ler(m, as_ ?? agora).inicio;
+    expect(inicio('me surpreenda'), isNull);
+    expect(inicio('quero uma surpresa para hoje'), isNull);
+    expect(
+      inicio('quero uma surpresa para amanhã'),
+      DateTime(2026, 12, 28, 14),
+    );
+    expect(inicio('me surpreenda amanhã à noite'), DateTime(2026, 12, 28, 19));
+    expect(inicio('surprise me tomorrow'), DateTime(2026, 12, 28, 14));
+    expect(
+      inicio('me surpreenda depois de amanhã'),
+      DateTime(2026, 12, 29, 14),
+    );
+    expect(inicio('another surprise for tonight'), DateTime(2026, 12, 27, 19));
+    expect(
+      inicio('me surpreenda hoje à noite', DateTime(2026, 12, 27, 21)),
+      isNull,
+    );
+  });
+
   test('reconhece o pedido nas duas línguas, e só o pedido', () {
     for (final sim in [
       'Me surpreenda!',

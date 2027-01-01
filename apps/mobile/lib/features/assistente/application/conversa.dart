@@ -151,7 +151,10 @@ final class Conversa extends Notifier<EstadoConversa> {
     final quer = usar ?? _disseSobreFavoritos(mensagem, antes);
     final surpresa = switch (falas.last) {
       FalaDaPessoa(surpresa: final pedido?) => pedido,
-      _ when pedeSurpresa(mensagem) => const PedidoDeSurpresa(),
+      _ when pedeSurpresa(mensagem) => PedidoDeSurpresa.ler(
+        mensagem,
+        ref.read(relogioProvider).agora(),
+      ),
       _ => null,
     };
     var resposta = surpresa == null
