@@ -276,3 +276,8 @@
 | 2027-01-01 | T28 | Trocar de conta apaga do aparelho as leituras de comentários e o apelido, mas não a identidade anônima | O apelido repetido ligaria uma pessoa à outra; a identidade é a única prova dos comentários anônimos |
 | 2027-01-01 | T28 | As telas com senha usam `FLAG_SECURE` no Android; no iOS não há equivalente, e o campo escondido basta | Aceite pede a senha fora de capturas |
 | 2027-01-01 | T28 | Com a sessão recusada ou as contas desligadas no servidor, a leitura segue sem identificação | Ler não depende de conta |
+| 2027-01-01 | T29 | O token do Firebase é conferido com `pointycastle` e um leitor próprio de JWT, com RS256 fixo | Evita o SDK de administração, que pede chave de serviço; aceitar o algoritmo do token permitiria forjar um |
+| 2027-01-01 | T29 | A conta vira um HMAC do id do Firebase com `SEGREDO_DE_CONTA` | Quem ler o banco não descobre de quem é; trocar o segredo separa as contas dos comentários |
+| 2027-01-01 | T29 | Token de conta que não vale responde 401 também na leitura; credencial de aparelho que não vale segue como nenhuma | O app precisa saber que deve renovar o token |
+| 2027-01-01 | T29 | Com o Google fora do ar, chaves já guardadas continuam valendo depois do prazo | Uma queda do Google não derruba quem já usava; sem chave guardada, 503 |
+| 2027-01-01 | T29 | Chave desconhecida busca de novo no máximo uma vez por minuto | Ids inventados não fazem o servidor pedir sem parar |
