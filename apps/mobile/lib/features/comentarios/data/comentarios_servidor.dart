@@ -1,0 +1,216 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:kairos/core/pedido_http.dart';
+import 'package:kairos/core/relogio.dart';
+import 'package:kairos/core/result.dart';
+
+import '../domain/comentario.dart';
+import '../domain/repositorio_comentarios.dart';
+import 'credencial.dart';
+import 'json_comentarios.dart';
+
+/// Os comentários no servidor do Kairos. A identidade do aparelho nasce na
+/// primeira vez que a pessoa escreve ou denuncia; ler não cria nenhuma.
+final class ComentariosServidor implements RepositorioComentarios {
+  ComentariosServidor(this._cliente, this._api, this._cofre, this._relogio);
+
+  final http.Client _cliente;
+  final Uri _api;
+  final CofreDaCredencial _cofre;
+  final Relogio _relogio;
+  Future<Result<String>>? _criando;
+
+  static const _espera = Duration(seconds: 20);
+
+  @override
+  Future<Result<PaginaDeComentarios>> ler(String lugar, {String? depoisDe}) =>
+      _comLugar(lugar, (caminho) async {
+        // Sem ela ainda dá para ler, só não se sabe qual é o da pessoa
+        final credencial = switch (await _cofre.ler()) {
+          Ok(:final valor) => valor,
+          Erro() => null,
+        };
+        return _pedir(
+          'GET',
+          caminho,
+          credencial: credencial,
+          consulta: {'depois': ?depoisDe},
+          ler: (json) => lerPagina(json, _relogio.agora()),
+        );
+      });
+
+  @override
+  Future<Result<Comentario>> publicar(
+    String lugar,
+    TextoPublico publico, {
+    required String chave,
+  }) => _comLugar(
+    lugar,
+    (caminho) => _identificado(
+      (credencial) => _pedir(
+        'POST',
+        caminho,
+        credencial: credencial,
+        chave: chave,
+        json: _texto(publico),
+        ler: lerComentario,
+      ),
+    ),
+  );
+
+  @override
+  Future<Result<Comentario>> editar(String id, TextoPublico publico) =>
+      _identificado(
+        (credencial) => _pedir(
+          'PUT',
+          'comentarios/$id',
+          credencial: credencial,
+          json: _texto(publico),
+          ler: lerComentario,
+        ),
+      );
+
+  @override
+  Future<Result<void>> apagar(String id) => _identificado(
+    (credencial) => _pedir(
+      'DELETE',
+      'comentarios/$id',
+      credencial: credencial,
+      ler: (_) {},
+    ),
+  );
+
+  @override
+  Future<Result<void>> denunciar(String id, MotivoDaDenuncia motivo) =>
+      _identificado(
+        (credencial) => _pedir(
+          'POST',
+          'comentarios/$id/denuncias',
+          credencial: credencial,
+          json: {'motivo': motivo.name},
+          ler: (_) {},
+        ),
+      );
+
+  static Map<String, String> _texto(TextoPublico p) => {
+    'apelido': p.apelido,
+    'texto': p.texto,
+  };
+
+  /// "osm-n123" fica em `lugares/osm/n123`.
+  Future<Result<T>> _comLugar<T>(
+    String lugar,
+    Future<Result<T>> Function(String caminho) fazer,
+  ) {
+    final corte = lugar.indexOf('-');
+    return corte < 1
+        ? Future.value(
+            const Erro(FalhaComentarios(MotivoSemComentario.foraDoAr)),
+          )
+        : fazer(
+            'lugares/${Uri.encodeComponent(lugar.substring(0, corte))}/'
+            '${Uri.encodeComponent(lugar.substring(corte + 1))}/comentarios',
+          );
+  }
+
+  Future<Result<T>> _identificado<T>(
+    Future<Result<T>> Function(String credencial) fazer,
+  ) async {
+    for (var tentativa = 0; ; tentativa++) {
+      switch (await _credencial()) {
+        case Erro(:final falha):
+          return Erro(falha);
+        case Ok(valor: final credencial):
+          final r = await fazer(credencial);
+          if (r case Erro(falha: _NaoReconhecida())) {
+            // O servidor perdeu a identidade: começa outra, uma vez só
+            await _cofre.apagar();
+            if (tentativa == 0) continue;
+            return const Erro(FalhaComentarios(MotivoSemComentario.foraDoAr));
+          }
+          return r;
+      }
+    }
+  }
+
+  Future<Result<String>> _credencial() async {
+    switch (await _cofre.ler()) {
+      case Ok(valor: final guardada?):
+        return Ok(guardada);
+      case Erro(:final falha):
+        return Erro(falha);
+      case Ok():
+    }
+    // Dois envios juntos não criam duas identidades
+    return _criando ??= _criar().whenComplete(() => _criando = null);
+  }
+
+  Future<Result<String>> _criar() async {
+    final r = await _pedir(
+      'POST',
+      'aparelhos',
+      ler: (json) => switch (json) {
+        {'credencial': final String credencial} => credencial,
+        _ => throw const FormatException('credencial'),
+      },
+    );
+    // Sem guardar, a pessoa não poderia mais editar nem apagar
+    return switch (r) {
+      Ok(:final valor) when !await _cofre.guardar(valor) => Erro(
+        FalhaComentarios(MotivoSemComentario.foraDoAr),
+      ),
+      _ => r,
+    };
+  }
+
+  Future<Result<T>> _pedir<T>(
+    String metodo,
+    String caminho, {
+    required T Function(Object? json) ler,
+    String? credencial,
+    String? chave,
+    Map<String, String> consulta = const {},
+    Object? json,
+  }) async {
+    try {
+      final base = _api.path.endsWith('/') ? _api.path : '${_api.path}/';
+      final r = await pedirComPrazo(
+        _cliente,
+        metodo,
+        Uri.parse('${_api.replace(path: base)}v1/$caminho')
+            .replace(queryParameters: consulta.isEmpty ? null : consulta),
+        prazo: _espera,
+        json: json,
+        cabecalhos: {
+          if (credencial != null) 'authorization': 'Bearer $credencial',
+          'idempotency-key': ?chave,
+        },
+      );
+      final Result<T> lido = switch (r.statusCode) {
+        204 => Ok(ler(null)),
+        >= 200 && < 300 => Ok(ler(jsonDecode(utf8.decode(r.bodyBytes)))),
+        401 => const Erro(_NaoReconhecida()),
+        final status => Erro(FalhaComentarios(_motivo(status))),
+      };
+      return lido;
+    } on FormatException {
+      return const Erro(FalhaComentarios(MotivoSemComentario.foraDoAr));
+    } on Exception {
+      return const Erro(FalhaComentarios(MotivoSemComentario.semConexao));
+    }
+  }
+
+  static MotivoSemComentario _motivo(int status) => switch (status) {
+    400 => MotivoSemComentario.recusado,
+    403 || 404 => MotivoSemComentario.naoExiste,
+    409 => MotivoSemComentario.jaComentou,
+    429 => MotivoSemComentario.demais,
+    _ => MotivoSemComentario.foraDoAr,
+  };
+}
+
+final class _NaoReconhecida extends Falha {
+  const _NaoReconhecida() : super('identidade não reconhecida');
+}
