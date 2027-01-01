@@ -205,3 +205,10 @@
 | 2027-01-01 | T17 | Com os adultos desligados, toda resposta da conversa que tem um deles some e dá lugar a um aviso | Ela foi montada quando a opção estava ligada; vale para roteiros e sugestões também |
 | 2027-01-01 | T17 | Quem costuma ir a pontos turísticos não recebe nenhum lugar dessa categoria, menos teatro | A tela chama todos de ponto turístico, e o motivo se contradiria |
 | 2027-01-01 | T17 | Sem rede para ir mais longe, mostra o único lugar de perto, sem aviso | O lugar serve, e "Outra surpresa" tenta a rede de novo |
+| 2027-01-01 | T18 | Pacote `speech_to_text`, com o registro de depuração desligado e sem Bluetooth | Usa o serviço de voz do próprio aparelho, sem chave nem servidor; o Bluetooth pediria mais uma permissão |
+| 2027-01-01 | T18 | A voz é uma funcionalidade própria (`features/voz`), ligada ao campo de busca em `app/` | A T19 usa a mesma, e uma funcionalidade só pode importar o `domain` de outra |
+| 2027-01-01 | T18 | O texto parcial aparece só na folha; o campo muda quando a fala termina | Cancelar não precisa desfazer nada |
+| 2027-01-01 | T18 | Recusada a permissão, o app não a pede de novo até ser reaberto, e mostra sempre o caminho dos ajustes | O Android não diz com segurança se a recusa é para sempre, e o caminho serve para os dois casos |
+| 2027-01-01 | T18 | A gravação para sozinha com 4 s de silêncio ou 30 s no total | O iOS não avisa que a pessoa parou de falar |
+| 2027-01-01 | T18 | O texto que está sendo reconhecido não é lido pelo leitor de tela | O microfone ouviria a voz do leitor |
+| 2027-01-01 | T18 | As ligações ao aparelho saíram de `app.dart` para `aparelho.dart` | O arquivo ia passar de 400 linhas |

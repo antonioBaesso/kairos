@@ -60,6 +60,13 @@ testes comuns (`app/percurso_test.dart`).
 | T17 | "Outra surpresa" muda o lugar; só agendar conta na memória | `assistente/application/surpresa_na_conversa_test.dart`: ""outra surpresa" muda os lugares enquanto houver", "ver uma surpresa não muda a memória, nem pedir no chat"; `assistente/presentation/surpresa_test.dart`: "só agendar conta como escolha; ver e abrir, não" |
 | T17 | Agendar não traz um conhecido de volta | `assistente/presentation/surpresa_test.dart`: "agendar não troca uma parada por um lugar conhecido"; `roteiros/application/meus_roteiros_test.dart`: "reagendar uma surpresa só troca por novidade" |
 | T17 | Semente fixa e caminho sem IA | `assistente/domain/surpresa_test.dart`: "a mesma semente dá a mesma surpresa; outras variam"; `assistente/application/surpresa_na_conversa_test.dart`: "não passa pela inteligência artificial nem pelos favoritos" |
+| T18 | A fala substitui a consulta e filtra como a digitada | `voz/presentation/busca_por_voz_test.dart`: "o que foi dito busca como se fosse digitado" |
+| T18 | Cancelar não altera a pesquisa | `voz/presentation/busca_por_voz_test.dart`: "cancelar deixa a pesquisa como estava e para de gravar" |
+| T18 | Permissão: explica antes, não repete o pedido, oferece os ajustes | `voz/application/ditado_test.dart`: "explica antes do pedido do sistema, e só então grava", "negada, não pede de novo a cada toque; liberada, volta"; `voz/presentation/busca_por_voz_test.dart`: "explica antes de pedir; negada, oferece os ajustes" |
+| T18 | Indisponível, sem fala, sem rede ou erro: mensagem, e a digitação fica | `voz/application/ditado_test.dart`: "cada problema vira uma mensagem, e dá para tentar de novo"; `voz/presentation/busca_por_voz_test.dart`: "falha explica e preserva o que estava digitado" |
+| T18 | Para ao fechar, sair do app ou bloquear; uma captura por vez | `voz/application/ditado_test.dart`: "sair do app para de gravar e descarta", "fechar ou sair durante o preparo não liga o microfone"; `voz/presentation/busca_por_voz_test.dart`: "bloquear o aparelho ou trocar de app fecha e para" |
+| T18 | Nenhum áudio no app, no log ou no servidor | o contrato `voz/domain/servico_de_voz.dart` só entrega texto; `voz/data/voz_do_aparelho_test.dart`: "prepara sem registro no log e sem pedir Bluetooth" |
+| T18 | Idioma acompanha o app | `voz/data/voz_do_aparelho_test.dart`: "a língua da fala acompanha o app"; `app/ingles_test.dart`: "a busca por voz também sai em inglês" |
 
 Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`, e o mesmo vale para `viagens`,
 `assistente`, `favoritos` e `roteiros`.
@@ -81,6 +88,10 @@ Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`,
   simuladas, escritas a partir da documentação.
 - **Calendário (T15):** no emulador Android o Kairos abre o Google Calendar, mas sem conta Google ele pede login antes de
   mostrar o evento. Falta ver o evento preenchido num aparelho com conta, e tudo no iOS.
+- **Voz (T18):** no emulador Android, a explicação, o pedido do sistema, a recusa, os ajustes, o início da gravação e a
+  parada ao sair ou bloquear funcionaram com o serviço real, mas ninguém falou: o texto reconhecido de uma fala de verdade
+  nunca foi visto. No iOS nada foi testado. O pacote usado escreve o texto reconhecido, nunca o áudio, no registro de
+  depuração do iOS.
 - **Docker:** a imagem não foi construída, porque a máquina de desenvolvimento não tem Docker. Os comandos do
   `Dockerfile` foram executados fora dele, e o servidor compilou.
 - **Uso por muita gente:** não houve teste de carga.
