@@ -8,6 +8,7 @@ import '../application/planejar.dart';
 import '../core/log.dart';
 import '../core/relogio.dart';
 import '../core/result.dart';
+import 'comentarios.dart';
 import 'consulta_pontos.dart';
 import 'intermediarios.dart';
 import 'json_pontos.dart';
@@ -22,6 +23,7 @@ Handler criarApi({
   required Relogio relogio,
   required Registrar registrar,
   Planejar? planejar,
+  ServicoDeComentarios? comentarios,
   int pedidosPorMinuto = 60,
   int perguntasPorMinuto = 10,
   int roteirosPorDia = 20,
@@ -76,6 +78,12 @@ Handler criarApi({
       ),
     );
 
+  RotasDeComentarios(
+    comentarios,
+    relogio: relogio,
+    cabecalhoIp: cabecalhoIp,
+  ).ligar(v1);
+
   // /health fica fora do limite para não derrubar a verificação do servidor
   final rotas = Router(notFoundHandler: _naoEncontrado)
     ..get('/health', (Request _) => respostaJson(200, {'status': 'ok'}))
@@ -101,6 +109,7 @@ Handler criarApi({
             'GET /v1/pontos/stream',
             'POST /v1/assistente',
             'POST /v1/roteiro',
+            ...RotasDeComentarios.rotas,
           },
         ),
       )

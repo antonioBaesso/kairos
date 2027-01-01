@@ -11,6 +11,7 @@ import 'package:server/data/cliente_publico.dart';
 import 'package:server/http/api.dart';
 import 'package:shelf/shelf_io.dart' as io;
 
+import 'comentarios.dart';
 import 'fontes.dart';
 import 'roteiro.dart';
 
@@ -44,6 +45,11 @@ Future<void> main() async {
     cliente,
     registrarNaSaida,
   );
+  final comentarios = criarComentarios(
+    Platform.environment,
+    relogio,
+    registrarNaSaida,
+  );
   final cabecalhoIp = Platform.environment['CABECALHO_IP']?.trim() ?? '';
   final api = criarApi(
     buscarPontos: buscarPontos,
@@ -52,6 +58,7 @@ Future<void> main() async {
     relogio: relogio,
     registrar: registrarNaSaida,
     planejar: planejar,
+    comentarios: comentarios,
     cabecalhoIp: cabecalhoIp.isEmpty ? null : cabecalhoIp,
   );
   try {
@@ -66,6 +73,11 @@ Future<void> main() async {
       planejar == null
           ? 'IA desligada: sem GROQ_API_KEY'
           : 'IA ligada, pela Groq',
+    );
+    registrarNaSaida(
+      comentarios == null
+          ? 'Comentários desligados: sem DATABASE_URL'
+          : 'Comentários ligados',
     );
   } on SocketException catch (e) {
     stderr.writeln('Não foi possível usar a porta $porta: ${e.message}');
