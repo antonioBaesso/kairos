@@ -38,6 +38,17 @@ void main() {
     );
   });
 
+  test('nenhum dos dois pede acesso à agenda', () {
+    final manifesto = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(manifesto, contains('android.intent.action.INSERT'));
+    expect(manifesto, isNot(contains('_CALENDAR')));
+    expect(
+      File('ios/Runner/Info.plist').readAsStringSync(),
+      isNot(contains('NSCalendars')),
+    );
+  });
+
   test('nome próprio nos dois sistemas', () {
     expect(
       File('android/app/src/main/AndroidManifest.xml').readAsStringSync(),
