@@ -304,3 +304,5 @@
 | 2027-01-01 | mapa | Durante o gesto as bolhas ficam presas ao mapa, e a arrumação só é refeita a cada 72 dp, a cada 0,3 de zoom ou quando ele para | Refeita a cada quadro, elas saltavam até 184 dp e piscavam; por instantes, duas podem se encostar |
 | 2027-01-01 | conta | Sem conta, o app convida a entrar uma vez por abertura, só depois do mapa, com "Agora não" e "Não mostrar de novo" | Pedido de quem dirige o projeto; a conta segue opcional, e quem acabou de sair dela não é convidado |
 | 2027-01-01 | conta | O convite que chega com a pessoa digitando não aparece nessa abertura | Com a sessão lenta, ele fechava o teclado no meio da pesquisa |
+| 2027-01-01 | README | A gravação encurta a espera pela IA, e a legenda diz isso | A resposta levou uns 20 s; sem corte, ela seria quase só espera |
+| 2027-01-01 | README | A gravação da tela virou WebP animado em vez de GIF | Com o movimento novo, o GIF tinha 6,5 MB, e o limite por arquivo é 2 MB |
