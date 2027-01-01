@@ -3,8 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
-import 'package:kairos/features/mapa/domain/coordenada.dart';
-import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
+import 'package:kairos/features/mapa/domain/lugar_guardado.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/favorito.dart';
@@ -62,70 +61,15 @@ final class FavoritosNoAparelho implements RepositorioFavoritos {
   );
 }
 
-Map<String, Object?> _escrever(Favorito f) {
-  final l = f.ponto;
-  return {
-    'fonte': f.chave.fonte,
-    'id': l.id,
-    'nome': l.nome,
-    'categoria': l.categoria.name,
-    'lat': l.local.lat,
-    'lng': l.local.lng,
-    'endereco': l.endereco,
-    'foto': l.foto?.toString(),
-    if (l.creditoFoto case final c?)
-      'creditoFoto': {
-        'autor': c.autor,
-        'licenca': c.licenca,
-        'pagina': '${c.pagina}',
-      },
-    'adulto': l.adulto,
-  };
-}
+Map<String, Object?> _escrever(Favorito f) => {
+  'fonte': f.chave.fonte,
+  ...escreverLugar(f.ponto),
+};
 
-/// Sem a marca adulto, o favorito não é aceito: ele poderia aparecer para quem
-/// escondeu esses lugares.
 Favorito _ler(Object? json) {
-  if (json
-      case {
-        'fonte': final String fonte,
-        'id': final String id,
-        'nome': final String nome,
-        'categoria': final String categoria,
-        'lat': final num lat,
-        'lng': final num lng,
-        'endereco': final String? endereco,
-        'foto': final String? foto,
-        'adulto': final bool adulto,
-      }
-      when lat.abs() <= 90 && lng.abs() <= 180) {
-    return Favorito.comChave(
-      (fonte: fonte, id: id),
-      PontoInteresse(
-        id: id,
-        nome: nome,
-        categoria:
-            Categoria.values.asNameMap()[categoria] ??
-            (throw FormatException('categoria', categoria)),
-        local: Coordenada(lat.toDouble(), lng.toDouble()),
-        endereco: endereco,
-        foto: foto == null ? null : Uri.parse(foto),
-        creditoFoto: switch (json['creditoFoto']) {
-          {
-            'autor': final String? autor,
-            'licenca': final String licenca,
-            'pagina': final String pagina,
-          } =>
-            CreditoFoto(
-              autor: autor,
-              licenca: licenca,
-              pagina: Uri.parse(pagina),
-            ),
-          _ => null,
-        },
-        adulto: adulto,
-      ),
-    );
+  if (json case {'fonte': final String fonte}) {
+    final lugar = lerLugarGuardado(json);
+    return Favorito.comChave((fonte: fonte, id: lugar.id), lugar);
   }
   throw const FormatException('favorito');
 }
