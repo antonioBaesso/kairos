@@ -64,6 +64,9 @@ enum MotivoSemComentario {
 
   /// Quem entrou numa conta só escreve depois de confirmar o e-mail dela.
   emailNaoConfirmado,
+
+  /// O servidor não aceita mais a sessão de quem entrou numa conta.
+  sessaoTerminou,
 }
 
 final class FalhaComentarios extends Falha {
@@ -102,6 +105,11 @@ final class FalhaComentarios extends Falha {
       "This device can't change this comment anymore. It's still public.",
       'Este aparelho não pode mais mudar este comentário. Ele continua '
           'público.',
+    ),
+    MotivoSemComentario.sessaoTerminou => tr(
+      'Your session has expired. Sign in again in Settings, Account. What you wrote is still here.',
+      'Sua sessão terminou. Entre de novo em Configurações, Conta. O que você '
+          'escreveu continua aqui.',
     ),
     MotivoSemComentario.emailNaoConfirmado => tr(
       'Verify your email to write with your account. We sent you a link.',

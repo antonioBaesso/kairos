@@ -148,6 +148,12 @@ final class GuardadosFalsos implements ComentariosGuardados {
   Future<void> guardarApelido(String apelido) async => nome = apelido;
 
   @override
+  Future<void> esquecer() async {
+    nome = null;
+    paginas.clear();
+  }
+
+  @override
   Future<PaginaDeComentarios?> ler(String lugar) async => paginas[lugar];
 
   @override

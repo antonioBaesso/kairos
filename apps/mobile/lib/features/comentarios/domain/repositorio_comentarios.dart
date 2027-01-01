@@ -25,4 +25,7 @@ abstract interface class ComentariosGuardados {
   /// Nulo até a pessoa escolher um e aceitar as regras.
   Future<String?> apelido();
   Future<void> guardarApelido(String apelido);
+
+  /// Apaga as leituras e o apelido: a pessoa na conta mudou.
+  Future<void> esquecer();
 }
