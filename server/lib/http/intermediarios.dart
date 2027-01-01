@@ -69,17 +69,32 @@ Handler naLinguaDoPedido(Handler proximo) =>
       () => proximo(pedido),
     );
 
-/// Quem fez o pedido. Atrás de um intermediário a conexão é sempre a dele, e o
+/// De que rede veio o pedido, para os limites. Em IPv6 cada pessoa tem uma rede
+/// /64 inteira: contar cada endereço seria não limitar. Atrás de um intermediário a conexão é sempre a dele, e o
 /// endereço da pessoa vem no [cabecalho] que ele escreve.
 String ipDoPedido(Request pedido, String? cabecalho) {
   final informado = cabecalho == null
       ? null
       : InternetAddress.tryParse(pedido.headers[cabecalho]?.trim() ?? '');
-  if (informado != null) return informado.address;
+  if (informado != null) return _rede(informado);
   final conexao = pedido.context['shelf.io.connection_info'];
   return conexao is HttpConnectionInfo
-      ? conexao.remoteAddress.address
+      ? _rede(conexao.remoteAddress)
       : 'desconhecido';
+}
+
+String _rede(InternetAddress ip) {
+  final bytes = ip.rawAddress;
+  if (bytes.length != 16) return ip.address;
+  // ::ffff:a.b.c.d é um IPv4
+  final ipv4 =
+      bytes.take(10).every((b) => b == 0) &&
+      bytes[10] == 255 &&
+      bytes[11] == 255;
+  return ipv4
+      ? bytes.skip(12).join('.')
+      : [for (final b in bytes.take(8)) b.toRadixString(16).padLeft(2, '0')]
+            .join();
 }
 
 /// Conta os pedidos de cada um por janela de tempo, só na memória.

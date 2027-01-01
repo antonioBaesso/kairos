@@ -289,6 +289,25 @@ void main() {
     await pessoa();
   });
 
+  test(
+    'trocar de endereço na mesma rede IPv6 não escapa dos limites',
+    () async {
+      Future<int> criarEm(String ip) async =>
+          (await pedir('POST', '/v1/aparelhos', ip: ip)).$1;
+      for (var i = 1; i <= 20; i++) {
+        expect(await criarEm('2001:db8:1:1::$i'), 201);
+      }
+      expect(await criarEm('2001:db8:1:1:ffff::1'), 429);
+      expect(await criarEm('2001:db8:1:2::1'), 201);
+      // IPv4 escrito como IPv6 é o mesmo de antes
+      for (var i = 1; i <= 20; i++) {
+        expect(await criarEm(i.isOdd ? '10.9.0.1' : '::ffff:10.9.0.1'), 201);
+      }
+      expect(await criarEm('10.9.0.1'), 429);
+      expect(await criarEm('::ffff:10.9.0.2'), 201);
+    },
+  );
+
   test('sem banco ou com ele fora do ar, 503 em tudo', () async {
     final ana = await pessoa();
     for (final desligar in [
