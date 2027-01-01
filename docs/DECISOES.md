@@ -256,3 +256,4 @@
 | 2027-01-01 | T24 | Com +18 proibido, as viagens também escondem o lugar adulto, sem tirá-lo da viagem | O filtro vale em todo o app; a cópia guardada perdia a marca adulto, e agora a mantém |
 | 2027-01-01 | T24 | Lugar adulto guardado em viagem antes desta correção continua visível até ser guardado de novo | A marca não foi gravada na época, e adivinhar pelo nome ou pela categoria seria inventar |
 | 2027-01-01 | T24 | Recalcular um roteiro "sem favoritos" mantém uma parada que virou favorita depois | A resposta vale para a escolha das paradas; trocar uma que a pessoa já aceitou seria surpresa |
+| 2027-01-01 | README | A imagem dos comentários vem da demonstração, com o selo na tela; as outras usam lugares reais | Comentário de exemplo num lugar real pareceria opinião de alguém |

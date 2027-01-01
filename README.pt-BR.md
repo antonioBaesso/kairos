@@ -15,7 +15,7 @@ A Groq roda a IA dentro do app. O Claude Code foi a ferramenta usada para constr
 
 **[LinkedIn](https://www.linkedin.com/in/antonio-lorival-baesso/)** · [Read in English](README.md)
 
-<img src="docs/media/kairos.gif" width="300" alt="Gravação da tela: bolhas flutuando no mapa, a barra sugerindo outros lugares, um lugar aberto e a IA montando jantar e cinema a partir de uma frase">
+<img src="docs/media/kairos.gif" width="300" alt="Gravação da tela: bolhas flutuando no mapa, a barra sugerindo outro lugar, um lugar aberto e favoritado, e a IA montando jantar e bar a partir de uma frase">
 
 <sub>Gravado em um emulador Android no centro de São Paulo, com lugares reais. Sem montagem.<br>
 O roteiro vem da IA de verdade, no servidor hospedado. A espera pela resposta não foi cortada.</sub>
@@ -42,9 +42,15 @@ Eu estava viajando em São Paulo e queria um jeito mais simples de descobrir o q
 - **Viagens.** Explore outra cidade e guarde lugares. Tudo fica no celular.
 - **Inglês e português.** O app segue a língua do aparelho, e o assistente também.
 
-| Mapa | Lugar | Busca | Roteiro | Tema escuro |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/media/map.webp" width="160" alt="Mapa com bolhas de lugares e uma barra de sugestão"> | <img src="docs/media/place.webp" width="160" alt="Detalhes de um teatro"> | <img src="docs/media/search.webp" width="160" alt="Resultados da busca por cinema"> | <img src="docs/media/itinerary.webp" width="160" alt="Roteiro com duas paradas"> | <img src="docs/media/map-dark.webp" width="160" alt="Mapa no tema escuro"> |
+| Mapa | Lugar e favorito | Busca | Roteiro |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/media/map.webp" width="160" alt="Mapa com bolhas de lugares e uma barra de sugestão"> | <img src="docs/media/place.webp" width="160" alt="Detalhes de um teatro favoritado"> | <img src="docs/media/search.webp" width="160" alt="Resultados da busca por cinema, com o filtro de favoritos e o microfone"> | <img src="docs/media/itinerary.webp" width="160" alt="Roteiro com um restaurante e um bar"> |
+
+| Agendado para outro dia | Comentários (demonstração) | Tema escuro | Widget do Android |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/media/scheduled.webp" width="160" alt="Roteiro agendado para o dia seguinte, com uma parada trocada"> | <img src="docs/media/comments.webp" width="160" alt="Comentário em um lugar fictício da demonstração"> | <img src="docs/media/map-dark.webp" width="160" alt="Mapa no tema escuro"> | <img src="docs/media/widget.webp" width="160" alt="Widget com o próximo roteiro"> |
+
+<sub>Lugares reais, menos na imagem dos comentários: ela vem da demonstração, com um cinema fictício e um comentário de exemplo, ambos com selo. No roteiro agendado, o bar foi trocado por outro quando o novo dia foi conferido.</sub>
 
 ## Uma IA que não consegue inventar um lugar
 

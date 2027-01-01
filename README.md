@@ -15,7 +15,7 @@ Groq powers the AI inside the app. Claude Code was the development tool used to 
 
 **[LinkedIn](https://www.linkedin.com/in/antonio-lorival-baesso/)** · [Leia em português](README.pt-BR.md)
 
-<img src="docs/media/kairos.gif" width="300" alt="Screen recording: floating bubbles on the map, the suggestion bar bringing other places, a place opening, and the AI planning dinner and a movie from one sentence">
+<img src="docs/media/kairos.gif" width="300" alt="Screen recording: floating bubbles on the map, the suggestion bar bringing another place, a place opening and going to favorites, and the AI planning dinner and a bar from one sentence">
 
 <sub>Recorded on an Android emulator in downtown São Paulo, with real places. No mock-ups.<br>
 The itinerary comes from the live AI, running on the hosted server. The wait for the answer was not cut.</sub>
@@ -42,9 +42,15 @@ I was travelling in São Paulo and wanted a simpler way to find out what to do a
 - **Trips.** Explore another city and save places. Everything stays on the phone.
 - **English and Portuguese.** The app follows the phone's language, and so does the assistant.
 
-| Map | Place | Search | Itinerary | Dark theme |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/media/map.webp" width="160" alt="Map with place bubbles and a suggestion bar"> | <img src="docs/media/place.webp" width="160" alt="Details of a theatre"> | <img src="docs/media/search.webp" width="160" alt="Search results for cinema"> | <img src="docs/media/itinerary.webp" width="160" alt="Itinerary with two stops"> | <img src="docs/media/map-dark.webp" width="160" alt="Map in the dark theme"> |
+| Map | Place and favorite | Search | Itinerary |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/media/map.webp" width="160" alt="Map with place bubbles and a suggestion bar"> | <img src="docs/media/place.webp" width="160" alt="Details of a theatre saved as a favorite"> | <img src="docs/media/search.webp" width="160" alt="Search results for cinema, with the favorites filter and the microphone"> | <img src="docs/media/itinerary.webp" width="160" alt="Itinerary with a restaurant and a bar"> |
+
+| Scheduled for another day | Comments (demo) | Dark theme | Android widget |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/media/scheduled.webp" width="160" alt="Itinerary scheduled for the next day, with one stop swapped"> | <img src="docs/media/comments.webp" width="160" alt="Comment on a fictional place in the demo"> | <img src="docs/media/map-dark.webp" width="160" alt="Map in the dark theme"> | <img src="docs/media/widget.webp" width="160" alt="Widget showing the next itinerary"> |
+
+<sub>Real places, except in the comments image: it comes from the demo, with a fictional cinema and a sample comment, both labelled. In the scheduled itinerary, the bar was swapped for another one when the new day was checked.</sub>
 
 ## An AI that can't invent a place
 
