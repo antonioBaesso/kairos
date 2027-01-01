@@ -122,6 +122,23 @@ void main() {
     expect(c.read(rascunhosProvider), isEmpty);
   });
 
+  testWidgets('o texto de quem teve a sessão vencida não fica para outra', (
+    tester,
+  ) async {
+    await abrirApp(tester, autenticacao: provedor, demo: false);
+    final c = container(tester);
+    const lugar = (id: 'osm-n2', ficticio: false);
+    c.read(rascunhosProvider)[lugar] = 'pela metade';
+    await c.read(minhaContaProvider.notifier).expirou();
+    await provedor.entrar(email, senha);
+    await tester.pumpAndSettle();
+    expect(c.read(rascunhosProvider), {lugar: 'pela metade'});
+    await c.read(minhaContaProvider.notifier).expirou();
+    await provedor.criar('bia@exemplo.com', senha);
+    await tester.pumpAndSettle();
+    expect(c.read(rascunhosProvider), isEmpty);
+  });
+
   testWidgets('abrir o app não esquece nada', (tester) async {
     final guardados = GuardadosFalsos(nome: 'Ana');
     await abrirApp(

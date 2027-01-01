@@ -70,6 +70,9 @@ enum MotivoSemComentario {
 
   /// O servidor não aceita mais a sessão de quem entrou numa conta.
   sessaoTerminou,
+
+  /// O servidor já apagou tudo da conta, mas faltou apagar o login.
+  contaExcluida,
 }
 
 final class FalhaComentarios extends Falha {
@@ -113,6 +116,11 @@ final class FalhaComentarios extends Falha {
       'Your session has expired. Sign in again in Settings, Account. What you wrote is still here.',
       'Sua sessão terminou. Entre de novo em Configurações, Conta. O que você '
           'escreveu continua aqui.',
+    ),
+    MotivoSemComentario.contaExcluida => tr(
+      "Deleting this account wasn't finished. Delete it again in Settings, Account.",
+      'A exclusão desta conta não terminou. Exclua-a de novo em Configurações, '
+          'Conta.',
     ),
     MotivoSemComentario.emailNaoConfirmado => tr(
       'Verify your email to write with your account. We sent you a link.',

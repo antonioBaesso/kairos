@@ -84,6 +84,37 @@ void main() {
     expect(find.text('Você entrou como'), findsOneWidget);
   });
 
+  for (final (lingua, motivo, recado) in [
+    ('pt', MotivoSemConta.muitasTentativas, 'Muitas tentativas'),
+    ('en', MotivoSemConta.muitasTentativas, 'Too many tries'),
+    ('en', MotivoSemConta.emailEmUso, 'already has an account'),
+    ('en', MotivoSemConta.senhaFraca, 'too easy to guess'),
+  ]) {
+    testWidgets('${motivo.name} em $lingua: avisa e guarda o que foi escrito', (
+      tester,
+    ) async {
+      final en = lingua == 'en';
+      await abrirConta(tester, lingua: Locale(lingua));
+      await tocar(tester, botao(en ? 'Create account' : 'Criar conta'));
+      provedor.motivo = motivo;
+      await tester.enterText(campo(en ? 'Email' : 'E-mail'), email);
+      await tester.enterText(campo(en ? 'Password' : 'Senha'), senha);
+      await tester.enterText(
+        campo(en ? 'Repeat the password' : 'Repita a senha'),
+        senha,
+      );
+      await tocar(tester, botao(en ? 'Create account' : 'Criar conta'));
+      expect(find.textContaining(recado), findsOneWidget);
+      expect(find.text(email), findsOneWidget);
+      // O resto do app segue, sem conta
+      await tocar(tester, find.byTooltip(en ? 'Back' : 'Voltar'));
+      expect(
+        find.text(en ? "You're not signed in" : 'Você não entrou numa conta'),
+        findsOneWidget,
+      );
+    });
+  }
+
   testWidgets('confere os campos antes de enviar', (tester) async {
     await abrirConta(tester);
     await tocar(tester, botao('Criar conta'));
