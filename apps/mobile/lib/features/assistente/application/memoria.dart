@@ -19,6 +19,11 @@ final class MemoriaDaPessoa extends Notifier<Memoria> {
   /// Uma gravação por vez, para uma não apagar a outra.
   Future<void> _fila = Future.value();
 
+  /// Como a memória estaria sem a conversa atual. Nula enquanto ela não
+  /// ensinou nada. Guardar o resultado, e não subtrair depois, é o que protege
+  /// o antigo: aprender também descarta o mais velho e reduz os pontos.
+  Memoria? _semConversa;
+
   @override
   Memoria build() {
     // O estado inicial precisa existir antes de a leitura mudá-lo
@@ -35,8 +40,11 @@ final class MemoriaDaPessoa extends Notifier<Memoria> {
     return state;
   }
 
-  Future<Result<void>> aprender(Iterable<String> gostos) =>
-      _mudar((m) => m.comGostos(gostos));
+  /// Com [daConversa], some quando a pessoa limpa a conversa.
+  Future<Result<void>> aprender(
+    Iterable<String> gostos, {
+    bool daConversa = false,
+  }) => _mudar((m) => m.comGostos(gostos), daConversa: daConversa);
 
   Future<Result<void>> esquecer(String gosto) =>
       _mudar((m) => m.semGosto(gosto));
@@ -48,19 +56,23 @@ final class MemoriaDaPessoa extends Notifier<Memoria> {
   Future<Result<void>> lembrarPorCidade({required bool ligado}) =>
       _mudar((m) => m.comTransportePorCidade(ligado: ligado));
 
-  /// Desfaz o que uma conversa ensinou.
-  Future<Result<void>> desaprender(Set<String> gostos, Map<Tema, int> pontos) =>
-      gostos.isEmpty && pontos.isEmpty
-      ? Future.value(const Ok(null))
-      : _mudar(
-          (m) => gostos.fold(m.semEscolhas(pontos), (m, g) => m.semGosto(g)),
-        );
+  /// O que vier de agora em diante é de outra conversa.
+  void comecarConversa() => _semConversa = null;
+
+  /// Volta ao que seria sem o que a conversa ensinou.
+  Future<Result<void>> esquecerConversa() => _mudar((m) => _semConversa ?? m);
 
   /// Quanto mais a escolha custa à pessoa, mais [pontos] ela vale.
-  Future<Result<void>> escolheu(Set<Tema> temas, int pontos) async =>
-      temas.isEmpty
+  Future<Result<void>> escolheu(
+    Set<Tema> temas,
+    int pontos, {
+    bool daConversa = false,
+  }) async => temas.isEmpty
       ? const Ok(null)
-      : await _mudar((m) => m.comEscolha(temas, pontos));
+      : await _mudar(
+          (m) => m.comEscolha(temas, pontos),
+          daConversa: daConversa,
+        );
 
   /// Lugar adulto fica de fora: é assunto íntimo, e ninguém pediu para lembrar.
   Future<Result<void>> escolheuLugar(PontoInteresse lugar, int pontos) =>
@@ -76,11 +88,22 @@ final class MemoriaDaPessoa extends Notifier<Memoria> {
       _mudar((m) => Memoria(transportePorCidade: m.transportePorCidade));
 
   /// Só muda a tela depois de gravar: o que aparece está mesmo guardado.
-  Future<Result<void>> _mudar(Memoria Function(Memoria) mudanca) {
+  Future<Result<void>> _mudar(
+    Memoria Function(Memoria) mudanca, {
+    bool daConversa = false,
+  }) {
     final resultado = _fila.then((_) async {
-      final nova = mudanca(await pronta());
+      final antes = await pronta();
+      final nova = mudanca(antes);
       final gravou = await ref.read(repositorioMemoriaProvider).gravar(nova);
-      if (ref.mounted && gravou is Ok) state = nova;
+      if (ref.mounted && gravou is Ok) {
+        _semConversa = switch (_semConversa) {
+          final sem when daConversa => sem ?? antes,
+          final sem? => mudanca(sem),
+          null => null,
+        };
+        state = nova;
+      }
       return gravou;
     });
     _fila = resultado.then<void>((_) {}, onError: (_) {});

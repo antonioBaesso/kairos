@@ -31,8 +31,9 @@ final class MemoriaNoAparelho implements RepositorioMemoria {
         transportes: {
           for (final e
               in await _preferencias.getStringList(_transportes) ?? const [])
-            if (e.split('=') case [final cidade, final codigo])
-              cidade: ?Transporte.ler(codigo),
+            // O nome também pode ter "="
+            if (e.lastIndexOf('=') case final fim when fim > 0)
+              e.substring(0, fim): ?Transporte.ler(e.substring(fim + 1)),
         },
         escolhas: {
           for (final e

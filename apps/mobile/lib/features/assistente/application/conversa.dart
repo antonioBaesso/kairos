@@ -49,16 +49,11 @@ final class Conversa extends Notifier<EstadoConversa> {
   /// Muda a cada recomeço, para uma resposta antiga não entrar na nova.
   int _vez = 0;
 
-  /// O que esta conversa pôs na memória, para limpar junto com ela.
-  final _gostos = <String>{};
-  final _pontos = <Tema, int>{};
-
   @override
   EstadoConversa build() {
     ref.watch(noMapaProvider.select((m) => m.cidade));
     _vez++;
-    _gostos.clear();
-    _pontos.clear();
+    ref.read(memoriaProvider.notifier).comecarConversa();
     return const EstadoConversa();
   }
 
@@ -72,7 +67,7 @@ final class Conversa extends Notifier<EstadoConversa> {
     final vez = _vez;
     final esqueceu = await ref
         .read(memoriaProvider.notifier)
-        .desaprender({..._gostos}, {..._pontos});
+        .esquecerConversa();
     if (!ref.mounted || vez != _vez) return esqueceu;
     if (esqueceu is Erro) {
       state = EstadoConversa(falas: falas);
@@ -83,15 +78,6 @@ final class Conversa extends Notifier<EstadoConversa> {
       ..invalidate(preferenciasRoteiroProvider)
       ..invalidateSelf();
     return esqueceu;
-  }
-
-  /// Guarda os gostos e anota os que são novos.
-  Future<Result<void>> _aprender(List<String> gostos) async {
-    final memoria = ref.read(memoriaProvider.notifier);
-    final antes = (await memoria.pronta()).gostos;
-    final guardou = await memoria.aprender(gostos);
-    if (guardou is Ok) _gostos.addAll(gostos.where((g) => !antes.contains(g)));
-    return guardou;
   }
 
   Future<void> perguntar(String texto) async {
@@ -174,15 +160,13 @@ final class Conversa extends Notifier<EstadoConversa> {
         // O mesmo pedido volta com a resposta
         resposta is! FalaDosFavoritos &&
         !dizGosto(mensagem)) {
-      final temas = Tema.citadosEm(semRecusas(mensagem));
-      final guardou = await ref
+      await ref
           .read(memoriaProvider.notifier)
-          .escolheu(temas, _pontosDaPergunta);
-      if (guardou is Ok && vez == _vez) {
-        for (final t in temas) {
-          _pontos[t] = (_pontos[t] ?? 0) + _pontosDaPergunta;
-        }
-      }
+          .escolheu(
+            Tema.citadosEm(semRecusas(mensagem)),
+            _pontosDaPergunta,
+            daConversa: vez == _vez,
+          );
     }
     if (!ref.mounted || vez != _vez) return;
     state = EstadoConversa(falas: [...falas, resposta]);
@@ -236,6 +220,7 @@ final class Conversa extends Notifier<EstadoConversa> {
     List<Fala> antes,
     bool? usar,
   ) async {
+    final vez = _vez;
     final mapa = ref.read(noMapaProvider);
     final centro = mapa.centro;
     if (centro == null) {
@@ -283,7 +268,9 @@ final class Conversa extends Notifier<EstadoConversa> {
     }
     // Sem inteligência artificial, os gostos e o roteiro saem das regras do app
     final ditos = gostosDitos(mensagem);
-    final lembrados = ditos.isNotEmpty && await _aprender(ditos) is Ok
+    final lembrados =
+        ditos.isNotEmpty &&
+            await memoria.aprender(ditos, daConversa: vez == _vez) is Ok
         ? ditos
         : const <String>[];
     contexto = comMemoria(await memoria.pronta());
@@ -344,6 +331,7 @@ final class Conversa extends Notifier<EstadoConversa> {
   ) async {
     final memoria = ref.read(memoriaProvider.notifier);
     final cidade = ref.read(cidadeDoTransporteProvider);
+    final vez = _vez;
     final escritas = [for (final f in antes) ?porEscrito(f)];
     final resposta = await ref
         .read(planejadorProvider)
@@ -375,7 +363,9 @@ final class Conversa extends Notifier<EstadoConversa> {
         for (final a in plano.aprendidos)
           if (!a.sensivel) a.texto,
       ];
-      if (gostos.isNotEmpty) await _aprender(gostos);
+      if (gostos.isNotEmpty) {
+        await memoria.aprender(gostos, daConversa: vez == _vez);
+      }
       if (plano.transporte case final t?) {
         await memoria.preferir(t, cidade: cidade);
       }

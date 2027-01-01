@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kairos/core/result.dart';
 import 'package:kairos/core/widgets/atalho.dart';
 import 'package:kairos/core/widgets/linha_escolha.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/tema.dart';
 import 'package:kairos/features/favoritos/domain/favorito.dart';
+import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/presentation/painel/lista_lugares.dart';
 import 'package:material_ui/material_ui.dart';
@@ -232,5 +234,89 @@ void main() {
     esperarTextoInteiro(tester);
     await tocar(tester, find.text('Clear'));
     expect(find.text('How do you get around in Curitiba?'), findsOneWidget);
+  });
+
+  testWidgets('limpar devolve o antigo que a conversa descartou', (
+    tester,
+  ) async {
+    // Aprender no limite descarta o gosto mais velho e corta os pontos
+    final antes = Memoria(
+      gostos: [for (var i = 0; i < Memoria.maximoDeGostos; i++) 'gosto $i'],
+      escolhas: const {Tema.teatro: 56, Tema.bar: 2, Tema.museu: 1},
+    );
+    final memoria = MemoriaFalsa(antes);
+    await abrirApp(tester, memoria: memoria);
+    await conversar(tester);
+    await dizer(tester, 'tem um bar por aqui?');
+    await dizer(tester, 'adoro museu');
+    expect(memoria.guardada.gostos, isNot(contains('gosto 0')));
+    expect(memoria.guardada.escolhas[Tema.teatro], 28);
+    await tocar(tester, limpar);
+    await tocar(tester, find.text('Limpar'));
+    expect(memoria.guardada.gostos, antes.gostos);
+    expect(memoria.guardada.escolhas, antes.escolhas);
+  });
+
+  testWidgets('limpar apaga também o dado pessoal lembrado na conversa', (
+    tester,
+  ) async {
+    final memoria = MemoriaFalsa();
+    final planejador = PlanejadorFalso()
+      ..resposta = const Ok(
+        Plano(
+          texto: 'Entendi.',
+          aprendidos: [(texto: 'é católica', sensivel: true)],
+        ),
+      );
+    await abrirApp(tester, memoria: memoria, planejador: planejador);
+    await conversar(tester);
+    await dizer(tester, 'sou católica');
+    await tocar(tester, find.text('Lembrar'));
+    expect(memoria.guardada.gostos, ['é católica']);
+    await tocar(tester, limpar);
+    await tocar(tester, find.text('Limpar'));
+    expect(memoria.guardada.gostos, isEmpty);
+  });
+
+  testWidgets('lugar longe de toda cidade não muda o transporte de casa', (
+    tester,
+  ) async {
+    final memoria = MemoriaFalsa(const Memoria(transporte: Transporte.carro));
+    await abrirApp(
+      tester,
+      memoria: memoria,
+      favoritos: FavoritosFalsos([
+        Favorito(
+          const PontoInteresse(
+            id: 'ilha',
+            nome: 'Bar da Ilha',
+            categoria: Categoria.bar,
+            local: Coordenada(-20, -30),
+          ),
+          ficticio: true,
+        ),
+      ]),
+    );
+    await tocar(tester, find.byType(TextField));
+    await tocar(tester, find.text('Favoritos (1)'));
+    await tocar(tester, find.text('Ver no mapa'));
+    await tocar(tester, find.byTooltip('Fechar'));
+    await conversar(tester);
+    expect(pergunta, findsOneWidget);
+    await tocar(tester, find.text('A pé'));
+    expect(memoria.guardada.transporte, Transporte.carro);
+    expect(memoria.guardada.transportes.values, [Transporte.aPe]);
+  });
+
+  testWidgets('desligada e sem transporte, não pergunta pela cidade', (
+    tester,
+  ) async {
+    await abrirApp(
+      tester,
+      memoria: MemoriaFalsa(const Memoria(transportePorCidade: false)),
+    );
+    await irPara(tester, 'Curitiba');
+    await conversar(tester);
+    expect(pergunta, findsNothing);
   });
 }

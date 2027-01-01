@@ -12,10 +12,20 @@ import '../application/memoria.dart';
 import '../domain/plano.dart';
 import 'falas.dart';
 
-/// Pergunta como a pessoa se desloca na cidade que escolheu. Some quando o app
-/// já sabe, ou com a opção desligada.
+/// A cidade escolhida em que falta saber como a pessoa se desloca. Nula também
+/// com a opção desligada.
+String? cidadeSemTransporte(WidgetRef ref) {
+  final cidade = ref.watch(cidadeDoTransporteProvider);
+  return ref.watch(memoriaProvider.select((m) => m.faltaTransporteEm(cidade)))
+      ? cidade
+      : null;
+}
+
+/// Pergunta como a pessoa se desloca na cidade que escolheu.
 class PerguntaDoTransporte extends ConsumerStatefulWidget {
-  const PerguntaDoTransporte({super.key});
+  const PerguntaDoTransporte(this.cidade, {super.key});
+
+  final String cidade;
 
   @override
   ConsumerState<PerguntaDoTransporte> createState() =>
@@ -35,11 +45,7 @@ class _PerguntaDoTransporteState extends ConsumerState<PerguntaDoTransporte> {
 
   @override
   Widget build(BuildContext context) {
-    final cidade = ref.watch(cidadeDoTransporteProvider);
-    final falta = ref.watch(
-      memoriaProvider.select((m) => m.faltaTransporteEm(cidade)),
-    );
-    if (cidade == null || !falta) return const SizedBox.shrink();
+    final cidade = widget.cidade;
     final textos = Theme.of(context).textTheme;
     return Balao(
       cor: CoresApp.of(context).superficieDestaque,
@@ -68,9 +74,9 @@ class _PerguntaDoTransporteState extends ConsumerState<PerguntaDoTransporte> {
           const SizedBox(height: Espacos.xs),
           Text(
             tr(
-              "I'll remember it for this city. You can change it in the assistant memory.",
-              'Eu lembro para esta cidade. Dá para mudar na memória do '
-                  'assistente.',
+              "I'll remember it for this city. To change it, delete it in the assistant memory and I'll ask again.",
+              'Eu lembro para esta cidade. Para trocar, apague na memória do '
+                  'assistente e eu pergunto de novo.',
             ),
             style: textos.bodyMedium?.copyWith(
               color: CoresApp.of(context).textoSecundario,

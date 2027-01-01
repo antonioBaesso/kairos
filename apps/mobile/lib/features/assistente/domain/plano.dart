@@ -79,7 +79,7 @@ final class Memoria {
 
   /// Falta perguntar como ela se desloca em [cidade].
   bool faltaTransporteEm(String? cidade) =>
-      cidade != null && naCidade(cidade).transporte == null;
+      transportePorCidade && cidade != null && !transportes.containsKey(cidade);
 
   /// Do mais escolhido ao menos.
   List<Tema> get costumes => [
@@ -125,14 +125,6 @@ final class Memoria {
   /// Desligar não apaga os que já foram ditos.
   Memoria comTransportePorCidade({required bool ligado}) =>
       _com(transportePorCidade: ligado);
-
-  /// Tira os [pontos] que uma conversa deu a cada tema.
-  Memoria semEscolhas(Map<Tema, int> pontos) => _com(
-    escolhas: {
-      for (final MapEntry(:key, :value) in escolhas.entries)
-        if (value > (pontos[key] ?? 0)) key: value - (pontos[key] ?? 0),
-    },
-  );
 
   Memoria comEscolha(Iterable<Tema> temas, int pontos) {
     final novas = {...escolhas};

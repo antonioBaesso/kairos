@@ -109,7 +109,8 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
     final conversa = ref.read(conversaProvider.notifier);
     final itens = <Widget>[
       if (falas.isEmpty) ...[
-        const PerguntaDoTransporte(),
+        if (cidadeSemTransporte(ref) case final cidade?)
+          PerguntaDoTransporte(cidade, key: ValueKey(cidade)),
         const _Apresentacao(),
         LinhaToque(
           icone: Icones.relogio,

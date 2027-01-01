@@ -30,7 +30,8 @@ NoMapa noMapa(Ref ref) {
 }
 
 /// A cidade da lista mais perto da escolhida. Ver um favorito ou um lugar de
-/// viagem no mapa também é "escolher", mas com o nome do lugar.
+/// viagem no mapa também é "escolher", mas com o nome do lugar: ele só vale
+/// longe de todas.
 String? cidadeDoTransporte(Ref ref) {
   final escolhida = switch (ref.watch(localAtualProvider)) {
     LocalPronto(:final cidade) => cidade,
@@ -44,7 +45,7 @@ String? cidadeDoTransporte(Ref ref) {
   return perto != null &&
           perto.centro.distanciaAte(escolhida.centro) <= _raioDaCidade
       ? perto.nome
-      : null;
+      : escolhida.nome;
 }
 
 const _raioDaCidade = 30000;
