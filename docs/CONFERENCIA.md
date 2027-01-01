@@ -174,6 +174,20 @@ itinerary with the app closed, and the reminders remained scheduled after a rest
 | A hidden adult place doesn't appear; demo and real aren't mixed | `visitados/visitados_test.dart`: "do marcado por último ao primeiro, sem adulto nem demonstração" |
 | A visited place is never a surprise | `visitados/visitados_test.dart`: "lugar visitado não é surpresa" |
 
+## Clearing the chat, and transport by city
+
+Tests in `assistente/presentation/limpar_e_transporte_test.dart`.
+
+| Rule | Test |
+|---|---|
+| Clearing deletes the messages, refusals, suggestions and tastes from that chat, and keeps the earlier memory | "limpar apaga a conversa e o que foi dito nela" |
+| It also undoes the itinerary choices | "limpar desfaz as escolhas do roteiro" |
+| If the memory can't be saved, it says so and keeps the chat | "sem conseguir apagar da memória, avisa e mantém a conversa" |
+| Each chosen city is asked about once | "ao trocar de cidade pergunta o transporte, uma vez em cada" |
+| With the option off, the same transport applies everywhere | "a opção desligada usa o mesmo em toda parte" |
+| A favorite seen on the map counts as its city | "favorito visto no mapa pergunta pela cidade, não pelo lugar" |
+| The memory shows and deletes each city's transport | "a memória mostra e apaga o de cada cidade" |
+
 ## Done with caveats
 
 - **Item 2.** Real places only have a photo when OpenStreetMap points to one on Wikimedia Commons or Wikidata

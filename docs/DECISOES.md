@@ -324,3 +324,7 @@
 | 2027-01-01 | visited | One entry per place; marking doesn't count as a taste in the assistant's memory | Having been somewhere doesn't mean having liked it |
 | 2027-01-01 | surprise | Refusals are read by rules, from a list of common ways to say them in both languages; an unusual sentence may not be understood | The surprise doesn't use the AI, so it works without a key, a quota or the demo's server |
 | 2027-01-01 | visited | When every visited place is hidden or belongs to the demo, the list appears empty and doesn't offer to clear the history | Same as the favorites: saying that something is hidden would reveal it |
+| 2027-01-01 | assistant | Clearing the chat also removes from the memory what that chat taught (tastes and habit points), but not what was there before, nor the transport | Request of the project owner: clear all of that session's preferences; the transport has its own option |
+| 2027-01-01 | assistant | Transport by city is on by default and only applies to a chosen city; where the person is, the general one still applies | Request of the project owner: ask when the city changes |
+| 2027-01-01 | assistant | The city is the nearest in the app's list, up to 30 km from the chosen point; farther than that, the general transport applies | Seeing a favorite on the map uses the place's name as if it were a city |
+| 2027-01-01 | assistant | The transport is kept by the city's name as shown; in another language, a city with a translated name is asked about again | Rare, and it only costs one tap |
