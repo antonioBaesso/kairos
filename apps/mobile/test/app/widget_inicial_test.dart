@@ -90,6 +90,27 @@ void main() {
     expect(ids(tela), isEmpty);
   });
 
+  testWidgets('reagendar muda a data no widget', (tester) async {
+    final tela = TelaInicialFalsa(pedido: '/roteiros/1');
+    final real = marcado('1', naTerca.inicio, [bar], ficticio: false);
+    await abrirApp(
+      tester,
+      demo: false,
+      lugares: LugaresFalsos([bar]),
+      roteiros: RoteirosFalsos([real]),
+      telaInicial: tela,
+    );
+    await tester.pumpAndSettle();
+    expect(tela.roteiros.single['quando'], startsWith('29/12/2026'));
+    expect(tela.mostrados.last['demonstracao'], isFalse);
+    await tocar(tester, find.text('Reagendar'));
+    await tocar(tester, find.text('Dia'));
+    await tester.tap(find.text('30').last);
+    await tocar(tester, find.text('OK'));
+    await tocar(tester, find.text('Reagendar roteiro').last);
+    expect(tela.roteiros.single['quando'], startsWith('30/12/2026'));
+  });
+
   testWidgets('proibir +18 tira do widget o roteiro com lugar adulto', (
     tester,
   ) async {

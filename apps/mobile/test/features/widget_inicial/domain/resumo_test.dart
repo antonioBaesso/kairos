@@ -61,6 +61,14 @@ void main() {
     expect(ids(resumir([primeiro], agora: primeiro.fim)), isEmpty);
   });
 
+  test('guarda só os 20 primeiros', () {
+    final muitos = [
+      for (var i = 25; i > 0; i--)
+        marcado('$i', emSaoPaulo(2027, 1, i, 20), [bar]),
+    ];
+    expect(ids(resumir(muitos)), [for (var i = 1; i <= 20; i++) '$i']);
+  });
+
   test('em inglês, sem português', () {
     idiomaAtual = Idioma.ingles;
     expect(
