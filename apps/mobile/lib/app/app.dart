@@ -23,6 +23,7 @@ import 'package:kairos/features/comentarios/application/comentarios_do_lugar.dar
 import 'package:kairos/features/comentarios/presentation/escrever_comentario.dart';
 import 'package:kairos/features/comentarios/presentation/levar_comentarios.dart';
 import 'package:kairos/features/comentarios/presentation/secao_comentarios.dart';
+import 'package:kairos/features/conta/application/excluir_conta.dart';
 import 'package:kairos/features/conta/application/minha_conta.dart';
 import 'package:kairos/features/conta/presentation/confirmar_email.dart';
 import 'package:kairos/features/conta/presentation/tela_conta.dart';
@@ -209,6 +210,12 @@ Widget raizDoApp(
       ),
       faltaConfirmarEmailProvider.overrideWith(
         (ref) => ref.watch(minhaContaProvider.notifier).faltaConfirmar,
+      ),
+      apagarNoServidorProvider.overrideWith(
+        (ref) =>
+            () => ref
+                .read(repositorioComentariosProvider(false))
+                .apagarOsDaConta(),
       ),
       extrasDaContaProvider.overrideWithValue(const LevarOsComentarios()),
       ajudaDoEmailProvider.overrideWithValue(const ReenviarConfirmacao()),

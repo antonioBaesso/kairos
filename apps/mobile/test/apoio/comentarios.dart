@@ -53,6 +53,12 @@ final class ComentariosFalsos implements RepositorioComentarios {
     return Ok(quantos);
   });
 
+  @override
+  Future<Result<void>> apagarOsDaConta() => _responder(() {
+    todos.removeWhere((c) => c.meu);
+    return const Ok(null);
+  });
+
   final leituras = <(String, String?)>[];
   final chaves = <String>[];
   final denuncias = <(String, MotivoDaDenuncia)>[];

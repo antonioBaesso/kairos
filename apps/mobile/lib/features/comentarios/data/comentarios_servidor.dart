@@ -173,6 +173,13 @@ final class ComentariosServidor implements RepositorioComentarios {
     }
   }
 
+  @override
+  Future<Result<void>> apagarOsDaConta() async =>
+      await _pelaConta(
+        (token) => _pedir('DELETE', 'conta', credencial: token, ler: (_) {}),
+      ) ??
+      const Erro(FalhaComentarios(MotivoSemComentario.sessaoTerminou));
+
   static int _lerQuantos(Object? json) => switch (json) {
     {'comentarios': final int quantos} => quantos,
     _ => throw const FormatException('comentarios'),
@@ -213,8 +220,10 @@ final class ComentariosServidor implements RepositorioComentarios {
         case Ok(valor: final token):
           final r = await fazer(token);
           if (r case Erro(falha: _NaoReconhecida())) continue;
-          // O token de antes de confirmar ainda diz que falta
-          if (r case Erro(falha: _faltaConfirmar) when !novo) continue;
+          // O token pode ser de antes de confirmar o e-mail ou a senha
+          if (r case Erro(falha: _faltaConfirmar || _faltaSenha) when !novo) {
+            continue;
+          }
           return r;
       }
     }
@@ -320,6 +329,9 @@ final class ComentariosServidor implements RepositorioComentarios {
         204 => Ok(ler(null)),
         >= 200 && < 300 => Ok(ler(jsonDecode(utf8.decode(r.bodyBytes)))),
         401 => const Erro(_NaoReconhecida()),
+        403 when r.body.contains('"senha_necessaria"') => const Erro(
+          _faltaSenha,
+        ),
         403 when r.body.contains('"email_nao_confirmado"') => const Erro(
           _faltaConfirmar,
         ),
@@ -335,6 +347,10 @@ final class ComentariosServidor implements RepositorioComentarios {
 
   static const _faltaConfirmar = FalhaComentarios(
     MotivoSemComentario.emailNaoConfirmado,
+  );
+
+  static const _faltaSenha = FalhaComentarios(
+    MotivoSemComentario.sessaoTerminou,
   );
 
   static MotivoSemComentario _motivo(int status) => switch (status) {

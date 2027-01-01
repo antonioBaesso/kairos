@@ -92,6 +92,9 @@ final class ComentariosDemonstracao implements RepositorioComentarios {
   @override
   Future<Result<int>> levarParaConta() async => const Ok(0);
 
+  @override
+  Future<Result<void>> apagarOsDaConta() async => const Ok(null);
+
   static String _lugarDe(String id) => id.replaceFirst('demo:', '');
 
   static Erro<Comentario> _naoExiste() =>
