@@ -18,22 +18,23 @@ final class PedidoDeSurpresa {
   /// O dia e o turno que a pessoa disse. Sem nenhum, ou se já passou, é agora.
   factory PedidoDeSurpresa.ler(String mensagem, DateTime agora) {
     final texto = simplificar(mensagem);
-    final dias =
-        RegExp(r'\b(?:depois de amanha|day after tomorrow)\b').hasMatch(texto)
+    bool diz(String partes) => RegExp('\\b(?:$partes)\\b').hasMatch(texto);
+    final dias = diz('depois de amanha|day after tomorrow')
         ? 2
-        : RegExp(r'\b(?:amanha|tomorrow)\b').hasMatch(texto)
+        : diz('amanha|tomorrow')
         ? 1
         : 0;
-    final noite = RegExp(r'\b(?:noite|night|tonight|evening)\b')
-        .hasMatch(texto);
-    if (dias == 0 && !noite) return const PedidoDeSurpresa();
+    final hora = diz('noite|night|tonight|evening')
+        ? 19
+        : diz('de manha|pela manha|morning')
+        ? 10
+        : 14;
+    if (dias == 0 && diz('mais tarde|later')) {
+      return const PedidoDeSurpresa().outrasTentativas(agora).first;
+    }
+    if (dias == 0 && hora != 19) return const PedidoDeSurpresa();
     final local = agora.toLocal();
-    final inicio = DateTime(
-      local.year,
-      local.month,
-      local.day + dias,
-      noite ? 19 : 14,
-    );
+    final inicio = DateTime(local.year, local.month, local.day + dias, hora);
     return PedidoDeSurpresa(inicio: inicio.isAfter(agora) ? inicio : null);
   }
 
@@ -90,9 +91,12 @@ final _pede = RegExp(
   r'(?:\bme surpreend(?:a|er)\b|^(?:entao |vai |por favor,? )?me surpreende\b|'
   r'\bsurpreend[ae][ -]me\b|\bme fa(?:ca|z) uma surpresa\b|'
   r'\b(?:outra|quero uma) surpresa\b'
-  r'(?!.*\b(?:para|pra|pro)\b(?! (?:mim|hoje|amanha|agora)\b))|'
+  r'(?!.*\b(?:para|pra|pro)\b(?! '
+  r'(?:mim|hoje|amanha|depois de amanha|a noite|mais tarde|agora)\b))|'
   r'\broteiro[ -]surpresa\b|\bsurprise me\b|'
-  r'\banother surprise\b(?!.* for\b(?! (?:me|today|tonight|tomorrow|now)\b))|\bsurprise itinerary\b)',
+  r'\banother surprise\b(?!.* for\b'
+  r'(?! (?:me|today|tonight|tomorrow|the day after tomorrow|later|now)\b))|'
+  r'\bsurprise itinerary\b)',
 );
 
 /// Duas paradas fora do costume da pessoa.

@@ -119,6 +119,11 @@ void main() {
       DateTime(2026, 12, 28, 14),
     );
     expect(inicio('me surpreenda amanhã à noite'), DateTime(2026, 12, 28, 19));
+    expect(inicio('me surpreenda amanhã de manhã'), DateTime(2026, 12, 28, 10));
+    expect(
+      inicio('quero uma surpresa para mais tarde'),
+      DateTime(2026, 12, 27, 19),
+    );
     expect(inicio('surprise me tomorrow'), DateTime(2026, 12, 28, 14));
     expect(
       inicio('me surpreenda depois de amanhã'),
@@ -140,6 +145,11 @@ void main() {
       'quero uma surpresa',
       'quero uma surpresa para hoje',
       'outra surpresa pra mim',
+      'quero uma surpresa para depois de amanhã',
+      'quero uma surpresa para a noite',
+      'quero uma surpresa pra mais tarde',
+      'another surprise for the day after tomorrow',
+      'another surprise for later',
       'another surprise for tonight',
       'Surprise me',
       'another surprise, please',
