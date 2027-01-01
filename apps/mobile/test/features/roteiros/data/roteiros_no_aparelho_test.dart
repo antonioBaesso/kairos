@@ -49,6 +49,7 @@ void main() {
           partida: rio,
           retiradas: 1,
           favoritos: false,
+          surpresa: true,
         );
         return r.comEnvio(r.paradas.first);
       }(),
@@ -86,6 +87,7 @@ void main() {
         parada(r)['lugar']! as Map<String, Object?>;
     final estragos = <void Function(Map<String, Object?>)>[
       (r) => r.remove('inicio'),
+      (r) => r['surpresa'] = 'sim',
       (r) => r['inicio'] = 'ontem',
       (r) => r['paradas'] = <Object?>[],
       (r) => r['pedidas'] = <Object?>[],

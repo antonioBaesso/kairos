@@ -44,6 +44,15 @@ final favoritosNosRoteirosProvider = Provider<Future<Set<String>?> Function()>(
       () async => const {},
 );
 
+/// Diz se um lugar ainda é novidade para a pessoa, para trocar uma parada de
+/// uma surpresa. Nulo se não der para saber. Ligado em `app/`.
+final novidadeNosRoteirosProvider =
+    Provider<Future<bool Function(PontoInteresse)?> Function()>(
+      (ref) =>
+          () async =>
+              (_) => true,
+    );
+
 /// Chamado com as paradas de uma surpresa que a pessoa agendou, para o app
 /// aprender com isso. Ligado em `app/`.
 final aoAgendarSurpresaProvider =
@@ -187,6 +196,7 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
             tipos: r.tipos,
             km: r.km,
             favoritos: r.favoritos,
+            surpresa: r.surpresa,
           ),
           quando: quando,
           desistiu: desistiu,
@@ -261,7 +271,10 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
     final favoritos = sugerido.favoritos == null
         ? const <String>{}
         : await ref.read(favoritosNosRoteirosProvider)();
-    if (favoritos == null) {
+    final surpreende = sugerido.surpresa
+        ? await ref.read(novidadeNosRoteirosProvider)()
+        : (PontoInteresse _) => true;
+    if (favoritos == null || surpreende == null) {
       // Sem eles, não dá para cumprir o que a pessoa respondeu
       return Erro(
         FalhaRoteiro(
@@ -283,6 +296,7 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
         filtro: contexto.filtro,
         gosto: contexto.gosto,
         favorito: (l) => favoritos.contains(l.id),
+        surpreende: surpreende,
       ),
       semFavorito: semFavorito,
     )) {
@@ -302,6 +316,7 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
       tipos: sugerido.tipos,
       km: sugerido.km,
       favoritos: sugerido.favoritos,
+      surpresa: sugerido.surpresa,
       calculadoEm: agora,
       ficticio: ficticio,
       enviados: enviados,

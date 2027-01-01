@@ -29,6 +29,7 @@ void main() {
   late FiltroLugares filtro;
   late List<PontoInteresse> noMapa;
   Set<String>? favoritos = const {};
+  bool Function(PontoInteresse)? novidade = (_) => true;
   var demonstracao = true;
   Cidade? cidade;
 
@@ -71,6 +72,7 @@ void main() {
           ),
         ),
         favoritosNosRoteirosProvider.overrideWithValue(() async => favoritos),
+        novidadeNosRoteirosProvider.overrideWithValue(() async => novidade),
         lugaresPertoProvider.overrideWithValue((centro) async {
           procurou.add(centro);
           return perto;
@@ -340,6 +342,32 @@ void main() {
     demonstracao = false;
     container.invalidate(contextoRoteirosProvider);
     expect(visiveis(), [real]);
+  });
+
+  test('reagendar uma surpresa só troca por novidade', () async {
+    final novo = lugarAberto('novo', Categoria.bar, passo: 9);
+    perto = achou([semSegunda, outro, novo]);
+    novidade = (l) => l.id != 'outro';
+    aparelho = RoteirosFalsos([
+      marcado(
+        '1',
+        emSaoPaulo(2026, 12, 29, 19),
+        [bar],
+        favoritos: false,
+        surpresa: true,
+      ),
+    ]);
+    abrir();
+    final r = await roteiros().reagendar('1', as(19));
+    final marcou = (r as Ok<RoteiroAgendado>).valor;
+    expect(marcou.paradas.single.lugar.id, 'novo');
+    expect(marcou.surpresa, isTrue);
+
+    novidade = null;
+    expect(
+      motivo(await roteiros().reagendar('1', as(20))),
+      contains('Nada foi alterado'),
+    );
   });
 
   test('reagendar mantém a resposta sobre os favoritos', () async {

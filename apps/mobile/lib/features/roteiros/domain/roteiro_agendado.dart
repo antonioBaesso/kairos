@@ -81,6 +81,7 @@ final class RoteiroAgendado {
     required this.ficticio,
     this.retiradas = 0,
     this.favoritos,
+    this.surpresa = false,
     Set<Envio> enviados = const {},
   }) : assert(paradas.isNotEmpty && pedidas.isNotEmpty),
        pedidas = List.unmodifiable([
@@ -122,6 +123,9 @@ final class RoteiroAgendado {
   /// Se a pessoa quis usar os favoritos dela. Nulo se ninguém perguntou.
   final bool? favoritos;
 
+  /// Veio do "Me surpreenda": ao trocar uma parada, nada conhecido entra.
+  final bool surpresa;
+
   /// O que a pessoa abriu no calendário do aparelho. Não se sabe se ela salvou.
   final Set<Envio> enviados;
 
@@ -147,6 +151,7 @@ final class RoteiroAgendado {
     ficticio: ficticio,
     retiradas: retiradas,
     favoritos: favoritos,
+    surpresa: surpresa,
     enviados: {...enviados, _envio(p)},
   );
 
@@ -181,6 +186,7 @@ final class RoteiroAgendado {
       other.ficticio == ficticio &&
       other.retiradas == retiradas &&
       other.favoritos == favoritos &&
+      other.surpresa == surpresa &&
       const SetEquality<Envio>().equals(other.enviados, enviados);
 
   @override
@@ -197,6 +203,7 @@ final class RoteiroAgendado {
     ficticio,
     retiradas,
     favoritos,
+    surpresa,
     const SetEquality<Envio>().hash(enviados),
   );
 }

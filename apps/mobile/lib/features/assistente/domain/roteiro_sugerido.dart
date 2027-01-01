@@ -17,7 +17,8 @@ final class RoteiroSugerido {
     required this.tipos,
     required this.km,
     this.favoritos,
-  }) : surpresa = false;
+    this.surpresa = false,
+  });
 
   RoteiroSugerido.dasRegras(
     List<Parada> paradas,
@@ -59,7 +60,8 @@ final class RoteiroSugerido {
       km = s.km,
       favoritos = false;
 
-  /// Veio do "Me surpreenda": a pessoa só o escolhe se o agendar.
+  /// Veio do "Me surpreenda": a pessoa só o escolhe se o agendar, e nenhum
+  /// lugar conhecido entra nele.
   final bool surpresa;
 
   /// Nunca vazia num roteiro que se possa agendar.

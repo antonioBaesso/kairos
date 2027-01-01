@@ -16,6 +16,7 @@ final class Arredores {
     required this.filtro,
     this.gosto = _tantoFaz,
     this.favorito = _nenhum,
+    this.surpreende = _qualquer,
   });
 
   /// Com o horário mais novo que se conhece.
@@ -27,8 +28,12 @@ final class Arredores {
 
   final bool Function(PontoInteresse) favorito;
 
+  /// Falso para o que a pessoa já conhece. Só vale para uma surpresa.
+  final bool Function(PontoInteresse) surpreende;
+
   static double? _tantoFaz(PontoInteresse _) => 0;
   static bool _nenhum(PontoInteresse _) => false;
+  static bool _qualquer(PontoInteresse _) => true;
 }
 
 /// A pessoa quis os favoritos, e nenhum cabe no novo dia.
@@ -77,6 +82,7 @@ Result<Calculado> calcularPara(
       if (!doRoteiro.contains(l.id) &&
           arredores.filtro.sugere(l) &&
           (r.favoritos != false || !arredores.favorito(l)) &&
+          (!r.surpresa || arredores.surpreende(l)) &&
           (r.tipos.isEmpty || r.tipos.contains(l.categoria)) &&
           centro.distanciaAte(l.local) <= r.km * 1000)
         if (arredores.gosto(l) case final gosto?) (lugar: l, gosto: gosto),

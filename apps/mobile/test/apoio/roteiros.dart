@@ -116,6 +116,7 @@ RoteiroAgendado marcado(
   int retiradas = 0,
   Set<Categoria> tipos = const {},
   bool? favoritos,
+  bool surpresa = false,
 }) => RoteiroAgendado(
   id: id,
   inicio: inicio,
@@ -144,4 +145,5 @@ RoteiroAgendado marcado(
   ficticio: ficticio,
   retiradas: retiradas,
   favoritos: favoritos,
+  surpresa: surpresa,
 );
