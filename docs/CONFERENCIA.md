@@ -181,11 +181,15 @@ Tests in `assistente/presentation/limpar_e_transporte_test.dart`.
 | Rule | Test |
 |---|---|
 | Clearing deletes the messages, refusals, suggestions and tastes from that chat, and keeps the earlier memory | "limpar apaga a conversa e o que foi dito nela" |
+| Older tastes and habits that the chat pushed out come back | "limpar devolve o antigo que a conversa descartou" |
+| Personal data kept with "Lembrar" in that chat is deleted too | "limpar apaga também o dado pessoal lembrado na conversa" |
 | It also undoes the itinerary choices | "limpar desfaz as escolhas do roteiro" |
 | If the memory can't be saved, it says so and keeps the chat | "sem conseguir apagar da memória, avisa e mantém a conversa" |
 | Each chosen city is asked about once | "ao trocar de cidade pergunta o transporte, uma vez em cada" |
 | With the option off, the same transport applies everywhere | "a opção desligada usa o mesmo em toda parte" |
 | A favorite seen on the map counts as its city | "favorito visto no mapa pergunta pela cidade, não pelo lugar" |
+| A place far from every city does not change the transport used at home | "lugar longe de toda cidade não muda o transporte de casa" |
+| With the option off, nothing is asked about the city | "desligada e sem transporte, não pergunta pela cidade" |
 | The memory shows and deletes each city's transport | "a memória mostra e apaga o de cada cidade" |
 
 ## Done with caveats
