@@ -12,6 +12,8 @@ final class PonteDoWidget {
   private var perguntou = false
 
   func ligar(_ mensageiro: FlutterBinaryMessenger) {
+    // Um motor novo ainda vai perguntar; um toque já recebido continua à espera
+    perguntou = false
     let canal = FlutterMethodChannel(name: "kairos/widget", binaryMessenger: mensageiro)
     canal.setMethodCallHandler { [weak self] chamada, responder in
       switch chamada.method {
