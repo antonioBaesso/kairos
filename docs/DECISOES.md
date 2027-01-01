@@ -216,4 +216,6 @@
 | 2027-01-01 | T18 | Deitado em 640x360 com o teclado aberto, a lupa, o microfone e o botão de limpar deixam pouco espaço, e o texto rola no campo | Todos são necessários ou ajudam, e é uma tela rara |
 | 2027-01-01 | T18 | "Quero uma surpresa para hoje" e "para mim" passam a ser pedidos (correção da T17) | O "para" só indica outra pessoa quando não vem seguido de tempo ou de "mim" |
 | 2027-01-01 | T19 | O ditado entra depois do que já estava escrito, em vez de substituir | Permite ditar em partes, e nada digitado se perde |
-| 2027-01-01 | T19 | O que passa de 500 caracteres é cortado na última palavra que cabe | O servidor recusa mais que isso, e o corte aparece no campo antes do envio |
+| 2027-01-01 | T19 | O que passa de 500 caracteres é cortado na última palavra que cabe | O servidor recusa mais que isso, e um aviso sob o campo diz que parte ficou de fora |
+| 2027-01-01 | T19 | O microfone só abre de novo depois que a folha anterior termina de fechar | A captura cancelada ainda existe durante a animação, e a folha nova a herdaria |
+| 2027-01-01 | T19 | "Surpresa para amanhã" começa às 14:00 e "à noite" às 19:00 (correção da T17) | São os mesmos horários que o app já oferece quando não acha nada |
