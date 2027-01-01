@@ -45,23 +45,34 @@ String nenhumFavorito({required bool noHorario}) => noHorario
 /// pessoa não disse: "meu bar favorito" não fala da lista.
 bool? querFavoritos(String mensagem) {
   final texto = simplificar(mensagem);
-  return _recusa.hasMatch(texto)
-      ? false
-      : _pede.hasMatch(texto)
-      ? true
-      : null;
+  // "Não quero ficar sem meus favoritos"
+  if (_naoSem.hasMatch(texto)) return true;
+  if (_recusa.hasMatch(texto)) return false;
+  return _pede.hasMatch(texto) ? true : null;
 }
 
-const _lista = r'\b(?:favoritos|favou?rites)\b';
+/// A lista, com o que pode vir logo antes dela: o verbo ou a negação tem de
+/// estar colado aqui, e não em outra parte da frase.
+const _lista =
+    r'\s+(?:(?:os|de|dos|meus|nos|nenhum|alguns|todos|so|lugares|usar|usando|'
+    r'incluir|the|my|any|all|some|of|only|use|using|include|including)\s+)*'
+    r'(?:favoritos|favou?rites|favou?rite (?:places|spots))\b';
+
+const _sem = r'\b(?:sem|without)';
+
+final _naoSem = RegExp(
+  "\\b(?:nao|nunca|don.?t|do not|not|never)\\b[^.,;!?]*$_sem$_lista",
+);
 
 final _recusa = RegExp(
-  r"\b(?:sem|nao(?! esque)|nem|menos|exceto|evit\w*|without|don.?t(?! forget)|"
-  r'do not(?! forget)|not|no|except|avoid\w*)\b'
-  // "Sem bar e com meus favoritos" recusa outra coisa
-  '(?:(?!\\b(?:com|e|mas|with|and|but)\\b)[^.,;!?]){0,25}$_lista',
+  "(?:$_sem|\\b(?:nem|menos|exceto|evit\\w*|no|except|avoid\\w*|"
+  r'nao (?:(?:quero|queria|precisa|vou|e para|e pra) )?'
+  r'(?:us[aeo]\w*|inclu\w*|coloqu\w*|colocar|ponha|bote|quero|queria)|'
+  r"(?:don.?t|do not|not|never) (?:want to |want you to )?"
+  '(?:us(?:e|ing)|includ(?:e|ing)|add|want|pick)))$_lista',
 );
 
 final _pede = RegExp(
-  r'\b(?:us[aeo]\w*|com|inclu\w*|quero|esque\w*|with|using|want|forget)\b'
-  '[^.,;!?]{0,20}\\b(?:meus|os|my|the) $_lista',
+  r'\b(?:us[aeo]\w*|com|inclu\w*|quero|queria|esque\w*|with|using|want|forget)'
+  '$_lista',
 );
