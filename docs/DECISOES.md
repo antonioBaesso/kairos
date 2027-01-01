@@ -196,8 +196,12 @@
 | 2027-01-01 | T17 | A surpresa é sempre montada pelas regras do app, com ou sem IA | O que fica de fora não pode depender do modelo, e o resultado é o mesmo sem internet para a IA |
 | 2027-01-01 | T17 | Sem dois lugares em 3 km, procura dois em 5 km; só depois aceita um | O padrão são duas paradas, e o plano permite ampliar uma vez |
 | 2027-01-01 | T17 | 10 km só quando a pessoa toca em "até 10 km" | O plano limita a 5 km a ampliação automática e pede que se ofereça mudar a distância |
-| 2027-01-01 | T17 | Abrir o lugar pela surpresa não conta na memória; agendar vale 3 pontos e tocar em "Como chegar" continua contando | Ver não é escolher; ir até lá é |
+| 2027-01-01 | T17 | Pela surpresa, abrir o lugar ou tocar em "Como chegar" não conta na memória; agendar vale 3 pontos | O plano diz que só salvar ou agendar conta |
 | 2027-01-01 | T17 | Se favoritos ou viagens não abrem, a surpresa não é montada | Um lugar conhecido poderia aparecer como novidade |
 | 2027-01-01 | T17 | Favoritos adultos escondidos também ficam de fora da surpresa, sem ser citados | Só servem para excluir, e nada sobre eles aparece |
 | 2027-01-01 | T17 | O que a pessoa disse não gostar também fica de fora | Surpresa não é ignorar o que ela já recusou |
-| 2027-01-01 | T17 | O servidor já aceitava `raio`; o app passou a mandá-lo só na surpresa | O mapa continua com os 3 km de sempre |
+| 2027-01-01 | T17 | O app manda `raio` e `alemDe` só na surpresa; `alemDe` é novo no servidor | O limite de 40 por categoria acabava antes dos 3 km num centro denso, e ampliar não trazia nada novo |
+| 2027-01-01 | T17 | Agendar ou reagendar uma surpresa só troca uma parada por outra novidade; sem nenhuma, a parada sai | Um lugar de viagem ou de costume entraria como consolo |
+| 2027-01-01 | T17 | Com os adultos desligados, toda resposta da conversa que tem um deles some e dá lugar a um aviso | Ela foi montada quando a opção estava ligada; vale para roteiros e sugestões também |
+| 2027-01-01 | T17 | Quem costuma ir a pontos turísticos não recebe nenhum lugar dessa categoria, menos teatro | A tela chama todos de ponto turístico, e o motivo se contradiria |
+| 2027-01-01 | T17 | Sem rede para ir mais longe, mostra o único lugar de perto, sem aviso | O lugar serve, e "Outra surpresa" tenta a rede de novo |
