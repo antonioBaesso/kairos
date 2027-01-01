@@ -42,6 +42,28 @@ void main() {
     expect(find.widgetWithText(ItemLugar, 'Bar do Pátio'), findsNothing);
   });
 
+  testWidgets('tela baixa com o teclado aberto não perde o que foi dito', (
+    tester,
+  ) async {
+    usarTela(tester, const Size(320, 568), texto: 2);
+    final voz = VozFalsa();
+    await abrirApp(tester, voz: voz);
+    await tester.showKeyboard(campo);
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: 260 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    await tester.tap(microfone);
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+    voz
+      ..dizer('cinema')
+      ..terminar();
+    await tester.pumpAndSettle();
+    expect(escrito(tester), 'cinema');
+  });
+
   testWidgets('cancelar deixa a pesquisa como estava e para de gravar', (
     tester,
   ) async {
@@ -82,6 +104,36 @@ void main() {
     await tester.enterText(campo, 'cinema');
     await tester.pumpAndSettle();
     expect(find.widgetWithText(ItemLugar, 'Cine Aurora'), findsOneWidget);
+  });
+
+  testWidgets('o fim que chega com a folha fechando não muda nada', (
+    tester,
+  ) async {
+    final voz = VozFalsa();
+    await abrirApp(tester, voz: voz, movimento: true);
+    Future<void> esperar() async {
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    for (final falhou in [false, true]) {
+      await tester.tap(microfone);
+      await esperar();
+      voz.dizer('cinema');
+      await tester.pump();
+      await tester.tap(find.text('Parar'));
+      await tester.pump();
+      await tester.tap(find.text('Cancelar'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      falhou ? voz.falhar(MotivoSemVoz.semRede) : voz.terminar();
+      await esperar();
+      expect(tester.takeException(), isNull);
+      expect(campo, findsOneWidget);
+      expect(find.text('Cancelar'), findsNothing);
+      expect(escrito(tester), isEmpty);
+    }
   });
 
   testWidgets('falha explica e preserva o que estava digitado', (tester) async {

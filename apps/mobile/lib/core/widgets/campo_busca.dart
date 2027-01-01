@@ -94,7 +94,9 @@ class CampoBusca extends StatelessWidget {
     );
   }
 
-  Widget? _acoes(Widget? ultima) => voz == null || ultima == null
-      ? voz ?? ultima
-      : Row(mainAxisSize: MainAxisSize.min, children: [voz!, ultima]);
+  /// O microfone fica sempre no mesmo lugar da árvore: se mudasse enquanto a
+  /// pessoa fala, o texto não teria para onde voltar.
+  Widget? _acoes(Widget? ultima) => voz == null
+      ? ultima
+      : Row(mainAxisSize: MainAxisSize.min, children: [voz!, ?ultima]);
 }

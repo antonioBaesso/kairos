@@ -19,7 +19,10 @@ class FolhaDeVoz extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ditadoProvider(uso);
+    final rota = ModalRoute.of(context);
     ref.listen(provider, (_, estado) {
+      // Já fechando: outro pop tiraria a tela de baixo
+      if (rota == null || !rota.isCurrent) return;
       switch (estado) {
         case DitadoPronto(:final texto):
           aoOuvir(texto);
@@ -39,6 +42,14 @@ class FolhaDeVoz extends ConsumerWidget {
       onPressed: fechar,
       child: Text(tr('Keep typing', 'Continuar digitando')),
     );
+    List<Widget> ouvindo(String texto, {required bool parando}) => [
+      _Ouvindo(texto, parando: parando),
+      FilledButton(
+        onPressed: parando ? null : ditado.parar,
+        child: Text(tr('Stop', 'Parar')),
+      ),
+      cancelar,
+    ];
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         Espacos.md,
@@ -79,15 +90,12 @@ class FolhaDeVoz extends ConsumerWidget {
             ),
             digitar,
           ],
-          DitadoOuvindo(:final texto, :final parando) => [
-            _Ouvindo(texto, parando: parando),
-            FilledButton(
-              onPressed: parando ? null : ditado.parar,
-              child: Text(tr('Stop', 'Parar')),
-            ),
-            cancelar,
-          ],
-          DitadoPreparando() || DitadoPronto() || DitadoInterrompido() => [
+          DitadoOuvindo(:final texto, :final parando) => ouvindo(
+            texto,
+            parando: parando,
+          ),
+          DitadoPronto(:final texto) => ouvindo(texto, parando: true),
+          DitadoPreparando() || DitadoInterrompido() => [
             Text(
               tr('Getting ready…', 'Preparando…'),
               style: Theme.of(context).textTheme.titleMedium,
@@ -109,11 +117,11 @@ class _Explicacao extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     tr(
-      "Kairos uses the microphone only while you speak, and doesn't keep the audio. Your phone's voice service turns speech into text, and it may send the audio to the company that runs it. Next, the system asks for your permission.",
+      "Kairos uses the microphone only while you speak, and doesn't keep the audio. Your phone's voice service turns speech into text, and it may send the audio to the company that runs it. Next, the system may ask for your permission.",
       'O Kairos usa o microfone só enquanto você fala, e não guarda o áudio. '
           'Quem transforma a fala em texto é o serviço de voz do seu aparelho, '
           'que pode enviar o áudio à empresa responsável por ele. A seguir, o '
-          'sistema pede a sua permissão.',
+          'sistema pode pedir a sua permissão.',
     ),
     style: Theme.of(context).textTheme.bodyMedium,
   );
