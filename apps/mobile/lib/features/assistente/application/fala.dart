@@ -4,15 +4,19 @@ import 'package:kairos/features/mapa/domain/quando.dart';
 import '../domain/assistente.dart';
 import '../domain/plano.dart';
 import '../domain/roteiro.dart';
+import '../domain/surpresa.dart';
 
 sealed class Fala {
   const Fala();
 }
 
 final class FalaDaPessoa extends Fala {
-  const FalaDaPessoa(this.texto);
+  const FalaDaPessoa(this.texto, {this.surpresa});
 
   final String texto;
+
+  /// Presente quando ela pediu uma surpresa pelos botões.
+  final PedidoDeSurpresa? surpresa;
 }
 
 final class FalaDoAssistente extends Fala {
@@ -62,6 +66,30 @@ final class FalaCancelada extends Fala {
   const FalaCancelada();
 }
 
+final class FalaDaSurpresa extends Fala {
+  const FalaDaSurpresa(this.surpresa);
+
+  final Surpresa surpresa;
+}
+
+/// Nada diferente por perto.
+final class FalaSemSurpresa extends Fala {
+  const FalaSemSurpresa(this.pedido);
+
+  final PedidoDeSurpresa pedido;
+}
+
+/// Os ids dos lugares que uma fala sugeriu.
+Iterable<String> lugaresDe(Fala fala) => switch (fala) {
+  FalaDoAssistente(:final resposta) => resposta.sugestoes.map(
+    (s) => s.lugar.id,
+  ),
+  FalaDoRoteiro(:final paradas) => paradas.map((p) => p.lugar.id),
+  FalaDoPlano(:final plano) => plano.paradas.map((p) => p.lugar.id),
+  FalaDaSurpresa(:final surpresa) => surpresa.paradas.map((p) => p.lugar.id),
+  _ => const [],
+};
+
 /// Fica no lugar da resposta que não veio.
 final class FalaComFalha extends Fala {
   const FalaComFalha(this.falha, {this.usarFavoritos});
@@ -88,6 +116,8 @@ FalaAnterior? porEscrito(Fala fala) {
     FalaDoRoteiro() ||
     FalaDosFavoritos() ||
     FalaCancelada() ||
+    FalaDaSurpresa() ||
+    FalaSemSurpresa() ||
     FalaComFalha() => (false, ''),
   };
   if (texto.isEmpty) return null;

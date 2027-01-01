@@ -1,0 +1,197 @@
+import 'dart:math';
+
+import 'package:collection/collection.dart';
+import 'package:kairos/core/idioma.dart';
+import 'package:kairos/core/texto.dart';
+import 'package:kairos/features/mapa/domain/coordenada.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
+import 'package:kairos/features/mapa/domain/quando.dart';
+
+import 'perfil.dart';
+import 'plano.dart';
+import 'roteiro.dart';
+import 'tema.dart';
+
+final class PedidoDeSurpresa {
+  const PedidoDeSurpresa({this.inicio, this.km = 3});
+
+  static const horas = 3;
+  static const paradas = 2;
+
+  /// Até onde a procura vai sozinha, uma vez só, sem nada mais perto.
+  static const kmAmpliado = 5;
+
+  /// Só se a pessoa pedir.
+  static const kmMaximo = 10;
+
+  /// Nulo começa agora.
+  final DateTime? inicio;
+  final int km;
+
+  String porEscrito(DateTime agora) => [
+    tr('Surprise me', 'Me surpreenda'),
+    if (inicio case final i?) quandoComeca(i, agora, null),
+    if (km == kmMaximo) tr('up to $km km', 'até $km km'),
+  ].join(', ');
+
+  /// O que mudar quando nada foi encontrado: o horário ou a distância.
+  List<PedidoDeSurpresa> outrasTentativas(DateTime agora) {
+    final depoisDe = (inicio ?? agora).add(const Duration(hours: 1));
+    final local = agora.toLocal();
+    DateTime as(int dias, int hora) =>
+        DateTime(local.year, local.month, local.day + dias, hora);
+    return [
+      PedidoDeSurpresa(
+        inicio: [
+          as(0, 14),
+          as(0, 19),
+          as(1, 14),
+          as(1, 19),
+        ].firstWhere((h) => h.isAfter(depoisDe), orElse: () => as(2, 14)),
+        km: km,
+      ),
+      if (km < kmMaximo) PedidoDeSurpresa(inicio: inicio, km: kmMaximo),
+    ];
+  }
+}
+
+/// "Me surpreenda" e "outra surpresa", nas duas línguas.
+bool pedeSurpresa(String mensagem) => _pede.hasMatch(simplificar(mensagem));
+
+final _pede = RegExp(
+  // "Esse bar me surpreendeu" e "uma surpresa para a Ana" não são pedidos
+  r"(?<!\b(?:nao|not|don.?t) )\b(?:me surpreend(?:a|e|er)|surpreenda[ -]me|"
+  r'(?:outra|quero uma) surpresa(?! (?:para|pra|pro)\b)|'
+  r'roteiro[ -]surpresa|surprise me|another surprise(?! for\b)|'
+  r'surprise itinerary)\b',
+);
+
+/// Duas paradas fora do costume da pessoa.
+final class Surpresa {
+  const Surpresa({
+    required this.paradas,
+    required this.pedido,
+    required this.km,
+    required this.transporte,
+    required this.modoDaPrimeira,
+    this.costume,
+  });
+
+  final List<Parada> paradas;
+  final PedidoDeSurpresa pedido;
+
+  /// Até onde se procurou. Passa de [pedido] quando não havia nada mais perto.
+  final int km;
+  final Transporte transporte;
+
+  /// De onde a pessoa está até a primeira parada.
+  final Transporte modoDaPrimeira;
+
+  /// O que a pessoa mais escolhe. Nulo sem histórico: aí nada se diz dela.
+  final Tema? costume;
+
+  /// Só fatos: nenhuma dedução sobre quem a pessoa é.
+  String motivo(Parada p) {
+    final tipo = switch (p.lugar.categoria) {
+      _ when p.lugar.temas.contains(Tema.teatro.codigo) => tr(
+        'a theater',
+        'um teatro',
+      ),
+      Categoria.balada => tr('a nightclub', 'uma balada'),
+      Categoria.bar => tr('a bar', 'um bar'),
+      Categoria.restaurante => tr('a restaurant', 'um restaurante'),
+      Categoria.cinema => tr('a cinema', 'um cinema'),
+      Categoria.turismo => tr('an attraction', 'um ponto turístico'),
+    };
+    return switch (costume) {
+      final c? => tr(
+        'You usually choose ${c.nome}; this is $tipo.',
+        'Você costuma escolher ${c.nome}; este é $tipo.',
+      ),
+      null => tr(
+        "It isn't in your favorites or trips; this is $tipo.",
+        'Não está nos seus favoritos nem nas suas viagens; este é $tipo.',
+      ),
+    };
+  }
+}
+
+/// O que não surpreende a pessoa.
+final class Conhecidos {
+  Conhecidos({
+    required Iterable<PontoInteresse> guardados,
+    required this.jaSugeridos,
+    required Memoria memoria,
+  }) : _ids = {for (final l in guardados) l.id},
+       _guardados = List.unmodifiable(guardados),
+       _costumes = memoria.costumes.toSet(),
+       _perfil = Perfil.de(memoria);
+
+  final Set<String> _ids;
+  final List<PontoInteresse> _guardados;
+  final Set<String> jaSugeridos;
+  final Set<Tema> _costumes;
+  final Perfil _perfil;
+
+  bool surpreende(PontoInteresse l) =>
+      !_ids.contains(l.id) &&
+      !jaSugeridos.contains(l.id) &&
+      !Tema.doLugar(l).any(_costumes.contains) &&
+      !_perfil.recusa(l) &&
+      // O mesmo lugar pode estar no mapa duas vezes, com outro id
+      !_guardados.any(
+        (g) =>
+            g.local.distanciaAte(l.local) < 100 &&
+            simplificar(g.nome) == simplificar(l.nome),
+      );
+}
+
+/// Sorteia [quantas] paradas entre [opcoes], todas abertas durante a visita e
+/// dentro do tempo. Vazia quando não há como.
+List<Parada> sortearParadas(
+  List<PontoInteresse> opcoes, {
+  required Coordenada centro,
+  required DateTime inicio,
+  required int km,
+  required Transporte transporte,
+  required Random sorte,
+  int quantas = PedidoDeSurpresa.paradas,
+}) {
+  final perto = [
+    for (final l in opcoes)
+      if (centro.distanciaAte(l.local) <= km * 1000) l,
+  ];
+  // Perto da hora de abrir, vale esperar um pouco
+  for (final espera in const [0, 30, 60]) {
+    final comeco = inicio.add(Duration(minutes: espera));
+    final fim = comeco.add(const Duration(hours: PedidoDeSurpresa.horas));
+    List<Parada> possiveis(Coordenada de, DateTime hora, List<Parada> antes) =>
+        [
+          for (final l in perto)
+            if (!antes.any((a) => a.lugar.id == l.id))
+              if (visitar(l, de, hora, Ritmo.equilibrado, transporte)
+                  case final p
+                  when !p.saida.isAfter(fim) && custoDaVisita(p, antes) != null)
+                p,
+        ];
+    final primeiras = possiveis(centro, comeco, const []);
+    for (var i = 0; i < _tentativas && primeiras.isNotEmpty; i++) {
+      final primeira = primeiras.removeAt(_sorteado(primeiras.length, sorte));
+      if (quantas == 1) return [primeira];
+      final seguintes = possiveis(primeira.lugar.local, primeira.saida, [
+        primeira,
+      ]).sortedBy<num>((p) => custoDaVisita(p, [primeira])!);
+      if (seguintes.isNotEmpty) {
+        final melhores = min(3, seguintes.length);
+        return [primeira, seguintes[_sorteado(melhores, sorte)]];
+      }
+    }
+  }
+  return const [];
+}
+
+/// Cada uma olha todos os lugares; mais que isto faria a tela esperar.
+const _tentativas = 60;
+
+int _sorteado(int quantos, Random sorte) =>
+    min((sorte.nextDouble() * quantos).floor(), quantos - 1);

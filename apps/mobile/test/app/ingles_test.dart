@@ -171,6 +171,17 @@ void main() {
     expect(find.textContaining("I didn't plan"), findsOneWidget);
   });
 
+  testWidgets('a surpresa também sai em inglês', (tester) async {
+    await abrirApp(tester, lingua: _ingles);
+    await tocar(tester, find.byTooltip('Ask the assistant'));
+    await tocar(tester, find.text('Surprise me'));
+    expect(find.textContaining('A surprise up to'), findsOneWidget);
+    while (find.text('Another surprise').evaluate().isNotEmpty) {
+      await tocar(tester, find.text('Another surprise'));
+    }
+    expect(find.textContaining("I didn't find anything"), findsOneWidget);
+  });
+
   group('regras em inglês', () {
     setUp(() => idiomaAtual = Idioma.ingles);
     tearDown(() => idiomaAtual = Idioma.portugues);

@@ -12,9 +12,11 @@ import '../domain/perfil.dart';
 import '../domain/plano.dart';
 import '../domain/regras_locais.dart';
 import '../domain/roteiro.dart';
+import '../domain/surpresa.dart';
 import '../domain/tema.dart';
 import 'fala.dart';
 import 'memoria.dart';
+import 'surpreender.dart';
 
 export 'fala.dart';
 
@@ -41,6 +43,10 @@ final agoraDaConversaProvider = Provider((ref) {
   ref.watch(conversaProvider);
   return ref.watch(relogioProvider).agora();
 });
+
+FalhaAssistente get semLocal => FalhaAssistente(
+  tr("I don't know where you are yet.", 'Ainda não sei onde você está.'),
+);
 
 /// O que está no mapa agora. Ligado em `app/`.
 final noMapaProvider = Provider<NoMapa>(
@@ -88,6 +94,17 @@ final class Conversa extends Notifier<EstadoConversa> {
     await _responder([...state.falas, FalaDaPessoa(mensagem)], mensagem);
   }
 
+  Future<void> surpreender([
+    PedidoDeSurpresa pedido = const PedidoDeSurpresa(),
+  ]) async {
+    if (state.pensando) return;
+    final texto = pedido.porEscrito(ref.read(relogioProvider).agora());
+    await _responder([
+      ...state.falas,
+      FalaDaPessoa(texto, surpresa: pedido),
+    ], texto);
+  }
+
   /// Refaz a pergunta que falhou, sem repeti-la na tela.
   Future<void> tentarDeNovo() async {
     if (state.pensando) return;
@@ -127,14 +144,22 @@ final class Conversa extends Notifier<EstadoConversa> {
     state = EstadoConversa(falas: falas, pensando: true);
     final antes = falas.sublist(0, falas.length - 1);
     final quer = usar ?? _disseSobreFavoritos(mensagem, antes);
-    var resposta = await _respostaPara(mensagem, antes, quer);
+    final surpresa = switch (falas.last) {
+      FalaDaPessoa(surpresa: final pedido?) => pedido,
+      _ when pedeSurpresa(mensagem) => const PedidoDeSurpresa(),
+      _ => null,
+    };
+    var resposta = surpresa == null
+        ? await _respostaPara(mensagem, antes, quer)
+        : await ref.read(surpreenderProvider)(surpresa, antes);
     if (resposta case FalaComFalha(:final falha)) {
       resposta = FalaComFalha(falha, usarFavoritos: quer);
     }
     if (!ref.mounted) return;
     // Quem pergunta por cinema mostra interesse; quem conta um gosto já o tem
     // guardado
-    if (resposta is! FalaComFalha &&
+    if (surpresa == null &&
+        resposta is! FalaComFalha &&
         // O mesmo pedido volta com a resposta
         resposta is! FalaDosFavoritos &&
         !dizGosto(mensagem)) {
@@ -174,14 +199,7 @@ final class Conversa extends Notifier<EstadoConversa> {
     final mapa = ref.read(noMapaProvider);
     final centro = mapa.centro;
     if (centro == null) {
-      return FalaComFalha(
-        FalhaAssistente(
-          tr(
-            "I don't know where you are yet.",
-            'Ainda não sei onde você está.',
-          ),
-        ),
-      );
+      return FalaComFalha(semLocal);
     }
     final favoritos = await ref.read(favoritosDaPessoaProvider)();
     if (favoritos == null && usar != null) {

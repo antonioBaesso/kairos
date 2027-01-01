@@ -4,6 +4,7 @@ import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 
 import 'plano.dart';
 import 'roteiro.dart';
+import 'surpresa.dart';
 
 typedef Visita = ({PontoInteresse lugar, DateTime chegada, DateTime saida});
 
@@ -16,13 +17,14 @@ final class RoteiroSugerido {
     required this.tipos,
     required this.km,
     this.favoritos,
-  });
+  }) : surpresa = false;
 
   RoteiroSugerido.dasRegras(
     List<Parada> paradas,
     PreferenciasRoteiro pedido, {
     this.favoritos,
-  }) : visitas = [
+  }) : surpresa = false,
+       visitas = [
          for (final p in paradas)
            (lugar: p.lugar, chegada: p.chegada, saida: p.saida),
        ],
@@ -32,7 +34,8 @@ final class RoteiroSugerido {
 
   /// O pedido foi em texto livre: os tipos são os das paradas escolhidas.
   RoteiroSugerido.doPlano(Plano plano)
-    : visitas = [
+    : surpresa = false,
+      visitas = [
         for (final p in plano.paradas)
           (lugar: p.lugar, chegada: p.chegada, saida: p.saida),
       ],
@@ -43,6 +46,21 @@ final class RoteiroSugerido {
       tipos = {for (final p in plano.paradas) p.lugar.categoria},
       km = math.max(3, _alcance(plano)),
       favoritos = plano.favoritos?.resposta;
+
+  /// Refeito em outro dia, continua nos mesmos tipos e sem favoritos.
+  RoteiroSugerido.daSurpresa(Surpresa s)
+    : surpresa = true,
+      visitas = [
+        for (final p in s.paradas)
+          (lugar: p.lugar, chegada: p.chegada, saida: p.saida),
+      ],
+      transporte = s.transporte,
+      tipos = {for (final p in s.paradas) p.lugar.categoria},
+      km = s.km,
+      favoritos = false;
+
+  /// Veio do "Me surpreenda": a pessoa só o escolhe se o agendar.
+  final bool surpresa;
 
   /// Nunca vazia num roteiro que se possa agendar.
   final List<Visita> visitas;

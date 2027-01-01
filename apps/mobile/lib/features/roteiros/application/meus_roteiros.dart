@@ -44,6 +44,11 @@ final favoritosNosRoteirosProvider = Provider<Future<Set<String>?> Function()>(
       () async => const {},
 );
 
+/// Chamado com as paradas de uma surpresa que a pessoa agendou, para o app
+/// aprender com isso. Ligado em `app/`.
+final aoAgendarSurpresaProvider =
+    Provider<void Function(Iterable<PontoInteresse>)>((ref) => (_) {});
+
 /// Os lugares em volta de um ponto, com o horário de agora. Ligado em `app/`.
 final lugaresPertoProvider =
     Provider<Future<Result<LugaresProximos>> Function(Coordenada)>(
@@ -120,8 +125,8 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
   }) {
     final contexto = ref.read(contextoRoteirosProvider);
     final agora = ref.read(relogioProvider).agora();
-    return _enfileirar(
-      () async => _marcar(
+    return _enfileirar(() async {
+      final marcou = await _marcar(
         id: _idNovo(agora),
         sugerido: sugerido,
         quando: quando,
@@ -131,8 +136,12 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
         ficticio: contexto.demonstracao,
         // São os mesmos de que a conversa tirou o roteiro
         lugares: contexto.noMapa,
-      ),
-    );
+      );
+      if (marcou case Ok(:final valor) when sugerido.surpresa && ref.mounted) {
+        ref.read(aoAgendarSurpresaProvider)(valor.paradas.map((p) => p.lugar));
+      }
+      return marcou;
+    });
   }
 
   /// Calcula de novo, com os horários de agora. Se não der, nada muda.

@@ -10,6 +10,7 @@ import 'package:kairos/core/widgets/aviso.dart';
 import 'package:kairos/features/assistente/application/conversa.dart';
 import 'package:kairos/features/assistente/application/lugares_do_perfil.dart';
 import 'package:kairos/features/assistente/application/memoria.dart';
+import 'package:kairos/features/assistente/application/surpreender.dart';
 import 'package:kairos/features/assistente/data/assistente_servidor.dart';
 import 'package:kairos/features/assistente/data/memoria_no_aparelho.dart';
 import 'package:kairos/features/assistente/data/planejador_servidor.dart';
@@ -17,6 +18,7 @@ import 'package:kairos/features/assistente/domain/perfil.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
 import 'package:kairos/features/assistente/presentation/botao_assistente.dart';
+import 'package:kairos/features/assistente/presentation/fala_surpresa.dart';
 import 'package:kairos/features/assistente/presentation/faixa_sugestao.dart';
 import 'package:kairos/features/assistente/presentation/falas.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
@@ -40,6 +42,9 @@ import 'package:kairos/features/mapa/data/lugares_demonstracao.dart';
 import 'package:kairos/features/mapa/data/lugares_dto.dart';
 import 'package:kairos/features/mapa/data/lugares_servidor.dart';
 import 'package:kairos/features/mapa/data/navegador_aparelho.dart';
+import 'package:kairos/features/mapa/domain/coordenada.dart';
+import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/presentation/botao_flutuante.dart';
 import 'package:kairos/features/mapa/presentation/painel/acao_extra.dart';
 import 'package:kairos/features/mapa/presentation/painel/lista_lugares.dart';
@@ -162,6 +167,51 @@ Future<List<String>?> _favoritos(Ref ref) async {
       : null;
 }
 
+/// Todos, até os escondidos: eles só servem para não virar novidade.
+Future<List<PontoInteresse>?> _guardados(Ref ref) async {
+  await ref.read(meusFavoritosProvider.notifier).pronto();
+  await ref.read(minhasViagensProvider.notifier).pronto();
+  if (!ref.mounted) return null;
+  return switch ((
+    ref.read(meusFavoritosProvider),
+    ref.read(minhasViagensProvider),
+  )) {
+    (FavoritosProntos(:final todos), ViagensProntas(:final viagens)) => [
+      for (final f in todos) f.ponto,
+      for (final v in viagens)
+        for (final l in v.lugares) l.ponto,
+    ],
+    _ => null,
+  };
+}
+
+Future<Result<List<PontoInteresse>>> _maisLonge(
+  Ref ref,
+  Coordenada centro,
+  int km,
+) async {
+  final achou = await ref
+      .read(repositorioLugaresProvider)
+      .buscar(centro, metros: km * 1000);
+  return switch (achou) {
+    Erro(:final falha) => Erro(falha),
+    // Fictício e real não se misturam
+    Ok(:final valor)
+        when valor.demonstracao != ref.read(noMapaProvider).demonstracao =>
+      Erro(
+        FalhaLugares(
+          tr(
+            'The places service is down right now.',
+            'O serviço de lugares está fora do ar agora.',
+          ),
+        ),
+      ),
+    Ok(:final valor) => Ok([
+      ...valor.lugares.where(ref.read(filtroLugaresProvider).sugere),
+    ]),
+  };
+}
+
 /// Monta o app com as dependências, ou explica o que falta na configuração.
 ///
 /// [aparelho] liga os contratos ao aparelho e à rede; os testes passam outros.
@@ -227,6 +277,24 @@ Widget raizDoApp(
         (ref) => ref.watch(preferenciasProvider).adultos,
       ),
       itemDoLugarProvider.overrideWithValue(ItemLugar.new),
+      itemDaSurpresaProvider.overrideWithValue(
+        (lugar) => ItemLugar(lugar, aprende: false),
+      ),
+      lugaresGuardadosProvider.overrideWith(
+        (ref) =>
+            () => _guardados(ref),
+      ),
+      buscaMaisLongeProvider.overrideWith(
+        (ref) =>
+            (centro, km) => _maisLonge(ref, centro, km),
+      ),
+      aoAgendarSurpresaProvider.overrideWith(
+        (ref) => (lugares) {
+          for (final l in lugares) {
+            ref.read(memoriaProvider.notifier).escolheuLugar(l, 3);
+          }
+        },
+      ),
       ...aparelho(valor),
     ],
     child: const KairosApp(),

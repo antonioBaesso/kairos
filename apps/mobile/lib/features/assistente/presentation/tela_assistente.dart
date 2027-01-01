@@ -14,6 +14,7 @@ import 'escolhas_roteiro.dart';
 import 'fala_favoritos.dart';
 import 'fala_plano.dart';
 import 'fala_roteiro.dart';
+import 'fala_surpresa.dart';
 import 'falas.dart';
 
 /// Conversa que sugere o que fazer por perto.
@@ -72,6 +73,15 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
           ),
           aoTocar: () => abrirEscolhasDoRoteiro(context),
         ),
+        LinhaToque(
+          icone: Icones.bolhas,
+          titulo: tr('Surprise me', 'Me surpreenda'),
+          detalhe: tr(
+            'Two places outside your usual',
+            'Dois lugares fora do seu costume',
+          ),
+          aoTocar: conversa.surpreender,
+        ),
         _Exemplos(conversa.perguntar),
       ],
       for (final (i, fala) in falas.indexed)
@@ -89,6 +99,14 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
             aoFechar: i == falas.length - 1 ? conversa.cancelarRoteiro : null,
           ),
           FalaCancelada() => const BalaoCancelado(),
+          FalaDaSurpresa(:final surpresa) => BalaoDaSurpresa(
+            surpresa,
+            aoPedirOutra: i == falas.length - 1 ? conversa.surpreender : null,
+          ),
+          FalaSemSurpresa(:final pedido) => BalaoSemSurpresa(
+            pedido,
+            aoTentar: i == falas.length - 1 ? conversa.surpreender : null,
+          ),
           FalaDoPlano(:final plano) => BalaoDoPlano(
             plano,
             aoEscolher: i == falas.length - 1 ? conversa.perguntar : null,
@@ -104,7 +122,15 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
       titulo: tr('Assistant', 'Assistente'),
       acoes: [
         // No começo, a linha grande já faz isso
-        if (falas.isNotEmpty)
+        if (falas.isNotEmpty) ...[
+          IconButton(
+            tooltip: tr('Surprise me', 'Me surpreenda'),
+            style: IconButton.styleFrom(
+              minimumSize: const Size.square(alvoDeToque),
+            ),
+            icon: Icone(Icones.bolhas, cor: CoresApp.of(context).acao),
+            onPressed: pensando ? null : conversa.surpreender,
+          ),
           IconButton(
             tooltip: tr('Plan an itinerary', 'Montar roteiro'),
             style: IconButton.styleFrom(
@@ -113,6 +139,7 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
             icon: Icone(Icones.relogio, cor: CoresApp.of(context).acao),
             onPressed: pensando ? null : () => abrirEscolhasDoRoteiro(context),
           ),
+        ],
       ],
       child: Column(
         children: [

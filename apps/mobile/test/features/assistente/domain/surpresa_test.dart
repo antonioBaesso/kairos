@@ -1,0 +1,150 @@
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kairos/features/assistente/domain/plano.dart';
+import 'package:kairos/features/assistente/domain/roteiro.dart';
+import 'package:kairos/features/assistente/domain/surpresa.dart';
+import 'package:kairos/features/assistente/domain/tema.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
+
+import '../../../apoio/falsos.dart';
+import '../../../apoio/roteiros.dart';
+
+void main() {
+  final tarde = emSaoPaulo(2026, 12, 27, 18);
+
+  List<Parada> sortear(
+    List<PontoInteresse> lugares, {
+    int semente = 1,
+    int quantas = 2,
+    int km = 3,
+    DateTime? inicio,
+  }) => sortearParadas(
+    lugares,
+    centro: ondeEstou,
+    inicio: inicio ?? tarde,
+    km: km,
+    transporte: Transporte.publico,
+    sorte: Random(semente),
+    quantas: quantas,
+  );
+  List<String> ids(List<Parada> p) => [for (final x in p) x.lugar.id];
+
+  final lugares = [
+    lugarAberto('bar', Categoria.bar),
+    lugarAberto('comida', Categoria.restaurante, passo: 4),
+    lugarAberto('vista', Categoria.turismo, passo: 8),
+    lugarAberto('bar2', Categoria.bar, passo: 12),
+  ];
+
+  test('a mesma semente dá a mesma surpresa; outras variam', () {
+    expect(ids(sortear(lugares)), ids(sortear(lugares)));
+    expect({
+      for (var s = 0; s < 20; s++) ids(sortear(lugares, semente: s)).join(),
+    }, hasLength(greaterThan(1)));
+  });
+
+  test('são duas paradas em até 3 horas, abertas durante a visita', () {
+    for (var s = 0; s < 30; s++) {
+      final p = sortear(lugares, semente: s);
+      expect(p, hasLength(2));
+      expect(p[0].lugar.id, isNot(p[1].lugar.id));
+      expect(p[1].chegada.isBefore(p[0].saida), isFalse);
+      expect(p[1].saida.difference(tarde), lessThanOrEqualTo(_tresHoras));
+    }
+  });
+
+  test('fechado, longe ou sem tempo fica de fora', () {
+    final fechado = lugarAberto('f', Categoria.bar, abre: 8, fecha: 12);
+    // Uns 4 km
+    final longe = lugarAberto('l', Categoria.turismo, passo: 36);
+    expect(sortear([lugares[0], fechado]), isEmpty);
+    expect(sortear([lugares[0], longe]), isEmpty);
+    expect(ids(sortear([fechado, longe], quantas: 1)), isEmpty);
+    expect(ids(sortear([longe], quantas: 1, km: 5)), ['l']);
+    // Dois cinemas de duas horas não cabem em três
+    expect(
+      sortear([
+        lugarAberto('c1', Categoria.cinema),
+        lugarAberto('c2', Categoria.cinema, passo: 9),
+      ]),
+      isEmpty,
+    );
+  });
+
+  test('espera um pouco quando o lugar está para abrir', () {
+    final p = sortear([lugarAberto('b', Categoria.bar, abre: 19)], quantas: 1);
+    expect(p.single.chegada.isBefore(emSaoPaulo(2026, 12, 27, 19)), isFalse);
+  });
+
+  test('o motivo é um fato, e sem costume nada se diz da pessoa', () {
+    final paradas = sortear([lugares[2]], quantas: 1);
+    String motivo(Tema? costume, [Parada? p]) => Surpresa(
+      paradas: paradas,
+      pedido: const PedidoDeSurpresa(),
+      km: 3,
+      transporte: Transporte.publico,
+      modoDaPrimeira: Transporte.aPe,
+      costume: costume,
+    ).motivo(p ?? paradas.single);
+    expect(
+      motivo(Tema.bar),
+      'Você costuma escolher bares; este é um ponto turístico.',
+    );
+    expect(motivo(null), isNot(contains('costuma')));
+    final teatro = PontoInteresse(
+      id: 't',
+      nome: 'Teatro',
+      categoria: Categoria.cinema,
+      local: ondeEstou,
+      temas: const ['teatro'],
+    );
+    expect(
+      motivo(
+        Tema.bar,
+        Parada(lugar: teatro, chegada: tarde, saida: tarde, minutosAPe: 0),
+      ),
+      contains('um teatro'),
+    );
+  });
+
+  test('reconhece o pedido nas duas línguas, e só o pedido', () {
+    for (final sim in [
+      'Me surpreenda!',
+      'me surpreende aí',
+      'Surpreenda-me',
+      'outra surpresa',
+      'quero uma surpresa',
+      'Surprise me',
+      'another surprise, please',
+    ]) {
+      expect(pedeSurpresa(sim), isTrue, reason: sim);
+    }
+    for (final nao in [
+      'esse bar me surpreendeu',
+      'não me surpreenda',
+      "don't surprise me",
+      'quero fazer uma surpresa para a Ana',
+      'quero uma surpresa para a Ana',
+      'um bar aberto',
+    ]) {
+      expect(pedeSurpresa(nao), isFalse, reason: nao);
+    }
+  });
+
+  test('sem nada, oferece outro horário e uma distância maior', () {
+    final agora = DateTime(2026, 12, 27, 20, 30);
+    final [hora, longe] = const PedidoDeSurpresa().outrasTentativas(agora);
+    expect(hora.inicio, DateTime(2026, 12, 28, 14));
+    expect(hora.km, 3);
+    expect(longe.km, PedidoDeSurpresa.kmMaximo);
+    // A segunda tentativa continua mudando, e não volta ao mesmo pedido
+    expect(
+      hora.outrasTentativas(agora).first.inicio,
+      DateTime(2026, 12, 28, 19),
+    );
+    expect(longe.outrasTentativas(agora), hasLength(1));
+  });
+}
+
+const _tresHoras = Duration(hours: 3);
