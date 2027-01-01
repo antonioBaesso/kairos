@@ -12,6 +12,7 @@ abstract final class Caminhos {
   static const memoria = '/memoria';
   static const favoritos = '/favoritos';
   static const roteiros = '/roteiros';
+  static const visitados = '/visitados';
   static const viagens = '/viagens';
   static const novaViagem = '/viagens/nova';
 

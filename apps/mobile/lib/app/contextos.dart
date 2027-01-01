@@ -9,6 +9,7 @@ import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
 import 'package:kairos/features/mapa/application/lugares_visiveis.dart';
 import 'package:kairos/features/roteiros/application/meus_roteiros.dart';
+import 'package:kairos/features/visitados/application/meus_visitados.dart';
 import 'package:kairos/features/widget_inicial/application/manter_widget.dart';
 
 /// O que o assistente precisa saber do mapa.
@@ -64,6 +65,12 @@ ContextoFavoritos contextoFavoritos(Ref ref) => (
     LocalPronto(:final centro) => centro,
     _ => null,
   },
+);
+
+/// O que o histórico de visitas precisa saber do resto do app.
+ContextoVisitados contextoVisitados(Ref ref) => (
+  filtro: ref.watch(filtroLugaresProvider),
+  demonstracao: demonstracaoNoMapa(ref),
 );
 
 /// O que os lembretes precisam saber do resto do app.
