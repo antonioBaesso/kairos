@@ -121,3 +121,12 @@ bool pareceEmail(String email) =>
 const minimoDaSenha = 8;
 
 bool senhaCabe(String senha) => senha.length >= minimoDaSenha;
+
+/// Quem já está na conta confirma só a senha: o recado de quem entra, sobre o
+/// e-mail, confundiria.
+final class SenhaErrada extends Falha {
+  const SenhaErrada() : super('');
+
+  @override
+  String get mensagem => tr('Wrong password.', 'Senha errada.');
+}

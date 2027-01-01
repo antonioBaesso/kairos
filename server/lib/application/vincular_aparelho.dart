@@ -38,6 +38,9 @@ final class VincularAparelho {
         return const Erro(NaoEncontrado('aparelho não reconhecido'));
       case Ok(valor: (:final id, conta: _)):
         return _armazem.transacao((g) async {
+          if (!await g.contaAberta(conta.id)) {
+            return const Erro(NaoReconhecido('esta conta foi excluída'));
+          }
           // Dois pedidos juntos: o banco escolhe um, e o outro vê de quem ficou
           final dona = await g.vincular(id, conta.id, _relogio.agora());
           return dona == conta.id

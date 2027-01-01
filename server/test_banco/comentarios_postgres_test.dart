@@ -10,6 +10,7 @@ import 'package:server/domain/comentario.dart';
 import 'package:test/test.dart';
 
 import '../test/apoio/contrato_comentarios.dart';
+import '../test/apoio/contrato_exclusao.dart';
 import '../test/apoio/contrato_vinculos.dart';
 
 /// Precisa de um Postgres de verdade, só para testes, em `DATABASE_URL`:
@@ -29,10 +30,13 @@ void main() {
 
   group('no Postgres', () {
     contratoDosComentarios(() async => ComentariosPostgres(banco));
-    contratoDosVinculos(() {
-      final guardados = ComentariosPostgres(banco);
-      return (armazem: guardados, hashes: guardados, vinculos: guardados);
-    });
+    Banco guardados() {
+      final g = ComentariosPostgres(banco);
+      return (armazem: g, hashes: g, vinculos: g);
+    }
+
+    contratoDosVinculos(guardados);
+    contratoDaExclusao(guardados);
   });
 
   Comentar comentar(BancoPostgres banco) => Comentar(

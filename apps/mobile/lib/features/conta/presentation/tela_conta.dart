@@ -136,6 +136,11 @@ class _ComConta extends ConsumerWidget {
             AvisoDeConfirmacao(aoConferir: conferir),
           const SizedBox(height: Espacos.lg),
           const _Sair(),
+          const SizedBox(height: Espacos.lg),
+          TextButton(
+            onPressed: () => context.push(Caminhos.excluirConta),
+            child: Text(tr('Delete account', 'Excluir conta')),
+          ),
         ],
       ),
     );

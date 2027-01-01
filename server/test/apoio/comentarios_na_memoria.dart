@@ -20,7 +20,9 @@ final class ComentariosNaMemoria
 
   /// Do aparelho para a conta.
   final vinculos = <String, String>{};
+  final excluidas = <String, DateTime>{};
   bool foraDoAr = false;
+  int _sorteios = 0;
   Future<void> _fila = Future.value();
 
   static const _falha = Erro<Never>(ComentariosIndisponiveis('fora do ar'));
@@ -51,8 +53,10 @@ final class ComentariosNaMemoria
         });
 
   @override
-  Future<Result<Set<String>>> aparelhosDa(String conta) async => foraDoAr
+  Future<Result<Set<String>?>> aparelhosDa(String conta) async => foraDoAr
       ? _falha
+      : excluidas.containsKey(conta)
+      ? const Ok(null)
       : Ok({
           for (final MapEntry(:key, :value) in vinculos.entries)
             if (value == conta) key,
@@ -61,6 +65,47 @@ final class ComentariosNaMemoria
   @override
   Future<String> vincular(String aparelho, String conta, DateTime _) async =>
       vinculos[aparelho] ??= conta;
+
+  Set<String> _ids(String conta) => {
+    conta,
+    for (final MapEntry(:key, :value) in vinculos.entries)
+      if (value == conta) key,
+  };
+
+  @override
+  Future<bool> contaAberta(String conta) async => !excluidas.containsKey(conta);
+
+  @override
+  Future<List<Comentario>> daConta(String conta) async => [
+    for (final c in comentarios.values)
+      if (_ids(conta).contains(c.autor) &&
+          c.estado != EstadoDoComentario.apagado)
+        c,
+  ];
+
+  @override
+  Future<void> fecharConta(
+    String conta,
+    DateTime agora, {
+    required DateTime esquecer,
+  }) async {
+    final ids = _ids(conta);
+    final dela = {
+      for (final MapEntry(:key, :value) in denuncias.entries)
+        if (ids.contains(key.$2)) key.$1: value,
+    };
+    denuncias
+      ..removeWhere((chave, _) => ids.contains(chave.$2))
+      ..addAll({
+        for (final MapEntry(:key, :value) in dela.entries)
+          (key, 'excluida-${_sorteios++}'): value,
+      });
+    hashes.removeWhere((id, _) => vinculos[id] == conta);
+    vinculos.removeWhere((_, c) => c == conta);
+    excluidas
+      ..[conta] = agora
+      ..removeWhere((_, quando) => quando.isBefore(esquecer));
+  }
 
   @override
   Future<int> contarDoAutor(String autor) async => comentarios.values

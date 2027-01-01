@@ -205,6 +205,7 @@ demonstração são recusados com 400. O servidor confere o formato, não se o l
 | `POST /v1/aparelhos` | não | 201 `{"credencial": "…"}` |
 | `GET /v1/aparelhos/eu` | sim, de aparelho | 200 `{"comentarios": 2}`, os não apagados |
 | `POST /v1/conta/aparelhos` | sim, de conta | 200 `{"comentarios": 2}`, os que foram para a conta; igual na repetição |
+| `DELETE /v1/conta` | sim, de conta | 204, também na repetição |
 | `GET /v1/lugares/<fonte>/<id>/comentarios` | opcional | 200, uma página |
 | `POST /v1/lugares/<fonte>/<id>/comentarios` | sim | 201, o comentário; 200 se o envio é repetido |
 | `PUT /v1/comentarios/<id>` | sim, de quem escreveu | 200, o comentário |
@@ -233,6 +234,12 @@ o token da conta no cabeçalho. Os comentários não mudam: texto, apelido, esta
 deles em qualquer celular. A credencial deixa de valer sozinha (401). Se a conta já tinha um comentário no mesmo lugar,
 os dois continuam. Não há como desfazer. Credencial desconhecida responde 404; de outra conta, 409; aparelho no lugar da
 conta, 403.
+
+**Excluir a conta.** `DELETE /v1/conta` apaga, como em "apagar comentário", tudo o que a conta e os aparelhos dela
+escreveram, com os aparelhos e os vínculos. As denúncias dela continuam valendo, sem dizer de quem são. O token que ainda
+não venceu passa a responder 401 em tudo, menos na repetição deste pedido. Exige a senha digitada há menos de 5 minutos:
+senão, 403 com `"codigo": "senha_necessaria"`. Não exige e-mail confirmado. O login, no Firebase, é o app que apaga em
+seguida. O servidor lembra por 30 dias, só pelo pseudônimo, que a conta foi excluída.
 
 **Ler.** `limite` de 1 a 50, padrão 20; `depois` recebe o `proximo` da página anterior.
 

@@ -6,13 +6,24 @@ final class Autor {
   const Autor(this.id)
     : ehConta = false,
       confirmado = true,
+      excluida = false,
+      entrouHaPouco = false,
       aparelhos = const {};
 
   const Autor.conta(
     this.id, {
     this.confirmado = true,
     this.aparelhos = const {},
+    this.excluida = false,
+    this.entrouHaPouco = false,
   }) : ehConta = true;
+
+  /// O token ainda não venceu, mas a pessoa já apagou a conta.
+  final bool excluida;
+
+  /// Digitou a senha há poucos minutos. Um token roubado não basta para
+  /// excluir a conta.
+  final bool entrouHaPouco;
 
   /// Com ele saem os comentários novos.
   final String id;

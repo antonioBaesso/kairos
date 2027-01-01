@@ -49,13 +49,21 @@ final class ComentariosPostgres
       });
 
   @override
-  Future<Result<Set<String>>> aparelhosDa(String conta) =>
+  Future<Result<Set<String>?>> aparelhosDa(String conta) =>
       _banco.transacao((s) async {
         final linhas = await s.execute(
-          Sql.named('SELECT aparelho FROM vinculos WHERE conta = @conta'),
+          Sql.named(
+            'SELECT aparelho, false FROM vinculos WHERE conta = @conta '
+            'UNION ALL SELECT conta, true FROM contas_excluidas '
+            'WHERE conta = @conta',
+          ),
           parameters: {'conta': conta},
         );
-        return Ok({for (final l in linhas) l[0]! as String});
+        return Ok(
+          linhas.any((l) => l[1]! as bool)
+              ? null
+              : {for (final l in linhas) l[0]! as String},
+        );
       });
 }
 
@@ -208,6 +216,66 @@ ON CONFLICT DO NOTHING''',
     'VALUES (@id, @autor, @motivo, @agora) ON CONFLICT DO NOTHING',
     {'id': id, 'autor': autor, 'motivo': motivo.name, 'agora': agora},
   );
+
+  @override
+  Future<bool> contaAberta(String conta) async {
+    await _sql('SELECT pg_advisory_xact_lock(hashtextextended(@conta, 0))', {
+      'conta': conta,
+    });
+    return (await _sql('SELECT 1 FROM contas_excluidas WHERE conta = @conta', {
+      'conta': conta,
+    })).isEmpty;
+  }
+
+  /// A conta e os aparelhos dela.
+  static const _ids =
+      '(SELECT @conta UNION SELECT aparelho FROM vinculos WHERE conta = @conta)';
+
+  @override
+  Future<List<Comentario>> daConta(String conta) async {
+    final linhas = await _sql(
+      "SELECT * FROM comentarios WHERE autor IN $_ids "
+      "AND estado <> 'apagado' FOR UPDATE",
+      {'conta': conta},
+    );
+    return [for (final l in linhas) _ler(l.toColumnMap())];
+  }
+
+  @override
+  Future<void> fecharConta(
+    String conta,
+    DateTime agora, {
+    required DateTime esquecer,
+  }) async {
+    // Sem autoria, as da conta e as dos aparelhos contariam como de várias
+    // pessoas: fica uma por comentário
+    await _sql(
+      'DELETE FROM denuncias d USING denuncias o '
+      'WHERE d.comentario = o.comentario AND d.autor > o.autor '
+      'AND d.autor IN $_ids AND o.autor IN $_ids',
+      {'conta': conta},
+    );
+    await _sql(
+      "UPDATE denuncias SET autor = 'excluida-' || gen_random_uuid() "
+      'WHERE autor IN $_ids',
+      {'conta': conta},
+    );
+    final saem = await _sql(
+      'DELETE FROM vinculos WHERE conta = @conta RETURNING aparelho',
+      {'conta': conta},
+    );
+    await _sql('DELETE FROM aparelhos WHERE id = ANY(@ids)', {
+      'ids': _lista({for (final l in saem) l[0]! as String}),
+    });
+    await _sql(
+      'INSERT INTO contas_excluidas (conta, excluida_em) '
+      'VALUES (@conta, @agora) ON CONFLICT DO NOTHING',
+      {'conta': conta, 'agora': agora},
+    );
+    await _sql('DELETE FROM contas_excluidas WHERE excluida_em < @esquecer', {
+      'esquecer': esquecer,
+    });
+  }
 
   @override
   Future<bool> jaDenunciou(String id, Set<String> autores) async => (await _sql(

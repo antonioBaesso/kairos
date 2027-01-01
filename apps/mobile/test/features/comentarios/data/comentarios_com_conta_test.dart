@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/comentarios/domain/comentario.dart';
 
@@ -191,5 +192,28 @@ void main() {
     );
     final lida = (await s.ler('osm-n1') as Ok<PaginaDeComentarios>).valor;
     expect([for (final c in lida.meus) c.id], ['c1', 'c2']);
+  });
+
+  test('apagar os da conta renova o token se a senha é de antes', () async {
+    final s = servidor.abrir(
+      (p) => p.headers['authorization'] == 'Bearer conta0'
+          ? resposta({'erro': 'x', 'codigo': 'senha_necessaria'}, 403)
+          : http.Response('', 204),
+      conta: conta,
+    );
+    expect(await s.apagarOsDaConta(), isA<Ok<void>>());
+    expect(
+      [for (final p in servidor.pedidos) '${p.method} ${p.url.path}'],
+      ['DELETE /kairos/v1/conta', 'DELETE /kairos/v1/conta'],
+    );
+    final sempre = servidor.abrir(
+      (_) => resposta({'erro': 'x', 'codigo': 'senha_necessaria'}, 403),
+      conta: conta,
+    );
+    expect(
+      motivo(await sempre.apagarOsDaConta()),
+      MotivoSemComentario.sessaoTerminou,
+    );
+    expect(conta.dentro, isTrue);
   });
 }

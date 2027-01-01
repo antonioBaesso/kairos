@@ -44,6 +44,11 @@ final class EmailNaoConfirmado extends Falha {
   const EmailNaoConfirmado(super.mensagem);
 }
 
+/// A sessão vale, mas o pedido exige a senha de novo.
+final class SenhaNecessaria extends Falha {
+  const SenhaNecessaria(super.mensagem);
+}
+
 final class Proibido extends Falha {
   const Proibido(super.mensagem);
 }
