@@ -10,22 +10,41 @@ import '../application/ditado.dart';
 import '../domain/servico_de_voz.dart';
 
 /// Explica, ouve e mostra o que foi reconhecido. Fecha sozinha no fim.
-class FolhaDeVoz extends ConsumerWidget {
-  const FolhaDeVoz(this.uso, {required this.aoOuvir, super.key});
+class FolhaDeVoz extends ConsumerStatefulWidget {
+  const FolhaDeVoz(
+    this.uso, {
+    required this.aoOuvir,
+    required this.aoSair,
+    super.key,
+  });
 
   final UsoDaVoz uso;
   final ValueChanged<String> aoOuvir;
 
+  /// Depois da animação: até lá, a captura desta folha ainda existe.
+  final VoidCallback aoSair;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final provider = ditadoProvider(uso);
+  ConsumerState<FolhaDeVoz> createState() => _FolhaDeVozState();
+}
+
+class _FolhaDeVozState extends ConsumerState<FolhaDeVoz> {
+  @override
+  void dispose() {
+    widget.aoSair();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = ditadoProvider(widget.uso);
     final rota = ModalRoute.of(context);
     ref.listen(provider, (_, estado) {
       // Já fechando: outro pop tiraria a tela de baixo
       if (rota == null || !rota.isCurrent) return;
       switch (estado) {
         case DitadoPronto(:final texto):
-          aoOuvir(texto);
+          widget.aoOuvir(texto);
           Navigator.of(context).pop();
         case DitadoInterrompido():
           Navigator.of(context).pop();

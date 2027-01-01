@@ -30,7 +30,7 @@ class _BotaoFalarState extends State<BotaoFalar> {
   };
 
   Future<void> _abrir() async {
-    // Dois toques seguidos não abrem duas folhas
+    // Nem duas folhas, nem uma nova com a captura da que ainda está fechando
     if (_aberta) return;
     _aberta = true;
     FocusManager.instance.primaryFocus?.unfocus();
@@ -39,9 +39,12 @@ class _BotaoFalarState extends State<BotaoFalar> {
       context,
       nome: _nome,
       mostrarNome: true,
-      child: FolhaDeVoz(widget.uso, aoOuvir: (texto) => ouvido = texto),
+      child: FolhaDeVoz(
+        widget.uso,
+        aoOuvir: (texto) => ouvido = texto,
+        aoSair: () => _aberta = false,
+      ),
     );
-    _aberta = false;
     if (ouvido case final texto? when mounted) widget.aoOuvir(texto);
   }
 
