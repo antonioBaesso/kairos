@@ -32,6 +32,8 @@ final class Memoria {
   const Memoria({
     this.gostos = const [],
     this.transporte,
+    this.transportePorCidade = true,
+    this.transportes = const {},
     this.escolhas = const {},
     this.sugeridos = const [],
   });
@@ -48,7 +50,15 @@ final class Memoria {
 
   /// Frases curtas, como "gosta de sushi", da mais antiga à mais nova.
   final List<String> gostos;
+
+  /// O de onde a pessoa está ou, sem [transportePorCidade], o de toda parte.
   final Transporte? transporte;
+
+  /// Cada cidade escolhida tem o seu, e o app pergunta o que não sabe.
+  final bool transportePorCidade;
+
+  /// Pelo nome da cidade.
+  final Map<String, Transporte> transportes;
 
   /// Pontos de cada tema que a pessoa abriu, guardou, pediu ou foi visitar.
   final Map<Tema, int> escolhas;
@@ -56,7 +66,20 @@ final class Memoria {
   /// Os últimos lugares sugeridos no mapa, para não repetir.
   final List<String> sugeridos;
 
-  bool get vazia => gostos.isEmpty && transporte == null && escolhas.isEmpty;
+  bool get vazia =>
+      gostos.isEmpty &&
+      transporte == null &&
+      transportes.isEmpty &&
+      escolhas.isEmpty;
+
+  /// A memória como vale em [cidade], nula onde a pessoa está.
+  Memoria naCidade(String? cidade) => cidade == null || !transportePorCidade
+      ? this
+      : comTransporte(transportes[cidade]);
+
+  /// Falta perguntar como ela se desloca em [cidade].
+  bool faltaTransporteEm(String? cidade) =>
+      cidade != null && naCidade(cidade).transporte == null;
 
   /// Do mais escolhido ao menos.
   List<Tema> get costumes => [
@@ -88,11 +111,27 @@ final class Memoria {
   Memoria semGosto(String gosto) =>
       _com(gostos: [...gostos.where((g) => g != gosto)]);
 
-  Memoria comTransporte(Transporte? transporte) => Memoria(
-    gostos: gostos,
-    transporte: transporte,
-    escolhas: escolhas,
-    sugeridos: sugeridos,
+  Memoria comTransporte(Transporte? transporte, {String? cidade}) =>
+      cidade == null || !transportePorCidade
+      ? _com(transporte: () => transporte)
+      : _com(
+          transportes: {
+            for (final MapEntry(:key, :value) in transportes.entries)
+              if (key != cidade) key: value,
+            cidade: ?transporte,
+          },
+        );
+
+  /// Desligar não apaga os que já foram ditos.
+  Memoria comTransportePorCidade({required bool ligado}) =>
+      _com(transportePorCidade: ligado);
+
+  /// Tira os [pontos] que uma conversa deu a cada tema.
+  Memoria semEscolhas(Map<Tema, int> pontos) => _com(
+    escolhas: {
+      for (final MapEntry(:key, :value) in escolhas.entries)
+        if (value > (pontos[key] ?? 0)) key: value - (pontos[key] ?? 0),
+    },
   );
 
   Memoria comEscolha(Iterable<Tema> temas, int pontos) {
@@ -125,9 +164,14 @@ final class Memoria {
     List<String>? gostos,
     Map<Tema, int>? escolhas,
     List<String>? sugeridos,
+    Transporte? Function()? transporte,
+    bool? transportePorCidade,
+    Map<String, Transporte>? transportes,
   }) => Memoria(
     gostos: gostos ?? this.gostos,
-    transporte: transporte,
+    transporte: transporte == null ? this.transporte : transporte(),
+    transportePorCidade: transportePorCidade ?? this.transportePorCidade,
+    transportes: transportes ?? this.transportes,
     escolhas: escolhas ?? this.escolhas,
     sugeridos: sugeridos ?? this.sugeridos,
   );

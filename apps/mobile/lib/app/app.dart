@@ -18,6 +18,7 @@ import 'package:kairos/features/assistente/presentation/botao_assistente.dart';
 import 'package:kairos/features/assistente/presentation/fala_surpresa.dart';
 import 'package:kairos/features/assistente/presentation/faixa_sugestao.dart';
 import 'package:kairos/features/assistente/presentation/falas.dart';
+import 'package:kairos/features/assistente/presentation/transporte_na_cidade.dart';
 import 'package:kairos/features/comentarios/application/comentarios_do_lugar.dart';
 import 'package:kairos/features/comentarios/presentation/escrever_comentario.dart';
 import 'package:kairos/features/comentarios/presentation/levar_comentarios.dart';
@@ -201,6 +202,10 @@ Widget raizDoApp(
       contextoRoteirosProvider.overrideWith(contextoRoteiros),
       contextoDoWidgetProvider.overrideWith(contextoDoWidget),
       contextoDosLembretesProvider.overrideWith(contextoDosLembretes),
+      escolhaDoAssistenteProvider.overrideWithValue(
+        const EscolhaTransportePorCidade(),
+      ),
+      cidadeDoTransporteProvider.overrideWith(cidadeDoTransporte),
       escolhaExtraProvider.overrideWithValue(const EscolhaLembretes()),
       avisoNoRoteiroProvider.overrideWithValue(AvisoDoRoteiro.new),
       aoAgendarProvider.overrideWith(

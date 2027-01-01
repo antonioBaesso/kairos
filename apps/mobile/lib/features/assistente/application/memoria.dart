@@ -41,8 +41,20 @@ final class MemoriaDaPessoa extends Notifier<Memoria> {
   Future<Result<void>> esquecer(String gosto) =>
       _mudar((m) => m.semGosto(gosto));
 
-  Future<Result<void>> preferir(Transporte? transporte) =>
-      _mudar((m) => m.comTransporte(transporte));
+  /// Sem [cidade], é o de onde a pessoa está.
+  Future<Result<void>> preferir(Transporte? transporte, {String? cidade}) =>
+      _mudar((m) => m.comTransporte(transporte, cidade: cidade));
+
+  Future<Result<void>> lembrarPorCidade({required bool ligado}) =>
+      _mudar((m) => m.comTransportePorCidade(ligado: ligado));
+
+  /// Desfaz o que uma conversa ensinou.
+  Future<Result<void>> desaprender(Set<String> gostos, Map<Tema, int> pontos) =>
+      gostos.isEmpty && pontos.isEmpty
+      ? Future.value(const Ok(null))
+      : _mudar(
+          (m) => gostos.fold(m.semEscolhas(pontos), (m, g) => m.semGosto(g)),
+        );
 
   /// Quanto mais a escolha custa à pessoa, mais [pontos] ela vale.
   Future<Result<void>> escolheu(Set<Tema> temas, int pontos) async =>
@@ -59,7 +71,9 @@ final class MemoriaDaPessoa extends Notifier<Memoria> {
 
   Future<Result<void>> sugeriu(String id) => _mudar((m) => m.comSugerido(id));
 
-  Future<Result<void>> esquecerTudo() => _mudar((_) => const Memoria());
+  /// A opção do transporte fica: é uma configuração, e não uma lembrança.
+  Future<Result<void>> esquecerTudo() =>
+      _mudar((m) => Memoria(transportePorCidade: m.transportePorCidade));
 
   /// Só muda a tela depois de gravar: o que aparece está mesmo guardado.
   Future<Result<void>> _mudar(Memoria Function(Memoria) mudanca) {

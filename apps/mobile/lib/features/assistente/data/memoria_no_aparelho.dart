@@ -12,6 +12,10 @@ final class MemoriaNoAparelho implements RepositorioMemoria {
 
   static const _gostos = 'memoria_gostos';
   static const _transporte = 'memoria_transporte';
+  static const _porCidade = 'memoria_transporte_por_cidade';
+
+  /// Um texto por cidade: "Curitiba=carro".
+  static const _transportes = 'memoria_transportes';
 
   /// Um texto por tema: "teatro=4".
   static const _escolhas = 'memoria_escolhas';
@@ -23,6 +27,13 @@ final class MemoriaNoAparelho implements RepositorioMemoria {
       return Memoria(
         gostos: await _preferencias.getStringList(_gostos) ?? const [],
         transporte: Transporte.ler(await _preferencias.getString(_transporte)),
+        transportePorCidade: await _preferencias.getBool(_porCidade) ?? true,
+        transportes: {
+          for (final e
+              in await _preferencias.getStringList(_transportes) ?? const [])
+            if (e.split('=') case [final cidade, final codigo])
+              cidade: ?Transporte.ler(codigo),
+        },
         escolhas: {
           for (final e
               in await _preferencias.getStringList(_escolhas) ?? const [])
@@ -48,6 +59,16 @@ final class MemoriaNoAparelho implements RepositorioMemoria {
           '${tema.codigo}=$pontos',
       ]);
       await _gravarLista(_sugeridos, memoria.sugeridos);
+      await _gravarLista(_transportes, [
+        for (final MapEntry(key: cidade, value: t)
+            in memoria.transportes.entries)
+          '$cidade=${t.codigo}',
+      ]);
+      if (memoria.transportePorCidade) {
+        await _preferencias.remove(_porCidade);
+      } else {
+        await _preferencias.setBool(_porCidade, false);
+      }
       if (memoria.transporte case final t?) {
         await _preferencias.setString(_transporte, t.codigo);
       } else {

@@ -2,8 +2,6 @@ import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/consulta_lugares.dart';
-import 'package:kairos/features/mapa/domain/coordenada.dart';
-import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:riverpod/riverpod.dart';
 
 import '../domain/assistente.dart';
@@ -16,28 +14,12 @@ import '../domain/roteiro.dart';
 import '../domain/surpresa.dart';
 import '../domain/tema.dart';
 import 'fala.dart';
+import 'ligacoes.dart';
 import 'memoria.dart';
 import 'surpreender.dart';
 
 export 'fala.dart';
-
-final assistenteProvider = Provider<Assistente>(
-  (ref) => throw StateError('assistenteProvider precisa ser injetado'),
-);
-
-final planejadorProvider = Provider<Planejador>(
-  (ref) => throw StateError('planejadorProvider precisa ser injetado'),
-);
-
-/// A pessoa quer ver lugares adultos. Ligado em `app/`.
-final adultosLigadosProvider = Provider((ref) => false);
-
-/// Os ids dos favoritos que a pessoa pode ver, do mais perto ao mais longe.
-/// Nulo se não der para abri-los. Ligado em `app/`.
-final favoritosDaPessoaProvider = Provider<Future<List<String>?> Function()>(
-  (ref) =>
-      () async => const [],
-);
+export 'ligacoes.dart';
 
 /// A hora da última resposta, para dizer "hoje" ou "amanhã".
 final agoraDaConversaProvider = Provider((ref) {
@@ -48,21 +30,6 @@ final agoraDaConversaProvider = Provider((ref) {
 FalhaAssistente get semLocal => FalhaAssistente(
   tr("I don't know where you are yet.", 'Ainda não sei onde você está.'),
 );
-
-/// O que está no mapa agora. Ligado em `app/`.
-final noMapaProvider = Provider<NoMapa>(
-  (ref) => throw StateError('noMapaProvider precisa ser injetado'),
-);
-
-typedef NoMapa = ({
-  /// Nulo sem localização.
-  Coordenada? centro,
-
-  /// A cidade que a pessoa escolheu explorar. Nulo onde ela está.
-  String? cidade,
-  List<PontoInteresse> lugares,
-  bool demonstracao,
-});
 
 final conversaProvider = NotifierProvider<Conversa, EstadoConversa>(
   Conversa.new,
@@ -82,11 +49,49 @@ final class Conversa extends Notifier<EstadoConversa> {
   /// Muda a cada recomeço, para uma resposta antiga não entrar na nova.
   int _vez = 0;
 
+  /// O que esta conversa pôs na memória, para limpar junto com ela.
+  final _gostos = <String>{};
+  final _pontos = <Tema, int>{};
+
   @override
   EstadoConversa build() {
     ref.watch(noMapaProvider.select((m) => m.cidade));
     _vez++;
+    _gostos.clear();
+    _pontos.clear();
     return const EstadoConversa();
+  }
+
+  /// Recomeça do zero: esquece as mensagens, as recusas, as escolhas do roteiro
+  /// e o que foi aprendido nesta conversa. O que já estava na memória fica, e o
+  /// transporte também.
+  Future<Result<void>> limpar() async {
+    if (state.pensando) return const Ok(null);
+    final falas = state.falas;
+    state = EstadoConversa(falas: falas, pensando: true);
+    final vez = _vez;
+    final esqueceu = await ref
+        .read(memoriaProvider.notifier)
+        .desaprender({..._gostos}, {..._pontos});
+    if (!ref.mounted || vez != _vez) return esqueceu;
+    if (esqueceu is Erro) {
+      state = EstadoConversa(falas: falas);
+      return esqueceu;
+    }
+    ref
+      ..invalidate(surpreenderProvider)
+      ..invalidate(preferenciasRoteiroProvider)
+      ..invalidateSelf();
+    return esqueceu;
+  }
+
+  /// Guarda os gostos e anota os que são novos.
+  Future<Result<void>> _aprender(List<String> gostos) async {
+    final memoria = ref.read(memoriaProvider.notifier);
+    final antes = (await memoria.pronta()).gostos;
+    final guardou = await memoria.aprender(gostos);
+    if (guardou is Ok) _gostos.addAll(gostos.where((g) => !antes.contains(g)));
+    return guardou;
   }
 
   Future<void> perguntar(String texto) async {
@@ -169,9 +174,15 @@ final class Conversa extends Notifier<EstadoConversa> {
         // O mesmo pedido volta com a resposta
         resposta is! FalaDosFavoritos &&
         !dizGosto(mensagem)) {
-      await ref
+      final temas = Tema.citadosEm(semRecusas(mensagem));
+      final guardou = await ref
           .read(memoriaProvider.notifier)
-          .escolheu(Tema.citadosEm(semRecusas(mensagem)), _pontosDaPergunta);
+          .escolheu(temas, _pontosDaPergunta);
+      if (guardou is Ok && vez == _vez) {
+        for (final t in temas) {
+          _pontos[t] = (_pontos[t] ?? 0) + _pontosDaPergunta;
+        }
+      }
     }
     if (!ref.mounted || vez != _vez) return;
     state = EstadoConversa(falas: [...falas, resposta]);
@@ -272,7 +283,7 @@ final class Conversa extends Notifier<EstadoConversa> {
     }
     // Sem inteligência artificial, os gostos e o roteiro saem das regras do app
     final ditos = gostosDitos(mensagem);
-    final lembrados = ditos.isNotEmpty && await memoria.aprender(ditos) is Ok
+    final lembrados = ditos.isNotEmpty && await _aprender(ditos) is Ok
         ? ditos
         : const <String>[];
     contexto = comMemoria(await memoria.pronta());
@@ -332,6 +343,7 @@ final class Conversa extends Notifier<EstadoConversa> {
     bool? usar,
   ) async {
     final memoria = ref.read(memoriaProvider.notifier);
+    final cidade = ref.read(cidadeDoTransporteProvider);
     final escritas = [for (final f in antes) ?porEscrito(f)];
     final resposta = await ref
         .read(planejadorProvider)
@@ -339,7 +351,7 @@ final class Conversa extends Notifier<EstadoConversa> {
           PedidoDePlano(
             mensagem: mensagem,
             contexto: contexto,
-            memoria: await memoria.pronta(),
+            memoria: (await memoria.pronta()).naCidade(cidade),
             conversa: escritas.length <= _falasEnviadas
                 ? escritas
                 : escritas.sublist(escritas.length - _falasEnviadas),
@@ -363,8 +375,10 @@ final class Conversa extends Notifier<EstadoConversa> {
         for (final a in plano.aprendidos)
           if (!a.sensivel) a.texto,
       ];
-      if (gostos.isNotEmpty) await memoria.aprender(gostos);
-      if (plano.transporte case final t?) await memoria.preferir(t);
+      if (gostos.isNotEmpty) await _aprender(gostos);
+      if (plano.transporte case final t?) {
+        await memoria.preferir(t, cidade: cidade);
+      }
       return Ok(plano.comLugaresDe(contexto.lugares));
     }
     return resposta;

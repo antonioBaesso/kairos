@@ -113,6 +113,8 @@ void main() {
       const Memoria(
         gostos: ['curte trilha'],
         transporte: Transporte.aPe,
+        transportePorCidade: false,
+        transportes: {'Curitiba': Transporte.carro},
         escolhas: {Tema.japonesa: 4},
         sugeridos: ['a', 'b'],
       ),
@@ -120,6 +122,8 @@ void main() {
     final lida = await aparelho.ler();
     expect(lida.gostos, ['curte trilha']);
     expect(lida.transporte, Transporte.aPe);
+    expect(lida.transportePorCidade, isFalse);
+    expect(lida.transportes, {'Curitiba': Transporte.carro});
     expect(lida.escolhas, {Tema.japonesa: 4});
     expect(lida.sugeridos, ['a', 'b']);
     await aparelho.gravar(const Memoria());
