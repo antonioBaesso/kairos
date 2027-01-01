@@ -10,6 +10,11 @@ import 'package:kairos/features/assistente/data/memoria_no_aparelho.dart';
 import 'package:kairos/features/assistente/data/planejador_servidor.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
+import 'package:kairos/features/comentarios/application/comentarios_do_lugar.dart';
+import 'package:kairos/features/comentarios/data/comentarios_demonstracao.dart';
+import 'package:kairos/features/comentarios/data/comentarios_no_aparelho.dart';
+import 'package:kairos/features/comentarios/data/comentarios_servidor.dart';
+import 'package:kairos/features/comentarios/data/credencial.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/configuracoes/data/preferencias_no_aparelho.dart';
 import 'package:kairos/features/favoritos/application/meus_favoritos.dart';
@@ -52,6 +57,24 @@ List<Override> aparelhoReal(Configuracao configuracao) => [
   ),
   repositorioRoteirosProvider.overrideWith(
     (ref) => RoteirosNoAparelho(SharedPreferencesAsync()),
+  ),
+  comentariosGuardadosProvider.overrideWith(
+    (ref) => ComentariosNoAparelho(SharedPreferencesAsync()),
+  ),
+  repositorioComentariosProvider.overrideWith(
+    (ref, ficticio) => switch (configuracao.apiUrl) {
+      // Na demonstração nada vai ao servidor, nem por engano
+      final api? when !ficticio && !configuracao.demo => ComentariosServidor(
+        _cliente(ref),
+        api,
+        const CofreDoAparelho(),
+        ref.watch(relogioProvider),
+      ),
+      _ => ComentariosDemonstracao(
+        SharedPreferencesAsync(),
+        ref.watch(relogioProvider),
+      ),
+    },
   ),
   servicoDeVozProvider.overrideWith((ref) => VozDoAparelho()),
   calendarioDoAparelhoProvider.overrideWith((ref) => CalendarioDoSistema()),

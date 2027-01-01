@@ -215,6 +215,7 @@ class _PainelLugarState extends ConsumerState<PainelLugar> {
                 ContatosDoLugar(detalhes),
                 // Um lugar fictício não existe lá
                 if (!ficticio) LinhaAvaliacoes(lugar),
+                ?ref.watch(secaoExtraProvider)?.call(lugar, ficticio: ficticio),
                 if (fonte != null)
                   Text(
                     tr(

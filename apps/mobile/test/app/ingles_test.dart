@@ -4,6 +4,7 @@ import 'package:kairos/core/result.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
 import 'package:kairos/features/assistente/domain/roteiro.dart';
+import 'package:kairos/features/comentarios/domain/comentario.dart';
 import 'package:kairos/features/mapa/data/cidades_embutidas.dart';
 import 'package:kairos/features/mapa/domain/consulta_lugares.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
@@ -15,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../apoio/abrir_app.dart';
 import '../apoio/assistente.dart';
+import '../apoio/comentarios.dart';
 import '../apoio/falsos.dart';
 import '../apoio/viagens.dart';
 import '../apoio/voz.dart';
@@ -52,7 +54,10 @@ void _esperarSoIngles(WidgetTester tester) {
 
 void main() {
   Future<void> tocar(WidgetTester tester, Finder alvo) async {
-    await tester.ensureVisible(alvo);
+    // Rolar sem precisar põe a foto do painel embaixo do botão de fechar
+    if (alvo.hitTestable().evaluate().isEmpty) {
+      await tester.ensureVisible(alvo);
+    }
     await tester.pumpAndSettle();
     await tester.tap(alvo);
     await tester.pumpAndSettle();
@@ -76,6 +81,16 @@ void main() {
     _esperarSoIngles(tester);
     await tocar(tester, find.text('Bar do Pátio'));
     expect(find.text('Directions'), findsOneWidget);
+    await tocar(tester, find.text('Write a comment'));
+    await tester.enterText(find.widgetWithText(TextField, 'Nickname'), 'Ana');
+    await tester.enterText(find.widgetWithText(TextField, 'Comment'), 'Good');
+    await tester.pumpAndSettle();
+    await tocar(tester, find.byType(Checkbox));
+    await tocar(tester, find.text('Publish'));
+    await tocar(tester, find.text('Edit'));
+    await tocar(tester, find.text('Cancel'));
+    await tocar(tester, find.text('Delete'));
+    await tocar(tester, find.text('Cancel'));
     await tocar(tester, find.byTooltip('Add to favorites'));
     await tocar(tester, find.text('Save to a trip'));
     await tocar(tester, find.text('New trip'));
@@ -156,6 +171,35 @@ void main() {
     expect(find.textContaining('go to Groq'), findsOneWidget);
     await tocar(tester, find.text('I want to do something different today'));
     expect(find.textContaining('Made by artificial'), findsOneWidget);
+  });
+
+  testWidgets('comentários: denúncia, resto da lista e erros em inglês', (
+    tester,
+  ) async {
+    final servidor = ComentariosFalsos([
+      for (var i = 0; i < 3; i++)
+        comentario('$i', apelido: 'Ann', texto: 'Nice place'),
+      comentario(
+        'meu',
+        apelido: 'Ann',
+        texto: 'Mine',
+        meu: true,
+        oculto: true,
+        editadoEm: noiteDeDomingo,
+      ),
+    ])..porPagina = 2;
+    await abrirApp(tester, lingua: _ingles, comentarios: servidor);
+    await tocar(tester, find.text('Bar do Pátio'));
+    await tocar(tester, find.text('Show more comments'));
+    expect(find.text("You've seen all the comments."), findsOneWidget);
+    await tocar(tester, find.text('Report').first);
+    for (final motivo in MotivoSemComentario.values) {
+      servidor.motivo = motivo;
+      await tocar(tester, find.text('Something else'));
+    }
+    servidor.motivo = null;
+    await tocar(tester, find.text('Something else'));
+    expect(find.text('Reported. Thank you.'), findsOneWidget);
   });
 
   testWidgets('a pergunta sobre favoritos também sai em inglês', (

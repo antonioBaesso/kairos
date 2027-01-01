@@ -29,7 +29,10 @@ void main() {
   final painel = find.byType(PainelLugar);
 
   Future<void> tocar(WidgetTester tester, Finder alvo) async {
-    await tester.ensureVisible(alvo);
+    // Rolar sem precisar põe a foto do painel embaixo do botão de fechar
+    if (alvo.hitTestable().evaluate().isEmpty) {
+      await tester.ensureVisible(alvo);
+    }
     await tester.pumpAndSettle();
     await tester.tap(alvo);
     await tester.pumpAndSettle();

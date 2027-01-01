@@ -11,6 +11,7 @@ import 'package:kairos/features/assistente/application/memoria.dart';
 import 'package:kairos/features/assistente/domain/assistente.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
+import 'package:kairos/features/comentarios/application/comentarios_do_lugar.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/favoritos/application/meus_favoritos.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
@@ -33,6 +34,7 @@ import 'package:kairos/features/voz/application/ditado.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'assistente.dart';
+import 'comentarios.dart';
 import 'falsos.dart';
 import 'favoritos.dart';
 import 'preferencias.dart';
@@ -56,6 +58,8 @@ Future<void> abrirApp(
   RoteirosFalsos? roteiros,
   CalendarioFalso? calendario,
   VozFalsa? voz,
+  ComentariosFalsos? comentarios,
+  GuardadosFalsos? comentariosGuardados,
   PreferenciasFalsas? preferencias,
   Assistente assistente = const RegrasLocais(),
   Planejador planejador = const SemPlanejador(),
@@ -102,6 +106,12 @@ Future<void> abrirApp(
         ),
         repositorioFavoritosProvider.overrideWithValue(
           favoritos ?? FavoritosFalsos(),
+        ),
+        repositorioComentariosProvider.overrideWith(
+          (ref, _) => comentarios ??= ComentariosFalsos(),
+        ),
+        comentariosGuardadosProvider.overrideWithValue(
+          comentariosGuardados ?? GuardadosFalsos(),
         ),
         servicoDeVozProvider.overrideWithValue(voz ?? VozFalsa()),
         calendarioDoAparelhoProvider.overrideWithValue(

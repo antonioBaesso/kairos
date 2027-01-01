@@ -16,6 +16,7 @@ import 'package:kairos/features/assistente/presentation/botao_assistente.dart';
 import 'package:kairos/features/assistente/presentation/fala_surpresa.dart';
 import 'package:kairos/features/assistente/presentation/faixa_sugestao.dart';
 import 'package:kairos/features/assistente/presentation/falas.dart';
+import 'package:kairos/features/comentarios/presentation/secao_comentarios.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/favoritos/application/meus_favoritos.dart';
 import 'package:kairos/features/favoritos/presentation/atalho_favoritos.dart';
@@ -178,6 +179,14 @@ Widget raizDoApp(
             BotaoGuardarEmViagem(lugar, ficticio: ficticio),
           ],
         ),
+      ),
+      secaoExtraProvider.overrideWithValue(
+        (lugar, {required ficticio}) =>
+            // Na demonstração, nem o que se diz de um lugar real é público
+            SecaoComentarios(lugar, ficticio: ficticio || valor.demo),
+      ),
+      filtroDosComentariosProvider.overrideWith(
+        (ref) => ref.watch(preferenciasProvider),
       ),
       contextoFavoritosProvider.overrideWith(_contextoFavoritos),
       contextoRoteirosProvider.overrideWith(_contextoRoteiros),
