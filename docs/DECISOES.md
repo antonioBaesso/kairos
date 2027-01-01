@@ -299,3 +299,5 @@
 | 2027-01-01 | T32 | Exclusão pela metade responde `conta_excluida`, e o app não sai da conta | Sair e entrar de novo virava um ciclo; agora a mensagem manda repetir a exclusão |
 | 2027-01-01 | T32 | O rascunho de quem teve a sessão vencida some se outra conta entrar | O texto de uma pessoa aparecia para a outra |
 | 2027-01-01 | T32 | Fica aceito: um envio anônimo simultâneo à exclusão pode deixar um comentário sem dono | Exige vincular, excluir e enviar no mesmo instante; travar todo envio anônimo custaria mais, e a moderação pode apagá-lo |
+| 2027-01-01 | assistente | Quem responde à pergunta do transporte recebe o roteiro que tinha pedido: o servidor retoma a mensagem anterior | Sozinha, "Transporte público" parecia assunto novo ao modelo, que dizia "entendido" e parava |
+| 2027-01-01 | assistente | Resposta vazia do modelo vira "Não entendi" | O app mostrava um balão sem texto |
