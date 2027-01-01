@@ -150,7 +150,7 @@ List<Parada> montarRoteiro(PreferenciasRoteiro p, Contexto c) {
     for (final MapEntry(key: l, value: desconto) in restantes.entries) {
       final parada = _visitar(l, onde, hora, p.ritmo);
       if (parada.saida.isAfter(fim)) continue;
-      final custo = _custo(parada, paradas);
+      final custo = custoDaVisita(parada, paradas);
       if (custo == null) continue;
       if (melhor == null || custo - desconto < melhor.$2) {
         melhor = (parada, custo - desconto);
@@ -182,7 +182,7 @@ DateTime _comeco(PreferenciasRoteiro p, DateTime agora) {
 Parada _visitar(PontoInteresse l, Coordenada de, DateTime hora, Ritmo ritmo) {
   // Ruas dão mais volta que a linha reta; 75 m por minuto é passo de passeio
   final aPe = (de.distanciaAte(l.local) * 1.3 / 75).ceil();
-  final chegada = _emCinco(hora.add(Duration(minutes: aPe)));
+  final chegada = emCincoMinutos(hora.add(Duration(minutes: aPe)));
   final fica = _demora[l.categoria]! * ritmo._demora;
   return Parada(
     lugar: l,
@@ -193,8 +193,8 @@ Parada _visitar(PontoInteresse l, Coordenada de, DateTime hora, Ritmo ritmo) {
 }
 
 /// Em minutos, para somar com a caminhada: quanto menor, melhor. Nulo para
-/// quem não serve.
-double? _custo(Parada p, List<Parada> antes) {
+/// quem não serve, por estar fechado ou repetir as paradas de [antes].
+double? custoDaVisita(Parada p, List<Parada> antes) {
   final l = p.lugar;
   final naHoraComum = _horaComum(p);
   switch (l.horario?.situacaoEm(p.chegada)) {
@@ -261,7 +261,7 @@ bool _horaComum(Parada p) {
 }
 
 /// Para cima, em 5 minutos: "15:07" daria ideia de precisão que não existe.
-DateTime _emCinco(DateTime hora) {
+DateTime emCincoMinutos(DateTime hora) {
   final passou = Duration(
     minutes: hora.minute % 5,
     seconds: hora.second,

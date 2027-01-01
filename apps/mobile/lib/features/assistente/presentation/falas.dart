@@ -9,10 +9,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../application/conversa.dart';
 import '../domain/assistente.dart';
+import '../domain/roteiro_sugerido.dart';
 
 /// Linha com foto e dados do lugar que abre o painel dele. Ligada em `app/`.
 final itemDoLugarProvider = Provider<Widget Function(PontoInteresse)>(
   (ref) => throw StateError('itemDoLugarProvider precisa ser injetado'),
+);
+
+/// O que outra funcionalidade faz com um roteiro da conversa. Ligado em `app/`.
+final acaoDoRoteiroProvider = Provider<Widget Function(RoteiroSugerido)?>(
+  (ref) => null,
 );
 
 class BalaoDaPessoa extends StatelessWidget {

@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kairos/core/dia.dart' show diaDe;
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
+import 'package:kairos/core/widgets/escolher_quando.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:kairos/core/widgets/pagina.dart';
@@ -58,9 +60,6 @@ class _FormularioState extends ConsumerState<_Formulario> {
   late Dia? _inicio = widget.atual?.inicio;
   late Dia? _fim = widget.atual?.fim;
 
-  /// Acima disto, os números não cabem no calendário.
-  static const _maiorTexto = 1.3;
-
   String? _erro;
   bool _salvando = false;
 
@@ -82,38 +81,17 @@ class _FormularioState extends ConsumerState<_Formulario> {
   Future<Dia?> _escolherDia(String titulo, Dia? atual) async {
     final hoje = ref.read(relogioProvider).agora().toLocal();
     final inicial = atual ?? _inicio;
-    final primeiro = DateTime(hoje.year - 1);
-    final tela = MediaQuery.sizeOf(context);
-    // Deitado, o teclado não deixaria espaço para digitar a data
-    final soCalendario = tela.height < 480 && tela.width > tela.height;
-    // Senão o teclado voltaria ao fechar
-    FocusManager.instance.primaryFocus?.unfocus();
-    final escolhido = await showDatePicker(
-      context: context,
-      helpText: titulo,
-      // Com texto grande, os números do calendário não cabem
-      initialEntryMode: soCalendario
-          ? DatePickerEntryMode.calendarOnly
-          : MediaQuery.textScalerOf(context).scale(1) > _maiorTexto
-          ? DatePickerEntryMode.input
-          : DatePickerEntryMode.calendar,
-      builder: (context, janela) => soCalendario
-          ? MediaQuery.withClampedTextScaling(
-              maxScaleFactor: _maiorTexto,
-              child: janela!,
-            )
-          : janela!,
-      initialDate: inicial == null
-          ? hoje
-          : DateTime(inicial.ano, inicial.mes, inicial.dia),
-      firstDate: inicial != null && inicial.ano < primeiro.year
-          ? DateTime(inicial.ano)
-          : primeiro,
-      lastDate: DateTime(hoje.year + 10, 12, 31),
-    );
-    return escolhido == null
-        ? atual
-        : (ano: escolhido.year, mes: escolhido.month, dia: escolhido.day);
+    final primeiro = hoje.year - 1;
+    return await escolherDia(
+          context,
+          titulo: titulo,
+          inicial: inicial ?? diaDe(hoje),
+          primeiro: inicial != null && inicial.ano < primeiro
+              ? (ano: inicial.ano, mes: 1, dia: 1)
+              : (ano: primeiro, mes: 1, dia: 1),
+          ultimo: (ano: hoje.year + 10, mes: 12, dia: 31),
+        ) ??
+        atual;
   }
 
   Future<void> _salvar() async {

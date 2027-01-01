@@ -6,9 +6,11 @@ abstract final class Caminhos {
   static const configuracoes = '/configuracoes';
   static const memoria = '/memoria';
   static const favoritos = '/favoritos';
+  static const roteiros = '/roteiros';
   static const viagens = '/viagens';
   static const novaViagem = '/viagens/nova';
 
+  static String roteiro(String id) => '/roteiros/$id';
   static String viagem(String id) => '/viagens/$id';
   static String editarViagem(String id) => '/viagens/$id/editar';
 }

@@ -1,20 +1,16 @@
 import 'package:collection/collection.dart';
+import 'package:kairos/core/dia.dart';
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/cidade.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 
+export 'package:kairos/core/dia.dart' show Dia, compararDias;
+
 /// O que impede de criar ou guardar uma viagem.
 final class FalhaViagem extends Falha {
   const FalhaViagem(super.mensagem);
 }
-
-/// Dia do calendário, sem hora nem fuso.
-typedef Dia = ({int ano, int mes, int dia});
-
-int compararDias(Dia a, Dia b) => _numero(a).compareTo(_numero(b));
-
-int _numero(Dia d) => d.ano * 10000 + d.mes * 100 + d.dia;
 
 /// Lugar que a pessoa guardou. [ficticio] vai junto porque a viagem pode ser
 /// aberta depois, com outra fonte de lugares.

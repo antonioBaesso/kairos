@@ -170,3 +170,14 @@
 | 2026-12-30 | T13 | Ao levar o mapa a um favorito adulto, o cabeçalho diz "Lugar guardado", e não o nome | O nome continuaria na tela depois de a pessoa esconder os lugares adultos |
 | 2026-12-30 | T13 | O atalho de favoritos aparece também na escolha de cidade | Sem localização não há barra de pesquisa, e a lista ficaria sem acesso |
 | 2026-12-30 | T13 | App com `DEMO=false` ligado a um servidor em demonstração só mostra esses favoritos depois de carregar os lugares | Só a resposta diz que o servidor está em demonstração; na dúvida, valem os reais |
+| 2027-01-01 | T14 | Montado de onde a pessoa está, o roteiro começa na primeira parada; montado numa cidade escolhida, parte do centro dela | O plano proíbe contar com a localização de hoje, e o app promete não guardá-la |
+| 2027-01-01 | T14 | O cálculo mantém as paradas que estarão abertas durante a visita, espera até 1 hora e só então troca: primeiro pelo mesmo tipo, depois por outro tipo do pedido | É o mesmo roteiro em outro dia, e não um novo |
+| 2027-01-01 | T14 | Parada sem substituta sai, e a tela diz quantas saíram; só sem nenhuma parada é que nada é guardado | Um roteiro menor ainda serve, desde que isso fique claro |
+| 2027-01-01 | T14 | O roteiro guarda também as paradas do pedido original, e todo recálculo parte delas | A parada que não serviu num dia volta quando o novo dia permitir |
+| 2027-01-01 | T14 | O período mostrado começa na hora escolhida, mesmo que a primeira parada abra depois | É a hora que a pessoa reservou; a de cada parada aparece logo abaixo |
+| 2027-01-01 | T14 | Ao reagendar, sem conexão não há cálculo | Com o horário antigo, o app poderia marcar um lugar fechado |
+| 2027-01-01 | T14 | O caminho entre paradas é estimado pela distância, também nos roteiros da IA | As linhas e os horários de ônibus de hoje não valem para outro dia |
+| 2027-01-01 | T14 | A hora escolhida usa o fuso que o lugar tem hoje; recalcular usa o novo, se ele mudar | O servidor só informa o fuso atual; perto do horário de verão pode haver 1 hora de diferença |
+| 2027-01-01 | T14 | Roteiro com lugar adulto escondido aparece como "Roteiro indisponível", com dia e hora, e pode ser recalculado ou apagado | Ele ocupa o horário, e sumir faria o aviso de choque parecer defeito |
+| 2027-01-01 | T14 | Roteiros de demonstração e reais não aparecem juntos nem se chocam | Dados de demonstração nunca se misturam aos reais |
+| 2027-01-01 | T14 | "Meus roteiros" fica em Explorar, ao lado de "Minhas viagens" | É onde já está o que a pessoa planejou |

@@ -64,6 +64,16 @@ class TelaExplorar extends ConsumerWidget {
                     ),
                     aoTocar: () => context.push(Caminhos.viagens),
                   ),
+                  const SizedBox(height: Espacos.xs),
+                  LinhaToque(
+                    icone: Icones.relogio,
+                    titulo: tr('My itineraries', 'Meus roteiros'),
+                    detalhe: tr(
+                      'See what you scheduled for each day',
+                      'Veja o que você marcou para cada dia',
+                    ),
+                    aoTocar: () => context.push(Caminhos.roteiros),
+                  ),
                 ],
               ),
       ),
