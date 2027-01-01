@@ -8,7 +8,7 @@ Um mapa vivo dos lugares ao seu redor e um assistente que transforma poucas pala
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_e_servidor-2D6B98?logo=dart&logoColor=white)
-![Testes](https://img.shields.io/badge/testes_automatizados-913-2D6B98)
+![Testes](https://img.shields.io/badge/testes_automatizados-915-2D6B98)
 ![Arquitetura](https://img.shields.io/badge/Clean_Architecture-verificada_por_script-262C37)
 
 A Groq roda a IA dentro do app. O Claude Code foi a ferramenta usada para construir o app, sob minha direção — não é dependência em tempo de execução. [Veja a minha parte](#como-foi-feito-e-a-minha-parte).
@@ -110,7 +110,7 @@ flowchart TB
 
 ## Qualidade
 
-- **913 testes automatizados:** 662 no app e 251 no servidor.
+- **915 testes automatizados:** 662 no app e 253 no servidor.
 - Cobertura mínima de 80% nas regras de negócio, exigida pelo build.
 - Acessibilidade testada: texto a 200% em tela pequena, leitor de tela, contraste e menos movimento.
 - Um só comando, `./scripts/verify.sh full`, confere formato, análise, arquitetura, testes e cobertura, gera o APK, percorre o app no emulador e liga o servidor.

@@ -229,3 +229,6 @@
 | 2027-01-01 | T20 | 20 identidades novas por dia por IP | Três identidades ocultam um comentário; mais que isso atrapalharia quem divide a mesma rede |
 | 2027-01-01 | T20 | O servidor não confere se o lugar existe, só o formato do id | Exigiria uma consulta ao OpenStreetMap por comentário |
 | 2027-01-01 | T20 | A `docs/SPEC.md` ainda deixa avaliações de usuários fora da versão | Só o responsável pode mudá-la; o plano v2 pede os comentários |
+| 2027-01-01 | T20 | O filtro de endereços deixa passar "exemplo . com" e "Exemplo.Com" | Fechar tudo recusaria frases comuns sem espaço depois do ponto; o app não abre endereços de comentários, e há denúncia |
+| 2027-01-01 | T20 | Os limites ficam na memória e recomeçam com o servidor | Há uma cópia só do servidor, e guardá-los exigiria gravar o IP |
+| 2027-01-01 | T20 | "Surpresa para mais tarde" usa o próximo horário oferecido, 14:00 ou 19:00 (correção da T17) | São os mesmos horários que o app já oferece quando não acha nada |

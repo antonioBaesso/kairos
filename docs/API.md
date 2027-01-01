@@ -12,7 +12,7 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
 | 409 | a pessoa já comentou no lugar, ou a `Idempotency-Key` já foi usada com outro conteúdo |
 | 429 | mais de 60 pedidos por minuto do mesmo IP em `/v1`, ou de 10 em `/v1/assistente` e `/v1/roteiro` somados; os comentários têm limites próprios, adiante; `Retry-After` diz quantos segundos esperar |
 | 500 | defeito no servidor, sem detalhes na resposta |
-| 503 | a fonte de lugares está fora do ar, há transmissões demais abertas o assistente não respondeu ou os comentários estão desligados ou sem banco |
+| 503 | a fonte de lugares está fora do ar, há transmissões demais abertas, o assistente não respondeu, ou os comentários estão desligados ou sem banco |
 
 **Língua.** Os textos feitos para a pessoa (perguntas, motivos, créditos, linhas de ônibus) seguem o cabeçalho
 `Accept-Language`: português para `pt`, inglês para todo o resto e quando ele falta. Os nomes dos campos, os códigos e as
@@ -194,7 +194,8 @@ sem cota.
 ## Comentários
 
 Textos públicos sobre um lugar, sem nota, curtida, resposta ou foto. Exigem `DATABASE_URL`; sem ela, com o banco fora do
-ar ou com `DEMO=true`, tudo aqui responde 503.
+ar ou com `DEMO=true`, tudo aqui responde 503. A exceção é a moderação, que responde 404 quando os comentários estão
+desligados.
 
 O lugar é `<fonte>/<id>`: o id de `/v1/pontos`, `osm-n123`, vira `osm/n123`, e `tm-abc` vira `tm/abc`. Lugares de
 demonstração são recusados com 400. O servidor confere o formato, não se o lugar existe.
@@ -241,9 +242,10 @@ lugar; apagado o anterior, pode publicar outro.
 pessoas diferentes ocultam o comentário.
 
 **Moderar.** `{"acao": "ocultar"}`, `restaurar` ou `apagar`. Restaurar encerra as denúncias recebidas: só três novas
-pessoas o ocultam de novo. Sem `SEGREDO_DA_MODERACAO`, com ao menos 32 caracteres, estas rotas respondem 404.
+pessoas o ocultam de novo, ou as mesmas, se o texto mudar. Sem `SEGREDO_DA_MODERACAO`, com ao menos 32 caracteres, estas rotas respondem 404.
 
-**Limites.** 20 escritas por minuto por IP, 30 por hora por pessoa e 20 identidades novas por dia por IP. Passou, 429.
+**Limites.** 20 escritas por minuto por IP, 30 por hora por pessoa e 20 identidades novas por dia por IP. Passou, 429. Em
+IPv6 conta a rede /64. A contagem fica na memória e recomeça com o servidor.
 
 O banco guarda apelido, texto, lugar, horas e denúncias; nunca coordenada nem IP. Apagar limpa o apelido e o texto.
 
