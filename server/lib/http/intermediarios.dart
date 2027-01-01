@@ -14,19 +14,24 @@ Response respostaJson(int status, Object? corpo) => Response(
   headers: {'content-type': 'application/json; charset=utf-8'},
 );
 
-Response respostaErro(int status, String mensagem) =>
-    respostaJson(status, {'erro': mensagem});
+Response respostaErro(int status, String mensagem, {String? codigo}) =>
+    respostaJson(status, {'erro': mensagem, 'codigo': ?codigo});
 
-Response respostaFalha(Falha falha) => respostaErro(switch (falha) {
-  PedidoInvalido() => 400,
-  NaoReconhecido() => 401,
-  Proibido() => 403,
-  NaoEncontrado() => 404,
-  Conflito() => 409,
-  FonteIndisponivel() ||
-  AssistenteIndisponivel() ||
-  ComentariosIndisponiveis() => 503,
-}, falha.mensagem);
+Response respostaFalha(Falha falha) => respostaErro(
+  switch (falha) {
+    PedidoInvalido() => 400,
+    NaoReconhecido() => 401,
+    Proibido() || EmailNaoConfirmado() => 403,
+    NaoEncontrado() => 404,
+    Conflito() => 409,
+    FonteIndisponivel() ||
+    AssistenteIndisponivel() ||
+    ContasIndisponiveis() ||
+    ComentariosIndisponiveis() => 503,
+  },
+  falha.mensagem,
+  codigo: falha is EmailNaoConfirmado ? 'email_nao_confirmado' : null,
+);
 
 /// Registra método, caminho, status e duração. A consulta fica de fora porque
 /// carrega a coordenada do usuário; do erro, só o tipo.

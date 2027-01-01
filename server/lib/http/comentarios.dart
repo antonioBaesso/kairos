@@ -130,7 +130,8 @@ final class RotasDeComentarios {
       case Erro(:final falha):
         return respostaFalha(falha);
       case Ok(valor: final lugar):
-        // Ler não exige identidade: uma que não vale é como nenhuma
+        // Ler não exige identidade: a de um aparelho que não vale é como
+        // nenhuma, e a de uma conta pede para renovar
         final Autor? autor;
         switch (await s.autores.reconhecer(_credencial(pedido))) {
           case Erro(:final falha):
@@ -272,6 +273,11 @@ final class RotasDeComentarios {
           const NaoReconhecido('identidade não reconhecida'),
         );
       case Ok(valor: final autor?):
+        if (!autor.confirmado) {
+          return respostaFalha(
+            const EmailNaoConfirmado('confirme o seu e-mail para escrever'),
+          );
+        }
         final falta = _doAutor.contar(autor.id);
         return falta == null ? fazer(s, pedido, autor) : respostaDemais(falta);
     }

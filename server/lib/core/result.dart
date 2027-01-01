@@ -39,6 +39,11 @@ final class NaoReconhecido extends Falha {
   const NaoReconhecido(super.mensagem);
 }
 
+/// Diferente de [Proibido] para o app saber o que dizer à pessoa.
+final class EmailNaoConfirmado extends Falha {
+  const EmailNaoConfirmado(super.mensagem);
+}
+
 final class Proibido extends Falha {
   const Proibido(super.mensagem);
 }
@@ -49,6 +54,10 @@ final class NaoEncontrado extends Falha {
 
 final class Conflito extends Falha {
   const Conflito(super.mensagem);
+}
+
+final class ContasIndisponiveis extends Falha {
+  const ContasIndisponiveis(super.mensagem);
 }
 
 final class ComentariosIndisponiveis extends Falha {
