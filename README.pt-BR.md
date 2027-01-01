@@ -8,7 +8,7 @@ Um mapa vivo dos lugares ao seu redor e um assistente que transforma poucas pala
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_e_servidor-2D6B98?logo=dart&logoColor=white)
-![Testes](https://img.shields.io/badge/testes_automatizados-889-2D6B98)
+![Testes](https://img.shields.io/badge/testes_automatizados-913-2D6B98)
 ![Arquitetura](https://img.shields.io/badge/Clean_Architecture-verificada_por_script-262C37)
 
 A Groq roda a IA dentro do app. O Claude Code foi a ferramenta usada para construir o app, sob minha direção — não é dependência em tempo de execução. [Veja a minha parte](#como-foi-feito-e-a-minha-parte).
@@ -96,7 +96,7 @@ flowchart TB
 | Falhas esperadas são valores (`Result`) | Todo erro tem tela e teste, e exceção significa defeito |
 | Relógio, localização e rede injetados | Os testes não usam a internet nem esperam o tempo real |
 
-**Tecnologias:** Flutter, Riverpod, go_router, flutter_map, shelf, Docker e GitHub Actions.
+**Tecnologias:** Flutter, Riverpod, go_router, flutter_map, shelf, Postgres, Docker e GitHub Actions.
 
 ## Segurança e privacidade
 
@@ -104,12 +104,13 @@ flowchart TB
 - Limite de pedidos por pessoa, limite de tamanho e validação estrita de toda entrada.
 - Texto vindo de fontes externas é tratado como dado, nunca como instrução para o modelo.
 - O microfone fica ligado só enquanto você fala e para se você sair do app. O serviço de voz do aparelho pode enviar o áudio ao provedor dele, e o app diz isso antes de pedir a permissão.
+- Os comentários não exigem conta: o servidor guarda só o hash do segredo de cada aparelho, e nunca o IP nem a localização.
 - As coordenadas não vão para os logs nem ficam guardadas no servidor.
 - A busca de fotos em sites é protegida contra acesso a redes internas.
 
 ## Qualidade
 
-- **889 testes automatizados:** 662 no app e 227 no servidor.
+- **913 testes automatizados:** 662 no app e 251 no servidor.
 - Cobertura mínima de 80% nas regras de negócio, exigida pelo build.
 - Acessibilidade testada: texto a 200% em tela pequena, leitor de tela, contraste e menos movimento.
 - Um só comando, `./scripts/verify.sh full`, confere formato, análise, arquitetura, testes e cobertura, gera o APK, percorre o app no emulador e liga o servidor.

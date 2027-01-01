@@ -219,3 +219,13 @@
 | 2027-01-01 | T19 | O que passa de 500 caracteres é cortado na última palavra que cabe | O servidor recusa mais que isso, e um aviso sob o campo diz que parte ficou de fora |
 | 2027-01-01 | T19 | O microfone só abre de novo depois que a folha anterior termina de fechar | A captura cancelada ainda existe durante a animação, e a folha nova a herdaria |
 | 2027-01-01 | T19 | "Surpresa para amanhã" começa às 14:00 e "à noite" às 19:00 (correção da T17) | São os mesmos horários que o app já oferece quando não acha nada |
+| 2027-01-01 | T20 | Postgres, pelo pacote `postgres` | É relacional, tem oferta gratuita e o pacote é Dart puro: o servidor continua num só executável |
+| 2027-01-01 | T20 | Os testes do Postgres ficam em `server/test_banco`, fora do `verify.sh` | A verificação roda sem banco, e um teste pulado esconderia a falta dele; as mesmas regras rodam na memória em `test/` |
+| 2027-01-01 | T20 | As regras ficam em `Comentar`, e o banco só guarda | As mesmas regras valem nos testes e no Postgres, e trocar de banco não as muda |
+| 2027-01-01 | T20 | Três denúncias ocultam, e restaurar encerra as anteriores | Senão a primeira denúncia depois da revisão ocultaria o comentário de novo |
+| 2027-01-01 | T20 | `GET /v1/moderacao/comentarios` lista os ocultos | Sem isso, quem modera não teria como achar os comentários a revisar |
+| 2027-01-01 | T20 | Apagar limpa o apelido e o texto e mantém a linha | Um envio repetido por falha de rede traria de volta o que a pessoa apagou |
+| 2027-01-01 | T20 | Quem teve o comentário ocultado pode apagá-lo e publicar outro | Apagar é direito da pessoa, e o novo também pode ser denunciado |
+| 2027-01-01 | T20 | 20 identidades novas por dia por IP | Três identidades ocultam um comentário; mais que isso atrapalharia quem divide a mesma rede |
+| 2027-01-01 | T20 | O servidor não confere se o lugar existe, só o formato do id | Exigiria uma consulta ao OpenStreetMap por comentário |
+| 2027-01-01 | T20 | A `docs/SPEC.md` ainda deixa avaliações de usuários fora da versão | Só o responsável pode mudá-la; o plano v2 pede os comentários |

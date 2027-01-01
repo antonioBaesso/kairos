@@ -72,6 +72,14 @@ testes comuns (`app/percurso_test.dart`).
 | T19 | Sem permissão ou sem serviço, o chat por texto continua | `assistente/presentation/ditado_test.dart`: "sem permissão ou sem serviço, o chat por texto continua" |
 | T19 | Mesmas regras do chat digitado | o ditado só preenche o campo, e o envio é o mesmo `Conversa.perguntar`; `assistente/presentation/ditado_test.dart`: "o ditado respeita o limite da mensagem" |
 | T19 | Leitor de tela | `assistente/presentation/ditado_test.dart`: "o leitor de tela encontra o microfone e lê o ditado" |
+| T20 | Ler, publicar, editar, apagar, denunciar e paginar; só o autor muda | `test/apoio/contrato_comentarios.dart` (servidor, na memória e no Postgres): "publica e lê, com acento, emoji, aspas e quebra de linha", "lista por partes, do mais novo ao mais antigo, sem repetir", "só quem escreveu edita ou apaga" |
+| T20 | Validação do texto e do apelido | `test/comentar_test.dart` (servidor): grupo "o texto público" |
+| T20 | Idempotência | `test/apoio/contrato_comentarios.dart`: "envio repetido não duplica, nem ao mesmo tempo"; `test/comentarios_api_test.dart`: "envio repetido devolve o mesmo; sem a chave, recusa" |
+| T20 | Denúncias, ocultação e restauração | `test/apoio/contrato_comentarios.dart`: "três pessoas ocultam; a mesma três vezes, não", "a moderação oculta, restaura e apaga"; `test/comentarios_api_test.dart`: "três denúncias ocultam, e a moderação restaura" |
+| T20 | 429 por autor e por IP | `test/comentarios_api_test.dart`: "limites por autor, por IP e de novas identidades" |
+| T20 | Reiniciar preserva; banco fora do ar é erro tratado | `test_banco/comentarios_postgres_test.dart`: "reiniciar o servidor preserva tudo", "banco fora do ar vira falha tratada, sem vazar o endereço"; `test/comentarios_api_test.dart`: "sem banco ou com ele fora do ar, 503 em tudo" |
+| T20 | Trocar a identidade por um login não muda as regras | `test/comentarios_api_test.dart`: "com outra identidade, as regras são as mesmas" |
+| T20 | Nada na demonstração, nem no log | `test/comentarios_api_test.dart`: "a demonstração e a falta de banco desligam os comentários", "o log não traz texto, apelido, lugar, IP nem credencial" |
 
 Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`, e o mesmo vale para `viagens`,
 `assistente`, `favoritos` e `roteiros`.
@@ -97,6 +105,9 @@ Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`,
   parada ao sair ou bloquear funcionaram com o serviço real, mas ninguém falou: o texto reconhecido de uma fala de verdade
   nunca foi visto. No iOS nada foi testado. O pacote usado escreve o texto reconhecido, nunca o áudio, no registro de
   depuração do iOS.
+- **Comentários (T20):** em 01/01/2027, os testes de `test_banco` e o servidor compilado rodaram num Postgres 17 local, com
+  reinício do servidor e queda do banco. Eles não fazem parte do `verify.sh` nem do GitHub Actions, que não têm banco. Falta
+  ver num banco hospedado, com conexão cifrada.
 - **Docker:** a imagem não foi construída, porque a máquina de desenvolvimento não tem Docker. Os comandos do
   `Dockerfile` foram executados fora dele, e o servidor compilou.
 - **Uso por muita gente:** não houve teste de carga.

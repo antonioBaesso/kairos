@@ -13,6 +13,11 @@ services:
         sync: false
       - key: TOMTOM_API_KEY
         sync: false
+      # Postgres dos comentários; vazio os desliga
+      - key: DATABASE_URL
+        sync: false
+      - key: SEGREDO_DA_MODERACAO
+        sync: false
       # Endereço web ou e-mail de quem mantém o servidor, para a Wikimedia
       - key: CONTATO
         sync: false

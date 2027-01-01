@@ -6,10 +6,13 @@ A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400
 | Status | Quando |
 |---|---|
 | 400 | parâmetro ausente ou inválido; a mensagem diz qual |
-| 404 | endereço não existe |
-| 429 | mais de 60 pedidos por minuto do mesmo IP em `/v1`, ou de 10 em `/v1/assistente` e `/v1/roteiro` somados; `Retry-After` diz quantos segundos esperar |
+| 401 | a identidade ou o segredo da moderação não vale |
+| 403 | o comentário é de outra pessoa |
+| 404 | endereço ou comentário não existe |
+| 409 | a pessoa já comentou no lugar, ou a `Idempotency-Key` já foi usada com outro conteúdo |
+| 429 | mais de 60 pedidos por minuto do mesmo IP em `/v1`, ou de 10 em `/v1/assistente` e `/v1/roteiro` somados; os comentários têm limites próprios, adiante; `Retry-After` diz quantos segundos esperar |
 | 500 | defeito no servidor, sem detalhes na resposta |
-| 503 | a fonte de lugares está fora do ar, há transmissões demais abertas ou o assistente não respondeu |
+| 503 | a fonte de lugares está fora do ar, há transmissões demais abertas o assistente não respondeu ou os comentários estão desligados ou sem banco |
 
 **Língua.** Os textos feitos para a pessoa (perguntas, motivos, créditos, linhas de ônibus) seguem o cabeçalho
 `Accept-Language`: português para `pt`, inglês para todo o resto e quando ele falta. Os nomes dos campos, os códigos e as
@@ -188,10 +191,67 @@ Hoje nenhuma IA responde aqui, e a resposta é sempre `{"modo": "basico"}`: o ap
 identifica como modo básico. A IA, da Groq, responde em `/v1/roteiro`; o app só chega aqui quando ela está sem chave ou
 sem cota.
 
+## Comentários
+
+Textos públicos sobre um lugar, sem nota, curtida, resposta ou foto. Exigem `DATABASE_URL`; sem ela, com o banco fora do
+ar ou com `DEMO=true`, tudo aqui responde 503.
+
+O lugar é `<fonte>/<id>`: o id de `/v1/pontos`, `osm-n123`, vira `osm/n123`, e `tm-abc` vira `tm/abc`. Lugares de
+demonstração são recusados com 400. O servidor confere o formato, não se o lugar existe.
+
+| Pedido | Identidade | Resposta |
+|---|---|---|
+| `POST /v1/aparelhos` | não | 201 `{"credencial": "…"}` |
+| `GET /v1/lugares/<fonte>/<id>/comentarios` | opcional | 200, uma página |
+| `POST /v1/lugares/<fonte>/<id>/comentarios` | sim | 201, o comentário; 200 se o envio é repetido |
+| `PUT /v1/comentarios/<id>` | sim, de quem escreveu | 200, o comentário |
+| `DELETE /v1/comentarios/<id>` | sim, de quem escreveu | 204, também na repetição |
+| `POST /v1/comentarios/<id>/denuncias` | sim, de outra pessoa | 204, também na repetição |
+| `GET /v1/moderacao/comentarios` | segredo da moderação | 200, os ocultos mais novos, até 50 |
+| `POST /v1/moderacao/comentarios/<id>` | segredo da moderação | 204 |
+
+**Identidade.** Vai em `Authorization: Bearer <credencial>`. A credencial é sorteada para o aparelho, aparece só nessa
+resposta e não há como recuperá-la: o servidor guarda apenas o hash do segredo.
+
+**Ler.** `limite` de 1 a 50, padrão 20; `depois` recebe o `proximo` da página anterior.
+
+```json
+{
+  "total": 1,
+  "comentarios": [
+    {
+      "id": "3f…", "apelido": "Ana", "texto": "Ótimo para ir a dois.",
+      "criadoEm": "2027-01-01T12:00:00.000Z", "editadoEm": null, "meu": false, "oculto": false
+    }
+  ],
+  "proximo": null,
+  "meu": null
+}
+```
+
+- Do mais novo ao mais antigo. `total` e `comentarios` não contam os ocultos.
+- `meu` é o comentário de quem pede, mesmo fora da página ou oculto. Com uma credencial que não vale, é `null`.
+
+**Publicar e editar.** `{"apelido": "Ana", "texto": "…"}`: apelido de 2 a 30 caracteres, texto de 1 a 500. HTML e endereços
+da internet são recusados; caracteres invisíveis são retirados. Publicar exige `Idempotency-Key`, de 16 a 64 letras,
+números, `_` ou `-`: repetir o envio com a mesma chave devolve o comentário já criado. Cada pessoa tem um comentário por
+lugar; apagado o anterior, pode publicar outro.
+
+**Denunciar.** `{"motivo": "spam"}`: `ofensivo`, `spam`, `falso`, `privacidade` ou `outro`. Conta uma por pessoa, e três
+pessoas diferentes ocultam o comentário.
+
+**Moderar.** `{"acao": "ocultar"}`, `restaurar` ou `apagar`. Restaurar encerra as denúncias recebidas: só três novas
+pessoas o ocultam de novo. Sem `SEGREDO_DA_MODERACAO`, com ao menos 32 caracteres, estas rotas respondem 404.
+
+**Limites.** 20 escritas por minuto por IP, 30 por hora por pessoa e 20 identidades novas por dia por IP. Passou, 429.
+
+O banco guarda apelido, texto, lugar, horas e denúncias; nunca coordenada nem IP. Apagar limpa o apelido e o texto.
+
 ## Privacidade
 
 O log guarda rota, status e duração. A consulta, onde vai a coordenada, nunca é registrada; pedidos fora das rotas
 acima aparecem só como `(rota desconhecida)`. A pergunta ao assistente também não é registrada.
+Dos comentários, o log não traz o lugar, o texto, o apelido nem a identidade; de uma falha do banco, só o código.
 
 O que vai para a IA está em `/v1/roteiro`.
 

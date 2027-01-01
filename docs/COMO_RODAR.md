@@ -71,6 +71,8 @@ do app.
 | `TICKETMASTER_API_KEY` | não há eventos | [developer.ticketmaster.com](https://developer.ticketmaster.com/) |
 | `FOTOS_DOS_SITES` | desligada: só fotos de licença livre; `true` usa também as dos sites oficiais, que não têm licença | não precisa de chave |
 | `CONTATO` | a Wikimedia aceita 10 pedidos por minuto, e fotos e resumos podem faltar; com ele, 200 | um endereço web ou e-mail seu, que vai no `user-agent` dos pedidos às fontes públicas |
+| `DATABASE_URL` | não há comentários | um Postgres: `postgres://usuario:senha@host/banco`. A conexão é cifrada; sem isso no banco, acrescente `?sslmode=disable` |
+| `SEGREDO_DA_MODERACAO` | não dá para moderar comentários | um segredo seu de 32 caracteres ou mais: `openssl rand -hex 32` |
 | `PORT` | 8080 | |
 | `CABECALHO_IP` | os limites usam o IP da conexão | só atrás de um intermediário: o cabeçalho em que ele informa o IP da pessoa |
 | `DEMO` | usa fontes reais; `true` troca por lugares fictícios | |
@@ -90,6 +92,18 @@ O `render.yaml` descreve o serviço. No [painel do Render](https://dashboard.ren
 ligue este repositório e cole as chaves quando ele pedir. O endereço `https` que ele criar é o `API_URL` do app.
 
 O plano gratuito dorme depois de 15 minutos sem uso e leva cerca de um minuto para acordar; o app avisa enquanto espera.
+
+### Comentários
+
+Crie um Postgres, no Render ou em outro lugar, e informe `DATABASE_URL`. As tabelas são criadas no primeiro uso. O
+Postgres gratuito do Render é apagado depois de um prazo: confira as condições e a cópia de segurança antes de publicar.
+
+Três denúncias ocultam um comentário. Para revisar:
+
+```bash
+curl -H "authorization: Bearer $SEGREDO_DA_MODERACAO" $SERVIDOR/v1/moderacao/comentarios
+curl -H "authorization: Bearer $SEGREDO_DA_MODERACAO" -d '{"acao":"restaurar"}' $SERVIDOR/v1/moderacao/comentarios/<id>
+```
 
 ## 4. APK do Android
 
@@ -119,6 +133,14 @@ O GitHub Actions também compila o iOS, sem assinatura, nos PRs para `main`.
 ```bash
 ./scripts/verify.sh quick    # formato, análise, arquitetura e testes
 ./scripts/verify.sh full     # o acima, cobertura, APK e servidor no ar
+```
+
+O `verify.sh` não precisa de banco: as regras dos comentários rodam na memória. Os mesmos testes rodam num Postgres de
+verdade, vazio e só para isso, com um comando à parte:
+
+```bash
+cd server
+DATABASE_URL='postgres://usuario@localhost/teste?sslmode=disable' dart test test_banco
 ```
 
 Com um emulador Android aberto, o `full` também percorre o app na tela. Nesse caso, o `app-debug.apk` que sobra é o do
