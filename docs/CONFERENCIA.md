@@ -144,7 +144,7 @@ Critérios de [autentificacao.md](autentificacao.md). O que falta ver de verdade
 | T29 | Servidor confere o token; conta e aparelho comentam | `servidor: contas_test.dart`, `servidor: comentarios_com_conta_api_test.dart`; `comentarios/data/comentarios_com_conta_test.dart` |
 | T30 | Levar os comentários do aparelho, uma vez só | `servidor: vincular_test.dart` |
 | T31 | Excluir apaga tudo no servidor e depois o login | `servidor: excluir_conta_test.dart`; `conta/presentation/excluir_test.dart` |
-| T32 | Conta pelo teclado; cotas viram aviso | `conta/presentation/entrar_test.dart`: "dá para criar a conta só pelo teclado" |
+| T32 | Conta pelo teclado; cotas viram aviso | `conta/presentation/entrar_test.dart`: "dá para criar a conta só pelo teclado", `muitasTentativas em $lingua: avisa e guarda o que foi escrito` |
 
 ## Feito com ressalva
 

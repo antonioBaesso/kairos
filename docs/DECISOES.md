@@ -295,3 +295,7 @@
 | 2027-01-01 | T32 | Cota esgotada é mostrada como erro, sem fila nem reenvio automático | No Spark não há cobrança; insistir gastaria a cota das outras pessoas |
 | 2027-01-01 | T32 | O "próximo" do teclado pula o botão de mostrar a senha | No emulador ele parava nele, e a tecla seguinte mostrava a senha |
 | 2027-01-01 | T32 | A versão final do Android não escreve mensagens de informação no registro | A biblioteca do Firebase punha ali o e-mail de quem entra; a de depuração continua a pôr |
+| 2027-01-01 | T32 | Com conta, o app manda também a credencial do aparelho, em `x-aparelho` | Quem tocou "Agora não" seguia dono do que escreveu antes, mas o servidor o tratava como outra pessoa |
+| 2027-01-01 | T32 | Exclusão pela metade responde `conta_excluida`, e o app não sai da conta | Sair e entrar de novo virava um ciclo; agora a mensagem manda repetir a exclusão |
+| 2027-01-01 | T32 | O rascunho de quem teve a sessão vencida some se outra conta entrar | O texto de uma pessoa aparecia para a outra |
+| 2027-01-01 | T32 | Fica aceito: um envio anônimo simultâneo à exclusão pode deixar um comentário sem dono | Exige vincular, excluir e enviar no mesmo instante; travar todo envio anônimo custaria mais, e a moderação pode apagá-lo |
