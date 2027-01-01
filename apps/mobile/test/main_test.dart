@@ -1,3 +1,4 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/app/app.dart';
 import 'package:kairos/main.dart' as app;
@@ -11,6 +12,8 @@ void main() {
   ) async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
+    // No aparelho, o Flutter registra os pacotes antes do main
+    AndroidFlutterLocalNotificationsPlugin.registerWith();
     app.main();
     await tester.pump();
 

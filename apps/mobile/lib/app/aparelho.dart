@@ -27,6 +27,9 @@ import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/configuracoes/data/preferencias_no_aparelho.dart';
 import 'package:kairos/features/favoritos/application/meus_favoritos.dart';
 import 'package:kairos/features/favoritos/data/favoritos_no_aparelho.dart';
+import 'package:kairos/features/lembretes/application/lembretes.dart';
+import 'package:kairos/features/lembretes/data/lembretes_no_aparelho.dart';
+import 'package:kairos/features/lembretes/data/notificador_do_sistema.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
 import 'package:kairos/features/mapa/application/pagina_externa.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
@@ -101,6 +104,10 @@ List<Override> aparelhoReal(Configuracao configuracao) => [
     (ref) => ConviteNoAparelho(SharedPreferencesAsync()),
   ),
   telaInicialProvider.overrideWith((ref) => TelaInicialDoSistema()),
+  notificadorProvider.overrideWith((ref) => NotificadorDoSistema()),
+  repositorioLembretesProvider.overrideWith(
+    (ref) => LembretesNoAparelho(SharedPreferencesAsync()),
+  ),
   servicoDeVozProvider.overrideWith((ref) => VozDoAparelho()),
   calendarioDoAparelhoProvider.overrideWith((ref) => CalendarioDoSistema()),
   repositorioPreferenciasProvider.overrideWith(

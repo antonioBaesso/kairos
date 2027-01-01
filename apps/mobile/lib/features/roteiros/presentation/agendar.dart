@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kairos/core/caminhos.dart';
@@ -18,6 +20,11 @@ import 'package:material_ui/material_ui.dart';
 import '../application/meus_roteiros.dart';
 import '../domain/calcular.dart';
 import '../domain/roteiro_agendado.dart';
+
+/// Chamado depois de um roteiro ser marcado. Ligado em `app/`.
+final aoAgendarProvider = Provider<Future<void> Function()>(
+  (ref) => () async {},
+);
 
 /// Aparece na conversa, embaixo de um roteiro.
 class BotaoAgendar extends ConsumerWidget {
@@ -44,9 +51,11 @@ class BotaoAgendar extends ConsumerWidget {
                 semFavorito: semFavorito,
               ),
         );
-        if (id != null && context.mounted) {
-          await context.push(Caminhos.roteiro(id));
-        }
+        if (id == null || !context.mounted) return;
+        // O roteiro abre por trás do pedido de permissão
+        final pedido = ref.read(aoAgendarProvider);
+        unawaited(context.push<void>(Caminhos.roteiro(id)));
+        await pedido();
       },
       child: Text(
         tr('Schedule for another day', 'Agendar para outro dia'),

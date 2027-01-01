@@ -31,6 +31,11 @@ typedef AbrirLugar = void Function(
   required bool ficticio,
 });
 
+/// Diz se o aparelho vai avisar do roteiro. Ligado em `app/`.
+final avisoNoRoteiroProvider = Provider<Widget Function(RoteiroAgendado)?>(
+  (ref) => null,
+);
+
 class TelaRoteiro extends StatelessWidget {
   const TelaRoteiro(this.id, {required this.abrir, super.key});
 
@@ -161,6 +166,7 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
         ),
         const SizedBox(height: Espacos.xs),
         Text(quandoAcontece(r), style: textos.titleMedium),
+        if (permitido) ?ref.watch(avisoNoRoteiroProvider)?.call(r),
         const SizedBox(height: Espacos.xs),
         if (permitido)
           ..._paradas(r, secundario)

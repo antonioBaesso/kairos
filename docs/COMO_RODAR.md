@@ -148,11 +148,35 @@ tarde, e dá para continuar usando-o sem conta. Para não gastar os e-mails à t
 outro. O servidor não gasta cota: confere o token com as chaves públicas do Google, que guarda em memória pelo prazo que
 o próprio Google informa.
 
+### E-mails com o nome Kairos e fora do spam
+
+Nada disto fica no código: é tudo no [console do Firebase](https://console.firebase.google.com/).
+
+**O nome.** Em **Configurações do projeto > Geral**, troque o **Nome voltado ao público** de `project-…` ou
+`kairos-8e8c6` para `Kairos`: é ele que aparece no assunto e no texto. Em **Authentication > Templates**, abra
+"Verificação de endereço de e-mail", toque no lápis e ponha `Kairos` em **Nome do remetente**. Repita em "Redefinição
+de senha". O app já pede o e-mail no idioma da pessoa.
+
+**O spam.** O remetente padrão, `noreply@…firebaseapp.com`, é um endereço de projeto que ninguém conhece. Há dois
+caminhos, e nenhum garante a caixa de entrada, porque quem decide é o provedor de quem recebe:
+
+1. **Um Gmail só para o app, de graça.** Crie a conta, ligue a verificação em duas etapas e gere uma
+   [senha de app](https://support.google.com/accounts/answer/185833). Em **Authentication > Templates > Configurações de
+   SMTP**, ative e informe o endereço, `smtp.gmail.com`, porta `587`, segurança `STARTTLS`, o endereço de novo como
+   usuário e a senha de app. O e-mail passa a sair desse Gmail, que tem limite diário próprio. Trocar a senha da conta
+   Google anula a senha de app, e os e-mails param até você gerar outra.
+2. **Um domínio próprio, pago.** É o que mais ajuda. Em **Templates**, no lápis, escolha
+   [personalizar o domínio](https://firebase.google.com/docs/auth/email-custom-domain) e crie os registros DNS que o
+   Firebase mostrar.
+
+A senha de app fica só no console: nunca no repositório, no app ou no Render. Depois, crie uma conta de teste e veja
+onde o e-mail chega. Se cair no spam, marque "Não é spam".
+
 **Antes de publicar, confira:**
 
 - [ ] **Sem Blaze:** o console mostra o plano Spark, sem conta de faturamento associada.
 - [ ] **Sem SMS:** o login por telefone está desligado.
-- [ ] **Sem SMTP nem domínio pago:** os e-mails saem do remetente padrão do Firebase (`noreply@…firebaseapp.com`).
+- [ ] **E-mails:** o nome é `Kairos`, e um e-mail de teste chegou. Domínio pago não é necessário.
 - [ ] **Sem outros provedores:** só E-mail/senha está ligado.
 - [ ] O projeto não usa Firestore, Storage, Functions nem Analytics.
 - [ ] `SEGREDO_DE_CONTA` está guardado em lugar seguro, fora do repositório.

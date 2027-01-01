@@ -8,7 +8,7 @@ A living map of the places around you, and an assistant that turns a few words i
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_and_server-2D6B98?logo=dart&logoColor=white)
-![Tests](https://img.shields.io/badge/automated_tests-1188-2D6B98)
+![Tests](https://img.shields.io/badge/automated_tests-1209-2D6B98)
 ![Architecture](https://img.shields.io/badge/Clean_Architecture-enforced_by_script-262C37)
 
 Groq powers the AI inside the app. Claude Code was the development tool used to build it, under my direction — it is not a runtime dependency. [See my part in it](#how-it-was-built-and-my-part-in-it).
@@ -35,10 +35,11 @@ I was travelling in São Paulo and wanted a simpler way to find out what to do a
 - **Suggestions that fit you.** A bar on the map suggests a place each time you open the app or change city, based on what you told the assistant and the places you usually pick. If you like theatre, it looks for theatres, better-known ones first. One tap brings another.
 - **Favorites.** Tap the heart on a place: its bubble gets a heart too, and you find it again from the search bar, even offline.
 - **Scheduled itineraries.** Pick another day for an itinerary: Kairos checks that day's opening hours, swaps what will be closed and keeps it in the app's calendar. Before planning, it asks whether to use your favorites. Each stop can also go to the phone's calendar.
+- **Reminders.** A notification a day and two hours before each scheduled itinerary; tapping it opens the itinerary. The phone makes them itself, with no server involved, and a switch in the settings turns them off.
 - **Surprise me.** Two places outside your usual: no favorites, no places saved in trips and none of the kinds you choose most. It says why in plain facts.
 - **Comments.** Read what others say about a place and leave yours, with just a nickname. Edit or delete it whenever you like, report someone else's, and reread the last ones offline.
 - **Optional account.** Everything works without one: the app invites you to sign in when it opens, and you can turn that off. With an email and password, your comments follow you to any phone, and you can bring the ones you wrote before. Deleting the account deletes them too.
-- **Home screen widget (Android).** Your next itinerary at a glance, or shortcuts to the map and favorites. It uses no network and asks for no permission. The iOS version is written but not built or tested yet.
+- **Home screen widget (Android).** Your next itinerary at a glance, or shortcuts to the map and favorites. It uses no network and needs no permission. The iOS version is written but not built or tested yet.
 - **Search by voice.** Tap the microphone and say what you want. The phone's own voice service turns it into text; Kairos never keeps the audio. In the assistant, the same microphone fills in the message, and you check it before sending.
 - **Trips.** Explore another city and save places. Everything stays on the phone.
 - **English and Portuguese.** The app follows the phone's language, and so does the assistant.
@@ -51,9 +52,9 @@ I was travelling in São Paulo and wanted a simpler way to find out what to do a
 |:---:|:---:|:---:|
 | <img src="docs/media/itinerary.webp" width="200" alt="Itinerary with a restaurant and a bar"> | <img src="docs/media/scheduled.webp" width="200" alt="Itinerary scheduled for the next day, with one stop swapped"> | <img src="docs/media/comments.webp" width="200" alt="Comment on a fictional place in the demo"> |
 
-| Optional account | Dark theme | Android widget |
+| Reminder | Dark theme | Android widget |
 |:---:|:---:|:---:|
-| <img src="docs/media/sign-in.webp" width="200" alt="Invitation to create an account or sign in, with the options not now and do not show again"> | <img src="docs/media/map-dark.webp" width="200" alt="Map in the dark theme"> | <img src="docs/media/widget.webp" width="200" alt="Widget showing the next itinerary"> |
+| <img src="docs/media/reminder.webp" width="200" alt="Android notification about an itinerary scheduled for the next day"> | <img src="docs/media/map-dark.webp" width="200" alt="Map in the dark theme"> | <img src="docs/media/widget.webp" width="200" alt="Widget showing the next itinerary"> |
 
 <sub>Real places, except in the comments image: it comes from the demo, with a fictional cinema and a sample comment, both labelled. In the scheduled itinerary, the bar was swapped for another one when the new day was checked.</sub>
 
@@ -112,6 +113,41 @@ flowchart TB
 
 **Stack:** Flutter, Riverpod, go_router, flutter_map, shelf, Postgres, Docker and GitHub Actions.
 
+## Accounts and sign-in
+
+The account is optional: it only makes your comments follow you to another phone. The password never goes through the Kairos server.
+
+| Invitation | Create account | Sign in |
+|:---:|:---:|:---:|
+| <img src="docs/media/sign-in.webp" width="200" alt="Invitation to create an account or sign in, with the options not now and do not show again"> | <img src="docs/media/create-account.webp" width="200" alt="Create account screen, with email, password and password confirmation"> | <img src="docs/media/login.webp" width="200" alt="Sign in screen, with email, password and the forgot password option"> |
+
+<sub>The installed app blocks screenshots on password screens. These came from a temporary build with that protection turned off.</sub>
+
+```mermaid
+sequenceDiagram
+    actor P as Person
+    participant A as Kairos app
+    participant F as Firebase Auth (Google)
+    participant S as Kairos server
+    participant B as Postgres
+    P->>A: email and password
+    A->>F: create account or sign in
+    F-->>A: session and signed ID token
+    F-->>P: confirmation email
+    P->>F: opens the link
+    A->>S: comment + ID token
+    S->>F: fetch Google's public keys (cached)
+    S->>S: check signature, project and expiry
+    S->>B: comment + pseudonym
+    Note over S,B: No password, email or Firebase ID is stored
+```
+
+- **Who does what.** Firebase keeps the email and password and sends the emails. The server only checks the token, by itself, and turns the account ID into a pseudonym with HMAC-SHA256 and a secret key.
+- **Behind a contract.** The `conta` feature knows only the `Autenticacao` interface. Firebase is one adapter; the demo and the tests use another, in memory, and both pass the same contract tests.
+- **Confirmed email to comment.** Without it, you can read but not publish from the account.
+- **No hints when signing in.** A wrong password and an unknown email get the same message, and password recovery answers the same either way. Only creating an account says that an email is already taken.
+- **Sensitive actions ask again.** Deleting the account requires the password, and the server accepts it only within 5 minutes of signing in.
+
 ## Security and privacy
 
 - Keys live in server environment variables. A commit hook looks for secrets before anything is recorded.
@@ -126,7 +162,7 @@ flowchart TB
 
 ## Quality
 
-- **1,188 automated tests:** 886 in the app and 302 in the server.
+- **1,209 automated tests:** 907 in the app and 302 in the server.
 - At least 80% coverage of business rules, required by the build.
 - Each business rule of the new features is [linked to the test that proves it](docs/CONFERENCIA.md).
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.
@@ -188,6 +224,7 @@ The detailed guides are in Portuguese: [how to run](docs/COMO_RODAR.md), [API](d
 ## Honest limits
 
 - iOS shares the same code but hasn't been run on an iPhone yet: development was on Linux.
+- Android may deliver a reminder late, by up to about an hour, because Kairos doesn't ask for the exact alarm permission.
 - Voice search was tested on the emulator only up to the start of the recording, not with real speech. Sending a stop to Google Calendar still needs a check on a phone with an account.
 - Comments and accounts were tested on the hosted server, with a real database and Firebase project, but not yet between two phones.
 - Opening hours and photos depend on what volunteers added to OpenStreetMap, so many places have neither.

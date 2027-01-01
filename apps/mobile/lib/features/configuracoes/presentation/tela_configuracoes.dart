@@ -3,15 +3,18 @@ import 'package:go_router/go_router.dart';
 import 'package:kairos/core/caminhos.dart';
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
-import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/icone.dart';
+import 'package:kairos/core/widgets/linha_escolha.dart';
 import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:kairos/core/widgets/pagina.dart';
 import 'package:kairos/core/widgets/recado_erro.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/preferencias.dart';
+
+/// Uma opção de outra parte do app. Ligado em `app/`.
+final escolhaExtraProvider = Provider<Widget?>((ref) => null);
 
 /// Quais lugares aparecem no mapa e nas sugestões.
 class TelaConfiguracoes extends ConsumerStatefulWidget {
@@ -69,6 +72,11 @@ class _TelaConfiguracoesState extends ConsumerState<TelaConfiguracoes> {
       ) ??
       false;
 
+  Widget _titulo(String texto) => Semantics(
+    header: true,
+    child: Text(texto, style: Theme.of(context).textTheme.titleLarge),
+  );
+
   @override
   Widget build(BuildContext context) {
     final escolhas = ref.watch(preferenciasProvider);
@@ -77,15 +85,9 @@ class _TelaConfiguracoesState extends ConsumerState<TelaConfiguracoes> {
       child: ListView(
         padding: const EdgeInsets.all(Espacos.md),
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              tr('Places on the map', 'Lugares no mapa'),
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-          ),
+          _titulo(tr('Places on the map', 'Lugares no mapa')),
           const SizedBox(height: Espacos.sm),
-          _Escolha(
+          LinhaEscolha(
             titulo: tr(
               'Suggest places without a photo',
               'Sugerir lugares sem foto',
@@ -99,7 +101,7 @@ class _TelaConfiguracoesState extends ConsumerState<TelaConfiguracoes> {
             aoMudar: (ligar) => _mudar(semFoto: ligar),
           ),
           const SizedBox(height: Espacos.xs),
-          _Escolha(
+          LinhaEscolha(
             titulo: tr('Show adult places', 'Mostrar lugares adultos'),
             detalhe: tr(
               'For people over 18. They appear without a photo.',
@@ -109,7 +111,15 @@ class _TelaConfiguracoesState extends ConsumerState<TelaConfiguracoes> {
             aoMudar: _mudarAdultos,
           ),
           RecadoErro(_erro),
-          const SizedBox(height: Espacos.xs),
+          if (ref.watch(escolhaExtraProvider) case final extra?) ...[
+            const SizedBox(height: Espacos.md),
+            _titulo(tr('Notifications', 'Notificações')),
+            const SizedBox(height: Espacos.sm),
+            extra,
+          ],
+          const SizedBox(height: Espacos.md),
+          _titulo(tr('About you', 'Sobre você')),
+          const SizedBox(height: Espacos.sm),
           LinhaToque(
             icone: Icones.bolhas,
             titulo: tr('Assistant memory', 'Memória do assistente'),
@@ -130,42 +140,6 @@ class _TelaConfiguracoesState extends ConsumerState<TelaConfiguracoes> {
             aoTocar: () => context.push(Caminhos.conta),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Escolha extends StatelessWidget {
-  const _Escolha({
-    required this.titulo,
-    required this.detalhe,
-    required this.ligada,
-    required this.aoMudar,
-  });
-
-  final String titulo;
-  final String detalhe;
-  final bool ligada;
-  final ValueChanged<bool> aoMudar;
-
-  @override
-  Widget build(BuildContext context) {
-    final cores = CoresApp.of(context);
-    final textos = Theme.of(context).textTheme;
-    return Material(
-      color: cores.superficie,
-      borderRadius: BorderRadius.circular(Cantos.campo),
-      clipBehavior: Clip.antiAlias,
-      child: SwitchListTile(
-        value: ligada,
-        onChanged: aoMudar,
-        activeTrackColor: cores.acao,
-        activeThumbColor: cores.sobreAcao,
-        title: Text(titulo, style: textos.titleMedium),
-        subtitle: Text(
-          detalhe,
-          style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
-        ),
       ),
     );
   }

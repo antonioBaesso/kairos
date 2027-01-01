@@ -146,6 +146,21 @@ Critérios de [autentificacao.md](autentificacao.md). O que falta ver de verdade
 | T31 | Excluir apaga tudo no servidor e depois o login | `servidor: excluir_conta_test.dart`; `conta/presentation/excluir_test.dart` |
 | T32 | Conta pelo teclado; cotas viram aviso | `conta/presentation/entrar_test.dart`: "dá para criar a conta só pelo teclado", `muitasTentativas em $lingua: avisa e guarda o que foi escrito` |
 
+## Lembretes dos roteiros
+
+| Regra | Teste |
+|---|---|
+| Avisa um dia e duas horas antes, só o que ainda vai acontecer | `lembretes/domain/lembrete_test.dart`: "avisa um dia e duas horas antes, com a hora do lugar", "o aviso vencido só fica enquanto o aparelho pode atrasá-lo" |
+| Abrir o app não perde um aviso atrasado, e uma falha é tentada de novo | `lembretes/data/notificador_do_sistema_test.dart`: "o vencido que o aparelho ainda não mostrou aparece agora"; `app/lembretes_test.dart`: "se não deu para marcar, tenta de novo ao voltar ao app" |
+| O texto continua certo se o aparelho atrasar | `lembretes/domain/lembrete_test.dart`: "perto da meia-noite, diz o dia da semana: o aviso pode atrasar" |
+| Lugar adulto escondido não avisa | `lembretes/domain/lembrete_test.dart`: "roteiro com lugar escondido não avisa; o de exemplo diz que é" |
+| Apagar o roteiro ou desligar a opção tira os avisos | `app/lembretes_test.dart`: "ao abrir, marca os avisos; apagar o roteiro tira os dele", "nas configurações, desligar tira os avisos; ligar os marca" |
+| A permissão só é pedida ao agendar ou ao ligar | `app/lembretes_test.dart`: "agendar pede a permissão; recusada, o roteiro fica e diz" |
+| O toque abre o roteiro | `app/lembretes_test.dart`: "com o app aberto, o toque leva ao roteiro, e só a ele" |
+
+Em 01/01/2027, no emulador Android e com o relógio adiantado, os dois avisos apareceram, o toque abriu o roteiro com o
+app fechado, e os avisos continuaram marcados depois de reiniciar. No iOS, está escrito, mas não foi compilado.
+
 ## Feito com ressalva
 
 - **Item 2.** Os lugares reais só têm foto quando o OpenStreetMap aponta uma no Wikimedia Commons ou o Wikidata
@@ -183,7 +198,8 @@ Critérios de [autentificacao.md](autentificacao.md). O que falta ver de verdade
 - **Percurso do Plano v2 (T24):** em 01/01/2027, o `./scripts/verify.sh full` passou, com os dois percursos no emulador
   Android. Neles, calendário, voz, servidor de comentários e tela inicial são falsos; o que foi visto com os de verdade está
   nos itens acima.
-- **Contas (T25 a T32): nunca usadas com um projeto real do Firebase.** Criar um exige uma conta Google. Os testes usam
+- **Contas (T25 a T32): com o projeto real do Firebase, só parte foi conferida.** O e-mail de confirmação chegou, mas no
+  spam e com o nome do projeto; o acerto é no console, em [COMO_RODAR](COMO_RODAR.md). Os testes usam
   uma imitação do provedor e tokens assinados por uma chave de teste. Em 01/01/2027, no emulador Android e em
   demonstração, funcionaram criar conta pelo teclado, confirmar, errar a senha e excluir; as telas com senha saem pretas
   na captura. Com a biblioteca real do Firebase e uma chave inválida, entrar mostrou um aviso claro, com e sem internet.

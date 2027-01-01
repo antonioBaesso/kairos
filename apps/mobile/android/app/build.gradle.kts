@@ -6,10 +6,13 @@ plugins {
 
 android {
     namespace = "br.com.baesso.kairos"
-    compileSdk = flutter.compileSdkVersion
+    // O pacote das notificações pede o 37; o Flutter ainda usa o 36
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // O pacote das notificações usa datas do Java 8 em aparelhos antigos
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -49,6 +52,7 @@ flutter {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     testImplementation("junit:junit:4.13.2")
     // O org.json do Android não roda fora de um aparelho
     testImplementation("org.json:json:20250517")

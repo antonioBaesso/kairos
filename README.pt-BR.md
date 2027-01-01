@@ -8,7 +8,7 @@ Um mapa vivo dos lugares ao seu redor e um assistente que transforma poucas pala
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_e_servidor-2D6B98?logo=dart&logoColor=white)
-![Testes](https://img.shields.io/badge/testes_automatizados-1188-2D6B98)
+![Testes](https://img.shields.io/badge/testes_automatizados-1209-2D6B98)
 ![Arquitetura](https://img.shields.io/badge/Clean_Architecture-verificada_por_script-262C37)
 
 A Groq roda a IA dentro do app. O Claude Code foi a ferramenta usada para construir o app, sob minha direção — não é dependência em tempo de execução. [Veja a minha parte](#como-foi-feito-e-a-minha-parte).
@@ -35,10 +35,11 @@ Eu estava viajando em São Paulo e queria um jeito mais simples de descobrir o q
 - **Sugestões com a sua cara.** Uma barra no mapa sugere um lugar cada vez que você abre o app ou troca de cidade, pelo que você contou ao assistente e pelos lugares que costuma escolher. Se você gosta de teatro, ela procura teatros, os mais conhecidos primeiro. Um toque traz outra.
 - **Favoritos.** Toque no coração de um lugar: a bolha dele também ganha um coração, e você o reencontra pela barra de pesquisa, mesmo sem conexão.
 - **Roteiros agendados.** Escolha outro dia para um roteiro: o Kairos confere os horários desse dia, troca o que estiver fechado e guarda no calendário do app. Antes de montar, pergunta se deve usar seus favoritos. Cada parada também pode ir para o calendário do celular.
+- **Lembretes.** Uma notificação um dia e duas horas antes de cada roteiro agendado; tocar nela abre o roteiro. Quem avisa é o próprio aparelho, sem servidor, e dá para desligar nas configurações.
 - **Me surpreenda.** Dois lugares fora do seu costume: sem favoritos, sem lugares guardados em viagens e sem os tipos que você mais escolhe. O motivo é dito em fatos.
 - **Comentários.** Leia o que dizem de um lugar e deixe o seu, só com um apelido. Edite ou apague quando quiser, denuncie o de outra pessoa e releia os últimos sem conexão.
 - **Conta opcional.** Tudo funciona sem ela: o app convida a entrar ao abrir, e dá para desligar o convite. Com e-mail e senha, os seus comentários valem em qualquer celular, e dá para levar os que você já tinha escrito. Excluir a conta apaga todos eles.
-- **Widget na tela inicial (Android).** O próximo roteiro à vista, ou atalhos para o mapa e os favoritos. Não usa rede nem pede permissão. A versão de iOS está escrita, mas ainda não foi compilada nem testada.
+- **Widget na tela inicial (Android).** O próximo roteiro à vista, ou atalhos para o mapa e os favoritos. Não usa rede nem precisa de permissão. A versão de iOS está escrita, mas ainda não foi compilada nem testada.
 - **Busca por voz.** Toque no microfone e diga o que quer. Quem transforma em texto é o serviço de voz do próprio aparelho; o Kairos nunca guarda o áudio. No assistente, o mesmo microfone preenche a mensagem, e você confere antes de enviar.
 - **Viagens.** Explore outra cidade e guarde lugares. Tudo fica no celular.
 - **Inglês e português.** O app segue a língua do aparelho, e o assistente também.
@@ -51,9 +52,9 @@ Eu estava viajando em São Paulo e queria um jeito mais simples de descobrir o q
 |:---:|:---:|:---:|
 | <img src="docs/media/itinerary.webp" width="200" alt="Roteiro com um restaurante e um bar"> | <img src="docs/media/scheduled.webp" width="200" alt="Roteiro agendado para o dia seguinte, com uma parada trocada"> | <img src="docs/media/comments.webp" width="200" alt="Comentário em um lugar fictício da demonstração"> |
 
-| Conta opcional | Tema escuro | Widget do Android |
+| Lembrete | Tema escuro | Widget do Android |
 |:---:|:---:|:---:|
-| <img src="docs/media/sign-in.webp" width="200" alt="Convite para criar conta ou entrar, com as opções agora não e não mostrar de novo"> | <img src="docs/media/map-dark.webp" width="200" alt="Mapa no tema escuro"> | <img src="docs/media/widget.webp" width="200" alt="Widget com o próximo roteiro"> |
+| <img src="docs/media/reminder.webp" width="200" alt="Notificação do Android sobre um roteiro agendado para o dia seguinte"> | <img src="docs/media/map-dark.webp" width="200" alt="Mapa no tema escuro"> | <img src="docs/media/widget.webp" width="200" alt="Widget com o próximo roteiro"> |
 
 <sub>Lugares reais, menos na imagem dos comentários: ela vem da demonstração, com um cinema fictício e um comentário de exemplo, ambos com selo. No roteiro agendado, o bar foi trocado por outro quando o novo dia foi conferido.</sub>
 
@@ -112,6 +113,41 @@ flowchart TB
 
 **Tecnologias:** Flutter, Riverpod, go_router, flutter_map, shelf, Postgres, Docker e GitHub Actions.
 
+## Contas e login
+
+A conta é opcional: serve só para os seus comentários valerem em outro celular. A senha nunca passa pelo servidor do Kairos.
+
+| Convite | Criar conta | Entrar |
+|:---:|:---:|:---:|
+| <img src="docs/media/sign-in.webp" width="200" alt="Convite para criar conta ou entrar, com as opções agora não e não mostrar de novo"> | <img src="docs/media/create-account.webp" width="200" alt="Tela de criar conta, com e-mail, senha e confirmação da senha"> | <img src="docs/media/login.webp" width="200" alt="Tela de entrar, com e-mail, senha e a opção de recuperar a senha"> |
+
+<sub>O app instalado bloqueia capturas nas telas com senha. Estas vieram de uma versão temporária, com a proteção desligada.</sub>
+
+```mermaid
+sequenceDiagram
+    actor P as Pessoa
+    participant A as App Kairos
+    participant F as Firebase Auth (Google)
+    participant S as Servidor Kairos
+    participant B as Postgres
+    P->>A: e-mail e senha
+    A->>F: criar conta ou entrar
+    F-->>A: sessão e token assinado
+    F-->>P: e-mail de confirmação
+    P->>F: abre o link
+    A->>S: comentário + token
+    S->>F: busca as chaves públicas do Google (em cache)
+    S->>S: confere assinatura, projeto e validade
+    S->>B: comentário + pseudônimo
+    Note over S,B: Senha, e-mail e id do Firebase não são guardados
+```
+
+- **Quem faz o quê.** O Firebase guarda o e-mail e a senha e envia os e-mails. O servidor só confere o token, sozinho, e transforma o id da conta em um pseudônimo, com HMAC-SHA256 e uma chave secreta.
+- **Atrás de um contrato.** A funcionalidade `conta` só conhece a interface `Autenticacao`. O Firebase é um adaptador; a demonstração e os testes usam outro, em memória, e os dois passam nos mesmos testes de contrato.
+- **E-mail confirmado para comentar.** Sem isso, dá para ler, mas não publicar pela conta.
+- **Nenhuma pista ao entrar.** Senha errada e e-mail desconhecido recebem a mesma mensagem, e a recuperação de senha responde igual nos dois casos. Só ao criar a conta o app diz que o e-mail já está em uso.
+- **Ação delicada pede a senha de novo.** É assim ao excluir a conta, e o servidor só aceita a exclusão até 5 minutos depois da entrada.
+
 ## Segurança e privacidade
 
 - As chaves ficam em variáveis de ambiente do servidor. Um gancho de commit procura segredos antes de cada registro.
@@ -126,7 +162,7 @@ flowchart TB
 
 ## Qualidade
 
-- **1.188 testes automatizados:** 886 no app e 302 no servidor.
+- **1.209 testes automatizados:** 907 no app e 302 no servidor.
 - Cobertura mínima de 80% nas regras de negócio, exigida pelo build.
 - Cada regra de negócio das funções novas está [ligada ao teste que a comprova](docs/CONFERENCIA.md).
 - Acessibilidade testada: texto a 200% em tela pequena, leitor de tela, contraste e menos movimento.
@@ -188,6 +224,7 @@ Guias detalhados: [como rodar](docs/COMO_RODAR.md), [API](docs/API.md), [arquite
 ## Limites
 
 - O iOS usa o mesmo código, mas ainda não rodou em um iPhone: o desenvolvimento foi em Linux.
+- O Android pode atrasar um lembrete em até cerca de uma hora, porque o Kairos não pede a permissão de alarme exato.
 - A busca por voz foi testada no emulador só até o início da gravação, sem uma fala de verdade. O envio de uma parada ao Google Calendar ainda precisa ser conferido num celular com conta.
 - Os comentários e as contas foram testados no servidor hospedado, com banco e projeto do Firebase reais, mas ainda não entre dois celulares.
 - Horários e fotos dependem do que os voluntários puseram no OpenStreetMap; muitos lugares não têm nenhum dos dois.
