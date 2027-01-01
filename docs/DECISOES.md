@@ -253,3 +253,6 @@
 | 2027-01-01 | T23 | No iOS, o roteiro é marcado como privado e a extensão pede proteção de dados | A Visão Hoje mostra widgets da tela inicial com o aparelho bloqueado, e a T23 não quer o roteiro ali |
 | 2027-01-01 | T24 | As correções do QA da T23 estão na branch da T24 | O projeto não permite mover branches, e a T24 já estava aberta |
 | 2027-01-01 | T24 | O percurso completo usa serviços falsos também no emulador | Calendário, voz e servidor reais pedem conta, fala e banco; cada um foi visto à parte, como diz a conferência |
+| 2027-01-01 | T24 | Com +18 proibido, as viagens também escondem o lugar adulto, sem tirá-lo da viagem | O filtro vale em todo o app; a cópia guardada perdia a marca adulto, e agora a mantém |
+| 2027-01-01 | T24 | Lugar adulto guardado em viagem antes desta correção continua visível até ser guardado de novo | A marca não foi gravada na época, e adivinhar pelo nome ou pela categoria seria inventar |
+| 2027-01-01 | T24 | Recalcular um roteiro "sem favoritos" mantém uma parada que virou favorita depois | A resposta vale para a escolha das paradas; trocar uma que a pessoa já aceitou seria surpresa |

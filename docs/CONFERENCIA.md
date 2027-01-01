@@ -92,6 +92,7 @@ agendamento, calendário, widget, surpresa com +18 proibido, ditado, busca por v
 | T22 | Proibir +18 tira o roteiro com lugar adulto | `app/widget_inicial_test.dart`: "proibir +18 tira do widget o roteiro com lugar adulto"; `widget_inicial/domain/resumo_test.dart`: "roteiro com lugar adulto escondido não deixa rastro" |
 | T22 | Sem permissão nova; só na tela inicial; cores dos dois temas | `plataforma_test.dart`: "o widget não pede permissão, não aparece bloqueado e usa o tema" |
 | T23 | **Em aberto:** o código do widget do iOS combina com o do Android | `widget_ios_test.dart` só compara textos: campos, grupo, cores, línguas. Não prova nenhum critério de aceite |
+| T24 | Fluxos completos, de ponta a ponta | `app/percurso_test.dart` e, no emulador, `integration_test/percurso_test.dart`: "favorito, roteiro, calendário, widget, surpresa, voz e comentários" |
 
 ### Regras de negócio que não são critério de uma tarefa
 
@@ -101,18 +102,26 @@ agendamento, calendário, widget, surpresa com +18 proibido, ditado, busca por v
 | +18 proibido: favoritos, continuam guardados | `favoritos/application/meus_favoritos_test.dart`: "o adulto escondido continua guardado e volta ao religar" |
 | +18 proibido: roteiro salvo não revela nome nem tipo | `roteiros/domain/roteiro_agendado_test.dart`: "o título não revela o lugar escondido"; `roteiros/presentation/roteiros_test.dart`: "lugar adulto escondido: nem nome nem tipo aparecem" |
 | +18 proibido: calendário, surpresa, comentários e widget | `roteiros/presentation/enviar_test.dart`: "com lugar escondido, não dá para enviar"; `assistente/presentation/surpresa_test.dart`: "adulto escondido nunca entra; liberado, vem marcado"; `app/comentarios_ligados_test.dart`: "o filtro de adultos do app vale para os comentários"; `widget_inicial/domain/resumo_test.dart`: "roteiro com lugar adulto escondido não deixa rastro" |
+| +18 proibido: viagens escondem o lugar, sem tirá-lo | `viagens/presentation/viagem_adulto_test.dart`: "com +18 proibido, o lugar adulto some, mas continua guardado" |
 | Demonstração e real nunca se misturam | `favoritos/domain/favorito_test.dart`: "a fonte faz parte da identidade, e o de demonstração não é o real"; `roteiros/application/meus_roteiros_test.dart`: "demonstração e real não se misturam nem se chocam"; `comentarios/data/comentarios_no_aparelho_test.dart`: "a demonstração guarda só no aparelho, e faz tudo" |
 | Sem opção, a tela diz; nada é inventado | `roteiros/presentation/roteiros_test.dart`: "sem nada aberto no dia, diz o motivo e não guarda"; `assistente/presentation/roteiro_test.dart`: "sem nada que sirva, diz o que tentar" |
-| Comentários não chegam ao assistente; voz e widget não falam com o servidor | `app/limites_test.dart`: "o assistente não conhece os comentários", "voz, widget, favoritos e roteiros guardados não usam a rede" |
+| Comentários não chegam ao assistente; voz e widget não falam com o servidor | `app/limites_test.dart`: "o assistente não conhece os comentários", "voz, widget, favoritos e roteiros não abrem conexão própria" |
 | Nenhuma falha apaga o que estava guardado | `favoritos/application/meus_favoritos_test.dart` e `roteiros/application/meus_roteiros_test.dart`: "sem conseguir ler, não grava por cima; tentar de novo lê"; `comentarios/data/comentarios_servidor_test.dart`: "cofre que não abre ou não guarda não troca a identidade" |
 | T14: mostra o ponto de partida e não promete a localização de hoje | `roteiros/presentation/roteiros_test.dart`: "de uma cidade, mostra o ponto de partida"; `roteiros/domain/calcular_test.dart`: "da cidade conta o caminho; de onde a pessoa estava, não" |
 | T15: só roteiro que ainda vai começar | `roteiros/presentation/enviar_test.dart`: "só o que ainda vai começar" |
 | T16: a resposta vale só para aquele roteiro; se nenhum couber, não troca calado | `assistente/application/favoritos_na_conversa_test.dart`: "pergunta antes; a resposta vale só para aquele roteiro", "quer usar e nenhum cabe: diz o motivo e oferece sem eles" |
 | T17: duas paradas, até 3 horas e 3 km, ou 5 km dizendo | `assistente/domain/surpresa_test.dart`: "são duas paradas em até 3 horas, abertas durante a visita"; `assistente/application/surpresa_na_conversa_test.dart`: "sem nada perto, procura uma vez até 5 km e diz isso" |
+| T17: sem nada, oferece mudar horário ou distância | `assistente/presentation/surpresa_test.dart`: "sem nada, oferece mudar e mostra até onde procurou" |
+| T18: "Parar" aceita o texto e busca | `voz/application/ditado_test.dart`: "parar aceita o que foi dito, com o fim que ainda chega"; `voz/presentation/busca_por_voz_test.dart`: "o que foi dito busca como se fosse digitado" |
+| T20: a moderação exige o segredo | `servidor: comentarios_api_test.dart`: "três denúncias ocultam, e a moderação restaura" |
 | T20: texto de 1 a 500, apelido de 2 a 30, sem HTML nem endereço | `servidor: comentar_test.dart`: "recusa vazio, longo, HTML e endereços, também no apelido" |
 | T20: um comentário por pessoa e lugar | `test/apoio/contrato_comentarios.dart`: "um por pessoa e lugar; apagado, dá para publicar outro" |
 | T20: o servidor guarda só o hash do segredo | `servidor: comentarios_api_test.dart`: "o servidor guarda só o hash do segredo" |
 | T21: apelido e regras pedidos uma vez | `comentarios/presentation/comentarios_test.dart`: "da segunda vez não pede de novo; tocar duas vezes envia uma" |
+| T21: avisa que o texto será público; publicar exige conexão | `comentarios/presentation/comentarios_test.dart`: "a primeira vez pede apelido e regras; a falha mantém o texto" |
+| T21: na demonstração, selo e só no aparelho | `comentarios/presentation/comentarios_test.dart`: "na demonstração leva o selo e diz que fica no aparelho" |
+| T22: sem rede nem localização; atualização periódica pedida ao sistema | `plataforma_test.dart`: "o widget não pede permissão, não aparece bloqueado e usa o tema" (a atualização em si não foi vista) |
+| T22: a última gravação é sempre a mais nova | `widget_inicial/application/manter_widget_test.dart`: "uma gravação espera a anterior, e a última é a mais nova" |
 | T22: roteiro em andamento aparece, terminado sai | `widget_inicial/domain/resumo_test.dart`: "entra o que está em andamento, sai o que terminou" |
 | Idioma e camadas | `app/ingles_test.dart`; `scripts/check_arch.py`, no `verify.sh` |
 
