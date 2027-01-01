@@ -171,10 +171,21 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
           desistiu: desistiu,
           partida: r.partida,
           ficticio: r.ficticio,
+          enviados: r.enviados,
           lugares: valor.lugares,
         );
     }
   });
+
+  /// A parada foi aberta no calendário do aparelho.
+  Future<Result<void>> enviou(String id, ParadaAgendada parada) =>
+      _enfileirar(() async {
+        final antes = state;
+        if (antes is! RoteirosProntos) return Erro(_indisponivel);
+        return _gravar([
+          for (final r in antes.todos) r.id == id ? r.comEnvio(parada) : r,
+        ]);
+      });
 
   Future<Result<void>> apagar(String id) => _enfileirar(() async {
     final antes = state;
@@ -201,6 +212,7 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
     required Cidade? partida,
     required bool ficticio,
     required List<PontoInteresse> lugares,
+    Set<Envio> enviados = const {},
   }) async {
     final antes = state;
     if (antes is! RoteirosProntos) return Erro(_indisponivel);
@@ -252,6 +264,7 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
       km: sugerido.km,
       calculadoEm: agora,
       ficticio: ficticio,
+      enviados: enviados,
     );
     final outros = [...antes.todos.where((r) => r.id != id)];
     final choque = outros.firstWhereOrNull(

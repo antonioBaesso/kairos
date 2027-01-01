@@ -62,6 +62,9 @@ final class ParadaAgendada {
   int get hashCode => Object.hash(lugar, chegada, saida, minutos, trocada);
 }
 
+/// Uma parada no momento em que foi para o calendário do aparelho.
+typedef Envio = ({String lugar, DateTime inicio, DateTime fim});
+
 /// Roteiro marcado para um dia. Não muda sozinho: vale o que foi calculado em
 /// [calculadoEm], até a pessoa pedir outro cálculo.
 final class RoteiroAgendado {
@@ -77,6 +80,7 @@ final class RoteiroAgendado {
     required this.calculadoEm,
     required this.ficticio,
     this.retiradas = 0,
+    Set<Envio> enviados = const {},
   }) : assert(paradas.isNotEmpty && pedidas.isNotEmpty),
        pedidas = List.unmodifiable([
          for (final (:lugar, :chegada, :saida) in pedidas)
@@ -86,6 +90,7 @@ final class RoteiroAgendado {
              saida: saida,
            ),
        ]),
+       enviados = Set.unmodifiable(enviados),
        paradas = List.unmodifiable(paradas);
 
   static const maximoDeDias = 90;
@@ -112,6 +117,35 @@ final class RoteiroAgendado {
 
   /// Paradas que não serviam no novo dia e ficaram sem outra no lugar.
   final int retiradas;
+
+  /// O que a pessoa abriu no calendário do aparelho. Não se sabe se ela salvou.
+  final Set<Envio> enviados;
+
+  static Envio _envio(ParadaAgendada p) =>
+      (lugar: p.lugar.id, inicio: p.chegada, fim: p.saida);
+
+  bool enviada(ParadaAgendada p) => enviados.contains(_envio(p));
+
+  /// Há no calendário do aparelho uma parada que já não é deste roteiro.
+  bool get mudouDepoisDoEnvio =>
+      enviados.difference(paradas.map(_envio).toSet()).isNotEmpty;
+
+  RoteiroAgendado comEnvio(ParadaAgendada p) => RoteiroAgendado(
+    id: id,
+    inicio: inicio,
+    paradas: paradas,
+    pedidas: pedidas,
+    partida: partida,
+    transporte: transporte,
+    tipos: tipos,
+    km: km,
+    calculadoEm: calculadoEm,
+    ficticio: ficticio,
+    retiradas: retiradas,
+    enviados: {...enviados, _envio(p)},
+  );
+
+  bool futuroEm(DateTime agora) => inicio.isAfter(agora);
 
   DateTime get fim => paradas.last.saida;
 
@@ -140,7 +174,8 @@ final class RoteiroAgendado {
       other.km == km &&
       other.calculadoEm == calculadoEm &&
       other.ficticio == ficticio &&
-      other.retiradas == retiradas;
+      other.retiradas == retiradas &&
+      const SetEquality<Envio>().equals(other.enviados, enviados);
 
   @override
   int get hashCode => Object.hash(
@@ -155,6 +190,7 @@ final class RoteiroAgendado {
     calculadoEm,
     ficticio,
     retiradas,
+    const SetEquality<Envio>().hash(enviados),
   );
 }
 

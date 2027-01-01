@@ -74,6 +74,14 @@ Map<String, Object?> _escrever(RoteiroAgendado r) => {
   'km': r.km,
   'ficticio': r.ficticio,
   'retiradas': r.retiradas,
+  'enviados': [
+    for (final e in r.enviados)
+      {
+        'lugar': e.lugar,
+        'inicio': _instante(e.inicio),
+        'fim': _instante(e.fim),
+      },
+  ],
   'partida': switch (r.partida) {
     null => null,
     final c => {
@@ -135,6 +143,12 @@ RoteiroAgendado _ler(Object? json) {
       ficticio: ficticio,
       retiradas: retiradas,
       partida: partida == null ? null : _lerPartida(partida),
+      enviados: switch (json['enviados']) {
+        // Guardado antes de existir o envio
+        null => const {},
+        final List<Object?> enviados => enviados.map(_lerEnvio).toSet(),
+        _ => throw const FormatException('enviados'),
+      },
       pedidas: pedidas.map(_lerPedida).toList(),
       paradas: paradas.map(_lerParada).toList(),
     );
@@ -151,6 +165,16 @@ Cidade _lerPartida(Object json) => switch (json) {
   } =>
     Cidade(nome, regiao, Coordenada(lat.toDouble(), lng.toDouble())),
   _ => throw const FormatException('partida'),
+};
+
+Envio _lerEnvio(Object? json) => switch (json) {
+  {
+    'lugar': final String lugar,
+    'inicio': final String inicio,
+    'fim': final String fim,
+  } =>
+    (lugar: lugar, inicio: DateTime.parse(inicio), fim: DateTime.parse(fim)),
+  _ => throw const FormatException('envio'),
 };
 
 Visita _lerPedida(Object? json) => switch (json) {
