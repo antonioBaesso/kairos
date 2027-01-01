@@ -41,8 +41,14 @@ final class ModeloFalso implements Planejador {
   Montagem? montagem = (texto: 'Bora!', escolhas: []);
   List<List<Candidato>>? vistos;
 
+  /// O que chegou para entender.
+  PedidoDePlano? lido;
+
   @override
-  Future<Result<Entendido?>> entender(PedidoDePlano p) async => Ok(entendido);
+  Future<Result<Entendido?>> entender(PedidoDePlano p) async {
+    lido = p;
+    return Ok(entendido);
+  }
 
   @override
   Future<Result<Montagem?>> montar(

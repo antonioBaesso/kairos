@@ -4,6 +4,7 @@ import '../domain/planejador.dart';
 import '../domain/ponto.dart';
 import 'agenda.dart';
 import 'ganchos.dart';
+import 'pergunta_do_transporte.dart';
 
 /// Conduz um pedido de roteiro: o modelo entende e escolhe; o código busca os
 /// lugares, calcula os horários e confere tudo.
@@ -19,7 +20,9 @@ final class Planejar {
   final Map<Transporte, Trajetos> trajetos;
 
   /// Devolve nulo quando a cota do modelo acabou: o app usa o modo básico.
-  Future<Result<Plano?>> call(PedidoDePlano pedido) async {
+  Future<Result<Plano?>> call(PedidoDePlano recebido) async {
+    final esperava = pedidoQueEsperava(recebido);
+    final pedido = esperava ?? recebido;
     final Entendido entendido;
     switch (await planejador.entender(pedido)) {
       case Erro(:final falha):
@@ -31,9 +34,11 @@ final class Planejar {
     }
     final aprendidos = antesDeGuardar(entendido.aprendidos, pedido.gostos);
     // O que o app já sabia não é novidade
-    final aprendeuTransporte = entendido.transporte == pedido.transporte
-        ? null
-        : entendido.transporte;
+    final aprendeuTransporte =
+        esperava?.transporte ??
+        (entendido.transporte == pedido.transporte
+            ? null
+            : entendido.transporte);
     Plano falar(Acao acao, String texto, [List<String> opcoes = const []]) =>
         Plano(
           acao: acao,
@@ -43,7 +48,13 @@ final class Planejar {
           transporte: aprendeuTransporte,
         );
     if (entendido.acao != Acao.roteiro || entendido.etapas.isEmpty) {
-      return Ok(falar(entendido.acao, entendido.texto, entendido.opcoes));
+      final texto = entendido.texto.isNotEmpty
+          ? entendido.texto
+          : tr(
+              "I didn't get that. What do you feel like doing?",
+              'Não entendi. O que você está a fim de fazer?',
+            );
+      return Ok(falar(entendido.acao, texto, entendido.opcoes));
     }
     final etapas = antesDeBuscar(
       entendido.etapas,
@@ -61,20 +72,7 @@ final class Planejar {
     if (etapas.isEmpty) return Ok(falar(Acao.conversa, naoSei));
     final transporte = entendido.transporte ?? pedido.transporte;
     if (transporte == null) {
-      return Ok(
-        falar(
-          Acao.pergunta,
-          tr(
-            'How do you like to get around?',
-            'Como você prefere se deslocar?',
-          ),
-          [
-            tr('Public transport', 'Transporte público'),
-            tr('Car', 'Carro'),
-            tr('On foot', 'A pé'),
-          ],
-        ),
-      );
+      return Ok(falar(Acao.pergunta, perguntaDoTransporte, opcoesDeTransporte));
     }
 
     final favoritos = pedido.favoritos;
