@@ -22,7 +22,7 @@ void main() {
     final voz = VozFalsa();
     await abrirApp(tester, voz: voz);
     await tester.enterText(campo, 'bares');
-    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
     expect(find.widgetWithText(ItemLugar, 'Bar do Pátio'), findsOneWidget);
 
     await tocar(tester, microfone);
@@ -70,7 +70,7 @@ void main() {
     final voz = VozFalsa();
     await abrirApp(tester, voz: voz);
     await tester.enterText(campo, 'bares');
-    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
     for (final sair in [find.text('Cancelar'), find.byTooltip('Fechar')]) {
       await tocar(tester, microfone);
       voz.dizer('cinema');
@@ -102,7 +102,7 @@ void main() {
     expect(voz.pedidos, 1);
     await tocar(tester, find.text('Continuar digitando'));
     await tester.enterText(campo, 'cinema');
-    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
     expect(find.widgetWithText(ItemLugar, 'Cine Aurora'), findsOneWidget);
   });
 
@@ -140,7 +140,7 @@ void main() {
     final voz = VozFalsa();
     await abrirApp(tester, voz: voz);
     await tester.enterText(campo, 'bares');
-    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
     await tocar(tester, microfone);
     voz.falhar(MotivoSemVoz.semRede);
     await tester.pumpAndSettle();
