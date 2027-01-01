@@ -48,6 +48,22 @@ abstract interface class ComentariosGuardados {
     DateTime agora,
   );
 
+  /// Falso se a conta foi excluída. Até o fim da transação, ninguém a exclui nem
+  /// escreve por ela.
+  Future<bool> contaAberta(String conta);
+
+  /// Tudo o que a conta e os aparelhos dela escreveram e não apagaram.
+  Future<List<Comentario>> daConta(String conta);
+
+  /// Apaga os aparelhos da conta, tira a autoria das denúncias dela, que
+  /// continuam valendo, e lembra que foi excluída. Esquece as excluídas antes de
+  /// [esquecer].
+  Future<void> fecharConta(
+    String conta,
+    DateTime agora, {
+    required DateTime esquecer,
+  });
+
   Future<bool> jaDenunciou(String id, Set<String> autores);
 
   /// Quantas pessoas: a conta e os aparelhos dela são uma só. Só as que a

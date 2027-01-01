@@ -1,5 +1,6 @@
 import 'package:http/http.dart' as http;
 import 'package:server/application/comentar.dart';
+import 'package:server/application/excluir_conta.dart';
 import 'package:server/application/vincular_aparelho.dart';
 import 'package:server/core/log.dart';
 import 'package:server/core/relogio.dart';
@@ -58,6 +59,7 @@ ServicoDeComentarios? criarComentarios(
       aparelhos: aparelhos,
       relogio: relogio,
     ),
+    excluir: ExcluirConta(armazem: guardados, relogio: relogio),
     segredoDaModeracao: segredo.length < tamanhoMinimoDoSegredo
         ? null
         : segredo,

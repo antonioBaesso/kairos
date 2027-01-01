@@ -52,7 +52,7 @@ void contratoDosVinculos(Banco Function() abrir) => group('vínculo:', () {
 
   Future<Autor> entrar([String? id]) async => Autor.conta(
     id ?? conta,
-    aparelhos: valor(await banco.vinculos.aparelhosDa(id ?? conta)),
+    aparelhos: valor(await banco.vinculos.aparelhosDa(id ?? conta))!,
   );
 
   Future<(String, Autor)> aparelho() async {
