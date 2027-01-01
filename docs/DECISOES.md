@@ -271,3 +271,8 @@
 | 2027-01-01 | T27 | Recuperar a senha responde sempre a mesma frase | Não revela quem tem conta |
 | 2027-01-01 | T27 | O e-mail digitado passa para a recuperação fora do endereço da rota | Endereços podem ir para registros |
 | 2027-01-01 | T27 | Na demonstração, tocar em "Já abri o link" confirma o e-mail | Nenhum e-mail é enviado, e o aviso da tela diz isso |
+| 2027-01-01 | T28 | Quem está na conta escreve sempre por ela; sem token, o envio falha em vez de sair pelo aparelho | Publicar sob outra identidade sem avisar deixaria o comentário fora da conta |
+| 2027-01-01 | T28 | Um 401 renova o token uma vez; no segundo, o app sai da conta e avisa, sem apagar o rascunho | Evita laço de pedidos e perda de texto |
+| 2027-01-01 | T28 | Trocar de conta apaga do aparelho as leituras de comentários e o apelido, mas não a identidade anônima | O apelido repetido ligaria uma pessoa à outra; a identidade é a única prova dos comentários anônimos |
+| 2027-01-01 | T28 | As telas com senha usam `FLAG_SECURE` no Android; no iOS não há equivalente, e o campo escondido basta | Aceite pede a senha fora de capturas |
+| 2027-01-01 | T28 | Com a sessão recusada ou as contas desligadas no servidor, a leitura segue sem identificação | Ler não depende de conta |

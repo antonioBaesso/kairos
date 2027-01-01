@@ -25,7 +25,10 @@ final class ContaIndisponivel extends EstadoConta {
 }
 
 final class SemConta extends EstadoConta {
-  const SemConta();
+  const SemConta({this.expirou = false});
+
+  /// A pessoa não pediu para sair: a sessão deixou de valer.
+  final bool expirou;
 }
 
 final class ComConta extends EstadoConta {
@@ -42,12 +45,16 @@ final minhaContaProvider = NotifierProvider<MinhaConta, EstadoConta>(
 final class MinhaConta extends Notifier<EstadoConta> {
   /// O provedor já disse se há alguém na conta.
   final _lida = Completer<void>();
+  bool _expirou = false;
 
   @override
   EstadoConta build() {
     final autenticacao = ref.watch(autenticacaoProvider);
     if (!autenticacao.disponivel) return const ContaIndisponivel();
-    final ouvinte = autenticacao.sessao.listen((conta) => state = _com(conta));
+    final ouvinte = autenticacao.sessao.listen((conta) {
+      state = _com(conta);
+      if (!_lida.isCompleted) _lida.complete();
+    });
     ref.onDispose(ouvinte.cancel);
     // A pessoa pode ter ido ao e-mail abrir o link
     ref.listen(appVisivelProvider, (_, visivel) {
@@ -68,12 +75,58 @@ final class MinhaConta extends Notifier<EstadoConta> {
         if (ref.mounted) state = _com(conta);
         return null;
       case Erro(:final falha):
+        if (_acabou(falha)) await expirou();
         return falha;
     }
   }
 
-  static EstadoConta _com(Conta? conta) =>
-      conta == null ? const SemConta() : ComConta(conta);
+  EstadoConta _com(Conta? conta) {
+    if (conta == null) return SemConta(expirou: _expirou);
+    _expirou = false;
+    return ComConta(conta);
+  }
+
+  /// Nulo se saiu. O que é do aparelho continua nele.
+  Future<Falha?> sair() async {
+    switch (await ref.read(autenticacaoProvider).sair()) {
+      case Ok():
+        if (ref.mounted) state = _com(null);
+        return null;
+      case Erro(:final falha):
+        return falha;
+    }
+  }
+
+  /// A sessão não vale mais em lugar nenhum: sai, e a tela Conta diz por quê.
+  Future<void> expirou() async {
+    if (!ref.mounted || state is SemConta) return;
+    _expirou = true;
+    await sair();
+  }
+
+  /// A prova de quem é a pessoa, para o servidor. Nula para quem não entrou.
+  Future<Result<String>?> token({bool novo = false}) async {
+    if (!await _sessaoLida()) {
+      return const Erro(FalhaConta(MotivoSemConta.foraDoAr));
+    }
+    if (state is! ComConta) return null;
+    final r = await ref.read(autenticacaoProvider).token(novo: novo);
+    if (r case Erro(:final falha) when _acabou(falha)) await expirou();
+    return r;
+  }
+
+  static bool _acabou(Falha falha) =>
+      falha == const FalhaConta(MotivoSemConta.sessaoExpirada);
+
+  Future<bool> _sessaoLida() async {
+    if (state is! ContaCarregando) return true;
+    try {
+      await _lida.future.timeout(const Duration(seconds: 5));
+      return ref.mounted;
+    } on TimeoutException {
+      return false;
+    }
+  }
 
   /// Se quem entrou ainda não abriu o link do e-mail. Responde na hora para
   /// quem não tem conta ou já confirmou; senão, confere antes de dizer que sim:
@@ -88,13 +141,7 @@ final class MinhaConta extends Notifier<EstadoConta> {
     return ref.mounted && _faltaConfirmar;
   }
 
-  Future<bool> _esperarEConferir() async {
-    try {
-      await _lida.future.timeout(const Duration(seconds: 5));
-      return ref.mounted && _faltaConfirmar && await _conferirSeFalta();
-    } on TimeoutException {
-      // O servidor decide
-      return false;
-    }
-  }
+  /// Sem saber quem está na conta, o servidor decide.
+  Future<bool> _esperarEConferir() async =>
+      await _sessaoLida() && _faltaConfirmar && await _conferirSeFalta();
 }

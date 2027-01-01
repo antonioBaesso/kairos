@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kairos/core/caminhos.dart';
 import 'package:kairos/core/idioma.dart';
+import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/aviso.dart';
@@ -31,14 +32,16 @@ class TelaConta extends ConsumerWidget {
         titulo: tr('Accounts are off', 'Contas desligadas'),
         texto: const FalhaConta(MotivoSemConta.indisponivel).mensagem,
       ),
-      SemConta() => const _SemConta(),
+      SemConta(:final expirou) => _SemConta(expirou: expirou),
       ComConta(:final conta) => _ComConta(conta),
     },
   );
 }
 
 class _SemConta extends StatelessWidget {
-  const _SemConta();
+  const _SemConta({required this.expirou});
+
+  final bool expirou;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +51,18 @@ class _SemConta extends StatelessWidget {
       children: [
         const SobreADemonstracao(),
         const SizedBox(height: Espacos.sm),
+        if (expirou)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Espacos.sm),
+            child: Semantics(
+              container: true,
+              liveRegion: true,
+              child: Text(
+                const FalhaConta(MotivoSemConta.sessaoExpirada).mensagem,
+                style: textos.bodyMedium,
+              ),
+            ),
+          ),
         Text(
           tr("You're not signed in", 'Você não entrou numa conta'),
           style: textos.titleLarge,
@@ -111,8 +126,63 @@ class _ComConta extends ConsumerWidget {
             )
           else
             AvisoDeConfirmacao(aoConferir: conferir),
+          const SizedBox(height: Espacos.lg),
+          const _Sair(),
         ],
       ),
+    );
+  }
+}
+
+class _Sair extends ConsumerStatefulWidget {
+  const _Sair();
+
+  @override
+  ConsumerState<_Sair> createState() => _SairState();
+}
+
+class _SairState extends ConsumerState<_Sair> {
+  bool _saindo = false;
+  Falha? _falha;
+
+  Future<void> _sair() async {
+    setState(() {
+      _saindo = true;
+      _falha = null;
+    });
+    final falha = await ref.read(minhaContaProvider.notifier).sair();
+    if (!mounted) return;
+    setState(() {
+      _saindo = false;
+      _falha = falha;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Espacos.xs,
+      children: [
+        OutlinedButton(
+          onPressed: _saindo ? null : _sair,
+          child: Text(tr('Sign out', 'Sair da conta')),
+        ),
+        Text(
+          tr(
+            'Your favorites, trips and itineraries stay on this phone.',
+            'Os seus favoritos, viagens e roteiros continuam neste celular.',
+          ),
+          style: textos.bodyMedium,
+        ),
+        if (_falha case final falha?)
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Text(falha.mensagem, style: textos.bodyMedium),
+          ),
+      ],
     );
   }
 }
