@@ -212,3 +212,6 @@
 | 2027-01-01 | T18 | A gravação para sozinha com 4 s de silêncio ou 30 s no total | O iOS não avisa que a pessoa parou de falar |
 | 2027-01-01 | T18 | O texto que está sendo reconhecido não é lido pelo leitor de tela | O microfone ouviria a voz do leitor |
 | 2027-01-01 | T18 | As ligações ao aparelho saíram de `app.dart` para `aparelho.dart` | O arquivo ia passar de 400 linhas |
+| 2027-01-01 | T18 | Falou, parou e nada foi reconhecido: o app espera 4 s pelo texto; com texto parcial, 2,5 s | O pacote não diz de qual captura é um resultado; esperar reduz a chance de ele cair na seguinte |
+| 2027-01-01 | T18 | Deitado em 640x360 com o teclado aberto, a lupa, o microfone e o botão de limpar deixam pouco espaço, e o texto rola no campo | Todos são necessários ou ajudam, e é uma tela rara |
+| 2027-01-01 | T18 | "Quero uma surpresa para hoje" e "para mim" passam a ser pedidos (correção da T17) | O "para" só indica outra pessoa quando não vem seguido de tempo ou de "mim" |
