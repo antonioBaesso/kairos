@@ -37,7 +37,8 @@ void main() {
       final ana = google.token('ana');
       expect((await servidor.publicar(ana)).$1, 201);
       expect((await excluir(ana)).$1, 204);
-      expect((await servidor.publicar(ana)).$1, 401);
+      final (status, json, _) = await servidor.publicar(ana);
+      expect((status, (json as Map)['codigo']), (401, 'conta_excluida'));
       expect((await servidor.pedir('GET', bar, quem: ana)).$1, 401);
       expect((await servidor.pedir('GET', bar)).$2['total'], 0);
       expect((await excluir(ana)).$1, 204);
@@ -55,6 +56,22 @@ void main() {
       expect((json as Map)['codigo'], 'senha_necessaria');
       expect((await servidor.publicar(ana)).$1, 201);
       expect((await excluir(google.token('ana'))).$1, 204);
+    });
+
+    test('quem comentou demais ainda pode excluir', () async {
+      for (var i = 0; i < 30; i++) {
+        // Devagar, para não chegar ao limite do IP
+        servidor.relogio.hora = servidor.relogio.hora.add(
+          const Duration(seconds: 10),
+        );
+        await servidor.publicar(
+          google.token('ana'),
+          onde: '/v1/lugares/osm/n${i + 1}/comentarios',
+        );
+      }
+      final ana = google.token('ana');
+      expect((await servidor.publicar(ana)).$1, 429);
+      expect((await excluir(ana)).$1, 204);
     });
 
     test('não exige e-mail confirmado, mas exige conta', () async {

@@ -21,6 +21,54 @@ void main() {
     );
   });
 
+  test('quem não levou o que escreveu antes continua cuidando disso', () async {
+    final celular = await servidor.pessoa();
+    final (_, criado, _) = await servidor.publicar(celular);
+    final caminho = '/v1/comentarios/${(criado as Map)['id']}';
+    final ana = google.token('ana');
+    Future<int> pedir(
+      String metodo,
+      String onde,
+      String? aparelho, [
+      Object? corpo,
+    ]) async => (await servidor.pedir(
+      metodo,
+      onde,
+      quem: ana,
+      aparelho: aparelho,
+      corpo: corpo,
+      chave: 'chave-de-quem-nao-levou',
+    )).$1;
+    const texto = {'apelido': 'Ana', 'texto': 'Mudei'};
+    const spam = {'motivo': 'spam'};
+
+    final (_, lido, _) = await servidor.pedir(
+      'GET',
+      bar,
+      quem: ana,
+      aparelho: celular,
+    );
+    expect(((lido as Map)['meu'] as Map)['id'], criado['id']);
+    expect(await pedir('POST', bar, celular, texto), 409);
+    expect(await pedir('POST', '$caminho/denuncias', celular, spam), 400);
+    expect(await pedir('PUT', caminho, celular, texto), 200);
+    // Sem a credencial, com uma inventada ou com o token de outra conta, não
+    for (final outro in [null, 'a.b', google.token('bia')]) {
+      expect(await pedir('PUT', caminho, outro, texto), 403);
+    }
+    // Um aparelho que já está em outra conta é dela
+    expect(
+      (await servidor.pedir(
+        'POST',
+        '/v1/conta/aparelhos',
+        quem: google.token('bia'),
+        corpo: {'credencial': celular},
+      )).$1,
+      200,
+    );
+    expect(await pedir('DELETE', caminho, celular), 403);
+  });
+
   test('a pessoa cuida do que é dela em qualquer aparelho', () async {
     final (status, criado, _) = await servidor.publicar(google.token('ana'));
     expect(status, 201);
