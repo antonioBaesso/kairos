@@ -15,7 +15,7 @@ Groq powers the AI inside the app. Claude Code was the development tool used to 
 
 **[LinkedIn](https://www.linkedin.com/in/antonio-lorival-baesso/)** · [Leia em português](README.pt-BR.md)
 
-<img src="docs/media/kairos.gif" width="300" alt="Screen recording: floating bubbles on the map, the suggestion bar bringing other places, a place opening, and the AI planning dinner and a movie from one sentence">
+<img src="docs/media/kairos.gif" width="300" alt="Screen recording: floating bubbles on the map, the suggestion bar bringing another place, a place opening and going to favorites, and the AI planning dinner and a bar from one sentence">
 
 <sub>Recorded on an Android emulator in downtown São Paulo, with real places. No mock-ups.<br>
 The itinerary comes from the live AI, running on the hosted server. The wait for the answer was not cut.</sub>
@@ -42,9 +42,15 @@ I was travelling in São Paulo and wanted a simpler way to find out what to do a
 - **Trips.** Explore another city and save places. Everything stays on the phone.
 - **English and Portuguese.** The app follows the phone's language, and so does the assistant.
 
-| Map | Place | Search | Itinerary | Dark theme |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/media/map.webp" width="160" alt="Map with place bubbles and a suggestion bar"> | <img src="docs/media/place.webp" width="160" alt="Details of a theatre"> | <img src="docs/media/search.webp" width="160" alt="Search results for cinema"> | <img src="docs/media/itinerary.webp" width="160" alt="Itinerary with two stops"> | <img src="docs/media/map-dark.webp" width="160" alt="Map in the dark theme"> |
+| Map | Place and favorite | Search | Itinerary |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/media/map.webp" width="160" alt="Map with place bubbles and a suggestion bar"> | <img src="docs/media/place.webp" width="160" alt="Details of a theatre saved as a favorite"> | <img src="docs/media/search.webp" width="160" alt="Search results for cinema, with the favorites filter and the microphone"> | <img src="docs/media/itinerary.webp" width="160" alt="Itinerary with a restaurant and a bar"> |
+
+| Scheduled for another day | Comments (demo) | Dark theme | Android widget |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/media/scheduled.webp" width="160" alt="Itinerary scheduled for the next day, with one stop swapped"> | <img src="docs/media/comments.webp" width="160" alt="Comment on a fictional place in the demo"> | <img src="docs/media/map-dark.webp" width="160" alt="Map in the dark theme"> | <img src="docs/media/widget.webp" width="160" alt="Widget showing the next itinerary"> |
+
+<sub>Real places, except in the comments image: it comes from the demo, with a fictional cinema and a sample comment, both labelled. In the scheduled itinerary, the bar was swapped for another one when the new day was checked.</sub>
 
 ## An AI that can't invent a place
 
@@ -87,6 +93,7 @@ flowchart TB
     SDA --> OSM["OpenStreetMap<br>Wikimedia Commons<br>Wikidata · Wikipedia"]
     SDA --> TR["Transitous<br>TomTom"]
     SDA --> AI["Groq<br>open-weight model"]
+    SDA --> PG[("Postgres<br>comments only")]
 ```
 
 | Decision | Why |
@@ -114,6 +121,7 @@ flowchart TB
 
 - **998 automated tests:** 745 in the app and 253 in the server.
 - At least 80% coverage of business rules, required by the build.
+- Each business rule of the new features is [linked to the test that proves it](docs/CONFERENCIA.md).
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.
 - One command, `./scripts/verify.sh full`, checks format, analysis, architecture, tests and coverage, builds the APK, walks through the app on the emulator and starts the server.
 
@@ -133,7 +141,7 @@ I built Kairos as a proof of concept, working with [Claude Code](https://claude.
 
 - I can take an idea from a sketch to a tested app with its own server.
 - I treat AI as a tool that needs boundaries, tests and review, both when building and inside the product.
-- I write decisions down: [more than a hundred](docs/DECISOES.md), each with its reason.
+- I write decisions down: [more than two hundred](docs/DECISOES.md), each with its reason.
 
 ## Run it
 
@@ -162,6 +170,8 @@ flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080
 
 **With AI:** create a free key at [console.groq.com](https://console.groq.com/) and set `GROQ_API_KEY` on the server. [`.env.example`](.env.example) lists every option.
 
+**With comments:** set `DATABASE_URL` to a Postgres database on the server. Without it, the app says comments are unavailable and everything else works. `SEGREDO_DA_MODERACAO` turns on moderation.
+
 **Online:** [`render.yaml`](render.yaml) describes a free deployment on Render.
 
 The detailed guides are in Portuguese: [how to run](docs/COMO_RODAR.md), [API](docs/API.md), [architecture](docs/ARQUITETURA.md), [specification](docs/SPEC.md), [requirements and their tests](docs/CONFERENCIA.md).
@@ -169,6 +179,8 @@ The detailed guides are in Portuguese: [how to run](docs/COMO_RODAR.md), [API](d
 ## Honest limits
 
 - iOS shares the same code but hasn't been run on an iPhone yet: development was on Linux.
+- Voice search was tested on the emulator only up to the start of the recording, not with real speech. Sending a stop to Google Calendar still needs a check on a phone with an account.
+- Comments were tested with a local Postgres, not yet with a hosted one or between two phones.
 - Opening hours and photos depend on what volunteers added to OpenStreetMap, so many places have neither.
 - It relies on free services with quotas. It is a proof of concept, not ready for a large audience.
 - Code identifiers and internal docs are in Portuguese, the language the project started in.
