@@ -67,6 +67,11 @@ testes comuns (`app/percurso_test.dart`).
 | T18 | Para ao fechar, sair do app ou bloquear; uma captura por vez | `voz/application/ditado_test.dart`: "sair do app para de gravar e descarta", "fechar ou sair durante o preparo não liga o microfone"; `voz/presentation/busca_por_voz_test.dart`: "bloquear o aparelho ou trocar de app fecha e para" |
 | T18 | Nenhum áudio no app, no log ou no servidor | o contrato `voz/domain/servico_de_voz.dart` só entrega texto; `voz/data/voz_do_aparelho_test.dart`: "prepara sem registro no log e sem pedir Bluetooth" |
 | T18 | Idioma acompanha o app | `voz/data/voz_do_aparelho_test.dart`: "a língua da fala acompanha o app"; `app/ingles_test.dart`: "a busca por voz também sai em inglês" |
+| T19 | O ditado entra no campo, dá para corrigir e só sai ao enviar | `assistente/presentation/ditado_test.dart`: "o ditado entra no campo, dá para corrigir e só sai ao enviar"; `assistente/domain/rascunho_test.dart` |
+| T19 | Cancelar e falhar mantêm o rascunho; envio que falha pode ser repetido | `assistente/presentation/ditado_test.dart`: "cancelar ou falhar mantém o rascunho", "se o envio falha, a mensagem ditada fica e pode ser repetida" |
+| T19 | Sem permissão ou sem serviço, o chat por texto continua | `assistente/presentation/ditado_test.dart`: "sem permissão ou sem serviço, o chat por texto continua" |
+| T19 | Mesmas regras do chat digitado | o ditado só preenche o campo, e o envio é o mesmo `Conversa.perguntar`; `assistente/presentation/ditado_test.dart`: "o ditado respeita o limite da mensagem" |
+| T19 | Leitor de tela | `assistente/presentation/ditado_test.dart`: "o leitor de tela encontra o microfone e lê o ditado" |
 
 Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`, e o mesmo vale para `viagens`,
 `assistente`, `favoritos` e `roteiros`.
