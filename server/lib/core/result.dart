@@ -44,6 +44,11 @@ final class EmailNaoConfirmado extends Falha {
   const EmailNaoConfirmado(super.mensagem);
 }
 
+/// O token é de uma conta que já foi apagada aqui.
+final class ContaExcluida extends Falha {
+  const ContaExcluida() : super('esta conta foi excluída');
+}
+
 /// A sessão vale, mas o pedido exige a senha de novo.
 final class SenhaNecessaria extends Falha {
   const SenhaNecessaria(super.mensagem);

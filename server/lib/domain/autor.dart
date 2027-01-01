@@ -33,6 +33,15 @@ final class Autor {
   /// Todos com que a pessoa já escreveu.
   Set<String> get ids => {id, ...aparelhos};
 
+  /// Com o que foi escrito no aparelho [id], que não está em conta nenhuma.
+  Autor noAparelho(String id) => Autor.conta(
+    this.id,
+    confirmado: confirmado,
+    excluida: excluida,
+    entrouHaPouco: entrouHaPouco,
+    aparelhos: {...aparelhos, id},
+  );
+
   bool escreveu(String autor) => autor == id || aparelhos.contains(autor);
 
   /// Falso para a conta que ainda não confirmou o e-mail: lê, mas não escreve.

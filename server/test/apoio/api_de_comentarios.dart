@@ -80,6 +80,7 @@ final class ApiDeComentarios {
     String metodo,
     String caminho, {
     String? quem,
+    String? aparelho,
     Object? corpo,
     String? chave,
     String ip = '10.0.0.1',
@@ -91,6 +92,7 @@ final class ApiDeComentarios {
         headers: {
           'x-ip': ip,
           if (quem != null) 'authorization': 'Bearer $quem',
+          'x-aparelho': ?aparelho,
           'idempotency-key': ?chave,
         },
         body: corpo == null ? null : jsonEncode(corpo),

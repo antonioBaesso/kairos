@@ -165,7 +165,7 @@ final class Comentar {
   ) => _armazem.transacao(
     (g) async => !autor.ehConta || await g.contaAberta(autor.id)
         ? fazer(g)
-        : const Erro(NaoReconhecido('esta conta foi excluída')),
+        : const Erro(ContaExcluida()),
   );
 
   Future<Result<T>> _doProprio<T>(

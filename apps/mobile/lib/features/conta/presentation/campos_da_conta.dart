@@ -81,6 +81,8 @@ class CampoSenha extends StatefulWidget {
     required this.enviando,
     required this.rotulo,
     this.nova = false,
+    this.foco,
+    this.proximo,
     this.ajuda,
     this.erro,
     this.aoConfirmar,
@@ -93,6 +95,10 @@ class CampoSenha extends StatefulWidget {
 
   /// O gerenciador de senhas oferece criar uma, em vez de preencher.
   final bool nova;
+  final FocusNode? foco;
+
+  /// O "próximo" do teclado pararia no botão de mostrar a senha.
+  final FocusNode? proximo;
   final String? ajuda;
   final String? erro;
   final VoidCallback? aoConfirmar;
@@ -109,6 +115,8 @@ class _CampoSenhaState extends State<CampoSenha> {
     widget.rotulo,
     child: TextField(
       controller: widget.controle,
+      focusNode: widget.foco,
+      onEditingComplete: widget.proximo?.requestFocus,
       readOnly: widget.enviando,
       obscureText: !_visivel,
       autocorrect: false,

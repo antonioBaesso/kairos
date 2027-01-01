@@ -40,8 +40,8 @@ class _TelaExcluirContaState extends ConsumerState<TelaExcluirConta> {
         ),
         content: Text(
           tr(
-            'Your account and your comments will be gone. This cannot be undone.',
-            'A sua conta e os seus comentários somem. Não dá para desfazer.',
+            'Your account and the comments in it will be gone. This cannot be undone.',
+            'A sua conta e os comentários dela somem. Não dá para desfazer.',
           ),
         ),
         actions: [
@@ -71,8 +71,8 @@ class _TelaExcluirContaState extends ConsumerState<TelaExcluirConta> {
             icone: Icons.check_circle_outline,
             titulo: tr('Account deleted', 'Conta excluída'),
             texto: tr(
-              'Your comments are gone too. What is on this phone, such as favorites and trips, is still here.',
-              'Os seus comentários também sumiram. O que é deste celular, como '
+              'The comments in it are gone too. What is on this phone, such as favorites and trips, is still here.',
+              'Os comentários dela também sumiram. O que é deste celular, como '
                   'favoritos e viagens, continua aqui.',
             ),
             anunciar: true,
@@ -107,8 +107,8 @@ class _TelaExcluirContaState extends ConsumerState<TelaExcluirConta> {
                             liveRegion: true,
                             child: Text(
                               tr(
-                                'Your comments were deleted, but the account still exists. Try again to finish.',
-                                'Os seus comentários já foram apagados, mas a '
+                                'The comments in it were deleted, but the account still exists. Try again to finish.',
+                                'Os comentários dela já foram apagados, mas a '
                                     'conta ainda existe. Tente de novo para '
                                     'terminar.',
                               ),
@@ -159,6 +159,11 @@ class _TelaExcluirContaState extends ConsumerState<TelaExcluirConta> {
       'This deletes your account and every comment in it, on all phones. It cannot be undone.',
       'Isto exclui a sua conta e todos os comentários dela, em todos os '
           'celulares. Não dá para desfazer.',
+    ),
+    tr(
+      'Comments you wrote without an account and never brought into it are not deleted.',
+      'Os comentários que você escreveu sem conta e não levou para ela não são '
+          'apagados.',
     ),
     tr(
       'Your favorites, trips, itineraries and the assistant memory are not part of the account. They stay on this phone. To delete them too, clear the app data in the phone settings, or uninstall Kairos.',

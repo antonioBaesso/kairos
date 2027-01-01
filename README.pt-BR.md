@@ -8,7 +8,7 @@ Um mapa vivo dos lugares ao seu redor e um assistente que transforma poucas pala
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_e_servidor-2D6B98?logo=dart&logoColor=white)
-![Testes](https://img.shields.io/badge/testes_automatizados-998-2D6B98)
+![Testes](https://img.shields.io/badge/testes_automatizados-1155-2D6B98)
 ![Arquitetura](https://img.shields.io/badge/Clean_Architecture-verificada_por_script-262C37)
 
 A Groq roda a IA dentro do app. O Claude Code foi a ferramenta usada para construir o app, sob minha direção — não é dependência em tempo de execução. [Veja a minha parte](#como-foi-feito-e-a-minha-parte).
@@ -37,6 +37,7 @@ Eu estava viajando em São Paulo e queria um jeito mais simples de descobrir o q
 - **Roteiros agendados.** Escolha outro dia para um roteiro: o Kairos confere os horários desse dia, troca o que estiver fechado e guarda no calendário do app. Antes de montar, pergunta se deve usar seus favoritos. Cada parada também pode ir para o calendário do celular.
 - **Me surpreenda.** Dois lugares fora do seu costume: sem favoritos, sem lugares guardados em viagens e sem os tipos que você mais escolhe. O motivo é dito em fatos.
 - **Comentários.** Leia o que dizem de um lugar e deixe o seu, só com um apelido. Edite ou apague quando quiser, denuncie o de outra pessoa e releia os últimos sem conexão.
+- **Conta opcional.** Tudo funciona sem ela. Com e-mail e senha, os seus comentários valem em qualquer celular, e dá para levar os que você já tinha escrito. Excluir a conta apaga todos eles.
 - **Widget na tela inicial (Android).** O próximo roteiro à vista, ou atalhos para o mapa e os favoritos. Não usa rede nem pede permissão. A versão de iOS está escrita, mas ainda não foi compilada nem testada.
 - **Busca por voz.** Toque no microfone e diga o que quer. Quem transforma em texto é o serviço de voz do próprio aparelho; o Kairos nunca guarda o áudio. No assistente, o mesmo microfone preenche a mensagem, e você confere antes de enviar.
 - **Viagens.** Explore outra cidade e guarde lugares. Tudo fica no celular.
@@ -114,12 +115,14 @@ flowchart TB
 - Texto vindo de fontes externas é tratado como dado, nunca como instrução para o modelo.
 - O microfone fica ligado só enquanto você fala e para se você sair do app. O serviço de voz do aparelho pode enviar o áudio ao provedor dele, e o app diz isso antes de pedir a permissão.
 - Os comentários não exigem conta: o servidor guarda só o hash do segredo de cada aparelho, e nunca o IP nem a localização.
+- Com conta, o e-mail e a senha vão direto do celular ao Firebase, do Google. O servidor do Kairos nunca recebe a senha nem guarda o e-mail: fica só com um pseudônimo. Entrar não envia favoritos, viagens, roteiros nem a memória.
+- No Android, as telas com senha não aparecem em capturas nem gravações.
 - As coordenadas não vão para os logs nem ficam guardadas no servidor.
 - A busca de fotos em sites é protegida contra acesso a redes internas.
 
 ## Qualidade
 
-- **998 testes automatizados:** 745 no app e 253 no servidor.
+- **1.155 testes automatizados:** 862 no app e 293 no servidor.
 - Cobertura mínima de 80% nas regras de negócio, exigida pelo build.
 - Cada regra de negócio das funções novas está [ligada ao teste que a comprova](docs/CONFERENCIA.md).
 - Acessibilidade testada: texto a 200% em tela pequena, leitor de tela, contraste e menos movimento.
@@ -172,6 +175,8 @@ flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080
 
 **Com comentários:** defina no servidor a `DATABASE_URL` de um banco Postgres. Sem ela, o app avisa que os comentários não estão disponíveis, e o resto funciona. `SEGREDO_DA_MODERACAO` liga a moderação.
 
+**Com contas:** crie um projeto gratuito no Firebase (plano Spark, sem meio de pagamento) e informe os quatro valores públicos dele ao app, e `FIREBASE_PROJECT_ID` e `SEGREDO_DE_CONTA` ao servidor. Veja o [passo a passo](docs/COMO_RODAR.md#contas-de-graça).
+
 **Na internet:** o [`render.yaml`](render.yaml) descreve uma publicação gratuita no Render.
 
 Guias detalhados: [como rodar](docs/COMO_RODAR.md), [API](docs/API.md), [arquitetura](docs/ARQUITETURA.md), [especificação](docs/SPEC.md), [requisitos e seus testes](docs/CONFERENCIA.md).
@@ -181,6 +186,7 @@ Guias detalhados: [como rodar](docs/COMO_RODAR.md), [API](docs/API.md), [arquite
 - O iOS usa o mesmo código, mas ainda não rodou em um iPhone: o desenvolvimento foi em Linux.
 - A busca por voz foi testada no emulador só até o início da gravação, sem uma fala de verdade. O envio de uma parada ao Google Calendar ainda precisa ser conferido num celular com conta.
 - Os comentários foram testados com um Postgres local, ainda não com um banco hospedado nem entre dois celulares.
+- As contas foram testadas com uma imitação do Firebase, ainda não com um projeto real.
 - Horários e fotos dependem do que os voluntários puseram no OpenStreetMap; muitos lugares não têm nenhum dos dois.
 - Depende de serviços gratuitos com cota. É uma prova de conceito, não está pronto para muita gente.
 

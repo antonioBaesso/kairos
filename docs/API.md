@@ -224,6 +224,7 @@ As regras são as mesmas dos aparelhos, com estas respostas a mais:
 
 | Situação | Resposta |
 |---|---|
+| Conta com a credencial do aparelho em `x-aparelho` | vale como a mesma pessoa, se o aparelho não está em conta nenhuma |
 | Token inválido, vencido ou de outro projeto, também ao ler | 401: renove o token e, se repetir, entre de novo |
 | E-mail por confirmar, ao escrever ou denunciar | 403 com `"codigo": "email_nao_confirmado"`; ler é livre |
 | Servidor sem `FIREBASE_PROJECT_ID` e `SEGREDO_DE_CONTA` | 503; aparelhos seguem normais |
@@ -237,7 +238,8 @@ conta, 403.
 
 **Excluir a conta.** `DELETE /v1/conta` apaga, como em "apagar comentário", tudo o que a conta e os aparelhos dela
 escreveram, com os aparelhos e os vínculos. As denúncias dela continuam valendo, sem dizer de quem são. O token que ainda
-não venceu passa a responder 401 em tudo, menos na repetição deste pedido. Exige a senha digitada há menos de 5 minutos:
+não venceu passa a responder 401, com `"codigo": "conta_excluida"`, em tudo, menos na repetição deste pedido, que não conta
+no limite por hora. Exige a senha digitada há menos de 5 minutos:
 senão, 403 com `"codigo": "senha_necessaria"`. Não exige e-mail confirmado. O login, no Firebase, é o app que apaga em
 seguida. O servidor lembra por 30 dias, só pelo pseudônimo, que a conta foi excluída.
 

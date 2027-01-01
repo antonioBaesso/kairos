@@ -121,8 +121,53 @@ void main() {
       motivo(await s.publicar('osm-n1', textoPublico, chave: 'k')),
       MotivoSemComentario.semConexao,
     );
-    expect(motivo(await s.ler('osm-n1')), MotivoSemComentario.semConexao);
     expect(servidor.pedidos, isEmpty);
+    expect(conta.dentro, isTrue);
+  });
+
+  test('ler não depende do provedor de contas', () async {
+    for (final falha in [
+      MotivoSemComentario.semConexao,
+      MotivoSemComentario.demais,
+    ]) {
+      conta.motivo = falha;
+      servidor.pedidos.clear();
+      final s = servidor.abrir((_) => resposta(pagina), conta: conta);
+      expect(await s.ler('osm-n1'), isA<Ok>());
+      expect(provas(), [null]);
+    }
+  });
+
+  test('a credencial do aparelho vai junto, à parte, só se houver', () async {
+    final s = servidor.abrir(
+      (p) => p.method == 'GET' ? resposta(pagina) : resposta(comentarioNoJson),
+      conta: conta,
+    );
+    await s.ler('osm-n1');
+    await s.editar('c1', textoPublico);
+    servidor.cofre.dentro = null;
+    await s.editar('c1', textoPublico);
+    conta.dentro = false;
+    servidor.cofre.dentro = 'do-aparelho';
+    await s.editar('c1', textoPublico);
+    expect(
+      [for (final p in servidor.pedidos) p.headers['x-aparelho']],
+      ['do-aparelho', 'do-aparelho', null, null],
+    );
+  });
+
+  test('exclusão pela metade: diz o que fazer, sem sair da conta', () async {
+    final s = servidor.abrir(
+      (p) => p.headers['authorization'] == null
+          ? resposta(pagina)
+          : resposta({'erro': 'x', 'codigo': 'conta_excluida'}, 401),
+      conta: conta,
+    );
+    expect(
+      motivo(await s.publicar('osm-n1', textoPublico, chave: 'k')),
+      MotivoSemComentario.contaExcluida,
+    );
+    expect(await s.ler('osm-n1'), isA<Ok>());
     expect(conta.dentro, isTrue);
   });
 

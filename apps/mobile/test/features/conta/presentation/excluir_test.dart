@@ -150,7 +150,9 @@ void main() {
     esperarTextoInteiro(tester);
     await tocar(tester, find.text('Delete for good'));
     expect(
-      tester.getSemantics(find.textContaining('Your comments are gone too')),
+      tester.getSemantics(
+        find.textContaining('The comments in it are gone too'),
+      ),
       isSemantics(isLiveRegion: true),
     );
     esperarTextoInteiro(tester);

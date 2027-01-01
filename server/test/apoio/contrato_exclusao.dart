@@ -119,7 +119,7 @@ void contratoDaExclusao(Banco Function() abrir) => group('exclusão:', () {
       await comentar.apagar(ana, c.id),
       await vincular.vincular(ana, credencial),
     ]) {
-      expect(falha(r), isA<NaoReconhecido>());
+      expect(falha(r), isA<ContaExcluida>());
     }
     // O aparelho que ela não levou segue com a dona dele
     expect(await total(bar), 1);

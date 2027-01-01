@@ -33,16 +33,21 @@ final class ContaNosComentarios implements ContaDeQuemComenta {
 /// Quando muda quem está na conta, o que era "meu" não é mais: nada do que foi
 /// lido ou guardado por uma pessoa aparece para outra.
 final trocaDeContaProvider = Provider<void>((ref) {
+  String? ultima;
   ref.listen(minhaContaProvider, (antes, agora) {
+    final quem = _quem(agora);
+    final outra = quem != null && ultima != null && quem != ultima;
+    ultima = quem ?? ultima;
     if (antes == null || antes is ContaCarregando || agora is ContaCarregando) {
       return;
     }
-    if (_quem(antes) == _quem(agora)) return;
+    if (_quem(antes) == quem) return;
     ref
       ..invalidate(comentariosDoLugarProvider)
       ..read(comentariosGuardadosProvider).esquecer();
-    // Se a sessão terminou sozinha, a pessoa pode estar no meio de um texto
-    if (agora case SemConta(expirou: false)) {
+    // Se a sessão terminou sozinha, a pessoa pode estar no meio de um texto, e
+    // ele espera por ela. Por outra, não
+    if (outra || agora is SemConta && !agora.expirou) {
       ref.read(rascunhosProvider).clear();
     }
   });

@@ -170,11 +170,11 @@ final class RotasDeComentarios {
         // Ler não exige identidade: a de um aparelho que não vale é como
         // nenhuma, e a de uma conta pede para renovar
         final Autor? autor;
-        switch (await s.autores.reconhecer(_credencial(pedido))) {
+        switch (await _quem(s, pedido)) {
           case Erro(:final falha):
             return respostaFalha(falha);
           case Ok(valor: Autor(excluida: true)):
-            return respostaFalha(_naoReconhecido);
+            return respostaFalha(const ContaExcluida());
           case Ok(:final valor):
             autor = valor;
         }
@@ -307,7 +307,7 @@ final class RotasDeComentarios {
   }) => _com((s, pedido) async {
     final faltaIp = _doIp.contar(ipDoPedido(pedido, _cabecalhoIp));
     if (faltaIp != null) return respostaDemais(faltaIp);
-    switch (await s.autores.reconhecer(_credencial(pedido))) {
+    switch (await _quem(s, pedido)) {
       case Erro(:final falha):
         return respostaFalha(falha);
       case Ok(valor: null):
@@ -315,14 +315,15 @@ final class RotasDeComentarios {
       case Ok(valor: final autor?):
         // Excluir não exige e-mail confirmado, e repetir dá no mesmo
         if (autor.excluida && !mesmoExcluida) {
-          return respostaFalha(_naoReconhecido);
+          return respostaFalha(const ContaExcluida());
         }
         if (!autor.confirmado && !mesmoExcluida) {
           return respostaFalha(
             const EmailNaoConfirmado('confirme o seu e-mail para escrever'),
           );
         }
-        final falta = _doAutor.contar(autor.id);
+        // Quem comentou demais ainda pode ir embora
+        final falta = mesmoExcluida ? null : _doAutor.contar(autor.id);
         return falta == null ? fazer(s, pedido, autor) : respostaDemais(falta);
     }
   });
@@ -339,6 +340,25 @@ final class RotasDeComentarios {
         ? fazer(_servico!, pedido)
         : respostaFalha(const NaoReconhecido('segredo não reconhecido'));
   };
+
+  /// Quem entrou numa conta sem levar para ela o que escreveu antes continua
+  /// cuidando disso: a credencial do aparelho vem à parte.
+  static Future<Result<Autor?>> _quem(
+    ServicoDeComentarios s,
+    Request pedido,
+  ) async {
+    final r = await s.autores.reconhecer(_credencial(pedido));
+    final credencial = pedido.headers['x-aparelho'] ?? '';
+    if (r case Ok(valor: final conta?)
+        when conta.ehConta && credencial.isNotEmpty) {
+      return switch (await s.aparelhos.conferir(credencial)) {
+        Ok(valor: (:final id, conta: null)) => Ok(conta.noAparelho(id)),
+        Ok() => r,
+        Erro(:final falha) => Erro(falha),
+      };
+    }
+    return r;
+  }
 
   static const _naoReconhecido = NaoReconhecido('identidade não reconhecida');
 
