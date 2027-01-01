@@ -85,6 +85,7 @@ testes comuns (`app/percurso_test.dart`).
 | T21 | A falha preserva o texto, e repetir não duplica | `comentarios/presentation/comentarios_test.dart`: "a primeira vez pede apelido e regras; a falha mantém o texto"; `comentarios/application/comentarios_do_lugar_test.dart`: "o resultado de um envio perdido não duplica", "reaberto o painel, o envio que já chegou conta como feito" |
 | T21 | Ocultos fora da contagem; adulto escondido não consulta | `comentarios/presentation/comentarios_test.dart`: "o meu, oculto, aparece só para mim e fora da contagem", "lugar adulto escondido não mostra nem consulta" |
 | T21 | Texto longo, 200%, leitor de tela, tema escuro e idioma | `comentarios/presentation/comentarios_test.dart`: "texto longo a 200% cabe", "leitor de tela: título, comentário inteiro e quem denunciar", "trocar o idioma do sistema troca tudo, até o erro"; `app/ingles_test.dart` |
+| T21 | Apagar e editar só dizem que deu certo se deu; a demonstração nunca vai ao servidor | `comentarios/data/comentarios_servidor_test.dart`: "sem a identidade de quem escreveu, não edita nem apaga"; `comentarios/application/comentarios_do_lugar_test.dart`: "sem direito de apagar, o comentário continua na tela"; `app/comentarios_ligados_test.dart` |
 
 Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`, e o mesmo vale para `viagens`,
 `assistente`, `favoritos` e `roteiros`.

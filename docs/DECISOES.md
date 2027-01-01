@@ -239,3 +239,5 @@
 | 2027-01-01 | T21 | O próprio comentário aparece primeiro, fora da ordem da lista | A pessoa o encontra sem percorrer as páginas |
 | 2027-01-01 | T21 | O app não lembra, ao reabrir o lugar, o que a pessoa já denunciou | O servidor aceita a repetição sem contar duas vezes |
 | 2027-01-01 | T21 | Dois comentários de exemplo no Bar do Pátio, com o selo | Mostra a lista na demonstração; os outros lugares mostram o estado vazio |
+| 2027-01-01 | T21 | Editar e apagar nunca criam outra identidade: sem a de quem escreveu, o app diz que o comentário continua público | Uma identidade nova não é a da pessoa, e o app diria que apagou o que ainda está no ar |
+| 2027-01-01 | T21 | No Android, o cofre não se apaga quando falha (`resetOnError: false`); se quebrar de vez, só reinstalar volta a deixar comentar | O padrão do pacote trocaria a identidade sem avisar |
