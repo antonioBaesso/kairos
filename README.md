@@ -87,6 +87,7 @@ flowchart TB
     SDA --> OSM["OpenStreetMap<br>Wikimedia Commons<br>Wikidata · Wikipedia"]
     SDA --> TR["Transitous<br>TomTom"]
     SDA --> AI["Groq<br>open-weight model"]
+    SDA --> PG[("Postgres<br>comments only")]
 ```
 
 | Decision | Why |
@@ -114,6 +115,7 @@ flowchart TB
 
 - **998 automated tests:** 745 in the app and 253 in the server.
 - At least 80% coverage of business rules, required by the build.
+- Each business rule of the new features is [linked to the test that proves it](docs/CONFERENCIA.md).
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.
 - One command, `./scripts/verify.sh full`, checks format, analysis, architecture, tests and coverage, builds the APK, walks through the app on the emulator and starts the server.
 
@@ -133,7 +135,7 @@ I built Kairos as a proof of concept, working with [Claude Code](https://claude.
 
 - I can take an idea from a sketch to a tested app with its own server.
 - I treat AI as a tool that needs boundaries, tests and review, both when building and inside the product.
-- I write decisions down: [more than a hundred](docs/DECISOES.md), each with its reason.
+- I write decisions down: [more than two hundred](docs/DECISOES.md), each with its reason.
 
 ## Run it
 
@@ -162,6 +164,8 @@ flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080
 
 **With AI:** create a free key at [console.groq.com](https://console.groq.com/) and set `GROQ_API_KEY` on the server. [`.env.example`](.env.example) lists every option.
 
+**With comments:** set `DATABASE_URL` to a Postgres database on the server. Without it, the app says comments are unavailable and everything else works. `SEGREDO_DA_MODERACAO` turns on moderation.
+
 **Online:** [`render.yaml`](render.yaml) describes a free deployment on Render.
 
 The detailed guides are in Portuguese: [how to run](docs/COMO_RODAR.md), [API](docs/API.md), [architecture](docs/ARQUITETURA.md), [specification](docs/SPEC.md), [requirements and their tests](docs/CONFERENCIA.md).
@@ -169,6 +173,8 @@ The detailed guides are in Portuguese: [how to run](docs/COMO_RODAR.md), [API](d
 ## Honest limits
 
 - iOS shares the same code but hasn't been run on an iPhone yet: development was on Linux.
+- Voice search was tested on the emulator only up to the start of the recording, not with real speech. Sending a stop to Google Calendar still needs a check on a phone with an account.
+- Comments were tested with a local Postgres, not yet with a hosted one or between two phones.
 - Opening hours and photos depend on what volunteers added to OpenStreetMap, so many places have neither.
 - It relies on free services with quotas. It is a proof of concept, not ready for a large audience.
 - Code identifiers and internal docs are in Portuguese, the language the project started in.

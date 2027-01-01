@@ -87,6 +87,7 @@ flowchart TB
     SDA --> OSM["OpenStreetMap<br>Wikimedia Commons<br>Wikidata · Wikipédia"]
     SDA --> TR["Transitous<br>TomTom"]
     SDA --> AI["Groq<br>modelo de pesos abertos"]
+    SDA --> PG[("Postgres<br>só os comentários")]
 ```
 
 | Decisão | Por quê |
@@ -114,6 +115,7 @@ flowchart TB
 
 - **998 testes automatizados:** 745 no app e 253 no servidor.
 - Cobertura mínima de 80% nas regras de negócio, exigida pelo build.
+- Cada regra de negócio das funções novas está [ligada ao teste que a comprova](docs/CONFERENCIA.md).
 - Acessibilidade testada: texto a 200% em tela pequena, leitor de tela, contraste e menos movimento.
 - Um só comando, `./scripts/verify.sh full`, confere formato, análise, arquitetura, testes e cobertura, gera o APK, percorre o app no emulador e liga o servidor.
 
@@ -133,7 +135,7 @@ Fiz o Kairos como prova de conceito, com o [Claude Code](https://claude.com/clau
 
 - Levo uma ideia do esboço a um app testado, com servidor próprio.
 - Trato a IA como uma ferramenta que precisa de limites, testes e revisão, tanto na construção quanto dentro do produto.
-- Registro as decisões: [mais de cem](docs/DECISOES.md), cada uma com o motivo.
+- Registro as decisões: [mais de duzentas](docs/DECISOES.md), cada uma com o motivo.
 
 ## Como rodar
 
@@ -162,6 +164,8 @@ flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080
 
 **Com IA:** crie uma chave gratuita em [console.groq.com](https://console.groq.com/) e defina `GROQ_API_KEY` no servidor. O [`.env.example`](.env.example) lista todas as opções.
 
+**Com comentários:** defina no servidor a `DATABASE_URL` de um banco Postgres. Sem ela, o app avisa que os comentários não estão disponíveis, e o resto funciona. `SEGREDO_DA_MODERACAO` liga a moderação.
+
 **Na internet:** o [`render.yaml`](render.yaml) descreve uma publicação gratuita no Render.
 
 Guias detalhados: [como rodar](docs/COMO_RODAR.md), [API](docs/API.md), [arquitetura](docs/ARQUITETURA.md), [especificação](docs/SPEC.md), [requisitos e seus testes](docs/CONFERENCIA.md).
@@ -169,6 +173,8 @@ Guias detalhados: [como rodar](docs/COMO_RODAR.md), [API](docs/API.md), [arquite
 ## Limites
 
 - O iOS usa o mesmo código, mas ainda não rodou em um iPhone: o desenvolvimento foi em Linux.
+- A busca por voz foi testada no emulador só até o início da gravação, sem uma fala de verdade. O envio de uma parada ao Google Calendar ainda precisa ser conferido num celular com conta.
+- Os comentários foram testados com um Postgres local, ainda não com um banco hospedado nem entre dois celulares.
 - Horários e fotos dependem do que os voluntários puseram no OpenStreetMap; muitos lugares não têm nenhum dos dois.
 - Depende de serviços gratuitos com cota. É uma prova de conceito, não está pronto para muita gente.
 
