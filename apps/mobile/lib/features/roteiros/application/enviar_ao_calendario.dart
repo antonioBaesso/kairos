@@ -61,7 +61,14 @@ final class EnviarAoCalendario extends Notifier<Falha?> {
       case Ok():
         return switch (await roteiros.enviou(r.id, p)) {
           Ok() => null,
-          Erro(:final falha) => falha,
+          // "Tente de novo" criaria outro evento
+          Erro() => FalhaCalendario(
+            tr(
+              "Your calendar was opened, but Kairos couldn't note it down. Check there before sending again.",
+              'O calendário foi aberto, mas o Kairos não conseguiu anotar o '
+                  'envio. Confira lá antes de enviar de novo.',
+            ),
+          ),
         };
     }
   }

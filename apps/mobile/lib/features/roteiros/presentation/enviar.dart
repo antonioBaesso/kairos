@@ -5,6 +5,7 @@ import 'package:kairos/core/widgets/folha.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:kairos/core/widgets/recado_erro.dart';
+import 'package:kairos/core/widgets/selo_demonstracao.dart';
 import 'package:kairos/features/mapa/domain/quando.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,12 +48,20 @@ class _Envio extends ConsumerWidget {
               Espacos.md,
             ),
             children: [
+              if (r.ficticio) ...[
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: SeloDemonstracao(dadosFicticios: true),
+                ),
+                const SizedBox(height: Espacos.xs),
+              ],
               if (r.mudouDepoisDoEnvio) ...[
                 Text(
                   tr(
-                    'This itinerary changed after you sent it. The old events are still in your calendar: delete them there.',
+                    'This itinerary changed after you sent it. The old events may still be in your calendar: check and delete them there.',
                     'Este roteiro mudou depois do envio. Os eventos antigos '
-                        'continuam no seu calendário: apague-os por lá.',
+                        'podem continuar no seu calendário: confira e '
+                        'apague-os por lá.',
                   ),
                   style: textos.titleMedium,
                 ),

@@ -110,6 +110,18 @@ void main() {
     expect(find.textContaining(enviado), findsOneWidget);
   });
 
+  testWidgets('sem conseguir anotar o envio, não convida a repetir', (
+    tester,
+  ) async {
+    final aparelho = RoteirosFalsos([real]);
+    await abrirRoteiro(tester, real, aparelho: aparelho);
+    await tocar(tester, enviar);
+    aparelho.falha = const FalhaRoteiro('Tente de novo.');
+    await tocar(tester, parada('Lugar bar'));
+    expect(find.textContaining('Confira lá antes'), findsOneWidget);
+    expect(find.text('Tente de novo.'), findsNothing);
+  });
+
   testWidgets('enviar de novo avisa que pode duplicar', (tester) async {
     final calendario = CalendarioFalso();
     await abrirRoteiro(
@@ -143,7 +155,7 @@ void main() {
     await tocar(tester, find.byTooltip('Fechar'));
     await tocar(tester, find.text('Apagar roteiro'));
     expect(
-      find.textContaining('enviou ao calendário continua lá'),
+      find.textContaining('salvou no calendário continua lá'),
       findsOneWidget,
     );
   });
@@ -172,7 +184,9 @@ void main() {
       marcado('1', inicio, [bar]),
       calendario: calendario,
     );
+    final selos = find.text('Demonstração').evaluate().length;
     await tocar(tester, enviar);
+    expect(find.text('Demonstração'), findsNWidgets(selos + 1));
     await tocar(tester, parada('Lugar bar'));
     expect(calendario.abertos.single.titulo, 'Demonstração: Lugar bar');
   });

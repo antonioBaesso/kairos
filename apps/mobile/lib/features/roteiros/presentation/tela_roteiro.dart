@@ -106,8 +106,8 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
             ),
             if (widget.roteiro.enviados.isNotEmpty)
               tr(
-                'What you sent to your calendar stays there.',
-                'O que você enviou ao calendário continua lá.',
+                'What you saved in your calendar stays there.',
+                'O que você salvou no calendário continua lá.',
               ),
           ].join(' '),
         ),
