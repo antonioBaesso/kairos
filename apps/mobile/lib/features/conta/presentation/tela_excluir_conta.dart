@@ -166,8 +166,8 @@ class _TelaExcluirContaState extends ConsumerState<TelaExcluirConta> {
           'apagados.',
     ),
     tr(
-      'Your favorites, trips, itineraries and the assistant memory are not part of the account. They stay on this phone. To delete them too, clear the app data in the phone settings, or uninstall Kairos.',
-      'Favoritos, viagens, roteiros e a memória do assistente não são da conta: '
+      'Your favorites, trips, itineraries, visited places and the assistant memory are not part of the account. They stay on this phone. To delete them too, clear the app data in the phone settings, or uninstall Kairos.',
+      'Favoritos, viagens, roteiros, lugares visitados e a memória do assistente não são da conta: '
           'continuam neste celular. Para apagá-los também, limpe os dados do '
           'app nas configurações do celular ou desinstale o Kairos.',
     ),

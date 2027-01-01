@@ -16,7 +16,7 @@ final class FalaDaPessoa extends Fala {
 
   final String texto;
 
-  /// Presente quando ela pediu uma surpresa pelos botões.
+  /// Presente quando ela pediu uma surpresa, por botão ou por escrito.
   final PedidoDeSurpresa? surpresa;
 }
 

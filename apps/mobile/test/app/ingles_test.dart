@@ -127,6 +127,9 @@ void main() {
     await tocar(tester, find.text('Explore'));
     await tocar(tester, find.text('My itineraries'));
     expect(find.text('December 2026'), findsOneWidget);
+    await tocar(tester, find.byTooltip('Back'));
+    await tocar(tester, find.text('Visited places'));
+    expect(find.text('No visited places yet'), findsOneWidget);
   });
 
   testWidgets('em inglês, tudo inteiro em tela pequena com texto a 200%', (

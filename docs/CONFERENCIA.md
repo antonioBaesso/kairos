@@ -162,6 +162,18 @@ Criteria from [autentificacao.md](autentificacao.md). What is still to be seen f
 On 2027-01-01, on the Android emulator and with the clock moved forward, both reminders appeared, tapping opened the
 itinerary with the app closed, and the reminders remained scheduled after a restart. On iOS, it is written but not built.
 
+## Surprise without some kinds, and visited places
+
+| Rule | Test |
+|---|---|
+| "Surprise me" is always in sight in the conversation | `assistente/presentation/surpresa_test.dart`: "o botão fica à vista no começo, na conversa e digitando" |
+| A refused kind stays out, by kind and by name | `assistente/domain/surpresa_test.dart`: "lê o que a pessoa não quer, e só isso", "entende outras formas de recusar", "a recusa vale pelo tipo e pelo nome, e aparece por escrito" |
+| The refusal lasts until the person asks for that kind, and can come before or after the surprise | `assistente/domain/surpresa_test.dart`: "só um pedido desfaz a recusa; citar a palavra, não"; `assistente/application/surpresa_na_conversa_test.dart`: "sem restaurante é sem restaurante, e continua valendo", "a recusa vale mesmo dita antes, ou no meio da conversa", "\"sem restaurante\" depois da surpresa a refaz" |
+| Marking, unmarking, and failing to save | `visitados/visitados_test.dart`: "marcar no painel põe no histórico; tocar de novo tira" |
+| The list opens the place, removes, and clears after confirming | `visitados/visitados_test.dart`: "a lista abre o lugar, remove e apaga tudo depois de confirmar" |
+| A hidden adult place doesn't appear; demo and real aren't mixed | `visitados/visitados_test.dart`: "do marcado por último ao primeiro, sem adulto nem demonstração" |
+| A visited place is never a surprise | `visitados/visitados_test.dart`: "lugar visitado não é surpresa" |
+
 ## Done with caveats
 
 - **Item 2.** Real places only have a photo when OpenStreetMap points to one on Wikimedia Commons or Wikidata

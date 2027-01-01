@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/result.dart';
+import 'package:kairos/core/widgets/atalho.dart';
 import 'package:kairos/core/widgets/selo_demonstracao.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/tema.dart';
@@ -25,7 +26,7 @@ void main() {
   final bar2 = lugarAberto('bar2', Categoria.bar, passo: 3);
   final vista = lugarAberto('vista', Categoria.turismo, passo: 6);
   final comida = lugarAberto('comida', Categoria.restaurante, passo: 12);
-  final pedir = find.text('Me surpreenda');
+  final pedir = find.widgetWithText(Atalho, 'Me surpreenda');
   Finder item(String id) => find.widgetWithText(ItemLugar, 'Lugar $id');
 
   Future<void> tocar(WidgetTester tester, Finder alvo) async {
@@ -60,6 +61,56 @@ void main() {
     expect(item('vista'), findsNothing);
     expect(find.textContaining('a até 3 km'), findsOneWidget);
     expect(find.byType(SeloDemonstracao), findsNothing);
+  });
+
+  testWidgets('o botão fica à vista no começo, na conversa e digitando', (
+    tester,
+  ) async {
+    await abrirApp(tester);
+    await conversar(tester);
+    final tela = Offset.zero & const Size(390, 844);
+    void aVista() {
+      expect(pedir.hitTestable(), findsOneWidget);
+      expect(tela.contains(tester.getCenter(pedir)), isTrue);
+    }
+
+    aVista();
+    await tocar(tester, pedir);
+    await tocar(tester, pedir);
+    aVista();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+    aVista();
+
+    // Deitado e com o teclado, ele vira ícone ao lado do campo
+    usarTela(tester, const Size(844, 390));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+    await tester.pumpAndSettle();
+    expect(pedir, findsNothing);
+    expect(find.byTooltip('Me surpreenda').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('escrever "sem restaurante" tira os restaurantes', (
+    tester,
+  ) async {
+    await abrirApp(
+      tester,
+      demo: false,
+      lugares: LugaresFalsos([comida, bar, vista]),
+    );
+    await conversar(tester);
+    await tester.enterText(
+      find.byType(TextField),
+      'me surpreenda mas sem restaurante',
+    );
+    await tester.pump();
+    await tocar(tester, find.byTooltip('Enviar'));
+    expect(item('bar'), findsOneWidget);
+    expect(item('vista'), findsOneWidget);
+    expect(item('comida'), findsNothing);
+    await tocar(tester, pedir);
+    expect(find.text('Me surpreenda, sem restaurantes'), findsOneWidget);
   });
 
   testWidgets('só agendar conta como escolha; ver e abrir, não', (
@@ -212,7 +263,7 @@ void main() {
     usarTela(tester, const Size(320, 568), texto: 2);
     await abrirApp(tester);
     await conversar(tester);
-    await tocar(tester, pedir);
+    await tocar(tester, find.byTooltip('Me surpreenda'));
     expect(find.byType(SeloDemonstracao), findsWidgets);
     esperarTextoInteiro(tester);
     await tocar(tester, find.byTooltip('Me surpreenda'));

@@ -48,6 +48,8 @@ import 'package:kairos/features/roteiros/data/calendario_do_sistema.dart';
 import 'package:kairos/features/roteiros/data/roteiros_no_aparelho.dart';
 import 'package:kairos/features/viagens/application/minhas_viagens.dart';
 import 'package:kairos/features/viagens/data/viagens_no_aparelho.dart';
+import 'package:kairos/features/visitados/application/meus_visitados.dart';
+import 'package:kairos/features/visitados/data/visitados_no_aparelho.dart';
 import 'package:kairos/features/widget_inicial/application/manter_widget.dart';
 import 'package:kairos/features/widget_inicial/data/tela_inicial_do_sistema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -67,6 +69,9 @@ List<Override> aparelhoReal(Configuracao configuracao) => [
   ),
   repositorioFavoritosProvider.overrideWith(
     (ref) => FavoritosNoAparelho(SharedPreferencesAsync()),
+  ),
+  repositorioVisitadosProvider.overrideWith(
+    (ref) => VisitadosNoAparelho(SharedPreferencesAsync()),
   ),
   repositorioRoteirosProvider.overrideWith(
     (ref) => RoteirosNoAparelho(SharedPreferencesAsync()),

@@ -13,7 +13,7 @@ import '../domain/trajeto_estimado.dart';
 import 'conversa.dart';
 import 'memoria.dart';
 
-/// Os favoritos e os lugares das viagens. Nulo se não der para abri-los.
+/// Os favoritos, os lugares das viagens e os visitados. Nulo se não der para abri-los.
 /// Ligado em `app/`.
 final lugaresGuardadosProvider =
     Provider<Future<List<PontoInteresse>?> Function()>(
@@ -58,8 +58,9 @@ final class Surpreender {
       return FalaComFalha(
         FalhaAssistente(
           tr(
-            "Couldn't open your favorites and trips.",
-            'Não foi possível abrir seus favoritos e viagens.',
+            "Couldn't open your favorites, trips and visited places.",
+            'Não foi possível abrir seus favoritos, viagens e lugares '
+                'visitados.',
           ),
         ),
       );
@@ -79,7 +80,10 @@ final class Surpreender {
 
     Surpresa? sortear(List<PontoInteresse> lugares, int km, int quantas) {
       final paradas = sortearParadas(
-        lugares.where(conhecidos.surpreende).toList(),
+        [
+          for (final l in lugares)
+            if (conhecidos.surpreende(l) && !pedido.recusa(l)) l,
+        ],
         centro: centro,
         inicio: inicio,
         km: km,

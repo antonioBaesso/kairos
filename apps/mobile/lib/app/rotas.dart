@@ -25,6 +25,7 @@ import 'package:kairos/features/viagens/domain/viagem.dart';
 import 'package:kairos/features/viagens/presentation/formulario_viagem.dart';
 import 'package:kairos/features/viagens/presentation/tela_viagem.dart';
 import 'package:kairos/features/viagens/presentation/tela_viagens.dart';
+import 'package:kairos/features/visitados/presentation/tela_visitados.dart';
 import 'package:material_ui/material_ui.dart';
 
 final rotasProvider = Provider<GoRouter>((ref) {
@@ -90,6 +91,15 @@ final rotasProvider = Provider<GoRouter>((ref) {
             favorito.centro,
             (ponto: favorito.ponto, ficticio: favorito.ficticio),
           ),
+        ),
+      ),
+      GoRoute(
+        path: Caminhos.visitados,
+        builder: (context, state) => TelaVisitados(
+          miniatura: (lugar) =>
+              FotoLugar(lugar, tamanhoIcone: Tamanhos.iconeMedio),
+          abrir: (context, visita) =>
+              abrirPainel(context, visita.ponto, ficticio: visita.ficticio),
         ),
       ),
       GoRoute(

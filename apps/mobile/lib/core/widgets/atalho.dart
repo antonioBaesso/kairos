@@ -16,7 +16,9 @@ class Atalho extends StatelessWidget {
   final Widget Function(Color cor) icone;
   final String texto;
   final bool ativo;
-  final VoidCallback aoTocar;
+
+  /// Nulo quando não dá para tocar agora.
+  final VoidCallback? aoTocar;
 
   @override
   Widget build(BuildContext context) {

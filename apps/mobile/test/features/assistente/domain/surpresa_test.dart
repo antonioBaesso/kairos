@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
+import 'package:kairos/features/assistente/domain/recusas.dart';
 import 'package:kairos/features/assistente/domain/roteiro.dart';
 import 'package:kairos/features/assistente/domain/surpresa.dart';
 import 'package:kairos/features/assistente/domain/tema.dart';
@@ -136,6 +137,150 @@ void main() {
     );
   });
 
+  final agora = DateTime(2026, 12, 27, 10);
+
+  test('lê o que a pessoa não quer, e só isso', () {
+    Set<Tema> sem(String frase) => PedidoDeSurpresa.ler(frase, agora).sem;
+    const comida = {Tema.restaurante};
+    for (final frase in [
+      'Me surpreenda, mas sem restaurante',
+      'me surpreenda sem nenhum restaurante',
+      'sem restaurante me surpreenda',
+      'não quero restaurante, me surpreenda',
+      'me surpreenda com algo que não seja restaurante',
+      'me surpreenda, menos restaurantes',
+      'me surpreenda, nada de comida',
+      'surprise me without restaurants',
+      'surprise me, no restaurants please',
+      "surprise me, I don't want a restaurant",
+    ]) {
+      expect(pedeSurpresa(frase), isTrue, reason: frase);
+      expect(sem(frase), comida, reason: frase);
+    }
+    expect(sem('me surpreenda sem restaurante, bar ou balada'), {
+      Tema.restaurante,
+      Tema.bar,
+      Tema.balada,
+    });
+    expect(sem('me surpreenda sem restaurante e sem museu'), {
+      Tema.restaurante,
+      Tema.museu,
+    });
+    expect(sem('me surpreenda sem comida japonesa'), {Tema.japonesa});
+    for (final frase in [
+      'me surpreenda',
+      'me surpreenda no bar',
+      'me surpreenda com pelo menos um bar',
+      'não sei o que fazer, me surpreenda com um bar',
+    ]) {
+      expect(sem(frase), isEmpty, reason: frase);
+    }
+    expect(sem('me surpreenda sem restaurante, quero um bar'), comida);
+  });
+
+  test('entende outras formas de recusar', () {
+    for (final (frase, tipos) in [
+      ('me surpreenda, mas restaurante não', {Tema.restaurante}),
+      ('quero um bar, restaurante não', {Tema.restaurante}),
+      ('fora restaurante', {Tema.restaurante}),
+      ('tira os restaurantes', {Tema.restaurante}),
+      ('não estou a fim de restaurante', {Tema.restaurante}),
+      ('não precisa ser restaurante', {Tema.restaurante}),
+      ('não aguento mais restaurante', {Tema.restaurante}),
+      ('não quero nem bar nem restaurante', {Tema.bar, Tema.restaurante}),
+      ('nada que seja restaurante', {Tema.restaurante}),
+      ('sem lugares para comer', {Tema.restaurante}),
+      ('não quero lugar de comida', {Tema.restaurante}),
+      ('odeio balada', {Tema.balada}),
+      ('não curto muito bar', {Tema.bar}),
+      ('skip the restaurants', {Tema.restaurante}),
+      ('anything but restaurants', {Tema.restaurante}),
+      ('I hate nightclubs', {Tema.balada}),
+      ('nothing with food', {Tema.restaurante}),
+      ('restaurants excluded', {Tema.restaurante}),
+    ]) {
+      expect(recusados(frase), tipos, reason: frase);
+    }
+    for (final frase in [
+      'por que não um restaurante?',
+      'why not a bar?',
+      'quero comer fora',
+      'um lugar sem barulho',
+      'tem um bar, não?',
+      'um bar não muito cheio',
+      'mais ou menos um bar',
+      'acabei de jantar',
+    ]) {
+      expect(recusados(frase), isEmpty, reason: frase);
+    }
+  });
+
+  test('só um pedido desfaz a recusa; citar a palavra, não', () {
+    Set<Tema> depois(String frase) => semNaConversa(['sem restaurante', frase]);
+    for (final frase in [
+      'me surpreenda, acabei de jantar',
+      'já comi no restaurante',
+      'algo para depois do jantar',
+      'I just had dinner',
+      'outra surpresa',
+    ]) {
+      expect(depois(frase), {Tema.restaurante}, reason: frase);
+    }
+    for (final frase in [
+      'me surpreenda com um restaurante',
+      'agora quero jantar',
+      'pode ter restaurante',
+      'por que não um restaurante?',
+      'me surpreenda com comida japonesa',
+      'surprise me with a restaurant',
+    ]) {
+      expect(depois(frase), isEmpty, reason: frase);
+    }
+    // O que o botão escreve na conversa se lê de volta
+    for (final t in Tema.values) {
+      final escrito = PedidoDeSurpresa(sem: {t}).porEscrito(agora);
+      expect(semNaConversa([escrito]), {t}, reason: escrito);
+    }
+  });
+
+  test('a recusa vale pelo tipo e pelo nome, e aparece por escrito', () {
+    final pedido = PedidoDeSurpresa.ler('me surpreenda sem comida', agora);
+    PontoInteresse lugar(String nome, Categoria categoria) => PontoInteresse(
+      id: nome,
+      nome: nome,
+      categoria: categoria,
+      local: ondeEstou,
+    );
+    expect(pedido.recusa(lugar('Cantina', Categoria.restaurante)), isTrue);
+    expect(pedido.recusa(lugar('Restaurante e Bar', Categoria.bar)), isTrue);
+    expect(pedido.recusa(lugar('Boteco', Categoria.bar)), isFalse);
+    expect(pedido.porEscrito(agora), 'Me surpreenda, sem restaurantes');
+    for (final outro in pedido.outrasTentativas(agora)) {
+      expect(outro.sem, {Tema.restaurante});
+    }
+  });
+
+  test('uma recusa sozinha só vale se não pedir outra coisa', () {
+    for (final sim in [
+      'sem restaurante',
+      'mas eu pedi sem restaurante',
+      'sem restaurante dessa vez',
+      'já falei sem restaurante',
+      'sem restaurante, tá?',
+      'restaurante não',
+      'não quero restaurante, por favor',
+    ]) {
+      expect(soRecusa(sim), isTrue, reason: sim);
+    }
+    for (final nao in [
+      'sem restaurante, monte um roteiro com museu',
+      'quero um bar',
+      'tem cinema por perto?',
+    ]) {
+      expect(soRecusa(nao), isFalse, reason: nao);
+    }
+  });
+
   test('reconhece o pedido nas duas línguas, e só o pedido', () {
     for (final sim in [
       'Me surpreenda!',
@@ -158,6 +303,10 @@ void main() {
       'não sei o que fazer, me surpreenda',
       'não sei o que fazer hoje me surpreenda',
       'I want you to surprise me',
+      // Erros comuns de digitação
+      'me supreenda',
+      'quero uma supresa',
+      'suprise me',
     ]) {
       expect(pedeSurpresa(sim), isTrue, reason: sim);
     }

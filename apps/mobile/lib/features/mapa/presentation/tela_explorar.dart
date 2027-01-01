@@ -74,6 +74,16 @@ class TelaExplorar extends ConsumerWidget {
                     ),
                     aoTocar: () => context.push(Caminhos.roteiros),
                   ),
+                  const SizedBox(height: Espacos.xs),
+                  LinhaToque(
+                    icone: Icones.pin,
+                    titulo: tr('Visited places', 'Lugares visitados'),
+                    detalhe: tr(
+                      'See where you have been',
+                      'Veja aonde você já foi',
+                    ),
+                    aoTocar: () => context.push(Caminhos.visitados),
+                  ),
                 ],
               ),
       ),

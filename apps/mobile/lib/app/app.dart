@@ -55,6 +55,8 @@ import 'package:kairos/features/roteiros/presentation/tela_roteiro.dart';
 import 'package:kairos/features/viagens/application/busca_destinos.dart';
 import 'package:kairos/features/viagens/application/minhas_viagens.dart';
 import 'package:kairos/features/viagens/presentation/guardar_em_viagem.dart';
+import 'package:kairos/features/visitados/application/meus_visitados.dart';
+import 'package:kairos/features/visitados/presentation/botao_ja_fui.dart';
 import 'package:kairos/features/voz/domain/servico_de_voz.dart';
 import 'package:kairos/features/voz/presentation/botao_falar.dart';
 import 'package:kairos/features/widget_inicial/application/manter_widget.dart';
@@ -79,16 +81,24 @@ Future<List<String>?> _favoritos(Ref ref) async {
 Future<List<PontoInteresse>?> _guardados(Ref ref) async {
   await ref.read(meusFavoritosProvider.notifier).pronto();
   await ref.read(minhasViagensProvider.notifier).pronto();
+  await ref.read(meusVisitadosProvider.notifier).pronto();
   if (!ref.mounted) return null;
   return switch ((
     ref.read(meusFavoritosProvider),
     ref.read(minhasViagensProvider),
+    ref.read(meusVisitadosProvider),
   )) {
-    (FavoritosProntos(:final todos), ViagensProntas(:final viagens)) => [
-      for (final f in todos) f.ponto,
-      for (final v in viagens)
-        for (final l in v.lugares) l.ponto,
-    ],
+    (
+      FavoritosProntos(:final todos),
+      ViagensProntas(:final viagens),
+      VisitadosProntos(:final todas),
+    ) =>
+      [
+        for (final v in todas) v.ponto,
+        for (final f in todos) f.ponto,
+        for (final v in viagens)
+          for (final l in v.lugares) l.ponto,
+      ],
     _ => null,
   };
 }
@@ -150,7 +160,13 @@ Widget raizDoApp(
           mainAxisSize: MainAxisSize.min,
           children: [
             const RecadoFavorito(),
-            BotaoGuardarEmViagem(lugar, ficticio: ficticio),
+            Wrap(
+              alignment: WrapAlignment.center,
+              children: [
+                BotaoGuardarEmViagem(lugar, ficticio: ficticio),
+                BotaoJaFui(lugar, ficticio: ficticio),
+              ],
+            ),
           ],
         ),
       ),
@@ -181,6 +197,7 @@ Widget raizDoApp(
         (ref) => ref.watch(preferenciasProvider),
       ),
       contextoFavoritosProvider.overrideWith(contextoFavoritos),
+      contextoVisitadosProvider.overrideWith(contextoVisitados),
       contextoRoteirosProvider.overrideWith(contextoRoteiros),
       contextoDoWidgetProvider.overrideWith(contextoDoWidget),
       contextoDosLembretesProvider.overrideWith(contextoDosLembretes),
