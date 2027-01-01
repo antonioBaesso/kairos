@@ -6,7 +6,9 @@ import 'package:kairos/features/mapa/domain/horario.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 
 import 'assistente.dart';
+import 'plano.dart';
 import 'tema.dart';
+import 'trajeto_estimado.dart';
 
 enum Ritmo {
   tranquilo('Relaxed', 'Tranquilo', 1.4),
@@ -124,7 +126,8 @@ final class Parada {
   final DateTime chegada;
   final DateTime saida;
 
-  /// Do ponto anterior até aqui, estimados.
+  /// Do ponto anterior até aqui, estimados. A pé, a não ser que quem montou o
+  /// roteiro diga outro transporte.
   final int minutosAPe;
 }
 
@@ -191,7 +194,7 @@ List<Parada> _montar(
     (Parada, double)? melhor;
     for (final MapEntry(key: l, value: desconto) in restantes.entries) {
       if (comecaPorFavorito && paradas.isEmpty && !favorito(l)) continue;
-      final parada = _visitar(l, onde, hora, p.ritmo);
+      final parada = visitar(l, onde, hora, p.ritmo);
       if (parada.saida.isAfter(fim)) continue;
       final custo = custoDaVisita(parada, paradas);
       if (custo == null) continue;
@@ -223,16 +226,22 @@ DateTime _comeco(PreferenciasRoteiro p, DateTime agora) {
       : agora;
 }
 
-Parada _visitar(PontoInteresse l, Coordenada de, DateTime hora, Ritmo ritmo) {
-  // Ruas dão mais volta que a linha reta; 75 m por minuto é passo de passeio
-  final aPe = (de.distanciaAte(l.local) * 1.3 / 75).ceil();
-  final chegada = emCincoMinutos(hora.add(Duration(minutes: aPe)));
+/// Uma visita de duração comum, saindo de [de] às [hora].
+Parada visitar(
+  PontoInteresse l,
+  Coordenada de,
+  DateTime hora,
+  Ritmo ritmo, [
+  Transporte transporte = Transporte.aPe,
+]) {
+  final minutos = trajetoEstimado(de, l.local, transporte).minutos;
+  final chegada = emCincoMinutos(hora.add(Duration(minutes: minutos)));
   final fica = _demora[l.categoria]! * ritmo._demora;
   return Parada(
     lugar: l,
     chegada: chegada,
     saida: chegada.add(Duration(minutes: (fica / 5).round() * 5)),
-    minutosAPe: aPe,
+    minutosAPe: minutos,
   );
 }
 

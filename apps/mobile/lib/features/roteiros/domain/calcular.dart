@@ -1,10 +1,9 @@
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
-import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/roteiro.dart';
 import 'package:kairos/features/assistente/domain/roteiro_sugerido.dart';
+import 'package:kairos/features/assistente/domain/trajeto_estimado.dart';
 import 'package:kairos/features/mapa/domain/cidade.dart';
-import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/filtro_lugares.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 
@@ -92,7 +91,7 @@ Result<Calculado> calcularPara(
     Parada visitar(PontoInteresse l, int espera) {
       final minutos = partida == null && feitas.isEmpty
           ? 0
-          : _trajeto(onde, l.local, r.transporte);
+          : trajetoEstimado(onde, l.local, r.transporte).minutos;
       final assimQueDer = hora.add(Duration(minutes: minutos));
       final combinado = switch (feitas.firstOrNull) {
         null => inicio,
@@ -186,18 +185,4 @@ Result<Calculado> calcularPara(
     return Erro(SemFavoritoNoDia());
   }
   return Ok((paradas: paradas, retiradas: visitas.length - paradas.length));
-}
-
-/// Minutos estimados pela distância, com as contas do servidor. Trecho curto é sempre a pé.
-int _trajeto(Coordenada de, Coordenada para, Transporte transporte) {
-  final reta = de.distanciaAte(para);
-  // Ruas dão mais volta que a linha reta
-  final metros = reta * 1.3;
-  final (espera, porMinuto) = switch (transporte) {
-    _ when reta <= 900 => (0, 75),
-    Transporte.aPe => (0, 75),
-    Transporte.publico => (12, 220),
-    Transporte.carro => (5, 330),
-  };
-  return espera + (metros / porMinuto).ceil();
 }
