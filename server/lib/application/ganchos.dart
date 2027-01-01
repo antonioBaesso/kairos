@@ -137,3 +137,8 @@ final _assuntos = RegExp(
   r'medicat\w*|left-wing|right-wing|democrat\w*|republican\w*|indigenous|'
   r'native american|swinger\w*)\b',
 );
+
+/// O modelo às vezes elogia um lugar que não tem o que foi pedido: aqui quem
+/// fala é o código.
+bool foraDoPedido(Candidato c, Etapa etapa) =>
+    !c.combina && etapa.palavras.isNotEmpty;
