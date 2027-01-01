@@ -17,6 +17,7 @@ import 'package:kairos/features/mapa/domain/quando.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/meus_roteiros.dart';
+import '../domain/calcular.dart';
 import '../domain/roteiro_agendado.dart';
 import 'agendar.dart';
 import 'com_roteiros.dart';
@@ -65,20 +66,20 @@ class _Detalhes extends ConsumerStatefulWidget {
 }
 
 class _DetalhesState extends ConsumerState<_Detalhes> {
-  String? _erro;
+  Falha? _falha;
   bool _calculando = false;
 
   MeusRoteiros get _roteiros => ref.read(meusRoteirosProvider.notifier);
 
   void _mostrar(Result<Object?> resultado) => setState(
-    () => _erro = switch (resultado) {
+    () => _falha = switch (resultado) {
       Ok() => null,
-      Erro(:final falha) => falha.mensagem,
+      Erro(:final falha) => falha,
     },
   );
 
   /// Mesmo dia e hora, com os horários de agora.
-  Future<void> _replanejar() async {
+  Future<void> _replanejar({bool semFavorito = false}) async {
     setState(() => _calculando = true);
     final r = widget.roteiro;
     final hora = horaLocal(r.inicio, r.fusoMinutos);
@@ -86,7 +87,7 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
       dia: r.dia,
       hora: hora.hour,
       minuto: hora.minute,
-    ));
+    ), semFavorito: semFavorito);
     if (!mounted) return;
     _calculando = false;
     _mostrar(refez);
@@ -187,6 +188,16 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
               textAlign: TextAlign.center,
             ),
           ),
+        if (_falha is SemFavoritoNoDia)
+          TextButton(
+            onPressed: _calculando
+                ? null
+                : () => _replanejar(semFavorito: true),
+            child: Text(
+              tr('Continue without favorites', 'Seguir sem favoritos'),
+              textAlign: TextAlign.center,
+            ),
+          ),
         TextButton(
           onPressed: _calculando ? null : _replanejar,
           child: Text(
@@ -205,7 +216,7 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(child: lista),
-        RecadoErro(_erro),
+        RecadoErro(_falha?.mensagem),
       ],
     );
   }

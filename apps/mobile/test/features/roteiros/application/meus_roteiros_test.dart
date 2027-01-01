@@ -28,7 +28,7 @@ void main() {
   late List<Coordenada> procurou;
   late FiltroLugares filtro;
   late List<PontoInteresse> noMapa;
-  var favoritos = const <String>{};
+  Set<String>? favoritos = const {};
   var demonstracao = true;
   Cidade? cidade;
 
@@ -68,9 +68,9 @@ void main() {
             cidade: cidade,
             noMapa: noMapa,
             gosto: (_) => 0,
-            favorito: (l) => favoritos.contains(l.id),
           ),
         ),
+        favoritosNosRoteirosProvider.overrideWithValue(() async => favoritos),
         lugaresPertoProvider.overrideWithValue((centro) async {
           procurou.add(centro);
           return perto;
@@ -356,6 +356,15 @@ void main() {
       expect(novo.paradas.single.lugar.id, esperado);
       expect(novo.favoritos, usar);
     }
+
+    // Sem abri-los, não dá para cumprir a resposta
+    favoritos = null;
+    final antes = aparelho.guardados;
+    expect(
+      motivo(await roteiros().reagendar('1', as(20))),
+      contains('favoritos'),
+    );
+    expect(aparelho.guardados, antes);
     favoritos = const {};
   });
 }

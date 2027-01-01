@@ -30,12 +30,18 @@ typedef ContextoRoteiros = ({
 
   /// Nulo para o que a pessoa disse que não quer.
   double? Function(PontoInteresse) gosto,
-  bool Function(PontoInteresse) favorito,
 });
 
 /// Ligado em `app/`.
 final contextoRoteirosProvider = Provider<ContextoRoteiros>(
   (ref) => throw StateError('contextoRoteirosProvider precisa ser injetado'),
+);
+
+/// Os ids dos favoritos que a pessoa pode ver, depois de lidos do aparelho.
+/// Nulo se não der para abri-los. Ligado em `app/`.
+final favoritosNosRoteirosProvider = Provider<Future<Set<String>?> Function()>(
+  (ref) =>
+      () async => const {},
 );
 
 /// Os lugares em volta de um ponto, com o horário de agora. Ligado em `app/`.
@@ -243,6 +249,20 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
       case Ok(:final valor):
         inicio = valor;
     }
+    final favoritos = sugerido.favoritos == null
+        ? const <String>{}
+        : await ref.read(favoritosNosRoteirosProvider)();
+    if (favoritos == null) {
+      // Sem eles, não dá para cumprir o que a pessoa respondeu
+      return Erro(
+        FalhaRoteiro(
+          tr(
+            "Couldn't open your favorites. Nothing was changed.",
+            'Não foi possível abrir seus favoritos. Nada foi alterado.',
+          ),
+        ),
+      );
+    }
     final contexto = ref.read(contextoRoteirosProvider);
     final Calculado calculado;
     switch (calcularPara(
@@ -253,7 +273,7 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
         lugares: lugares,
         filtro: contexto.filtro,
         gosto: contexto.gosto,
-        favorito: contexto.favorito,
+        favorito: (l) => favoritos.contains(l.id),
       ),
       semFavorito: semFavorito,
     )) {

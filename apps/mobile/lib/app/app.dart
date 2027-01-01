@@ -142,9 +142,6 @@ ContextoRoteiros _contextoRoteiros(Ref ref) => (
   },
   noMapa: ref.watch(lugaresSugeridosProvider)?.lugares ?? const [],
   gosto: (lugar) => Perfil.de(ref.read(memoriaProvider)).com(lugar)?.nota,
-  favorito: (lugar) =>
-      ref.read(favoritosVisiveisProvider)?.any((f) => f.ponto.id == lugar.id) ??
-      false,
 );
 
 /// O que os favoritos precisam saber do resto do app.
@@ -156,6 +153,14 @@ ContextoFavoritos _contextoFavoritos(Ref ref) => (
     _ => null,
   },
 );
+
+/// Espera a leitura: logo que o app abre, ainda não se sabe quais são.
+Future<List<String>?> _favoritos(Ref ref) async {
+  await ref.read(meusFavoritosProvider.notifier).pronto();
+  return ref.mounted
+      ? ref.read(favoritosVisiveisProvider)?.map((f) => f.ponto.id).toList()
+      : null;
+}
 
 /// Monta o app com as dependências, ou explica o que falta na configuração.
 ///
@@ -211,15 +216,12 @@ Widget raizDoApp(
         (ref) => ref.watch(preferenciasProvider),
       ),
       favoritosDaPessoaProvider.overrideWith(
-        (ref) => () async {
-          await ref.read(meusFavoritosProvider.notifier).pronto();
-          return ref.mounted
-              ? ref
-                    .read(favoritosVisiveisProvider)
-                    ?.map((f) => f.ponto.id)
-                    .toList()
-              : null;
-        },
+        (ref) =>
+            () => _favoritos(ref),
+      ),
+      favoritosNosRoteirosProvider.overrideWith(
+        (ref) =>
+            () async => (await _favoritos(ref))?.toSet(),
       ),
       adultosLigadosProvider.overrideWith(
         (ref) => ref.watch(preferenciasProvider).adultos,

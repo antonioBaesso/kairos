@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/features/favoritos/domain/favorito.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
@@ -99,6 +101,58 @@ void main() {
     await tocar(tester, find.text('Seguir sem favoritos'));
     expect(aparelho.guardados.single.paradas.first.lugar.id, 'bar');
     expect(aparelho.guardados.single.favoritos, isTrue);
+
+    // Recalcular parte do pedido original, e pergunta de novo
+    final antes = aparelho.guardados.single;
+    await tocar(tester, find.text('Recalcular'));
+    expect(find.textContaining('Nenhum dos seus favoritos'), findsOneWidget);
+    expect(aparelho.guardados.single, antes);
+    await tocar(tester, find.text('Seguir sem favoritos'));
+    expect(find.textContaining('Nenhum dos seus favoritos'), findsNothing);
+    expect(aparelho.guardados.single.paradas.first.lugar.id, 'bar');
+  });
+
+  testWidgets('reagendar logo ao abrir o app espera ler os favoritos', (
+    tester,
+  ) async {
+    final semSegunda = lugarAberto(
+      'bar',
+      Categoria.bar,
+      dias: const [2, 3, 4, 5, 6, 7],
+    );
+    final leitura = Completer<void>();
+    final aparelho = RoteirosFalsos([
+      marcado(
+        '1',
+        emSaoPaulo(2026, 12, 29, 19),
+        [semSegunda],
+        ficticio: false,
+        favoritos: false,
+      ),
+    ]);
+    await abrirApp(
+      tester,
+      demo: false,
+      lugares: LugaresFalsos([
+        semSegunda,
+        fav,
+        lugarAberto('outro', Categoria.bar, passo: 9),
+      ]),
+      favoritos: FavoritosFalsos([Favorito(fav, ficticio: false)])
+        ..leitura = leitura,
+      roteiros: aparelho,
+    );
+    await tocar(tester, find.byTooltip('Explorar outro lugar'));
+    await tocar(tester, find.text('Meus roteiros'));
+    await tocar(tester, find.text('Bar'));
+    await tocar(tester, find.text('Reagendar'));
+    await tocar(tester, find.text('Dia'));
+    await tocar(tester, find.text('28').last);
+    await tocar(tester, find.text('OK'));
+    await tocar(tester, find.text('Reagendar roteiro').last);
+    leitura.complete();
+    await tester.pumpAndSettle();
+    expect(aparelho.guardados.single.paradas.single.lugar.id, 'outro');
   });
 
   testWidgets('a pergunta cabe inteira em tela pequena a 200%', (tester) async {
