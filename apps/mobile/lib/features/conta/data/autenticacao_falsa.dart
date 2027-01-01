@@ -8,7 +8,10 @@ import '../domain/conta.dart';
 /// Contas de mentira, só na memória: para a demonstração e para os testes.
 /// Nada sai do aparelho, e tudo some quando o app fecha.
 final class AutenticacaoFalsa implements Autenticacao {
-  AutenticacaoFalsa();
+  AutenticacaoFalsa({this.confirmaSozinha = false});
+
+  /// Na demonstração não há e-mail para abrir: conferir já confirma.
+  final bool confirmaSozinha;
 
   final _contas = <String, ({String id, String senha, bool verificado})>{};
   final _mudancas = StreamController<Conta?>.broadcast();
@@ -123,6 +126,9 @@ final class AutenticacaoFalsa implements Autenticacao {
 
   @override
   Future<Result<Conta?>> atualizar() => _responder('atualizar', () {
+    if (_email case final dono? when confirmaSozinha) {
+      abrirLinkDeVerificacao(dono);
+    }
     _contar();
     return Ok(_atual);
   });

@@ -266,3 +266,8 @@
 | 2027-01-01 | T26 | A senha nova precisa de 8 caracteres, sem exigir símbolos | Tamanho protege mais que regra de símbolo; o Firebase aceitaria 6 |
 | 2027-01-01 | T26 | Sair da tela no meio do envio não desfaz o cadastro ou o login, só não mexe na tela seguinte | O pedido já saiu do aparelho, e a tela Conta mostra como ficou |
 | 2027-01-01 | T26 | O rótulo dos campos da conta fica em cima, e não dentro | Com letra a 200%, dentro do campo ele era cortado |
+| 2027-01-01 | T27 | 60 s entre e-mails do mesmo tipo, contados só na memória do app | Protege a cota gratuita (150 de senha e 1.000 de confirmação por dia); o Firebase tem o próprio limite para quem reabre o app |
+| 2027-01-01 | T27 | Sem confirmar o e-mail, quem entrou lê, mas não publica, edita, apaga nem denuncia | Mesma regra para toda escrita; o app confere com o provedor antes de recusar |
+| 2027-01-01 | T27 | Recuperar a senha responde sempre a mesma frase | Não revela quem tem conta |
+| 2027-01-01 | T27 | O e-mail digitado passa para a recuperação fora do endereço da rota | Endereços podem ir para registros |
+| 2027-01-01 | T27 | Na demonstração, tocar em "Já abri o link" confirma o e-mail | Nenhum e-mail é enviado, e o aviso da tela diz isso |

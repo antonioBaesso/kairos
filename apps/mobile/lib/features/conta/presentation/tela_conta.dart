@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../application/minha_conta.dart';
 import '../domain/conta.dart';
+import 'confirmar_email.dart';
 import 'sobre_a_demonstracao.dart';
 
 /// A conta é opcional: esta é a única tela que fala dela sem a pessoa pedir.
@@ -75,40 +76,43 @@ class _SemConta extends StatelessWidget {
   }
 }
 
-class _ComConta extends StatelessWidget {
+class _ComConta extends ConsumerWidget {
   const _ComConta(this.conta);
 
   final Conta conta;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final cores = CoresApp.of(context);
     final textos = Theme.of(context).textTheme;
-    return ListView(
-      padding: const EdgeInsets.all(Espacos.md),
-      children: [
-        const SobreADemonstracao(),
-        const SizedBox(height: Espacos.sm),
-        Text(
-          tr("You're signed in as", 'Você entrou como'),
-          style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
-        ),
-        Text(conta.email, style: textos.titleLarge),
-        const SizedBox(height: Espacos.sm),
-        if (!conta.verificado)
-          Semantics(
-            container: true,
-            liveRegion: true,
-            child: Text(
-              tr(
-                "Your email isn't verified yet. Open the link we sent you.",
-                'O seu e-mail ainda não foi confirmado. Abra o link que '
-                    'enviamos.',
-              ),
-              style: textos.bodyMedium,
-            ),
+    final conferir = ref.read(minhaContaProvider.notifier).conferir;
+    return RefreshIndicator(
+      onRefresh: conferir,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(Espacos.md),
+        children: [
+          const SobreADemonstracao(),
+          const SizedBox(height: Espacos.sm),
+          Text(
+            tr("You're signed in as", 'Você entrou como'),
+            style: textos.bodyMedium?.copyWith(color: cores.textoSecundario),
           ),
-      ],
+          Text(conta.email, style: textos.titleLarge),
+          const SizedBox(height: Espacos.sm),
+          if (conta.verificado)
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: Text(
+                tr('Email verified', 'E-mail confirmado'),
+                style: textos.bodyMedium,
+              ),
+            )
+          else
+            AvisoDeConfirmacao(aoConferir: conferir),
+        ],
+      ),
     );
   }
 }

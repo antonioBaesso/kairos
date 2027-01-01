@@ -10,6 +10,7 @@ import 'package:riverpod/riverpod.dart';
 import '../../../apoio/contrato_autenticacao.dart';
 
 void main() {
+  final formulario = formularioDaContaProvider(Formulario.criar);
   late AutenticacaoFalsa provedor;
   late ProviderContainer container;
   setUp(() {
@@ -20,21 +21,21 @@ void main() {
   });
 
   test('um envio por vez; enviando, e depois o resultado', () async {
-    final tela = container.listen(formularioDaContaProvider, (_, _) {});
-    final f = container.read(formularioDaContaProvider.notifier);
+    final tela = container.listen(formulario, (_, _) {});
+    final f = container.read(formulario.notifier);
     provedor.espera = Completer();
     final primeiro = f.criar(email, senha);
     expect(tela.read().enviando, isTrue);
     expect(await f.criar(email, senha), isFalse);
     provedor.espera!.complete();
     expect(await primeiro, isTrue);
-    expect(tela.read(), (enviando: false, falha: null));
+    expect(tela.read(), (enviando: false, falha: null, enviado: true));
     expect(provedor.pedidos, ['criar']);
   });
 
   test('a falha fica à vista até o próximo envio', () async {
-    final tela = container.listen(formularioDaContaProvider, (_, _) {});
-    final f = container.read(formularioDaContaProvider.notifier);
+    final tela = container.listen(formulario, (_, _) {});
+    final f = container.read(formulario.notifier);
     expect(await f.entrar(email, senha), isFalse);
     expect(
       tela.read().falha,
@@ -46,11 +47,9 @@ void main() {
 
   test('tela fechada: a resposta não mexe em nada, e a conta vale', () async {
     final conta = container.listen(minhaContaProvider, (_, _) {});
-    final tela = container.listen(formularioDaContaProvider, (_, _) {});
+    final tela = container.listen(formulario, (_, _) {});
     provedor.espera = Completer();
-    final envio = container
-        .read(formularioDaContaProvider.notifier)
-        .criar(email, senha);
+    final envio = container.read(formulario.notifier).criar(email, senha);
     tela.close();
     await container.pump();
     provedor.espera!.complete();

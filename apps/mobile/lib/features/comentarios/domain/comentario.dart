@@ -61,6 +61,9 @@ enum MotivoSemComentario {
 
   /// O servidor não reconhece mais este aparelho como quem escreveu.
   semDireito,
+
+  /// Quem entrou numa conta só escreve depois de confirmar o e-mail dela.
+  emailNaoConfirmado,
 }
 
 final class FalhaComentarios extends Falha {
@@ -99,6 +102,11 @@ final class FalhaComentarios extends Falha {
       "This device can't change this comment anymore. It's still public.",
       'Este aparelho não pode mais mudar este comentário. Ele continua '
           'público.',
+    ),
+    MotivoSemComentario.emailNaoConfirmado => tr(
+      'Verify your email to write with your account. We sent you a link.',
+      'Confirme o seu e-mail para escrever com a sua conta. Enviamos um link '
+          'para você.',
     ),
   };
 }
