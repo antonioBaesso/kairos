@@ -77,7 +77,12 @@ class WidgetKairos : AppWidgetProvider() {
                     else -> 2
                 },
                 Intent(context, MainActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    // Com outro app aberto por cima do Kairos, sem isto haveria dois Kairos
+                    .addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP,
+                    )
                     .putExtra(MainActivity.CAMINHO, caminho),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )

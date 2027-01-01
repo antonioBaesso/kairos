@@ -33,8 +33,15 @@
         <item name="android:layout_weight">1</item>
         <item name="android:background">@drawable/widget_atalho</item>
         <item name="android:gravity">center</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:padding">8dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <!-- A palavra encolhe em vez de quebrar quando a letra é grande e o widget, estreito -->
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">12dp</item>
+        <item name="android:autoSizeMaxTextSize">16sp</item>
         <item name="android:textColor">@color/widget_sobre_acao</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
