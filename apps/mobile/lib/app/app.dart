@@ -167,6 +167,9 @@ Widget raizDoApp(
       vozNaBuscaProvider.overrideWithValue(
         (aoOuvir) => BotaoFalar(uso: UsoDaVoz.busca, aoOuvir: aoOuvir),
       ),
+      vozNaMensagemProvider.overrideWithValue(
+        (aoOuvir) => BotaoFalar(uso: UsoDaVoz.mensagem, aoOuvir: aoOuvir),
+      ),
       acaoExtraProvider.overrideWithValue(
         (lugar, {required ficticio}) => Column(
           mainAxisSize: MainAxisSize.min,

@@ -1,23 +1,26 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
+import 'package:kairos/core/widgets/botao_de_voz.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/conversa.dart';
+import '../domain/rascunho.dart';
 
 /// Onde a pessoa escreve. Com [livre] falso, dá para escrever, não enviar.
-class CampoPergunta extends StatefulWidget {
+class CampoPergunta extends ConsumerStatefulWidget {
   const CampoPergunta({required this.aoEnviar, required this.livre, super.key});
 
   final ValueChanged<String> aoEnviar;
   final bool livre;
 
   @override
-  State<CampoPergunta> createState() => _CampoPerguntaState();
+  ConsumerState<CampoPergunta> createState() => _CampoPerguntaState();
 }
 
-class _CampoPerguntaState extends State<CampoPergunta> {
+class _CampoPerguntaState extends ConsumerState<CampoPergunta> {
   final _campo = TextEditingController();
 
   @override
@@ -38,6 +41,19 @@ class _CampoPerguntaState extends State<CampoPergunta> {
     if (!_pode) return;
     widget.aoEnviar(_campo.text);
     _campo.clear();
+  }
+
+  /// Entra no rascunho; quem envia é a pessoa, depois de conferir.
+  void _ouviu(String ditado) {
+    final texto = juntarDitado(
+      _campo.text,
+      ditado,
+      limite: Conversa.tamanhoDaMensagem,
+    );
+    _campo.value = TextEditingValue(
+      text: texto,
+      selection: TextSelection.collapsed(offset: texto.length),
+    );
   }
 
   @override
@@ -89,6 +105,7 @@ class _CampoPerguntaState extends State<CampoPergunta> {
                     ),
                     counterText: '',
                     filled: true,
+                    suffixIcon: ref.watch(vozNaMensagemProvider)?.call(_ouviu),
                     fillColor: cores.superficie,
                     enabledBorder: borda(),
                     focusedBorder: borda(2),

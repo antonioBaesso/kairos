@@ -199,6 +199,14 @@ void main() {
     }
   });
 
+  testWidgets('o ditado no assistente também sai em inglês', (tester) async {
+    await abrirApp(tester, lingua: _ingles);
+    await tocar(tester, find.byTooltip('Ask the assistant'));
+    await tocar(tester, find.byTooltip('Dictate message'));
+    expect(find.text('Dictate message'), findsOneWidget);
+    expect(find.text('Stop'), findsOneWidget);
+  });
+
   group('regras em inglês', () {
     setUp(() => idiomaAtual = Idioma.ingles);
     tearDown(() => idiomaAtual = Idioma.portugues);

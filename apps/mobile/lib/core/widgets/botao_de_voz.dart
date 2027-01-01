@@ -6,3 +6,5 @@ import 'package:flutter/widgets.dart';
 typedef BotaoDeVoz = Widget Function(ValueChanged<String> aoOuvir);
 
 final vozNaBuscaProvider = Provider<BotaoDeVoz?>((ref) => null);
+
+final vozNaMensagemProvider = Provider<BotaoDeVoz?>((ref) => null);
