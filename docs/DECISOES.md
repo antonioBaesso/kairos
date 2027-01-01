@@ -247,3 +247,6 @@
 | 2027-01-01 | T22 | Ao trocar a língua do aparelho com o app fechado, o roteiro no widget só muda quando ele abrir; até lá, pode haver as duas línguas | O texto vem pronto do app, e a alternativa repetiria as regras em Kotlin |
 | 2027-01-01 | T22 | Com letra muito grande e título longo, o widget corta a primeira parada | A data e o selo importam mais, o leitor de tela recebe tudo e dá para aumentar o widget |
 | 2027-01-01 | T22 | Tocar no widget fecha o que outro app tiver aberto por cima do Kairos na mesma tarefa | Sem isso poderia haver duas cópias do Kairos, e a antiga regravaria roteiros já apagados |
+| 2027-01-01 | T23 | Os fontes do widget do iOS ficam fora do `Runner.xcodeproj` até alguém ligá-los num Mac | Sem Xcode não dá para conferir; um alvo escrito à mão poderia quebrar a compilação do app de iOS |
+| 2027-01-01 | T23 | A linha do tempo do widget do iOS tem uma entrada no fim de cada roteiro | O próximo assume na hora, sem acordar o app nem gastar atualizações do sistema |
+| 2027-01-01 | T23 | A tarefa continua em aberto | O plano exige build, assinatura, App Group e toques vistos no iOS, e não há Mac |

@@ -90,6 +90,7 @@ testes comuns (`app/percurso_test.dart`).
 | T22 | Tocar abre a tela certa; excluir ou alterar atualiza | `app/widget_inicial_test.dart`: "o widget abre o roteiro, e voltar leva ao mapa", "com o app aberto, fecha o que estiver na frente", "apagar o roteiro tira do widget", "reagendar muda a data no widget", "voltar ao app e trocar a língua atualizam o widget" |
 | T22 | Proibir +18 tira o roteiro com lugar adulto | `app/widget_inicial_test.dart`: "proibir +18 tira do widget o roteiro com lugar adulto"; `widget_inicial/domain/resumo_test.dart`: "roteiro com lugar adulto escondido não deixa rastro" |
 | T22 | Sem permissão nova; só na tela inicial; cores dos dois temas | `plataforma_test.dart`: "o widget não pede permissão, não aparece bloqueado e usa o tema" |
+| T23 | **Em aberto:** o código do widget do iOS combina com o do Android | `widget_ios_test.dart` só compara textos: campos, grupo, cores, línguas. Não prova nenhum critério de aceite |
 
 Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`, e o mesmo vale para `viagens`,
 `assistente`, `favoritos` e `roteiros`.
@@ -126,6 +127,8 @@ Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`,
   GitHub Actions. Não foram vistos a atualização periódica de 30 minutos, o TalkBack nem outras telas iniciais.
   Todas as conferências foram no tamanho 4x2; o menor tamanho não foi visto. O desenho e os toques só foram vistos no emulador,
   sem teste automatizado.
+- **Widget do iOS (T23): tarefa em aberto.** O código está em `apps/mobile/ios/WidgetKairos/`, mas nunca foi compilado, não
+  está no projeto do Xcode e não aparece para ninguém. Falta ligar, assinar e conferir num Mac, com a lista do `LEIA-ME.md`.
 - **Docker:** a imagem não foi construída, porque a máquina de desenvolvimento não tem Docker. Os comandos do
   `Dockerfile` foram executados fora dele, e o servidor compilou.
 - **Uso por muita gente:** não houve teste de carga.
