@@ -317,3 +317,8 @@
 | 2027-01-01 | reminders | On opening the app, a reminder less than 1 h overdue that hasn't appeared yet is shown right away | Rescheduling everything deleted what Android was delaying |
 | 2027-01-01 | English | The documents are now in English; file names, code identifiers, comments and test names remain in Portuguese. Changes the earlier decision | Request of the project owner, for readers abroad; renaming the code would change nothing for users |
 | 2027-01-01 | English | `docs/SPEC.md`, `docs/ARQUITETURA.md` and `CLAUDE.md` keep the Portuguese original, with a copy in `docs/english/` | The harness protects them, and they are what the AI follows |
+| 2027-01-01 | surprise | "Surprise me" became a fixed button above the message field, and an icon beside it when there is little height | Request of the project owner: after the first message it was only an icon in the header |
+| 2027-01-01 | surprise | A refused kind ("no restaurants") stays out for the rest of the conversation, until the person asks for it; it also applies to the place's name | Otherwise the next tap on the button would bring back what the person had just refused |
+| 2027-01-01 | surprise | Common typos, such as "supreenda", also count as the request | They went to the AI, which doesn't know the rules of the surprise |
+| 2027-01-01 | visited | The history only has what the person marks with "I've been here", with the date of the mark | Deducing visits would require recording the location, which the spec forbids |
+| 2027-01-01 | visited | One entry per place; marking doesn't count as a taste in the assistant's memory | Having been somewhere doesn't mean having liked it |

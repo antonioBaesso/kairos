@@ -36,7 +36,8 @@ I was travelling in São Paulo and wanted a simpler way to find out what to do a
 - **Favorites.** Tap the heart on a place: its bubble gets a heart too, and you find it again from the search bar, even offline.
 - **Scheduled itineraries.** Pick another day for an itinerary: Kairos checks that day's opening hours, swaps what will be closed and keeps it in the app's calendar. Before planning, it asks whether to use your favorites. Each stop can also go to the phone's calendar.
 - **Reminders.** A notification a day and two hours before each scheduled itinerary; tapping it opens the itinerary. The phone makes them itself, with no server involved, and a switch in the settings turns them off.
-- **Surprise me.** Two places outside your usual: no favorites, no places saved in trips and none of the kinds you choose most. It says why in plain facts.
+- **Surprise me.** Two places outside your usual: no favorites, no places saved in trips or already visited, and none of the kinds you choose most. Add "no restaurants" and it keeps them out for the rest of the conversation. It says why in plain facts.
+- **Visited places.** Tap "I've been here" on a place and it goes to your history, in Explore. The app never guesses it from your location, and the history stays on the phone.
 - **Comments.** Read what others say about a place and leave yours, with just a nickname. Edit or delete it whenever you like, report someone else's, and reread the last ones offline.
 - **Optional account.** Everything works without one: the app invites you to sign in when it opens, and you can turn that off. With an email and password, your comments follow you to any phone, and you can bring the ones you wrote before. Deleting the account deletes them too.
 - **Home screen widget (Android).** Your next itinerary at a glance, or shortcuts to the map and favorites. It uses no network and needs no permission. The iOS version is written but not built or tested yet.
@@ -155,14 +156,14 @@ sequenceDiagram
 - Text from outside sources is treated as data, never as instructions to the model.
 - The microphone is on only while you speak and stops if you leave the app. The phone's voice service may send the audio to its provider, and the app says so before asking for permission.
 - Comments need no account: the server keeps only a hash of each device's secret, and never an IP address or location.
-- With an account, the email and password go straight from the phone to Firebase, by Google. The Kairos server never receives the password or stores the email: it keeps a pseudonym. Favorites, trips, itineraries and memory are never sent because you signed in.
+- With an account, the email and password go straight from the phone to Firebase, by Google. The Kairos server never receives the password or stores the email: it keeps a pseudonym. Favorites, trips, itineraries, visited places and memory are never sent because you signed in.
 - On Android, password screens are hidden from screenshots and recordings.
 - Coordinates never go to the logs and are not stored on the server.
 - Photo fetching from websites is protected against access to internal networks.
 
 ## Quality
 
-- **1,209 automated tests:** 907 in the app and 302 in the server.
+- **1,225 automated tests:** 923 in the app and 302 in the server.
 - At least 80% coverage of business rules, required by the build.
 - Each business rule of the new features is [linked to the test that proves it](docs/CONFERENCIA.md).
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.

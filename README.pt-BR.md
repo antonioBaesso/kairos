@@ -36,7 +36,8 @@ Eu estava viajando em São Paulo e queria um jeito mais simples de descobrir o q
 - **Favoritos.** Toque no coração de um lugar: a bolha dele também ganha um coração, e você o reencontra pela barra de pesquisa, mesmo sem conexão.
 - **Roteiros agendados.** Escolha outro dia para um roteiro: o Kairos confere os horários desse dia, troca o que estiver fechado e guarda no calendário do app. Antes de montar, pergunta se deve usar seus favoritos. Cada parada também pode ir para o calendário do celular.
 - **Lembretes.** Uma notificação um dia e duas horas antes de cada roteiro agendado; tocar nela abre o roteiro. Quem avisa é o próprio aparelho, sem servidor, e dá para desligar nas configurações.
-- **Me surpreenda.** Dois lugares fora do seu costume: sem favoritos, sem lugares guardados em viagens e sem os tipos que você mais escolhe. O motivo é dito em fatos.
+- **Me surpreenda.** Dois lugares fora do seu costume: sem favoritos, sem lugares guardados em viagens ou já visitados e sem os tipos que você mais escolhe. Diga "sem restaurante" e eles ficam de fora pelo resto da conversa. O motivo é dito em fatos.
+- **Lugares visitados.** Toque em "Já fui aqui" num lugar e ele entra no seu histórico, em Explorar. O app nunca deduz isso da sua localização, e o histórico fica só no celular.
 - **Comentários.** Leia o que dizem de um lugar e deixe o seu, só com um apelido. Edite ou apague quando quiser, denuncie o de outra pessoa e releia os últimos sem conexão.
 - **Conta opcional.** Tudo funciona sem ela: o app convida a entrar ao abrir, e dá para desligar o convite. Com e-mail e senha, os seus comentários valem em qualquer celular, e dá para levar os que você já tinha escrito. Excluir a conta apaga todos eles.
 - **Widget na tela inicial (Android).** O próximo roteiro à vista, ou atalhos para o mapa e os favoritos. Não usa rede nem precisa de permissão. A versão de iOS está escrita, mas ainda não foi compilada nem testada.
@@ -155,14 +156,14 @@ sequenceDiagram
 - Texto vindo de fontes externas é tratado como dado, nunca como instrução para o modelo.
 - O microfone fica ligado só enquanto você fala e para se você sair do app. O serviço de voz do aparelho pode enviar o áudio ao provedor dele, e o app diz isso antes de pedir a permissão.
 - Os comentários não exigem conta: o servidor guarda só o hash do segredo de cada aparelho, e nunca o IP nem a localização.
-- Com conta, o e-mail e a senha vão direto do celular ao Firebase, do Google. O servidor do Kairos nunca recebe a senha nem guarda o e-mail: fica só com um pseudônimo. Entrar não envia favoritos, viagens, roteiros nem a memória.
+- Com conta, o e-mail e a senha vão direto do celular ao Firebase, do Google. O servidor do Kairos nunca recebe a senha nem guarda o e-mail: fica só com um pseudônimo. Entrar não envia favoritos, viagens, roteiros, lugares visitados nem a memória.
 - No Android, as telas com senha não aparecem em capturas nem gravações.
 - As coordenadas não vão para os logs nem ficam guardadas no servidor.
 - A busca de fotos em sites é protegida contra acesso a redes internas.
 
 ## Qualidade
 
-- **1.209 testes automatizados:** 907 no app e 302 no servidor.
+- **1.225 testes automatizados:** 923 no app e 302 no servidor.
 - Cobertura mínima de 80% nas regras de negócio, exigida pelo build.
 - Cada regra de negócio das funções novas está [ligada ao teste que a comprova](docs/CONFERENCIA.md).
 - Acessibilidade testada: texto a 200% em tela pequena, leitor de tela, contraste e menos movimento.
