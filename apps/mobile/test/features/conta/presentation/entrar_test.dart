@@ -68,6 +68,22 @@ void main() {
     expect(provedor.pedidos, ['criar']);
   });
 
+  testWidgets('dá para criar a conta só pelo teclado', (tester) async {
+    await abrirConta(tester);
+    await tocar(tester, botao('Criar conta'));
+    await tester.showKeyboard(campo('E-mail'));
+    for (final (texto, tecla) in [
+      (email, TextInputAction.next),
+      (senha, TextInputAction.next),
+      (senha, TextInputAction.done),
+    ]) {
+      tester.testTextInput.enterText(texto);
+      await tester.testTextInput.receiveAction(tecla);
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Você entrou como'), findsOneWidget);
+  });
+
   testWidgets('confere os campos antes de enviar', (tester) async {
     await abrirConta(tester);
     await tocar(tester, botao('Criar conta'));
