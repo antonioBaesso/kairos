@@ -193,3 +193,11 @@
 | 2027-01-01 | T16 | No ajuste, os favoritos vêm antes, mas não são obrigatórios | A pessoa pode estar pedindo para trocar justo o favorito |
 | 2027-01-01 | T16 | Ao reagendar, se nenhum favorito abre no dia, o app avisa e oferece seguir sem eles, só naquele cálculo | O plano proíbe trocar em silêncio, e a resposta original não muda |
 | 2027-01-01 | T16 | Um lugar do roteiro "sem favoritos" que virou favorito depois continua nele ao reagendar | A pessoa gostou dele ali: tirá-lo seria o contrário do que ela quer |
+| 2027-01-01 | T17 | A surpresa é sempre montada pelas regras do app, com ou sem IA | O que fica de fora não pode depender do modelo, e o resultado é o mesmo sem internet para a IA |
+| 2027-01-01 | T17 | Sem dois lugares em 3 km, procura dois em 5 km; só depois aceita um | O padrão são duas paradas, e o plano permite ampliar uma vez |
+| 2027-01-01 | T17 | 10 km só quando a pessoa toca em "até 10 km" | O plano limita a 5 km a ampliação automática e pede que se ofereça mudar a distância |
+| 2027-01-01 | T17 | Abrir o lugar pela surpresa não conta na memória; agendar vale 3 pontos e tocar em "Como chegar" continua contando | Ver não é escolher; ir até lá é |
+| 2027-01-01 | T17 | Se favoritos ou viagens não abrem, a surpresa não é montada | Um lugar conhecido poderia aparecer como novidade |
+| 2027-01-01 | T17 | Favoritos adultos escondidos também ficam de fora da surpresa, sem ser citados | Só servem para excluir, e nada sobre eles aparece |
+| 2027-01-01 | T17 | O que a pessoa disse não gostar também fica de fora | Surpresa não é ignorar o que ela já recusou |
+| 2027-01-01 | T17 | O servidor já aceitava `raio`; o app passou a mandá-lo só na surpresa | O mapa continua com os 3 km de sempre |

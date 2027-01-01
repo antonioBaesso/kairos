@@ -8,7 +8,7 @@ A living map of the places around you, and an assistant that turns a few words i
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_and_server-2D6B98?logo=dart&logoColor=white)
-![Tests](https://img.shields.io/badge/automated_tests-807-2D6B98)
+![Tests](https://img.shields.io/badge/automated_tests-836-2D6B98)
 ![Architecture](https://img.shields.io/badge/Clean_Architecture-enforced_by_script-262C37)
 
 Groq powers the AI inside the app. Claude Code was the development tool used to build it, under my direction — it is not a runtime dependency. [See my part in it](#how-it-was-built-and-my-part-in-it).
@@ -35,6 +35,7 @@ I was travelling in São Paulo and wanted a simpler way to find out what to do a
 - **Suggestions that fit you.** A bar on the map suggests a place each time you open the app or change city, based on what you told the assistant and the places you usually pick. If you like theatre, it looks for theatres, better-known ones first. One tap brings another.
 - **Favorites.** Tap the heart on a place and find it again from the search bar, even offline.
 - **Scheduled itineraries.** Pick another day for an itinerary: Kairos checks that day's opening hours, swaps what will be closed and keeps it in the app's calendar. Before planning, it asks whether to use your favorites. Each stop can also go to the phone's calendar.
+- **Surprise me.** Two places outside your usual: no favorites, no places saved in trips and none of the kinds you choose most. It says why in plain facts.
 - **Trips.** Explore another city and save places. Everything stays on the phone.
 - **English and Portuguese.** The app follows the phone's language, and so does the assistant.
 
@@ -106,7 +107,7 @@ flowchart TB
 
 ## Quality
 
-- **807 automated tests:** 583 in the app and 224 in the server.
+- **836 automated tests:** 612 in the app and 224 in the server.
 - At least 80% coverage of business rules, required by the build.
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.
 - One command, `./scripts/verify.sh full`, checks format, analysis, architecture, tests and coverage, builds the APK, walks through the app on the emulator and starts the server.
