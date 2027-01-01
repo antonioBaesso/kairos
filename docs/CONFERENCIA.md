@@ -39,9 +39,14 @@ testes comuns (`app/percurso_test.dart`).
 | T13 | Favorito de outra cidade abre sem conexão, e o mapa vai até ele | `favoritos/presentation/favoritos_test.dart`: "sem conexão, o de outra cidade abre, e o mapa vai até ele" |
 | T13 | Adulto escondido não aparece nem conta, e volta ao religar | `favoritos/presentation/favoritos_test.dart`: "adulto escondido não aparece nem conta; volta ao religar", "o nome do adulto não fica no mapa depois de escondido" |
 | T13 | Leitor de tela, contraste nos dois temas e texto a 200% | `favoritos/presentation/favoritos_test.dart`: "o leitor de tela sabe de qual lugar é cada botão", "dá para ler no tema …", "… a 200%, com teclado: acha, abre e lê tudo" |
+| T14 | Data fora do intervalo, horário inválido ou choque são recusados com mensagem | `roteiros/domain/roteiro_agendado_test.dart`: "de hoje até 90 dias à frente", "horário que não existe é recusado"; `roteiros/application/meus_roteiros_test.dart`: "dois não se sobrepõem, mas um pode começar quando outro acaba"; `roteiros/presentation/roteiros_test.dart`: "hora que já passou é recusada, com o motivo" |
+| T14 | Lugar fechado no novo dia é trocado; sem roteiro possível, diz o motivo e não salva | `roteiros/domain/calcular_test.dart`: "fechado no novo dia dá lugar a outro do mesmo tipo"; `roteiros/presentation/roteiros_test.dart`: "roteiro da IA também se agenda; fechado no dia é trocado", "sem nada aberto no dia, diz o motivo e não guarda" |
+| T14 | O dia marcado abre a lista; reagendar confere de novo; apagar confirma; tudo persiste | `roteiros/presentation/roteiros_test.dart`: "o dia marcado abre a lista dele; outro mês também", "apagar pede confirmação, e falha ao gravar aparece", "da conversa ao calendário, e continua ao reabrir o app"; `roteiros/application/meus_roteiros_test.dart`: "reagendar confere de novo, em volta da primeira parada"; `roteiros/data/roteiros_no_aparelho_test.dart`: "ao reabrir o app, os roteiros continuam lá, inteiros" |
+| T14 | Não muda sozinho; mostra a data do cálculo e permite recalcular | `roteiros/application/meus_roteiros_test.dart`: "o roteiro não muda sozinho quando o lugar muda"; `roteiros/presentation/roteiros_test.dart`: "recalcular atualiza a data; sem conexão, fica como estava" |
+| T14 | Virada de dia, meia-noite, ano bissexto e adulto escondido | `roteiros/domain/calcular_test.dart`: "passa da meia-noite e vira o ano", "o adulto escondido sai, e outro escondido não entra"; `roteiros/domain/roteiro_agendado_test.dart`: "29 de fevereiro só em ano bissexto", "hoje é o dia do lugar, mesmo que no aparelho já seja amanhã"; `roteiros/presentation/roteiros_test.dart`: "lugar adulto escondido: nem nome nem tipo aparecem" |
 
 Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`, e o mesmo vale para `viagens`,
-`assistente` e `favoritos`.
+`assistente`, `favoritos` e `roteiros`.
 
 ## Feito com ressalva
 
