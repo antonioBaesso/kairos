@@ -173,6 +173,8 @@
 | 2027-01-01 | T14 | Montado de onde a pessoa está, o roteiro começa na primeira parada; montado numa cidade escolhida, parte do centro dela | O plano proíbe contar com a localização de hoje, e o app promete não guardá-la |
 | 2027-01-01 | T14 | O cálculo mantém as paradas que estarão abertas durante a visita, espera até 1 hora e só então troca: primeiro pelo mesmo tipo, depois por outro tipo do pedido | É o mesmo roteiro em outro dia, e não um novo |
 | 2027-01-01 | T14 | Parada sem substituta sai, e a tela diz quantas saíram; só sem nenhuma parada é que nada é guardado | Um roteiro menor ainda serve, desde que isso fique claro |
+| 2027-01-01 | T14 | O roteiro guarda também as paradas do pedido original, e todo recálculo parte delas | A parada que não serviu num dia volta quando o novo dia permitir |
+| 2027-01-01 | T14 | O período mostrado começa na hora escolhida, mesmo que a primeira parada abra depois | É a hora que a pessoa reservou; a de cada parada aparece logo abaixo |
 | 2027-01-01 | T14 | Ao reagendar, sem conexão não há cálculo | Com o horário antigo, o app poderia marcar um lugar fechado |
 | 2027-01-01 | T14 | O caminho entre paradas é estimado pela distância, também nos roteiros da IA | As linhas e os horários de ônibus de hoje não valem para outro dia |
 | 2027-01-01 | T14 | A hora escolhida usa o fuso que o lugar tem hoje; recalcular usa o novo, se ele mudar | O servidor só informa o fuso atual; perto do horário de verão pode haver 1 hora de diferença |
