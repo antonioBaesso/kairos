@@ -94,6 +94,22 @@ void main() {
     await tocar(tester, find.text('What can I do tonight?'));
     await tocar(tester, find.byTooltip('Plan an itinerary'));
     await tocar(tester, find.text('Plan an itinerary').last);
+    await tocar(tester, find.text('Schedule for another day'));
+    final agendar = find.widgetWithText(FilledButton, 'Schedule itinerary');
+    await tocar(tester, agendar);
+    await tocar(tester, find.text('Day'));
+    await tocar(tester, find.text('29').last);
+    await tocar(tester, find.text('OK'));
+    await tocar(tester, find.text('Start time'));
+    await tocar(tester, find.text('OK'));
+    await tocar(tester, agendar);
+    expect(find.textContaining('Calculated on Dec 27, 2026'), findsOneWidget);
+    await tocar(tester, find.text('Delete itinerary'));
+    await tocar(tester, find.text('Cancel'));
+    await voltarAoMapa(tester);
+    await tocar(tester, find.text('Explore'));
+    await tocar(tester, find.text('My itineraries'));
+    expect(find.text('December 2026'), findsOneWidget);
   });
 
   testWidgets('em inglês, tudo inteiro em tela pequena com texto a 200%', (

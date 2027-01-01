@@ -14,6 +14,8 @@ import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
 import 'package:kairos/features/mapa/presentation/tela_explorar.dart';
 import 'package:kairos/features/mapa/presentation/tela_mapa.dart';
 import 'package:kairos/features/mapa/presentation/widgets/foto_lugar.dart';
+import 'package:kairos/features/roteiros/presentation/tela_roteiro.dart';
+import 'package:kairos/features/roteiros/presentation/tela_roteiros.dart';
 import 'package:kairos/features/viagens/domain/viagem.dart';
 import 'package:kairos/features/viagens/presentation/formulario_viagem.dart';
 import 'package:kairos/features/viagens/presentation/tela_viagem.dart';
@@ -57,6 +59,18 @@ final rotasProvider = Provider<GoRouter>((ref) {
             favorito.centro,
             (ponto: favorito.ponto, ficticio: favorito.ficticio),
           ),
+        ),
+      ),
+      GoRoute(
+        path: Caminhos.roteiros,
+        builder: (context, state) => const TelaRoteiros(),
+      ),
+      GoRoute(
+        path: Caminhos.roteiro(':id'),
+        builder: (context, state) => TelaRoteiro(
+          state.pathParameters['id']!,
+          abrir: (context, lugar, {required ficticio}) =>
+              abrirPainel(context, lugar, ficticio: ficticio),
         ),
       ),
       GoRoute(
