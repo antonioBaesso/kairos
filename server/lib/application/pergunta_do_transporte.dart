@@ -22,7 +22,14 @@ List<String> get opcoesDeTransporte => [
 /// Nulo nos outros casos. Sozinha, a resposta parecia assunto novo ao modelo,
 /// que dizia "entendido" e esquecia o roteiro.
 PedidoDePlano? pedidoQueEsperava(PedidoDePlano p) {
-  if (p.conversa case [
+  // A resposta que falhou no caminho fica na conversa, e a pessoa a repete
+  var fim = p.conversa.length;
+  while (fim > 0 &&
+      p.conversa[fim - 1].daPessoa &&
+      _ler(p.conversa[fim - 1].texto) != null) {
+    fim--;
+  }
+  if (p.conversa.sublist(0, fim) case [
     ...final antes,
     (daPessoa: true, texto: final pedido),
     (daPessoa: false, texto: _emIngles || _emPortugues),
@@ -44,23 +51,35 @@ PedidoDePlano? pedidoQueEsperava(PedidoDePlano p) {
   return null;
 }
 
-/// Só respostas curtas: quem diz mais do que isso pode estar mudando o pedido.
+/// Nulo se há mais do que a resposta, ou mais de um transporte: a pessoa pode
+/// estar mudando o pedido.
 Transporte? _ler(String mensagem) {
-  final dito = simplificar(mensagem);
-  for (final MapEntry(key: transporte, value: formas) in _formas.entries) {
-    if (formas.hasMatch(dito)) return transporte;
+  final ditos = <Transporte>{};
+  for (final palavra in simplificar(mensagem).split(' ')) {
+    if (_palavras[palavra] case final t?) {
+      ditos.add(t);
+    } else if (!_semPeso.contains(palavra)) {
+      return null;
+    }
   }
-  return null;
+  return ditos.length == 1 ? ditos.single : null;
 }
 
-final _formas = {
-  Transporte.publico: _forma(
-    'transporte publico|publico|onibus|metro|trem|'
-    'public transport|public transit|transit|bus|subway|train',
-  ),
-  Transporte.carro: _forma('carro|uber|taxi|car|cab'),
-  Transporte.aPe: _forma('a pe|pe|andando|caminhando|on foot|foot|walking'),
+final _palavras = {
+  for (final (transporte, palavras) in const [
+    (
+      Transporte.publico,
+      'publico onibus metro trem public transit bus subway train',
+    ),
+    (Transporte.carro, 'carro uber taxi car cab'),
+    (Transporte.aPe, 'pe andando caminhando foot walk walking'),
+  ])
+    for (final p in palavras.split(' ')) p: transporte,
 };
 
-RegExp _forma(String nomes) =>
-    RegExp('^(?:(?:eu )?(?:vou|prefiro) )?(?:(?:de|by) )?(?:$nomes)\$');
+final _semPeso =
+    'transporte transport transportation a o e de no na meu minha eu vou ir '
+            'quero prefiro pode ser por favor mesmo sim '
+            'i ll d m my the by on and with going go prefer like please just'
+        .split(' ')
+        .toSet();

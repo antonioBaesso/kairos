@@ -213,11 +213,12 @@ final class Planejar {
                   'option.',
               'Não achei exatamente o que você pediu, mas há outra opção.',
             )
-          else if (falaDeOutro(
-            montagem.texto,
-            candidatos.expand((l) => l),
-            paradas.map((p) => p.ponto),
-          ))
+          else if (montagem.texto.isEmpty ||
+              falaDeOutro(
+                montagem.texto,
+                candidatos.expand((l) => l),
+                paradas.map((p) => p.ponto),
+              ))
             tr('Here is your itinerary.', 'Aqui está o seu roteiro.')
           else
             montagem.texto,

@@ -15,13 +15,14 @@ void main() {
   Future<Plano> planejar(
     String mensagem, {
     List<FalaAnterior> conversa = const [],
+    Favoritos favoritos = const Favoritos(),
   }) async {
     final r =
         await Planejar(
           planejador: modelo,
           busca: BuscaFalsa()
             ..devolve = [
-              [lugar('a')],
+              [lugar('a'), lugar('fav')],
             ],
           trajetos: {
             for (final t in Transporte.values) t: TrajetosEstimados(t),
@@ -32,6 +33,7 @@ void main() {
             centro: casa,
             momento: Momento(agora, -180),
             conversa: conversa,
+            favoritos: favoritos,
           ),
         );
     return (r as Ok<Plano?>).valor!;
@@ -82,6 +84,11 @@ void main() {
       ('vou de carro', Transporte.carro),
       ('Uber', Transporte.carro),
       ('a pé!', Transporte.aPe),
+      ('Transporte público, por favor', Transporte.publico),
+      ('ônibus e metrô', Transporte.publico),
+      ('carro mesmo', Transporte.carro),
+      ('no carro', Transporte.carro),
+      ("I'll walk", Transporte.aPe),
     ]) {
       modelo.entendido = entendido;
       final plano = await planejar(
@@ -94,6 +101,60 @@ void main() {
       expect(modelo.lido!.mensagem, pedido, reason: texto);
       expect(plano.transporte, transporte, reason: texto);
     }
+  });
+
+  const esperando = <FalaAnterior>[
+    (daPessoa: true, texto: pedido),
+    (daPessoa: false, texto: 'Como você prefere se deslocar?'),
+  ];
+
+  test('sem um transporte só, o modelo decide', () async {
+    modelo.entendido = entendido;
+    for (final texto in [
+      'não tenho carro',
+      'carro ou a pé',
+      'tanto faz',
+      'museu do transporte público',
+      'não, por favor',
+    ]) {
+      await planejar(texto, conversa: esperando);
+      expect(modelo.lido!.mensagem, texto);
+    }
+  });
+
+  test('responder de novo depois de uma falha também retoma', () async {
+    modelo.entendido = entendido;
+    await planejar(
+      'Transporte público',
+      conversa: [...esperando, (daPessoa: true, texto: 'Carro')],
+    );
+    expect(modelo.lido!.mensagem, pedido);
+    expect(modelo.lido!.conversa, isEmpty);
+    expect(modelo.lido!.transporte, Transporte.publico);
+  });
+
+  test('a pergunta dos favoritos vem depois e não perde o pedido', () async {
+    modelo.entendido = entendido;
+    Future<Plano> responder(bool? usar) => planejar(
+      'Transporte público',
+      conversa: esperando,
+      favoritos: Favoritos(ids: {'fav'}, usar: usar),
+    );
+    expect((await responder(null)).favoritos, SobreFavoritos.perguntar);
+    final com = await responder(true);
+    expect(com.paradas.single.ponto.id, 'fav');
+    expect(com.transporte, Transporte.publico);
+    expect((await responder(false)).paradas.single.ponto.id, 'a');
+    expect(modelo.lido!.mensagem, pedido);
+  });
+
+  test('o roteiro sem frase do modelo ganha uma', () async {
+    modelo
+      ..entendido = entendido
+      ..montagem = (texto: '', escolhas: []);
+    final plano = await planejar('Carro', conversa: esperando);
+    expect(plano.paradas, isNotEmpty);
+    expect(plano.texto, 'Here is your itinerary.');
   });
 
   test('outro assunto, ou sem a pergunta antes, segue como veio', () async {
