@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
@@ -117,7 +119,8 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
     ];
     // Lido aqui: dentro da página, o teclado já foi descontado
     final baixo = poucaAlturaAcimaDoTeclado(context);
-    final apertado = poucaAltura(context);
+    final escala = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final apertado = poucaAltura(context, minima: 360 * math.max(1, escala));
     return Pagina(
       titulo: tr('Assistant', 'Assistente'),
       acoes: [

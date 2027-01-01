@@ -16,17 +16,14 @@ import 'tema.dart';
 final class PedidoDeSurpresa {
   const PedidoDeSurpresa({this.inicio, this.km = 3, this.sem = const {}});
 
-  /// O que a pessoa escreveu. [antes] são os tipos que ela já tinha recusado:
-  /// continuam valendo até ela pedir um deles.
+  /// O que a pessoa escreveu. [sem] são os tipos recusados na conversa.
   factory PedidoDeSurpresa.ler(
     String mensagem,
     DateTime agora, {
-    Set<Tema> antes = const {},
+    Set<Tema>? sem,
   }) => PedidoDeSurpresa(
     inicio: _lerInicio(mensagem, agora),
-    sem: antes
-        .difference(Tema.citadosEm(semOsRecusados(mensagem)))
-        .union(recusados(mensagem)),
+    sem: sem ?? semNaConversa([mensagem]),
   );
 
   /// O dia e o turno que a pessoa disse. Sem nenhum, ou se já passou, é agora.
@@ -68,13 +65,12 @@ final class PedidoDeSurpresa {
   /// Tipos de lugar que a pessoa não quer.
   final Set<Tema> sem;
 
-  /// O mesmo pedido, também sem [outros]. Se a hora dele já passou, é agora.
-  PedidoDeSurpresa semTambem(Set<Tema> outros, DateTime agora) =>
-      PedidoDeSurpresa(
-        inicio: (inicio?.isAfter(agora) ?? false) ? inicio : null,
-        km: km,
-        sem: sem.union(outros),
-      );
+  /// O mesmo pedido, mas sem estes tipos. Se a hora dele já passou, é agora.
+  PedidoDeSurpresa mudar(Set<Tema> sem, DateTime agora) => PedidoDeSurpresa(
+    inicio: (inicio?.isAfter(agora) ?? false) ? inicio : null,
+    km: km,
+    sem: sem,
+  );
 
   /// O nome também conta: há restaurante que a fonte marca como bar.
   bool recusa(PontoInteresse lugar) {

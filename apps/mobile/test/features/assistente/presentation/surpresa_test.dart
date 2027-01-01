@@ -263,10 +263,10 @@ void main() {
     usarTela(tester, const Size(320, 568), texto: 2);
     await abrirApp(tester);
     await conversar(tester);
-    await tocar(tester, pedir);
+    await tocar(tester, find.byTooltip('Me surpreenda'));
     expect(find.byType(SeloDemonstracao), findsWidgets);
     esperarTextoInteiro(tester);
-    await tocar(tester, pedir);
+    await tocar(tester, find.byTooltip('Me surpreenda'));
     esperarTextoInteiro(tester);
   });
 }

@@ -100,12 +100,8 @@ final class Conversa extends Notifier<EstadoConversa> {
     if (state.pensando) return;
     final agora = ref.read(relogioProvider).agora();
     // O botão pode ficar na tela até o horário dele passar
-    pedido =
-        (pedido ??
-                PedidoDeSurpresa(
-                  sem: _ultimoPedido(state.falas)?.sem ?? const {},
-                ))
-            .semTambem(const {}, agora);
+    pedido ??= PedidoDeSurpresa(sem: _sem(state.falas));
+    pedido = pedido.mudar(pedido.sem, agora);
     final texto = pedido.porEscrito(agora);
     await _responder([
       ...state.falas,
@@ -183,27 +179,26 @@ final class Conversa extends Notifier<EstadoConversa> {
 
   PedidoDeSurpresa? _surpresaPedida(String mensagem, List<Fala> antes) {
     final agora = ref.read(relogioProvider).agora();
-    final anterior = _ultimoPedido(antes);
+    final sem = _sem([...antes, FalaDaPessoa(mensagem)]);
     if (pedeSurpresa(mensagem)) {
-      return PedidoDeSurpresa.ler(
-        mensagem,
-        agora,
-        antes: anterior?.sem ?? const {},
-      );
+      return PedidoDeSurpresa.ler(mensagem, agora, sem: sem);
     }
     // "Sem restaurante", logo depois de uma surpresa, corrige a surpresa
-    return switch (antes.lastOrNull) {
-      FalaDaSurpresa() || FalaSemSurpresa() when soRecusa(mensagem) =>
-        anterior?.semTambem(recusados(mensagem), agora),
+    return switch (antes) {
+      [
+        ...,
+        FalaDaPessoa(surpresa: final anterior?),
+        FalaDaSurpresa() || FalaSemSurpresa(),
+      ]
+          when soRecusa(mensagem) =>
+        anterior.mudar(sem, agora),
       _ => null,
     };
   }
 
-  static PedidoDeSurpresa? _ultimoPedido(List<Fala> falas) => falas.reversed
-      .whereType<FalaDaPessoa>()
-      .map((f) => f.surpresa)
-      .nonNulls
-      .firstOrNull;
+  /// Os tipos que a pessoa recusou na conversa e não voltou a pedir.
+  static Set<Tema> _sem(List<Fala> falas) =>
+      semNaConversa([for (final f in falas.whereType<FalaDaPessoa>()) f.texto]);
 
   static const _pontosDaPergunta = 2;
 

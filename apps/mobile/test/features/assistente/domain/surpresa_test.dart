@@ -178,6 +178,71 @@ void main() {
     expect(sem('me surpreenda sem restaurante, quero um bar'), comida);
   });
 
+  test('entende outras formas de recusar', () {
+    for (final (frase, tipos) in [
+      ('me surpreenda, mas restaurante não', {Tema.restaurante}),
+      ('quero um bar, restaurante não', {Tema.restaurante}),
+      ('fora restaurante', {Tema.restaurante}),
+      ('tira os restaurantes', {Tema.restaurante}),
+      ('não estou a fim de restaurante', {Tema.restaurante}),
+      ('não precisa ser restaurante', {Tema.restaurante}),
+      ('não aguento mais restaurante', {Tema.restaurante}),
+      ('não quero nem bar nem restaurante', {Tema.bar, Tema.restaurante}),
+      ('nada que seja restaurante', {Tema.restaurante}),
+      ('sem lugares para comer', {Tema.restaurante}),
+      ('não quero lugar de comida', {Tema.restaurante}),
+      ('odeio balada', {Tema.balada}),
+      ('não curto muito bar', {Tema.bar}),
+      ('skip the restaurants', {Tema.restaurante}),
+      ('anything but restaurants', {Tema.restaurante}),
+      ('I hate nightclubs', {Tema.balada}),
+      ('nothing with food', {Tema.restaurante}),
+      ('restaurants excluded', {Tema.restaurante}),
+    ]) {
+      expect(recusados(frase), tipos, reason: frase);
+    }
+    for (final frase in [
+      'por que não um restaurante?',
+      'why not a bar?',
+      'quero comer fora',
+      'um lugar sem barulho',
+      'tem um bar, não?',
+      'um bar não muito cheio',
+      'mais ou menos um bar',
+      'acabei de jantar',
+    ]) {
+      expect(recusados(frase), isEmpty, reason: frase);
+    }
+  });
+
+  test('só um pedido desfaz a recusa; citar a palavra, não', () {
+    Set<Tema> depois(String frase) => semNaConversa(['sem restaurante', frase]);
+    for (final frase in [
+      'me surpreenda, acabei de jantar',
+      'já comi no restaurante',
+      'algo para depois do jantar',
+      'I just had dinner',
+      'outra surpresa',
+    ]) {
+      expect(depois(frase), {Tema.restaurante}, reason: frase);
+    }
+    for (final frase in [
+      'me surpreenda com um restaurante',
+      'agora quero jantar',
+      'pode ter restaurante',
+      'por que não um restaurante?',
+      'me surpreenda com comida japonesa',
+      'surprise me with a restaurant',
+    ]) {
+      expect(depois(frase), isEmpty, reason: frase);
+    }
+    // O que o botão escreve na conversa se lê de volta
+    for (final t in Tema.values) {
+      final escrito = PedidoDeSurpresa(sem: {t}).porEscrito(agora);
+      expect(semNaConversa([escrito]), {t}, reason: escrito);
+    }
+  });
+
   test('a recusa vale pelo tipo e pelo nome, e aparece por escrito', () {
     final pedido = PedidoDeSurpresa.ler('me surpreenda sem comida', agora);
     PontoInteresse lugar(String nome, Categoria categoria) => PontoInteresse(
@@ -199,6 +264,10 @@ void main() {
     for (final sim in [
       'sem restaurante',
       'mas eu pedi sem restaurante',
+      'sem restaurante dessa vez',
+      'já falei sem restaurante',
+      'sem restaurante, tá?',
+      'restaurante não',
       'não quero restaurante, por favor',
     ]) {
       expect(soRecusa(sim), isTrue, reason: sim);

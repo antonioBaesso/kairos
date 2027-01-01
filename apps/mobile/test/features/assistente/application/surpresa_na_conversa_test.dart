@@ -291,6 +291,27 @@ void main() {
     expect(ids(), {'comida'});
   });
 
+  test('a recusa vale mesmo dita antes, ou no meio da conversa', () async {
+    noMapa = [bar, vista, comida, bar2, vista2];
+    abrir();
+    await conversa().perguntar('não quero restaurante');
+    await conversa().surpreender();
+    expect(ids(), isNot(contains('comida')));
+
+    abrir();
+    await conversa().surpreender(const PedidoDeSurpresa(sem: {Tema.bar}));
+    await conversa().perguntar('o que tem de bom aqui?');
+    await conversa().perguntar('sem restaurante');
+    await conversa().surpreender();
+    final pedido = container
+        .read(conversaProvider)
+        .falas
+        .whereType<FalaDaPessoa>()
+        .last
+        .surpresa;
+    expect(pedido!.sem, {Tema.bar, Tema.restaurante});
+  });
+
   test('"sem restaurante" depois da surpresa a refaz', () async {
     noMapa = [comida, vista, bar2, bar];
     abrir();
