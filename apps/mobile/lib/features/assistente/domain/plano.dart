@@ -6,6 +6,7 @@ import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 
 import 'assistente.dart';
+import 'favoritos_no_roteiro.dart';
 import 'tema.dart';
 
 enum Transporte {
@@ -195,9 +196,13 @@ final class Plano {
     this.volta,
     this.aprendidos = const [],
     this.transporte,
+    this.favoritos,
   });
 
   final String texto;
+
+  /// Nulo quando não fizeram diferença.
+  final SobreFavoritos? favoritos;
   final List<String> opcoes;
   final List<ParadaDoPlano> paradas;
 
@@ -227,6 +232,7 @@ final class Plano {
       volta: volta,
       aprendidos: aprendidos,
       transporte: transporte,
+      favoritos: favoritos,
     );
   }
 }
@@ -241,6 +247,9 @@ final class PedidoDePlano {
     this.conversa = const [],
     this.temRoteiro = false,
     this.adultos = false,
+    this.favoritos = const [],
+    this.usarFavoritos,
+    this.favoritosAntes,
   });
 
   final String mensagem;
@@ -251,6 +260,15 @@ final class PedidoDePlano {
   /// Há um roteiro em [conversa] que pode ser ajustado.
   final bool temRoteiro;
   final bool adultos;
+
+  /// Os ids dos que a pessoa pode ver agora.
+  final List<String> favoritos;
+
+  /// Nulo quando ela ainda não disse.
+  final bool? usarFavoritos;
+
+  /// O que valeu para o roteiro que este pedido pode ajustar.
+  final bool? favoritosAntes;
 }
 
 abstract interface class Planejador {

@@ -56,6 +56,9 @@ void main() {
             escolhas: {Tema.teatro: 4, Tema.bar: 1},
           ),
           conversa: const [(daPessoa: true, texto: 'Oi')],
+          favoritos: const ['osm-1'],
+          usarFavoritos: true,
+          favoritosAntes: false,
         ),
       );
 
@@ -70,6 +73,12 @@ void main() {
     expect((corpo['conversa']! as List).single, {
       'de': 'pessoa',
       'texto': 'Oi',
+    });
+
+    expect(corpo['favoritos'], {
+      'ids': ['osm-1'],
+      'usar': true,
+      'antes': false,
     });
 
     final parada = (r as Ok<Plano?>).valor!.paradas.single;

@@ -8,6 +8,7 @@ import 'package:kairos/core/result.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 
 import '../domain/assistente.dart';
+import '../domain/favoritos_no_roteiro.dart';
 import '../domain/plano.dart';
 import 'assistente_servidor.dart';
 
@@ -23,6 +24,8 @@ final class PlanejadorServidor implements Planejador {
 
   /// Duas idas ao modelo, a busca de lugares e os trajetos.
   static const _espera = Duration(seconds: 90);
+
+  static const _maximoDeFavoritos = 200;
 
   @override
   Future<Result<Plano?>> planejar(PedidoDePlano p) async {
@@ -46,6 +49,11 @@ final class PlanejadorServidor implements Planejador {
           ],
           'temRoteiro': p.temRoteiro,
           'adultos': p.adultos,
+          'favoritos': {
+            'ids': p.favoritos.take(_maximoDeFavoritos).toList(),
+            'usar': p.usarFavoritos,
+            'antes': p.favoritosAntes,
+          },
         },
       );
       if (r.statusCode != 200) return Erro(falhaDoStatus(r.statusCode));
@@ -102,6 +110,7 @@ final class PlanejadorServidor implements Planejador {
                 (texto: texto, sensivel: sensivel),
           ],
           transporte: Transporte.ler(json['transporte']),
+          favoritos: SobreFavoritos.values.asNameMap()[json['favoritos']],
         );
       default:
         throw const FormatException('plano');

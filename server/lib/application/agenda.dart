@@ -23,8 +23,9 @@ final class Agenda {
     List<Etapa> etapas,
     List<List<Candidato>> candidatos,
     List<Escolha> escolhas,
-    Transporte transporte,
-  ) async {
+    Transporte transporte, {
+    bool? usarFavoritos,
+  }) async {
     final paradas = <ParadaPlanejada>[];
     final usados = <String>{};
     for (final (i, etapa) in etapas.indexed) {
@@ -34,14 +35,21 @@ final class Agenda {
         lugarMantido(candidatos[i], etapa)?.ponto.id ?? escolha?.id,
         usados,
       );
-      final perto = await _pertoDaAnterior(
-        pedido,
-        etapa,
-        paradas.lastOrNull?.ponto.local,
-        opcoes,
-      );
+      final favoritos = usarFavoritos ?? false
+          ? favoritosEntre(opcoes, pedido.favoritos.ids)
+          : const <Candidato>[];
+      // Um favorito vale mais que um lugar perto da parada anterior
+      final perto = favoritos.isNotEmpty
+          ? const <Candidato>[]
+          : await _pertoDaAnterior(
+              pedido,
+              etapa,
+              paradas.lastOrNull?.ponto.local,
+              opcoes,
+              usarFavoritos: usarFavoritos,
+            );
       opcoes = [...perto.where((c) => !usados.contains(c.ponto.id)), ...opcoes];
-      for (final c in opcoes.take(_tentativasPorEtapa)) {
+      for (final c in opcoes.take(_tentativasPorEtapa + favoritos.length)) {
         final anterior = paradas.lastOrNull;
         final trajeto = await _chegar(
           anterior?.ponto.local ?? pedido.centro,
@@ -90,6 +98,8 @@ final class Agenda {
                     'Still in from the previous itinerary.',
                     'Continua do roteiro anterior.',
                   )
+                : favoritos.contains(c)
+                ? tr('One of your favorites.', 'Um dos seus favoritos.')
                 : tr(
                     'An option for this time.',
                     'Uma opção para esse horário.',
@@ -109,8 +119,9 @@ final class Agenda {
     PedidoDePlano pedido,
     Etapa etapa,
     Coordenada? anterior,
-    List<Candidato> opcoes,
-  ) async {
+    List<Candidato> opcoes, {
+    required bool? usarFavoritos,
+  }) async {
     if (anterior == null ||
         etapa.manter != null ||
         !_comida.contains(etapa.tipo) ||
@@ -128,6 +139,8 @@ final class Agenda {
           etapa,
           adultos: pedido.adultos,
           soLgbt: pedido.pediuLgbt,
+          favoritos: pedido.favoritos.ids,
+          usarFavoritos: usarFavoritos,
         ))
           if (c.combina || serveQualquer) c,
       ],

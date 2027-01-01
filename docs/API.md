@@ -208,7 +208,8 @@ Conversa que monta um roteiro para a pessoa. O pedido:
   "transporte": "publico",
   "conversa": [{ "de": "pessoa", "texto": "Oi" }, { "de": "assistente", "texto": "Oi! Bora sair?" }],
   "temRoteiro": false,
-  "adultos": false
+  "adultos": false,
+  "favoritos": { "ids": ["osm-n123"], "usar": null, "antes": null }
 }
 ```
 
@@ -219,6 +220,9 @@ Conversa que monta um roteiro para a pessoa. O pedido:
 - `conversa`: até 8 falas anteriores, de até 600 caracteres.
 - `temRoteiro`: há um roteiro em `conversa` que o pedido pode ajustar.
 - `adultos`: a pessoa ligou os lugares adultos nas configurações.
+- `favoritos`: opcional. `ids` tem até 200 lugares, sem os que a pessoa escondeu. `usar` é o que ela respondeu para este
+  roteiro, ou `null`; `antes`, o que valeu para o roteiro que `conversa` traz. O servidor não os guarda nem diz à IA
+  quais lugares são favoritos.
 
 A resposta:
 
@@ -246,7 +250,8 @@ A resposta:
   ],
   "volta": null,
   "aprendido": [{ "texto": "gosta de sushi", "sensivel": false }],
-  "transporte": null
+  "transporte": null,
+  "favoritos": null
 }
 ```
 
@@ -257,6 +262,9 @@ A resposta:
 - `volta`: o trajeto até o ponto de partida; `null` quando não foi encontrado.
 - `aprendido`: gostos novos. O app só guarda os de `sensivel` verdadeiro depois do sim da pessoa.
 - `transporte`: o que a pessoa disse agora, para o app guardar.
+- `favoritos`: num roteiro, `usados` (há pelo menos um) ou `fora` (a pessoa não quis). Sem paradas, `perguntar`: há um
+  que cabe, e o app pergunta e repete o pedido com `usar`; ou `nenhum`: ela quis usá-los, e `texto` diz por que nenhum
+  coube. `null` quando não fizeram diferença.
 
 Para a Groq vão a mensagem, a conversa, os gostos, a hora e os lugares possíveis com a distância. A coordenada não vai.
 Para o Transitous e o TomTom vai a coordenada com 3 casas decimais, cerca de 100 metros. Nada disso é registrado.

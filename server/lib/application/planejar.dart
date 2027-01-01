@@ -1,6 +1,7 @@
 import '../core/idioma.dart';
 import '../core/result.dart';
 import '../domain/planejador.dart';
+import '../domain/ponto.dart';
 import 'agenda.dart';
 import 'ganchos.dart';
 
@@ -76,13 +77,19 @@ final class Planejar {
       );
     }
 
+    final favoritos = pedido.favoritos;
+    // Quem ajusta um roteiro já respondeu quando ele foi montado
+    final ajuste = pedido.temRoteiro && etapas.any((e) => e.manter != null);
+    final usar = favoritos.usar ?? (ajuste ? favoritos.antes : null);
     final soLgbt = pedido.pediuLgbt;
     final bool escondidos;
+    final List<List<Candidato>> achados;
     final List<List<Candidato>> candidatos;
     switch (await busca.buscar(pedido.centro, etapas)) {
       case Erro(:final falha):
         return Erro(falha);
       case Ok(:final valor):
+        achados = valor;
         candidatos = [
           for (final (i, etapa) in etapas.indexed)
             antesDeEscolher(
@@ -90,10 +97,42 @@ final class Planejar {
               etapa,
               adultos: pedido.adultos,
               soLgbt: soLgbt,
+              favoritos: favoritos.ids,
+              usarFavoritos: usar,
             ),
         ];
         escondidos =
             !pedido.adultos && valor.any((l) => l.any((c) => c.ponto.adulto));
+    }
+    if (usar == null && !ajuste) {
+      final cabe = etapas.indexed.any(
+        (e) => favoritosEntre(
+          antesDeEscolher(
+            achados[e.$1],
+            e.$2,
+            adultos: pedido.adultos,
+            soLgbt: soLgbt,
+            favoritos: favoritos.ids,
+            usarFavoritos: true,
+          ),
+          favoritos.ids,
+        ).isNotEmpty,
+      );
+      if (cabe) return Ok(_perguntar);
+    }
+    bool temFavorito(Iterable<Ponto> pontos) =>
+        pontos.any((p) => favoritos.ids.contains(p.id));
+    Plano semFavorito() => _semFavorito(
+      noHorario: achados.any(
+        (l) => favoritosEntre(
+          l.where((c) => pedido.adultos || !c.ponto.adulto),
+          favoritos.ids,
+        ).isNotEmpty,
+      ),
+    );
+    if ((usar ?? false) &&
+        !temFavorito(candidatos.expand((l) => l).map((c) => c.ponto))) {
+      return Ok(semFavorito());
     }
     final nada = escondidos
         ? tr(
@@ -120,7 +159,16 @@ final class Planejar {
     }
 
     final Montagem montagem;
-    switch (await planejador.montar(pedido, etapas, candidatos)) {
+    switch (await planejador.montar(pedido, etapas, [
+      for (final l in candidatos)
+        // Entre favoritos, o modelo escolhe só favoritos
+        switch ((usar ?? false)
+            ? favoritosEntre(l, favoritos.ids)
+            : const <Candidato>[]) {
+          [] => l,
+          final so => so,
+        },
+    ])) {
       case Erro(:final falha):
         return Erro(falha);
       case Ok(valor: null):
@@ -135,7 +183,11 @@ final class Planejar {
       candidatos,
       montagem.escolhas,
       transporte,
+      usarFavoritos: usar,
     );
+    if ((usar ?? false) && !temFavorito(paradas.map((p) => p.ponto))) {
+      return Ok(semFavorito());
+    }
     if (paradas.isEmpty) return Ok(falar(Acao.conversa, nada));
     final semOPedido = {
       for (final (i, l) in candidatos.indexed)
@@ -172,7 +224,40 @@ final class Planejar {
         ),
         aprendidos: aprendidos,
         transporte: aprendeuTransporte,
+        favoritos: switch (usar) {
+          null => null,
+          true => SobreFavoritos.usados,
+          false => SobreFavoritos.fora,
+        },
       ),
     );
   }
+
+  /// Sem o que se aprendeu: o pedido volta inteiro com a resposta da pessoa.
+  static Plano get _perguntar => Plano(
+    acao: Acao.pergunta,
+    texto: tr(
+      'Want to use your favorites in this itinerary?',
+      'Quer usar seus favoritos neste roteiro?',
+    ),
+    favoritos: SobreFavoritos.perguntar,
+  );
+
+  static Plano _semFavorito({required bool noHorario}) => Plano(
+    acao: Acao.pergunta,
+    texto: noHorario
+        ? tr(
+            'None of your favorites fits the times of this itinerary: they '
+                'will be closed or too far to reach in time.',
+            'Nenhum favorito seu cabe nos horários deste roteiro: estarão '
+                'fechados ou não dá para chegar a tempo.',
+          )
+        : tr(
+            'None of your favorites matches the kinds of place and the '
+                'distance of this itinerary.',
+            'Nenhum favorito seu combina com os tipos de lugar e a distância '
+                'deste roteiro.',
+          ),
+    favoritos: SobreFavoritos.nenhum,
+  );
 }
