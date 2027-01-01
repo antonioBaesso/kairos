@@ -10,12 +10,14 @@ import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/presentation/textos.dart';
 import 'package:kairos/features/viagens/presentation/textos_viagem.dart';
+import 'package:kairos/features/voz/domain/servico_de_voz.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/abrir_app.dart';
 import '../apoio/assistente.dart';
 import '../apoio/falsos.dart';
 import '../apoio/viagens.dart';
+import '../apoio/voz.dart';
 
 const _ingles = Locale('en', 'US');
 
@@ -180,6 +182,21 @@ void main() {
       await tocar(tester, find.text('Another surprise'));
     }
     expect(find.textContaining("I didn't find anything"), findsOneWidget);
+  });
+
+  testWidgets('a busca por voz também sai em inglês', (tester) async {
+    final voz = VozFalsa(permitida: false);
+    await abrirApp(tester, lingua: _ingles, voz: voz);
+    await tocar(tester, find.byTooltip('Search by voice'));
+    await tocar(tester, find.text('Continue'));
+    expect(find.text('Speak now.'), findsOneWidget);
+    expect(voz.ouviu, [(Idioma.ingles, UsoDaVoz.busca)]);
+    for (final m in MotivoSemVoz.values) {
+      voz.falhar(m);
+      await tester.pumpAndSettle();
+      _esperarSoIngles(tester);
+      await tocar(tester, find.text('Try again'));
+    }
   });
 
   group('regras em inglês', () {

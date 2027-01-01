@@ -29,6 +29,7 @@ import 'package:kairos/features/roteiros/application/meus_roteiros.dart';
 import 'package:kairos/features/viagens/application/minhas_viagens.dart';
 import 'package:kairos/features/viagens/domain/viagem.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:kairos/features/voz/application/ditado.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'assistente.dart';
@@ -36,6 +37,7 @@ import 'falsos.dart';
 import 'favoritos.dart';
 import 'preferencias.dart';
 import 'roteiros.dart';
+import 'voz.dart';
 
 /// Abre o app inteiro, sem tocar no aparelho nem na rede.
 Future<void> abrirApp(
@@ -53,6 +55,7 @@ Future<void> abrirApp(
   FavoritosFalsos? favoritos,
   RoteirosFalsos? roteiros,
   CalendarioFalso? calendario,
+  VozFalsa? voz,
   PreferenciasFalsas? preferencias,
   Assistente assistente = const RegrasLocais(),
   Planejador planejador = const SemPlanejador(),
@@ -100,6 +103,7 @@ Future<void> abrirApp(
         repositorioFavoritosProvider.overrideWithValue(
           favoritos ?? FavoritosFalsos(),
         ),
+        servicoDeVozProvider.overrideWithValue(voz ?? VozFalsa()),
         calendarioDoAparelhoProvider.overrideWithValue(
           calendario ?? CalendarioFalso(),
         ),

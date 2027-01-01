@@ -3,6 +3,7 @@ import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/atalho.dart';
+import 'package:kairos/core/widgets/botao_de_voz.dart';
 import 'package:kairos/core/widgets/campo_busca.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,10 +66,18 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
 
   void _atalho(String texto) {
     if (texto == _campo.text) return _sair();
+    _buscar(texto);
+  }
+
+  void _buscar(String texto) {
     _campo.text = texto;
     _foco.unfocus();
     _pesquisa.buscar(texto);
   }
+
+  /// Alguns serviços de voz fecham a frase com um ponto.
+  void _ouviu(String texto) =>
+      _buscar(texto.replaceFirst(RegExp(r'[.!?…\s]+$'), ''));
 
   void _sair() {
     _campo.clear();
@@ -106,6 +115,7 @@ class _PainelPesquisaState extends ConsumerState<PainelPesquisa> {
           rotulo: tr('Search places', 'Buscar lugares'),
           aoDigitar: _pesquisa.digitar,
           aoConfirmar: _pesquisa.buscar,
+          voz: ref.watch(vozNaBuscaProvider)?.call(_ouviu),
           // Sem os atalhos, este não pode sumir
           fim: buscando && !aoLado && !cabemAtalhos
               ? ref.watch(atalhoExtraProvider)?.call(soIcone: true)
