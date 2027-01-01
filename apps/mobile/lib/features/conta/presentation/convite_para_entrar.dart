@@ -36,6 +36,8 @@ class _ConviteParaEntrarState extends ConsumerState<ConviteParaEntrar> {
     final convite = ref.read(conviteProvider.notifier)..visto();
     // Aberto pelo widget da tela inicial, outra tela está por cima
     if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    // Chegou tarde, e a pessoa já pesquisa: fica para a próxima abertura
+    if (_digitando) return;
     final escolha = await abrirFolha<_Escolha>(
       context,
       nome: tr('Sign in to your account', 'Entre na sua conta'),
@@ -53,6 +55,11 @@ class _ConviteParaEntrarState extends ConsumerState<ConviteParaEntrar> {
         break;
     }
   }
+
+  static bool get _digitando =>
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<EditableText>() !=
+      null;
 
   @override
   Widget build(BuildContext context) => widget.child;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/features/conta/data/autenticacao_desligada.dart';
 import 'package:kairos/features/conta/data/autenticacao_falsa.dart';
@@ -119,6 +121,31 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(convite, findsNothing);
+  });
+
+  testWidgets('chegando tarde, não interrompe quem já digita', (tester) async {
+    final guardado = ConviteFalso()..espera = Completer<void>();
+    await abrirApp(tester, demo: false, convite: guardado);
+    await tester.pumpAndSettle();
+    await tester.showKeyboard(find.byType(TextField));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+    guardado.espera!.complete();
+    await tester.pumpAndSettle();
+    expect(convite, findsNothing);
+    expect(tester.testTextInput.isVisible, isTrue);
+  });
+
+  testWidgets('chegando tarde, com a pessoa só olhando o mapa, convida', (
+    tester,
+  ) async {
+    final guardado = ConviteFalso()..espera = Completer<void>();
+    await abrirApp(tester, demo: false, convite: guardado);
+    await tester.pumpAndSettle();
+    expect(convite, findsNothing);
+    guardado.espera!.complete();
+    await tester.pumpAndSettle();
+    expect(convite, findsOneWidget);
   });
 
   testWidgets('em inglês, a 200%, numa tela pequena, tudo cabe', (
