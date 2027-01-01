@@ -1,8 +1,9 @@
+import 'package:kairos/core/dia.dart';
 import 'package:kairos/core/idioma.dart';
 
 /// "20:00" na hora do lugar ou, se ela não for conhecida, na do aparelho.
 String horaEscrita(DateTime instante, [int? fusoMinutos]) {
-  final local = _local(instante, fusoMinutos);
+  final local = horaLocal(instante, fusoMinutos);
   return minutosEscritos(local.hour * 60 + local.minute);
 }
 
@@ -18,7 +19,7 @@ String quandoComeca(DateTime inicio, DateTime agora, [int? fusoMinutos]) =>
     _quando(inicio, agora, fusoMinutos);
 
 String _quando(DateTime instante, DateTime agora, int? fuso) {
-  final (a, b) = (_local(agora, fuso), _local(instante, fuso));
+  final (a, b) = (horaLocal(agora, fuso), horaLocal(instante, fuso));
   final dias = DateTime.utc(
     b.year,
     b.month,
@@ -58,13 +59,8 @@ const _semanaEmIngles = [
   'Sunday',
 ];
 
-/// "Dec". Com o mês por extenso, dia e mês não se confundem entre países.
-String mesEmIngles(int mes) => const [
-  ...['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-  ...['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-][mes - 1];
-
-DateTime _local(DateTime instante, int? fuso) => fuso == null
+/// Na hora do lugar ou, sem [fuso], na do aparelho.
+DateTime horaLocal(DateTime instante, int? fuso) => fuso == null
     ? instante.toLocal()
     : instante.toUtc().add(Duration(minutes: fuso));
 
