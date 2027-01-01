@@ -29,6 +29,7 @@ class _TelaEntrarState extends ConsumerState<TelaEntrar> {
   final _email = TextEditingController();
   final _senha = TextEditingController();
   final _repetida = TextEditingController();
+  final _focoRepetida = FocusNode();
 
   late final _formulario = formularioDaContaProvider(
     widget.criar ? Formulario.criar : Formulario.entrar,
@@ -42,6 +43,7 @@ class _TelaEntrarState extends ConsumerState<TelaEntrar> {
     _email.dispose();
     _senha.dispose();
     _repetida.dispose();
+    _focoRepetida.dispose();
     super.dispose();
   }
 
@@ -129,11 +131,13 @@ class _TelaEntrarState extends ConsumerState<TelaEntrar> {
                                 )
                               : null,
                           erro: _tentou ? _erroSenha : null,
+                          proximo: criar ? _focoRepetida : null,
                           aoConfirmar: criar ? null : _enviar,
                         ),
                         if (criar)
                           CampoSenha(
                             controle: _repetida,
+                            foco: _focoRepetida,
                             enviando: enviando,
                             rotulo: tr('Repeat the password', 'Repita a senha'),
                             nova: true,

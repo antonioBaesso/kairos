@@ -35,7 +35,9 @@ final class AutoresDeTodaParte implements Autores {
             Autor.conta(
               conta.id,
               confirmado: conta.confirmado,
-              aparelhos: aparelhos,
+              entrouHaPouco: conta.entrouHaPouco,
+              aparelhos: aparelhos ?? const {},
+              excluida: aparelhos == null,
             ),
           ),
           Erro(:final falha) => Erro(falha),

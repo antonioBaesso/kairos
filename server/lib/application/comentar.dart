@@ -52,7 +52,7 @@ final class Comentar {
     LugarComentado lugar,
     TextoPublico publico, {
     required String chave,
-  }) => _armazem.transacao((g) async {
+  }) => _escrever(autor, (g) async {
     final comentario = Comentario(
       id: _novoId(),
       lugar: lugar,
@@ -119,7 +119,7 @@ final class Comentar {
     Autor autor,
     String id,
     MotivoDaDenuncia motivo,
-  ) => _armazem.transacao((g) async {
+  ) => _escrever(autor, (g) async {
     final comentario = await g.buscar(id);
     if (comentario == null || comentario.estado == EstadoDoComentario.apagado) {
       return const Erro(_naoHa);
@@ -158,11 +158,21 @@ final class Comentar {
     (g) async => Ok(await g.ocultos(limite: maximoPorPagina)),
   );
 
+  /// Um pedido que já estava a caminho não escreve por uma conta excluída.
+  Future<Result<T>> _escrever<T>(
+    Autor autor,
+    Future<Result<T>> Function(ComentariosGuardados) fazer,
+  ) => _armazem.transacao(
+    (g) async => !autor.ehConta || await g.contaAberta(autor.id)
+        ? fazer(g)
+        : const Erro(ContaExcluida()),
+  );
+
   Future<Result<T>> _doProprio<T>(
     Autor autor,
     String id,
     Future<Result<T>> Function(ComentariosGuardados, Comentario) fazer,
-  ) => _armazem.transacao((g) async {
+  ) => _escrever(autor, (g) async {
     final comentario = await g.buscar(id);
     if (comentario == null) return const Erro(_naoHa);
     return autor.escreveu(comentario.autor)

@@ -285,3 +285,17 @@
 | 2027-01-01 | T30 | Levar os comentários para a conta não tem volta | Devolver exigiria outra credencial; a tela avisa antes |
 | 2027-01-01 | T30 | A pergunta aparece na tela Conta, e não num aviso sobre o mapa; "Agora não" deixa só o botão | É onde a pessoa está ao entrar ou confirmar o e-mail, e não interrompe o uso |
 | 2027-01-01 | T30 | A conta e os aparelhos dela valem uma denúncia, mesmo as feitas antes do vínculo | Senão a mesma pessoa contaria duas ou três vezes para ocultar |
+| 2027-01-01 | T31 | Excluir apaga primeiro no servidor e por fim o login | Ao contrário, uma falha no meio deixaria comentários que ninguém mais poderia apagar |
+| 2027-01-01 | T31 | O servidor só exclui com a senha digitada há menos de 5 minutos, pelo `auth_time` do token | Um token roubado não basta para apagar tudo |
+| 2027-01-01 | T31 | A conta excluída é lembrada por 30 dias, pelo pseudônimo | O token vale até uma hora depois; guardar para sempre seria dado sem uso |
+| 2027-01-01 | T31 | As denúncias da conta excluída ficam, com autoria sorteada | Não desfaz a moderação nem identifica a pessoa |
+| 2027-01-01 | T31 | Com o servidor fora do ar ou sem comentários ligados, a conta não é excluída | O app não tem como saber se há comentários dela guardados; melhor tentar de novo do que deixá-los para trás |
+| 2027-01-01 | T32 | Contas só no Firebase Authentication, plano Spark, com e-mail e senha | Não pede meio de pagamento; SMS, SMTP, domínio e outros provedores custam ou trazem configuração a mais |
+| 2027-01-01 | T32 | O login é opcional: só os comentários mudam com ele | O app já funcionava sem conta, e favoritos, viagens e memória continuam só no aparelho |
+| 2027-01-01 | T32 | Cota esgotada é mostrada como erro, sem fila nem reenvio automático | No Spark não há cobrança; insistir gastaria a cota das outras pessoas |
+| 2027-01-01 | T32 | O "próximo" do teclado pula o botão de mostrar a senha | No emulador ele parava nele, e a tecla seguinte mostrava a senha |
+| 2027-01-01 | T32 | A versão final do Android não escreve mensagens de informação no registro | A biblioteca do Firebase punha ali o e-mail de quem entra; a de depuração continua a pôr |
+| 2027-01-01 | T32 | Com conta, o app manda também a credencial do aparelho, em `x-aparelho` | Quem tocou "Agora não" seguia dono do que escreveu antes, mas o servidor o tratava como outra pessoa |
+| 2027-01-01 | T32 | Exclusão pela metade responde `conta_excluida`, e o app não sai da conta | Sair e entrar de novo virava um ciclo; agora a mensagem manda repetir a exclusão |
+| 2027-01-01 | T32 | O rascunho de quem teve a sessão vencida some se outra conta entrar | O texto de uma pessoa aparecia para a outra |
+| 2027-01-01 | T32 | Fica aceito: um envio anônimo simultâneo à exclusão pode deixar um comentário sem dono | Exige vincular, excluir e enviar no mesmo instante; travar todo envio anônimo custaria mais, e a moderação pode apagá-lo |

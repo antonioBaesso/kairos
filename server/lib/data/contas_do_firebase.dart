@@ -37,6 +37,8 @@ final class ContasDoFirebase implements Autores {
   /// Os relógios do Google e do servidor não andam iguais.
   static const _folga = Duration(minutes: 1);
 
+  static const _haPouco = Duration(minutes: 5);
+
   static const _naoVale = Erro<Autor?>(
     NaoReconhecido('sessão não reconhecida; entre de novo'),
   );
@@ -57,6 +59,7 @@ final class ContasDoFirebase implements Autores {
                 Autor.conta(
                   'conta-${_pseudonimo.convert(utf8.encode(token.pessoa))}',
                   confirmado: token.confirmado,
+                  entrouHaPouco: token.entrouHaPouco,
                 ),
               )
             : _naoVale;
@@ -68,6 +71,7 @@ final class ContasDoFirebase implements Autores {
     String chave,
     String pessoa,
     bool confirmado,
+    bool entrouHaPouco,
     Uint8List assinado,
     Uint8List assinatura,
   })?
@@ -99,6 +103,7 @@ final class ContasDoFirebase implements Autores {
             chave: chave,
             pessoa: pessoa,
             confirmado: dados['email_verified'] == true,
+            entrouHaPouco: _depois(entrou + _haPouco.inSeconds),
             assinado: ascii.encode('${partes[0]}.${partes[1]}'),
             assinatura: lerBase64Url(partes[2]),
           );

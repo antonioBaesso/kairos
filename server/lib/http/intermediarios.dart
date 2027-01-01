@@ -20,8 +20,8 @@ Response respostaErro(int status, String mensagem, {String? codigo}) =>
 Response respostaFalha(Falha falha) => respostaErro(
   switch (falha) {
     PedidoInvalido() => 400,
-    NaoReconhecido() => 401,
-    Proibido() || EmailNaoConfirmado() => 403,
+    NaoReconhecido() || ContaExcluida() => 401,
+    Proibido() || EmailNaoConfirmado() || SenhaNecessaria() => 403,
     NaoEncontrado() => 404,
     Conflito() => 409,
     FonteIndisponivel() ||
@@ -30,7 +30,13 @@ Response respostaFalha(Falha falha) => respostaErro(
     ComentariosIndisponiveis() => 503,
   },
   falha.mensagem,
-  codigo: falha is EmailNaoConfirmado ? 'email_nao_confirmado' : null,
+  // Para o app saber o que oferecer à pessoa
+  codigo: switch (falha) {
+    EmailNaoConfirmado() => 'email_nao_confirmado',
+    SenhaNecessaria() => 'senha_necessaria',
+    ContaExcluida() => 'conta_excluida',
+    _ => null,
+  },
 );
 
 /// Registra método, caminho, status e duração. A consulta fica de fora porque

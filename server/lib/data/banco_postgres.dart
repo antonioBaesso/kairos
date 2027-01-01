@@ -97,6 +97,11 @@ CREATE TABLE IF NOT EXISTS vinculos (
 )''',
   'CREATE INDEX IF NOT EXISTS vinculos_da_conta ON vinculos (conta)',
   '''
+CREATE TABLE IF NOT EXISTS contas_excluidas (
+  conta text PRIMARY KEY,
+  excluida_em timestamptz NOT NULL
+)''',
+  '''
 CREATE TABLE IF NOT EXISTS comentarios (
   id text PRIMARY KEY,
   fonte text NOT NULL,

@@ -20,6 +20,9 @@ abstract interface class RepositorioComentarios {
 
   /// Passa-os para a conta, que vira a única a cuidar deles. Devolve quantos.
   Future<Result<int>> levarParaConta();
+
+  /// Apaga tudo o que a conta escreveu. Exige a senha digitada há pouco.
+  Future<Result<void>> apagarOsDaConta();
 }
 
 /// O que fica no aparelho. Uma falha aqui não impede de ler nem de comentar.

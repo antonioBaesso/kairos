@@ -2,22 +2,22 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../application/comentar.dart';
+import '../application/excluir_conta.dart';
 import '../application/vincular_aparelho.dart';
 import '../core/relogio.dart';
 import '../core/result.dart';
 import '../core/segredo.dart';
 import '../domain/autor.dart';
 import '../domain/comentario.dart';
-import '../domain/texto_publico.dart';
-import 'corpo_json.dart';
+import 'corpo_comentarios.dart';
 import 'intermediarios.dart';
-import 'rotas_da_conta.dart';
 
 typedef ServicoDeComentarios = ({
   Comentar comentar,
   Autores autores,
   RegistroDeAparelhos aparelhos,
   VincularAparelho vincular,
+  ExcluirConta excluir,
 
   /// Nulo desliga a moderação por HTTP.
   String? segredoDaModeracao,
@@ -65,6 +65,7 @@ final class RotasDeComentarios {
     'POST /v1/aparelhos',
     'GET /v1/aparelhos/eu',
     'POST /v1/conta/aparelhos',
+    'DELETE /v1/conta',
     'GET /v1/lugares/<fonte>/<id>/comentarios',
     'POST /v1/lugares/<fonte>/<id>/comentarios',
     'PUT /v1/comentarios/<id>',
@@ -78,6 +79,7 @@ final class RotasDeComentarios {
     ..post('/aparelhos', _com(_registrar))
     ..get('/aparelhos/eu', _com(_contar))
     ..post('/conta/aparelhos', _comAutor(_vincular))
+    ..delete('/conta', _comAutor(_excluir, mesmoExcluida: true))
     ..get(
       '/lugares/<fonte>/<id>/comentarios',
       (Request p, String fonte, String id) =>
@@ -137,6 +139,16 @@ final class RotasDeComentarios {
     ),
   };
 
+  Future<Response> _excluir(
+    ServicoDeComentarios s,
+    Request _,
+    Autor conta,
+  ) async => conta.ehConta && !conta.entrouHaPouco
+      ? respostaFalha(
+          const SenhaNecessaria('digite a senha de novo para excluir a conta'),
+        )
+      : _semCorpo(await s.excluir.excluir(conta));
+
   Future<Response> _listar(
     ServicoDeComentarios s,
     Request pedido,
@@ -158,9 +170,11 @@ final class RotasDeComentarios {
         // Ler não exige identidade: a de um aparelho que não vale é como
         // nenhuma, e a de uma conta pede para renovar
         final Autor? autor;
-        switch (await s.autores.reconhecer(_credencial(pedido))) {
+        switch (await _quem(s, pedido)) {
           case Erro(:final falha):
             return respostaFalha(falha);
+          case Ok(valor: Autor(excluida: true)):
+            return respostaFalha(const ContaExcluida());
           case Ok(:final valor):
             autor = valor;
         }
@@ -174,15 +188,15 @@ final class RotasDeComentarios {
           (p) => {
             'total': p.total,
             'comentarios': [
-              for (final c in p.comentarios) _comentario(c, autor),
+              for (final c in p.comentarios) escreverComentario(c, autor),
             ],
             'proximo': p.proximo,
             // Os apps de antes das contas só conhecem um
             'meu': switch (p.meus.firstOrNull) {
-              final meu? => _comentario(meu, autor),
+              final meu? => escreverComentario(meu, autor),
               null => null,
             },
-            'meus': [for (final c in p.meus) _comentario(c, autor)],
+            'meus': [for (final c in p.meus) escreverComentario(c, autor)],
           },
         );
     }
@@ -206,7 +220,7 @@ final class RotasDeComentarios {
       case Erro(:final falha):
         return respostaFalha(falha);
       case Ok(valor: final lugar):
-        return switch (await _lerTexto(pedido)) {
+        return switch (await lerTexto(pedido)) {
           Erro(:final falha) => respostaFalha(falha),
           Ok(valor: final publico) => switch (await s.comentar.publicar(
             autor,
@@ -217,7 +231,7 @@ final class RotasDeComentarios {
             Erro(:final falha) => respostaFalha(falha),
             Ok(:final valor) => respostaJson(
               valor.novo ? 201 : 200,
-              _comentario(valor.comentario, autor),
+              escreverComentario(valor.comentario, autor),
             ),
           },
         };
@@ -229,11 +243,11 @@ final class RotasDeComentarios {
     Request pedido,
     Autor autor,
     String id,
-  ) async => switch (await _lerTexto(pedido)) {
+  ) async => switch (await lerTexto(pedido)) {
     Erro(:final falha) => respostaFalha(falha),
     Ok(valor: final publico) => _json(
       await s.comentar.editar(autor, id, publico),
-      (c) => _comentario(c, autor),
+      (c) => escreverComentario(c, autor),
     ),
   };
 
@@ -242,7 +256,7 @@ final class RotasDeComentarios {
     Request pedido,
     Autor autor,
     String id,
-  ) async => switch (await _lerNome(
+  ) async => switch (await lerNome(
     pedido,
     'motivo',
     MotivoDaDenuncia.values.asNameMap(),
@@ -259,7 +273,7 @@ final class RotasDeComentarios {
       'comentarios': [
         for (final o in ocultos)
           {
-            ..._comentario(o.comentario, null),
+            ...escreverComentario(o.comentario, null),
             'lugar': '${o.comentario.lugar.fonte}/${o.comentario.lugar.id}',
             'denuncias': {
               for (final MapEntry(:key, :value) in o.motivos.entries)
@@ -275,7 +289,7 @@ final class RotasDeComentarios {
     Request pedido,
     String id,
   ) async =>
-      switch (await _lerNome(pedido, 'acao', Moderacao.values.asNameMap())) {
+      switch (await lerNome(pedido, 'acao', Moderacao.values.asNameMap())) {
         Erro(:final falha) => respostaFalha(falha),
         Ok(valor: final acao) => _semCorpo(await s.comentar.moderar(id, acao)),
       };
@@ -288,24 +302,28 @@ final class RotasDeComentarios {
       : fazer(_servico, pedido);
 
   Future<Response> Function(Request) _comAutor(
-    Future<Response> Function(ServicoDeComentarios, Request, Autor) fazer,
-  ) => _com((s, pedido) async {
+    Future<Response> Function(ServicoDeComentarios, Request, Autor) fazer, {
+    bool mesmoExcluida = false,
+  }) => _com((s, pedido) async {
     final faltaIp = _doIp.contar(ipDoPedido(pedido, _cabecalhoIp));
     if (faltaIp != null) return respostaDemais(faltaIp);
-    switch (await s.autores.reconhecer(_credencial(pedido))) {
+    switch (await _quem(s, pedido)) {
       case Erro(:final falha):
         return respostaFalha(falha);
       case Ok(valor: null):
-        return respostaFalha(
-          const NaoReconhecido('identidade não reconhecida'),
-        );
+        return respostaFalha(_naoReconhecido);
       case Ok(valor: final autor?):
-        if (!autor.confirmado) {
+        // Excluir não exige e-mail confirmado, e repetir dá no mesmo
+        if (autor.excluida && !mesmoExcluida) {
+          return respostaFalha(const ContaExcluida());
+        }
+        if (!autor.confirmado && !mesmoExcluida) {
           return respostaFalha(
             const EmailNaoConfirmado('confirme o seu e-mail para escrever'),
           );
         }
-        final falta = _doAutor.contar(autor.id);
+        // Quem comentou demais ainda pode ir embora
+        final falta = mesmoExcluida ? null : _doAutor.contar(autor.id);
         return falta == null ? fazer(s, pedido, autor) : respostaDemais(falta);
     }
   });
@@ -323,45 +341,31 @@ final class RotasDeComentarios {
         : respostaFalha(const NaoReconhecido('segredo não reconhecido'));
   };
 
+  /// Quem entrou numa conta sem levar para ela o que escreveu antes continua
+  /// cuidando disso: a credencial do aparelho vem à parte.
+  static Future<Result<Autor?>> _quem(
+    ServicoDeComentarios s,
+    Request pedido,
+  ) async {
+    final r = await s.autores.reconhecer(_credencial(pedido));
+    final credencial = pedido.headers['x-aparelho'] ?? '';
+    if (r case Ok(valor: final conta?)
+        when conta.ehConta && credencial.isNotEmpty) {
+      return switch (await s.aparelhos.conferir(credencial)) {
+        Ok(valor: (:final id, conta: null)) => Ok(conta.noAparelho(id)),
+        Ok() => r,
+        Erro(:final falha) => Erro(falha),
+      };
+    }
+    return r;
+  }
+
+  static const _naoReconhecido = NaoReconhecido('identidade não reconhecida');
+
   static String _credencial(Request pedido) {
     final cabecalho = pedido.headers['authorization'] ?? '';
     return cabecalho.startsWith('Bearer ') ? cabecalho.substring(7).trim() : '';
   }
-
-  static Future<Result<TextoPublico>> _lerTexto(Request pedido) async =>
-      switch (await lerCorpo(pedido)) {
-        Erro(:final falha) => Erro(falha),
-        Ok(valor: final json) => lerTextoPublico(
-          json['apelido'],
-          json['texto'],
-        ),
-      };
-
-  static Future<Result<T>> _lerNome<T>(
-    Request pedido,
-    String campo,
-    Map<String, T> valores,
-  ) async {
-    switch (await lerCorpo(pedido)) {
-      case Erro(:final falha):
-        return Erro(falha);
-      case Ok(valor: final json):
-        final valor = valores[json[campo]];
-        return valor == null
-            ? invalido('$campo deve ser um de: ${valores.keys.join(', ')}')
-            : Ok(valor);
-    }
-  }
-
-  static Map<String, Object?> _comentario(Comentario c, Autor? autor) => {
-    'id': c.id,
-    'apelido': c.apelido,
-    'texto': c.texto,
-    'criadoEm': c.criadoEm.toUtc().toIso8601String(),
-    'editadoEm': c.editadoEm?.toUtc().toIso8601String(),
-    'meu': autor?.escreveu(c.autor) ?? false,
-    'oculto': c.estado == EstadoDoComentario.oculto,
-  };
 
   static Response _json<T>(
     Result<T> r,

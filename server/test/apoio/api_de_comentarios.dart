@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:server/application/acompanhar_pontos.dart';
 import 'package:server/application/buscar_pontos.dart';
 import 'package:server/application/comentar.dart';
+import 'package:server/application/excluir_conta.dart';
 import 'package:server/application/perguntar.dart';
 import 'package:server/application/vincular_aparelho.dart';
 import 'package:server/core/segredo.dart';
@@ -69,6 +70,7 @@ final class ApiDeComentarios {
                 aparelhos: aparelhos,
                 relogio: relogio,
               ),
+              excluir: ExcluirConta(armazem: banco, relogio: relogio),
               segredoDaModeracao: moderacao,
             ),
     );
@@ -78,6 +80,7 @@ final class ApiDeComentarios {
     String metodo,
     String caminho, {
     String? quem,
+    String? aparelho,
     Object? corpo,
     String? chave,
     String ip = '10.0.0.1',
@@ -89,6 +92,7 @@ final class ApiDeComentarios {
         headers: {
           'x-ip': ip,
           if (quem != null) 'authorization': 'Bearer $quem',
+          'x-aparelho': ?aparelho,
           'idempotency-key': ?chave,
         },
         body: corpo == null ? null : jsonEncode(corpo),
