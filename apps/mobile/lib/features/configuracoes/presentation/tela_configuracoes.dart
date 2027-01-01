@@ -119,6 +119,16 @@ class _TelaConfiguracoesState extends ConsumerState<TelaConfiguracoes> {
             ),
             aoTocar: () => context.push(Caminhos.memoria),
           ),
+          const SizedBox(height: Espacos.xs),
+          LinhaToque(
+            icone: Icones.pessoa,
+            titulo: tr('Account', 'Conta'),
+            detalhe: tr(
+              'Optional: the app works without one',
+              'Opcional: o app funciona sem ela',
+            ),
+            aoTocar: () => context.push(Caminhos.conta),
+          ),
         ],
       ),
     );
