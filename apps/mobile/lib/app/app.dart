@@ -23,6 +23,7 @@ import 'package:kairos/features/comentarios/application/comentarios_do_lugar.dar
 import 'package:kairos/features/comentarios/presentation/escrever_comentario.dart';
 import 'package:kairos/features/comentarios/presentation/levar_comentarios.dart';
 import 'package:kairos/features/comentarios/presentation/secao_comentarios.dart';
+import 'package:kairos/features/conta/application/convite.dart';
 import 'package:kairos/features/conta/application/excluir_conta.dart';
 import 'package:kairos/features/conta/application/minha_conta.dart';
 import 'package:kairos/features/conta/presentation/confirmar_email.dart';
@@ -216,6 +217,10 @@ Widget raizDoApp(
             () => ref
                 .read(repositorioComentariosProvider(false))
                 .apagarOsDaConta(),
+      ),
+      momentoDoConviteProvider.overrideWith(
+        // Antes do mapa, a pessoa ainda decide se dá a localização
+        (ref) => !valor.demo && ref.watch(localAtualProvider) is LocalPronto,
       ),
       extrasDaContaProvider.overrideWithValue(const LevarOsComentarios()),
       ajudaDoEmailProvider.overrideWithValue(const ReenviarConfirmacao()),
