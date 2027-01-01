@@ -97,14 +97,15 @@ class _Comentarios extends ConsumerWidget {
               style: _secundario(context),
             ),
           if (pagina != null) ...[
-            if (pagina.meu == null)
+            if (pagina.meus.isEmpty)
               _Botao(
                 tr('Write a comment', 'Escrever um comentário'),
                 () => escreverComentario(context, lugar),
               )
             else
-              ItemComentario(pagina.meu!, lugar: lugar),
-            if (pagina.total == 0 && pagina.meu == null)
+              for (final c in pagina.meus)
+                ItemComentario(c, lugar: lugar, key: ValueKey(c.id)),
+            if (pagina.total == 0 && pagina.meus.isEmpty)
               Text(
                 tr(
                   'No comments yet. Yours can be the first.',

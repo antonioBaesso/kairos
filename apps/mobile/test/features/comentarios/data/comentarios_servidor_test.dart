@@ -163,7 +163,7 @@ void main() {
     expect(motivo(await caiu.ler('osm-n1')), MotivoSemComentario.semConexao);
   });
 
-  test('o segredo fica no servidor.cofre do sistema', () async {
+  test('o segredo fica no cofre do sistema', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     FlutterSecureStorage.setMockInitialValues({});
     const aparelho = CofreDoAparelho();
@@ -174,7 +174,7 @@ void main() {
     expect(await aparelho.ler(), const Ok<String?>(null));
   });
 
-  test('uma falha do servidor.cofre no Android não apaga o segredo', () async {
+  test('uma falha do cofre no Android não apaga o segredo', () async {
     final chamadas = <MethodCall>[];
     const canal = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
     final mensageiro =

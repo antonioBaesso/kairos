@@ -80,7 +80,7 @@ final class ServidorDeComentarios {
   }) => ComentariosServidor(
     MockClient((p) async {
       pedidos.add(p);
-      return p.url.path.endsWith('/aparelhos')
+      return p.url.path.endsWith('/v1/aparelhos')
           ? http.Response(jsonEncode({'credencial': 'segredo${++novas}'}), 201)
           : responder(p);
     }),

@@ -41,12 +41,16 @@ PaginaDeComentarios lerPagina(Object? json, DateTime lidaEm) {
     'proximo': final String? proximo,
     'meu': final Object? meu,
   }) {
+    // Um servidor ou uma leitura de antes das contas só traz `meu`
+    final meus = json['meus'];
     return PaginaDeComentarios(
       total: total,
       comentarios: comentarios.map(lerComentario).toList(),
       lidaEm: lidaEm,
       proximo: proximo,
-      meu: meu == null ? null : lerComentario(meu),
+      meus: meus is List<Object?>
+          ? meus.map(lerComentario).toList()
+          : [if (meu != null) lerComentario(meu)],
     );
   }
   throw const FormatException('comentários');

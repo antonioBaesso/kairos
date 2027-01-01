@@ -161,7 +161,7 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
             ],
             lidaEm: resto.lidaEm,
             proximo: resto.proximo,
-            meu: resto.meu,
+            meus: resto.meus,
           ),
         );
       case Erro(:final falha):
@@ -189,20 +189,20 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
     switch (r) {
       case Ok(:final valor):
         _envio = null;
-        final tinha = state.pagina?.meu != null;
-        await _trocarMeu(valor, somar: tinha ? 0 : 1);
+        final tinha = state.pagina?.meus.any((c) => c.id == valor.id) ?? false;
+        await _trocarMeu(valor.id, valor, somar: tinha ? 0 : 1);
         return null;
       case Erro(:final falha):
         if (_motivo(falha) != MotivoSemComentario.jaComentou) return falha;
         await carregar();
         if (!ref.mounted) return falha;
         // Um envio anterior chegou sem a resposta voltar
-        final meu = state.pagina?.meu;
-        if (meu == null ||
-            !_mesmo(meu.apelido, publico.apelido) ||
-            !_mesmo(meu.texto, publico.texto)) {
-          return falha;
-        }
+        final chegou = state.pagina?.meus.any(
+          (c) =>
+              _mesmo(c.apelido, publico.apelido) &&
+              _mesmo(c.texto, publico.texto),
+        );
+        if (chegou != true) return falha;
         _envio = null;
         return null;
     }
@@ -216,7 +216,7 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
     if (!ref.mounted) return _falhaDe(r);
     switch (r) {
       case Ok(:final valor):
-        await _trocarMeu(valor);
+        await _trocarMeu(valor.id, valor);
         return null;
       case Erro(:final falha):
         if (_motivo(falha) == MotivoSemComentario.naoExiste) await carregar();
@@ -235,7 +235,7 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
       return falha;
     }
     _envio = null;
-    await _trocarMeu(null, somar: comentario.oculto ? 0 : -1);
+    await _trocarMeu(comentario.id, null, somar: comentario.oculto ? 0 : -1);
     return null;
   }
 
@@ -273,7 +273,8 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
     }
   }
 
-  Future<void> _trocarMeu(Comentario? meu, {int somar = 0}) async {
+  /// Com [agora] nulo, o comentário [id] sai.
+  Future<void> _trocarMeu(String id, Comentario? agora, {int somar = 0}) async {
     final antes = state.pagina;
     if (antes == null) return carregar();
     _vez++;
@@ -285,7 +286,11 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
         comentarios: [...antes.comentarios.where((c) => !c.meu)],
         lidaEm: antes.lidaEm,
         proximo: antes.proximo,
-        meu: meu,
+        meus: [
+          if (!antes.meus.any((c) => c.id == id)) ?agora,
+          for (final c in antes.meus)
+            if (c.id == id) ?agora else c,
+        ],
       ),
     );
     await _guardar();
@@ -296,8 +301,9 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
   /// O envio pode ter chegado sem a resposta voltar.
   void _esquecerRascunhoPublicado() {
     final rascunhos = ref.read(rascunhosProvider);
-    if ((state.pagina?.meu, rascunhos[lugar]) case (final meu?, final texto?)
-        when _mesmo(meu.texto, texto)) {
+    final texto = rascunhos[lugar];
+    if (texto != null &&
+        (state.pagina?.meus.any((c) => _mesmo(c.texto, texto)) ?? false)) {
       rascunhos.remove(lugar);
     }
   }

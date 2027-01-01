@@ -14,6 +14,12 @@ import '../domain/conta.dart';
 import 'confirmar_email.dart';
 import 'sobre_a_demonstracao.dart';
 
+/// O que outras partes do app oferecem a quem tem conta confirmada. Ligado em
+/// `app/`.
+final extrasDaContaProvider = Provider<Widget>(
+  (ref) => const SizedBox.shrink(),
+);
+
 /// A conta é opcional: esta é a única tela que fala dela sem a pessoa pedir.
 class TelaConta extends ConsumerWidget {
   const TelaConta({super.key});
@@ -115,7 +121,7 @@ class _ComConta extends ConsumerWidget {
           ),
           Text(conta.email, style: textos.titleLarge),
           const SizedBox(height: Espacos.sm),
-          if (conta.verificado)
+          if (conta.verificado) ...[
             Semantics(
               container: true,
               liveRegion: true,
@@ -123,8 +129,10 @@ class _ComConta extends ConsumerWidget {
                 tr('Email verified', 'E-mail confirmado'),
                 style: textos.bodyMedium,
               ),
-            )
-          else
+            ),
+            const SizedBox(height: Espacos.lg),
+            ref.watch(extrasDaContaProvider),
+          ] else
             AvisoDeConfirmacao(aoConferir: conferir),
           const SizedBox(height: Espacos.lg),
           const _Sair(),
