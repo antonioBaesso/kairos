@@ -212,6 +212,18 @@ void main() {
     }
   });
 
+  test('manda o raio só quando se pede um', () async {
+    late Uri pedido;
+    await LugaresServidor(
+      MockClient((r) async {
+        pedido = r.url;
+        return json(_exemplo);
+      }),
+      Uri.parse('https://api.exemplo.com'),
+    ).buscar(ondeEstou, metros: 5000);
+    expect(pedido.queryParameters['raio'], '5000');
+  });
+
   test('cada problema vira uma mensagem', () async {
     expect(await falha((_) => json('{}', 503)), contains('fora do ar'));
     expect(await falha((_) => json('{}', 429)), contains('Espere'));

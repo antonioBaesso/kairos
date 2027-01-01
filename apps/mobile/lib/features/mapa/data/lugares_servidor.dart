@@ -26,12 +26,15 @@ final class LugaresServidor implements RepositorioLugares {
   static const _silencio = Duration(seconds: 45);
 
   @override
-  Future<Result<LugaresProximos>> buscar(Coordenada centro) async {
+  Future<Result<LugaresProximos>> buscar(
+    Coordenada centro, {
+    int? metros,
+  }) async {
     try {
       final r = await pedirComPrazo(
         _cliente,
         'GET',
-        _endereco('pontos', centro),
+        _endereco('pontos', centro, metros),
         prazo: _espera,
       );
       return r.statusCode == 200
@@ -102,11 +105,15 @@ final class LugaresServidor implements RepositorioLugares {
         abrir();
       });
 
-  Uri _endereco(String recurso, Coordenada centro) {
+  Uri _endereco(String recurso, Coordenada centro, [int? metros]) {
     final base = _api.path.endsWith('/') ? _api.path : '${_api.path}/';
     return _api.replace(
       path: '${base}v1/$recurso',
-      queryParameters: {'lat': '${centro.lat}', 'lng': '${centro.lng}'},
+      queryParameters: {
+        'lat': '${centro.lat}',
+        'lng': '${centro.lng}',
+        if (metros != null) 'raio': '$metros',
+      },
     );
   }
 

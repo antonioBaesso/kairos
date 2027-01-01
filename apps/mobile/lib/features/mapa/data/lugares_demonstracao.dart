@@ -26,8 +26,10 @@ final class LugaresDemonstracao implements RepositorioLugares {
   static const _entreConferencias = Duration(seconds: 15);
 
   @override
-  Future<Result<LugaresProximos>> buscar(Coordenada centro) async =>
-      Ok(_emVoltaDe(centro));
+  Future<Result<LugaresProximos>> buscar(
+    Coordenada centro, {
+    int? metros,
+  }) async => Ok(_emVoltaDe(centro));
 
   @override
   Stream<Result<NovidadeLugares>> acompanhar(Coordenada centro) =>
