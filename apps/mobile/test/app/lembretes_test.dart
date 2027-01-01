@@ -111,6 +111,32 @@ void main() {
     expect(find.textContaining('Não foi possível guardar'), findsOneWidget);
   });
 
+  testWidgets('se não deu para marcar, tenta de novo ao voltar ao app', (
+    tester,
+  ) async {
+    final avisos = NotificadorFalso()..quebra = true;
+    await abrirApp(
+      tester,
+      roteiros: RoteirosFalsos([naTerca]),
+      notificador: avisos,
+    );
+    await tester.pumpAndSettle();
+    final antes = avisos.trocas.length;
+    avisos.quebra = false;
+    void ir(AppLifecycleState s) =>
+        tester.binding.handleAppLifecycleStateChanged(s);
+    ir(AppLifecycleState.inactive);
+    ir(AppLifecycleState.hidden);
+    await tester.pumpAndSettle();
+    expect(avisos.trocas, hasLength(antes + 1));
+    expect(avisos.trocas.last, hasLength(2));
+    // Marcado, não repete
+    ir(AppLifecycleState.inactive);
+    ir(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(avisos.trocas, hasLength(antes + 1));
+  });
+
   testWidgets('sem permissão, explica e leva aos ajustes do aparelho', (
     tester,
   ) async {

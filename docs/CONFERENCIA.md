@@ -150,7 +150,8 @@ Critérios de [autentificacao.md](autentificacao.md). O que falta ver de verdade
 
 | Regra | Teste |
 |---|---|
-| Avisa um dia e duas horas antes, só o que ainda vai acontecer | `lembretes/domain/lembrete_test.dart`: "avisa um dia e duas horas antes, com a hora do lugar", "o aviso cuja hora passou não é marcado" |
+| Avisa um dia e duas horas antes, só o que ainda vai acontecer | `lembretes/domain/lembrete_test.dart`: "avisa um dia e duas horas antes, com a hora do lugar", "o aviso vencido só fica enquanto o aparelho pode atrasá-lo" |
+| Abrir o app não perde um aviso atrasado, e uma falha é tentada de novo | `lembretes/data/notificador_do_sistema_test.dart`: "o vencido que o aparelho ainda não mostrou aparece agora"; `app/lembretes_test.dart`: "se não deu para marcar, tenta de novo ao voltar ao app" |
 | O texto continua certo se o aparelho atrasar | `lembretes/domain/lembrete_test.dart`: "perto da meia-noite, diz o dia da semana: o aviso pode atrasar" |
 | Lugar adulto escondido não avisa | `lembretes/domain/lembrete_test.dart`: "roteiro com lugar escondido não avisa; o de exemplo diz que é" |
 | Apagar o roteiro ou desligar a opção tira os avisos | `app/lembretes_test.dart`: "ao abrir, marca os avisos; apagar o roteiro tira os dele", "nas configurações, desligar tira os avisos; ligar os marca" |

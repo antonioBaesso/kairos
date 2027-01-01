@@ -113,7 +113,7 @@ final class ManterLembretes extends Notifier<void> {
     final (:roteiros, :filtro) = ref.read(contextoDosLembretesProvider);
     final escolha = ref.read(lembretesProvider);
     if (roteiros == null || escolha == null) return;
-    final novos = escolha.ligados
+    final novos = escolha.ligados && escolha.permitido
         ? lembretesDe(
             roteiros,
             filtro: filtro,
@@ -124,6 +124,10 @@ final class ManterLembretes extends Notifier<void> {
     _marcados = novos;
     final notificador = ref.read(notificadorProvider);
     // Uma troca de cada vez: o que fica é sempre o mais novo
-    _fila = _fila.then((_) => notificador.trocar(novos));
+    _fila = _fila.then((_) async {
+      final marcou = await notificador.trocar(novos);
+      // Da próxima vez, tenta de novo
+      if (!marcou && identical(_marcados, novos)) _marcados = null;
+    });
   }
 }

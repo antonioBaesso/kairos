@@ -7,6 +7,8 @@ import '../../../apoio/roteiros.dart';
 
 const _canal = MethodChannel('dexterous.com/flutter/local_notifications');
 
+const _pendentes = 'pendingNotificationRequests';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final mensageiro =
@@ -32,10 +34,11 @@ void main() {
   );
 
   test('tira os marcados e marca os novos, no instante certo', () async {
-    responder((_) => null);
-    await NotificadorDoSistema().trocar([lembrete]);
+    responder((c) => c.method == _pendentes ? <Object>[] : null);
+    expect(await NotificadorDoSistema().trocar([lembrete]), isTrue);
     expect(chamadas.map((c) => c.method), [
       'initialize',
+      _pendentes,
       'cancelAllPendingNotifications',
       'zonedSchedule',
     ]);
@@ -47,19 +50,34 @@ void main() {
     expect(marcado['scheduledDateTime'], startsWith('2100-12-28T22:00:00'));
   });
 
-  test('o aviso que já passou não impede os seguintes', () async {
-    responder((_) => null);
-    await NotificadorDoSistema().trocar([
-      (
-        id: 7,
-        quando: emSaoPaulo(2000, 1, 1),
-        titulo: '',
-        texto: '',
-        caminho: '/',
-      ),
-      lembrete,
-    ]);
-    expect(chamadas.where((c) => c.method == 'zonedSchedule'), hasLength(1));
+  test('o vencido que o aparelho ainda não mostrou aparece agora', () async {
+    final vencido = (
+      id: 8,
+      quando: emSaoPaulo(2000, 1, 1),
+      titulo: 'Hoje às 2:00: Bar',
+      texto: '',
+      caminho: '/roteiros/2',
+    );
+    for (final pendente in [true, false]) {
+      responder(
+        (c) => c.method == _pendentes
+            ? [
+                if (pendente) {'id': 8, 'title': '', 'body': '', 'payload': ''},
+              ]
+            : null,
+      );
+      await NotificadorDoSistema().trocar([vencido, lembrete]);
+      expect(chamadas.map((c) => c.method).skip(3), [
+        // O que já apareceu não se repete
+        if (pendente) 'show',
+        'zonedSchedule',
+      ]);
+    }
+  });
+
+  test('sem conseguir marcar, diz que não marcou', () async {
+    responder((_) => throw PlatformException(code: 'x'));
+    expect(await NotificadorDoSistema().trocar([lembrete]), isFalse);
   });
 
   test('a permissão vem do sistema; com falha, vale como negada', () async {

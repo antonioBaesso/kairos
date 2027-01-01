@@ -71,12 +71,25 @@ final class NotificadorDoSistema implements Notificador {
   }, senao: null);
 
   @override
-  Future<void> trocar(List<Lembrete> lembretes) => _tentar(() async {
+  Future<bool> trocar(List<Lembrete> lembretes) => _tentar(() async {
+    final pendentes = {
+      for (final p in await _avisos.pendingNotificationRequests()) p.id,
+    };
     // Os que já apareceram ficam na barra até a pessoa os tirar
     await _avisos.cancelAllPendingNotifications();
     for (final l in lembretes) {
-      // A hora pode ter passado desde que a lista foi feita
-      if (!l.quando.isAfter(DateTime.now())) continue;
+      if (!l.quando.isAfter(DateTime.now())) {
+        if (pendentes.contains(l.id)) {
+          await _avisos.show(
+            id: l.id,
+            title: l.titulo,
+            body: l.texto,
+            payload: l.caminho,
+            notificationDetails: _detalhes,
+          );
+        }
+        continue;
+      }
       await _avisos.zonedSchedule(
         id: l.id,
         title: l.titulo,
@@ -86,22 +99,25 @@ final class NotificadorDoSistema implements Notificador {
         scheduledDate: tz.TZDateTime.from(l.quando, tz.UTC),
         // A hora exata pediria outra permissão. Ver [atrasoDoAparelho]
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        notificationDetails: NotificationDetails(
-          android: AndroidNotificationDetails(
-            'roteiros',
-            tr('Scheduled itineraries', 'Roteiros agendados'),
-            channelDescription: tr(
-              'A day and two hours before each itinerary',
-              'Um dia e duas horas antes de cada roteiro',
-            ),
-            category: AndroidNotificationCategory.reminder,
-            visibility: NotificationVisibility.private,
-          ),
-          iOS: const DarwinNotificationDetails(),
-        ),
+        notificationDetails: _detalhes,
       );
     }
-  }, senao: null);
+    return true;
+  }, senao: false);
+
+  NotificationDetails get _detalhes => NotificationDetails(
+    android: AndroidNotificationDetails(
+      'roteiros',
+      tr('Scheduled itineraries', 'Roteiros agendados'),
+      channelDescription: tr(
+        'A day and two hours before each itinerary',
+        'Um dia e duas horas antes de cada roteiro',
+      ),
+      category: AndroidNotificationCategory.reminder,
+      visibility: NotificationVisibility.private,
+    ),
+    iOS: const DarwinNotificationDetails(),
+  );
 
   Future<T> _tentar<T>(Future<T> Function() fazer, {required T senao}) async {
     try {

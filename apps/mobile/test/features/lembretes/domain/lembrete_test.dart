@@ -28,9 +28,11 @@ void main() {
     expect(hora.id, isNot(dia.id));
   });
 
-  test('o aviso cuja hora passou não é marcado', () {
+  test('o aviso vencido só fica enquanto o aparelho pode atrasá-lo', () {
+    expect(de([roteiro], emSaoPaulo(2026, 12, 28, 19, 30)), hasLength(2));
     expect(de([roteiro], emSaoPaulo(2026, 12, 29, 10)), hasLength(1));
-    expect(de([roteiro], emSaoPaulo(2026, 12, 29, 17)), isEmpty);
+    expect(de([roteiro], emSaoPaulo(2026, 12, 29, 17, 10)), hasLength(1));
+    expect(de([roteiro], emSaoPaulo(2026, 12, 29, 18)), isEmpty);
     expect(de([roteiro], emSaoPaulo(2026, 12, 30)), isEmpty);
   });
 

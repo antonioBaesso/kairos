@@ -314,3 +314,4 @@
 | 2027-01-01 | conta | O app diz ao Firebase o idioma da pessoa antes de cada e-mail | Sem isso, ele sai no idioma do projeto |
 | 2027-01-01 | conta | Nome do remetente, SMTP e domínio dos e-mails ficam no console do Firebase, com os passos em COMO_RODAR | O app não controla o remetente; SMTP por um Gmail próprio é grátis, e nenhuma opção garante a caixa de entrada |
 | 2027-01-01 | README | As telas com senha foram capturadas numa versão temporária sem o bloqueio de capturas, que não entrou no repositório | No app instalado, elas saem pretas |
+| 2027-01-01 | lembretes | Ao abrir o app, o aviso vencido há menos de 1 h que ainda não apareceu é mostrado na hora | Remarcar tudo apagava o que o Android estava atrasando |

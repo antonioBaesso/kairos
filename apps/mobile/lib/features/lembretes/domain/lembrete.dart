@@ -37,6 +37,8 @@ List<Antecedencia> avisosDe(RoteiroAgendado r, DateTime agora) => [
     if (r.inicio.subtract(a.tempo).isAfter(agora)) a,
 ];
 
+/// Inclui os que venceram há pouco: o aparelho pode ainda não os ter mostrado.
+///
 /// Um roteiro com lugar escondido não avisa: a notificação aparece para
 /// qualquer um que olhe a tela.
 List<Lembrete> lembretesDe(
@@ -47,7 +49,8 @@ List<Lembrete> lembretesDe(
   final todos = [
     for (final r in roteiros)
       if (r.permitidoPor(filtro))
-        for (final a in avisosDe(r, agora)) _lembrete(r, a),
+        for (final a in avisosDe(r, agora.subtract(atrasoDoAparelho)))
+          _lembrete(r, a),
   ]..sort((a, b) => a.quando.compareTo(b.quando));
   return [...todos.take(maximoDeLembretes)];
 }
@@ -113,8 +116,9 @@ abstract interface class Notificador {
   Future<bool> pedirPermissao();
   Future<void> abrirAjustes();
 
-  /// Estes passam a ser os únicos marcados.
-  Future<void> trocar(List<Lembrete> lembretes);
+  /// Estes passam a ser os únicos marcados. O que já venceu e ainda não
+  /// apareceu é mostrado agora. Falso se não deu para marcar.
+  Future<bool> trocar(List<Lembrete> lembretes);
 
   /// O endereço do aviso que abriu o app, uma vez só.
   Future<String?> abertura();

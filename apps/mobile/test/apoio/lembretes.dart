@@ -16,6 +16,7 @@ final class NotificadorFalso implements Notificador {
   String? pedido;
   int pedidos = 0;
   int ajustes = 0;
+  bool quebra = false;
   final trocas = <List<Lembrete>>[];
   final _toques = StreamController<String>.broadcast(sync: true);
 
@@ -37,7 +38,10 @@ final class NotificadorFalso implements Notificador {
   Future<void> abrirAjustes() async => ajustes++;
 
   @override
-  Future<void> trocar(List<Lembrete> lembretes) async => trocas.add(lembretes);
+  Future<bool> trocar(List<Lembrete> lembretes) async {
+    trocas.add(lembretes);
+    return !quebra;
+  }
 
   @override
   Future<String?> abertura() async {
