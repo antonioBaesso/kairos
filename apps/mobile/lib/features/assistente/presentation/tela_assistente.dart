@@ -6,6 +6,7 @@ import 'package:kairos/core/widgets/icone.dart';
 import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:kairos/core/widgets/pagina.dart';
 import 'package:kairos/core/widgets/selo_demonstracao.dart';
+import 'package:kairos/core/widgets/teclado.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/conversa.dart';
@@ -122,6 +123,8 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
         },
       if (pensando) const FalaPensando(),
     ];
+    // Lido aqui: dentro da página, o teclado já foi descontado
+    final poucaAltura = poucaAlturaAcimaDoTeclado(context);
     return Pagina(
       titulo: tr('Assistant', 'Assistente'),
       acoes: [
@@ -166,7 +169,11 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
               ),
             ),
           ),
-          CampoPergunta(aoEnviar: conversa.perguntar, livre: !pensando),
+          CampoPergunta(
+            aoEnviar: conversa.perguntar,
+            livre: !pensando,
+            baixo: poucaAltura,
+          ),
         ],
       ),
     );

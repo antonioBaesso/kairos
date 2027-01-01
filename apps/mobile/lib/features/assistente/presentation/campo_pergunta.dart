@@ -11,10 +11,18 @@ import '../domain/rascunho.dart';
 
 /// Onde a pessoa escreve. Com [livre] falso, dá para escrever, não enviar.
 class CampoPergunta extends ConsumerStatefulWidget {
-  const CampoPergunta({required this.aoEnviar, required this.livre, super.key});
+  const CampoPergunta({
+    required this.aoEnviar,
+    required this.livre,
+    required this.baixo,
+    super.key,
+  });
 
   final ValueChanged<String> aoEnviar;
   final bool livre;
+
+  /// Uma linha só, sem folgas: há pouca altura acima do teclado.
+  final bool baixo;
 
   @override
   ConsumerState<CampoPergunta> createState() => _CampoPerguntaState();
@@ -22,6 +30,9 @@ class CampoPergunta extends ConsumerStatefulWidget {
 
 class _CampoPerguntaState extends ConsumerState<CampoPergunta> {
   final _campo = TextEditingController();
+
+  /// Parte do ditado ficou de fora.
+  bool _cortou = false;
 
   @override
   void dispose() {
@@ -40,6 +51,7 @@ class _CampoPerguntaState extends ConsumerState<CampoPergunta> {
   void _enviar() {
     if (!_pode) return;
     widget.aoEnviar(_campo.text);
+    _cortou = false;
     _campo.clear();
   }
 
@@ -50,6 +62,7 @@ class _CampoPerguntaState extends ConsumerState<CampoPergunta> {
       ditado,
       limite: Conversa.tamanhoDaMensagem,
     );
+    setState(() => _cortou = !texto.endsWith(ditado.trim()));
     _campo.value = TextEditingValue(
       text: texto,
       selection: TextSelection.collapsed(offset: texto.length),
@@ -59,16 +72,17 @@ class _CampoPerguntaState extends ConsumerState<CampoPergunta> {
   @override
   Widget build(BuildContext context) {
     final cores = CoresApp.of(context);
+    final baixa = widget.baixo;
     OutlineInputBorder borda([double largura = 1]) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(Cantos.campo),
       borderSide: BorderSide(color: cores.acao, width: largura),
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         Espacos.md,
+        baixa ? 0 : Espacos.xs,
         Espacos.xs,
-        Espacos.xs,
-        Espacos.sm,
+        baixa ? 0 : Espacos.sm,
       ),
       child: ListenableBuilder(
         listenable: _campo,
@@ -88,7 +102,8 @@ class _CampoPerguntaState extends ConsumerState<CampoPergunta> {
                     _cabeNoServidor,
                   ],
                   minLines: 1,
-                  maxLines: 3,
+                  maxLines: baixa ? 1 : 3,
+                  onChanged: (_) => setState(() => _cortou = false),
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.send,
                   onTapOutside: (_) =>
@@ -104,7 +119,16 @@ class _CampoPerguntaState extends ConsumerState<CampoPergunta> {
                       ),
                     ),
                     counterText: '',
+                    errorText: _cortou
+                        ? tr('Not everything fit.', 'Não coube tudo.')
+                        : null,
+                    errorMaxLines: 4,
+                    errorBorder: borda(),
+                    focusedErrorBorder: borda(2),
                     filled: true,
+                    contentPadding: baixa
+                        ? const EdgeInsets.symmetric(horizontal: Espacos.sm)
+                        : null,
                     suffixIcon: ref.watch(vozNaMensagemProvider)?.call(_ouviu),
                     fillColor: cores.superficie,
                     enabledBorder: borda(),

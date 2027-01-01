@@ -71,6 +71,64 @@ void main() {
     expect(assistente.perguntas, isEmpty);
   });
 
+  testWidgets('tocar de novo com a folha fechando não revive a captura', (
+    tester,
+  ) async {
+    final voz = VozFalsa();
+    await abrirApp(
+      tester,
+      assistente: AssistenteFalso(),
+      voz: voz,
+      movimento: true,
+    );
+    Future<void> esperar() async {
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await tester.tap(find.byTooltip('Perguntar ao assistente'));
+    await esperar();
+    await tester.tap(microfone);
+    await esperar();
+    voz.dizer('um bar');
+    await tester.pump();
+    await tester.tap(find.text('Cancelar'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(microfone, warnIfMissed: false);
+    await esperar();
+    expect(voz.gravando, isFalse);
+    expect(find.text('Cancelar'), findsNothing);
+
+    await tester.tap(microfone);
+    await esperar();
+    expect(voz.ouviu, hasLength(2));
+    expect(find.text('Pode falar.'), findsOneWidget);
+  });
+
+  testWidgets('deitado a 200%, com o teclado e um rascunho longo, cabe', (
+    tester,
+  ) async {
+    for (final (tela, teclado) in const [
+      (Size(568, 320), 200),
+      (Size(640, 360), 220),
+    ]) {
+      usarTela(tester, tela, texto: 2);
+      await abrir(tester, VozFalsa());
+      await tester.showKeyboard(campo);
+      tester.view.viewInsets = FakeViewPadding(
+        bottom: teclado * tester.view.devicePixelRatio,
+      );
+      addTearDown(tester.view.resetViewInsets);
+      await tester.enterText(campo, 'Hoje quero um bar calmo com música');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      tester.view.resetViewInsets();
+    }
+  });
+
   testWidgets('se o envio falha, a mensagem ditada fica e pode ser repetida', (
     tester,
   ) async {
@@ -112,6 +170,17 @@ void main() {
     await ditar(tester, voz, List.filled(200, 'bar').join(' '));
     expect(escrito(tester).length, lessThanOrEqualTo(500));
     expect(escrito(tester), endsWith(' bar'));
+    final aviso = find.text('Não coube tudo.');
+    expect(aviso, findsOneWidget);
+    await tester.enterText(campo, 'bar');
+    await tester.pump();
+    expect(aviso, findsNothing);
+
+    // Sem espaço para nenhuma palavra, o rascunho fica e o aviso explica
+    await tester.enterText(campo, 'a' * 499);
+    await ditar(tester, voz, 'bar');
+    expect(escrito(tester), 'a' * 499);
+    expect(aviso, findsOneWidget);
   });
 
   testWidgets('o leitor de tela encontra o microfone e lê o ditado', (
@@ -157,6 +226,9 @@ void main() {
         ..terminar();
       await tester.pumpAndSettle();
       expect(escrito(tester), 'um bar calmo');
+      await ditar(tester, voz, List.filled(200, 'bar').join(' '));
+      expect(tester.takeException(), isNull);
+      expect(find.text('Não coube tudo.').hitTestable(), findsOneWidget);
     });
   }
 }
