@@ -19,7 +19,7 @@ import '../application/meus_roteiros.dart';
 import '../domain/roteiro_agendado.dart';
 import 'agendar.dart';
 import 'com_roteiros.dart';
-import 'textos_roteiro.dart';
+import '../domain/textos_roteiro.dart';
 
 /// Mostra os detalhes do lugar.
 typedef AbrirLugar = void Function(

@@ -17,7 +17,7 @@ import '../application/meus_roteiros.dart';
 import '../domain/roteiro_agendado.dart';
 import 'calendario.dart';
 import 'com_roteiros.dart';
-import 'textos_roteiro.dart';
+import '../domain/textos_roteiro.dart';
 
 /// Calendário do app, com os roteiros de cada dia.
 class TelaRoteiros extends StatelessWidget {
