@@ -6,6 +6,7 @@ import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/aviso.dart';
 import 'package:kairos/features/assistente/presentation/tela_assistente.dart';
 import 'package:kairos/features/assistente/presentation/tela_memoria.dart';
+import 'package:kairos/features/conta/presentation/tela_conta.dart';
 import 'package:kairos/features/configuracoes/presentation/tela_configuracoes.dart';
 import 'package:kairos/features/favoritos/presentation/tela_favoritos.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
@@ -41,6 +42,10 @@ final rotasProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Caminhos.configuracoes,
         builder: (context, state) => const TelaConfiguracoes(),
+      ),
+      GoRoute(
+        path: Caminhos.conta,
+        builder: (context, state) => const TelaConta(),
       ),
       GoRoute(
         path: Caminhos.memoria,
