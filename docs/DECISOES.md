@@ -241,3 +241,8 @@
 | 2027-01-01 | T21 | Dois comentários de exemplo no Bar do Pátio, com o selo | Mostra a lista na demonstração; os outros lugares mostram o estado vazio |
 | 2027-01-01 | T21 | Editar e apagar nunca criam outra identidade: sem a de quem escreveu, o app diz que o comentário continua público | Uma identidade nova não é a da pessoa, e o app diria que apagou o que ainda está no ar |
 | 2027-01-01 | T21 | No Android, o cofre não se apaga quando falha (`resetOnError: false`); se quebrar de vez, só reinstalar volta a deixar comentar | O padrão do pacote trocaria a identidade sem avisar |
+| 2027-01-01 | T22 | O widget fala com o app por um canal próprio, sem o pacote `home_widget` | O pacote traz o WorkManager, que acrescenta permissões, e a T22 não aceita nenhuma nova |
+| 2027-01-01 | T22 | O app guarda até 20 roteiros permitidos, já escritos; o widget escolhe o primeiro que não terminou | Ele troca de roteiro sozinho, sem acordar o app, e um lugar escondido nem chega aos dados dele |
+| 2027-01-01 | T22 | Se os roteiros não abrirem, o widget mostra os atalhos | Manter o antigo poderia mostrar um roteiro apagado ou escondido |
+| 2027-01-01 | T22 | Ao trocar a língua do aparelho, o roteiro no widget só muda quando o app abre | O texto vem pronto do app, e a alternativa repetiria as regras em Kotlin |
+| 2027-01-01 | T22 | Com letra muito grande e título longo, o widget corta a primeira parada | A data e o selo importam mais, o leitor de tela recebe tudo e dá para aumentar o widget |

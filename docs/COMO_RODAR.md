@@ -143,6 +143,13 @@ cd server
 DATABASE_URL='postgres://usuario@localhost/teste?sslmode=disable' dart test test_banco
 ```
 
+O widget do Android tem testes em Kotlin, também à parte. O Gradle precisa de um JDK completo, como o do Android Studio:
+
+```bash
+cd apps/mobile/android
+JAVA_HOME=/opt/android-studio/jbr ./gradlew :app:testDebugUnitTest
+```
+
 Com um emulador Android aberto, o `full` também percorre o app na tela. Nesse caso, o `app-debug.apk` que sobra é o do
 teste, que não passa da abertura: para usar o app, gere o APK como na seção 4. Para rodar só o percurso:
 
