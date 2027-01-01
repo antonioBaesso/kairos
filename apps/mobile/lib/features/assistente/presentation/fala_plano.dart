@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../application/conversa.dart';
 import '../application/memoria.dart';
 import '../domain/plano.dart';
+import '../domain/roteiro_sugerido.dart';
 import 'falas.dart';
 
 /// Resposta da inteligência artificial: roteiro, pergunta com opções ou texto.
@@ -92,6 +93,10 @@ class BalaoDoPlano extends ConsumerWidget {
               }, style: textos.bodyMedium),
             ),
           ],
+          if (paradas.isNotEmpty)
+            ?ref
+                .watch(acaoDoRoteiroProvider)
+                ?.call(RoteiroSugerido.doPlano(plano)),
           if (aoEscolher case final escolher? when plano.opcoes.isNotEmpty) ...[
             const SizedBox(height: Espacos.sm),
             Wrap(

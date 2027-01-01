@@ -78,7 +78,10 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
           FalaDaPessoa(:final texto) => BalaoDaPessoa(texto),
           FalaDoAssistente(:final resposta, :final lembrados) =>
             BalaoDaResposta(resposta, lembrados: lembrados),
-          FalaDoRoteiro(:final paradas) => BalaoDoRoteiro(paradas),
+          FalaDoRoteiro(:final paradas, :final pedido) => BalaoDoRoteiro(
+            paradas,
+            pedido: pedido,
+          ),
           FalaDoPlano(:final plano) => BalaoDoPlano(
             plano,
             aoEscolher: i == falas.length - 1 ? conversa.perguntar : null,

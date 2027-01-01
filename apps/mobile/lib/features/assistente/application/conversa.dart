@@ -78,7 +78,12 @@ final class FalaDoAssistente extends Fala {
 }
 
 final class FalaDoRoteiro extends Fala {
-  const FalaDoRoteiro(this.paradas);
+  const FalaDoRoteiro(
+    this.paradas, {
+    this.pedido = const PreferenciasRoteiro(),
+  });
+
+  final PreferenciasRoteiro pedido;
 
   /// Vazia quando nada coube no pedido.
   final List<Parada> paradas;
@@ -191,7 +196,7 @@ final class Conversa extends Notifier<EstadoConversa> {
       return FalaDoAssistente(RegrasLocais.sugerir(mensagem, contexto));
     }
     if (PreferenciasRoteiro.ler(mensagem) case final pedido?) {
-      return FalaDoRoteiro(montarRoteiro(pedido, contexto));
+      return FalaDoRoteiro(montarRoteiro(pedido, contexto), pedido: pedido);
     }
     return switch (await ref
         .read(assistenteProvider)
