@@ -181,3 +181,8 @@
 | 2027-01-01 | T14 | Roteiro com lugar adulto escondido aparece como "Roteiro indisponível", com dia e hora, e pode ser recalculado ou apagado | Ele ocupa o horário, e sumir faria o aviso de choque parecer defeito |
 | 2027-01-01 | T14 | Roteiros de demonstração e reais não aparecem juntos nem se chocam | Dados de demonstração nunca se misturam aos reais |
 | 2027-01-01 | T14 | "Meus roteiros" fica em Explorar, ao lado de "Minhas viagens" | É onde já está o que a pessoa planejou |
+| 2027-01-01 | T15 | A folha de envio lista as paradas, e cada toque abre uma no calendário | O Android só abre o editor com um evento de cada vez |
+| 2027-01-01 | T15 | No iOS 16 ou anterior, o app diz que não dá para enviar | Ali a tela do sistema só abre com acesso de leitura à agenda, que o plano proíbe pedir |
+| 2027-01-01 | T15 | O roteiro guarda quais paradas foram abertas no calendário, com a hora | É o que permite avisar de repetição e de evento antigo depois de reagendar |
+| 2027-01-01 | T15 | Evento de demonstração leva "Demonstração:" no nome | Fora do app não há selo, e o lugar pareceria real |
+| 2027-01-01 | T15 | Pacote `add_2_calendar`, sem nenhuma permissão | Abre a tela do sistema nos dois aparelhos; um canal próprio no iOS não poderia ser compilado aqui |

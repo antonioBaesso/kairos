@@ -44,6 +44,10 @@ testes comuns (`app/percurso_test.dart`).
 | T14 | O dia marcado abre a lista; reagendar confere de novo; apagar confirma; tudo persiste | `roteiros/presentation/roteiros_test.dart`: "o dia marcado abre a lista dele; outro mês também", "apagar pede confirmação, e falha ao gravar aparece", "da conversa ao calendário, e continua ao reabrir o app"; `roteiros/application/meus_roteiros_test.dart`: "reagendar confere de novo, em volta da primeira parada"; `roteiros/data/roteiros_no_aparelho_test.dart`: "ao reabrir o app, os roteiros continuam lá, inteiros" |
 | T14 | Não muda sozinho; mostra a data do cálculo e permite recalcular | `roteiros/application/meus_roteiros_test.dart`: "o roteiro não muda sozinho quando o lugar muda"; `roteiros/presentation/roteiros_test.dart`: "recalcular atualiza a data; sem conexão, fica como estava" |
 | T14 | Virada de dia, meia-noite, ano bissexto e adulto escondido | `roteiros/domain/calcular_test.dart`: "passa da meia-noite e vira o ano", "o adulto escondido sai, e outro escondido não entra"; `roteiros/domain/roteiro_agendado_test.dart`: "29 de fevereiro só em ano bissexto", "hoje é o dia do lugar, mesmo que no aparelho já seja amanhã"; `roteiros/presentation/roteiros_test.dart`: "lugar adulto escondido: nem nome nem tipo aparecem" |
+| T15 | Cancelar não altera nada; concluir gera eventos com horário e local certos | `roteiros/presentation/enviar_test.dart`: "cada parada vira um evento, e a tela diz "Enviado"", "cancelar ou falhar não altera nada"; `roteiros/data/calendario_do_sistema_test.dart`: "leva horário, nome, endereço e o nome do roteiro" |
+| T15 | Nenhuma permissão de leitura da agenda | `plataforma_test.dart`: "nenhum dos dois pede acesso à agenda"; `roteiros/data/calendario_do_sistema_test.dart`: "no iOS antigo, recusa em vez de pedir acesso à agenda" |
+| T15 | Roteiro com lugar adulto escondido não é enviado | `roteiros/presentation/enviar_test.dart`: "com lugar escondido, não dá para enviar" |
+| T15 | Avisos de repetição e de roteiro alterado | `roteiros/presentation/enviar_test.dart`: "enviar de novo avisa que pode duplicar", "recalcular depois do envio avisa dos eventos antigos" |
 
 Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`, e o mesmo vale para `viagens`,
 `assistente`, `favoritos` e `roteiros`.
@@ -63,6 +67,8 @@ Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`,
 - **iOS:** nunca foi compilado nem aberto. O desenvolvimento foi em Linux, e o GitHub Actions ainda não rodou.
 - **Assistente com IA e Ticketmaster:** nunca responderam de verdade, por falta de chave. Os testes usam respostas
   simuladas, escritas a partir da documentação.
+- **Calendário (T15):** no emulador Android o Kairos abre o Google Calendar, mas sem conta Google ele pede login antes de
+  mostrar o evento. Falta ver o evento preenchido num aparelho com conta, e tudo no iOS.
 - **Docker:** a imagem não foi construída, porque a máquina de desenvolvimento não tem Docker. Os comandos do
   `Dockerfile` foram executados fora dele, e o servidor compilou.
 - **Uso por muita gente:** não houve teste de carga.
