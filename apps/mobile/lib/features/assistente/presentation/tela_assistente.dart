@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
+import 'package:kairos/core/widgets/atalho.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:kairos/core/widgets/pagina.dart';
@@ -75,15 +76,6 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
           ),
           aoTocar: () => abrirEscolhasDoRoteiro(context),
         ),
-        LinhaToque(
-          icone: Icones.bolhas,
-          titulo: tr('Surprise me', 'Me surpreenda'),
-          detalhe: tr(
-            'Two places outside your usual',
-            'Dois lugares fora do seu costume',
-          ),
-          aoTocar: conversa.surpreender,
-        ),
         _Exemplos(conversa.perguntar),
       ],
       for (final (i, fala) in falas.indexed)
@@ -124,20 +116,13 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
       if (pensando) const FalaPensando(),
     ];
     // Lido aqui: dentro da página, o teclado já foi descontado
-    final poucaAltura = poucaAlturaAcimaDoTeclado(context);
+    final baixo = poucaAlturaAcimaDoTeclado(context);
+    final apertado = poucaAltura(context);
     return Pagina(
       titulo: tr('Assistant', 'Assistente'),
       acoes: [
         // No começo, a linha grande já faz isso
-        if (falas.isNotEmpty) ...[
-          IconButton(
-            tooltip: tr('Surprise me', 'Me surpreenda'),
-            style: IconButton.styleFrom(
-              minimumSize: const Size.square(alvoDeToque),
-            ),
-            icon: Icone(Icones.bolhas, cor: CoresApp.of(context).acao),
-            onPressed: pensando ? null : conversa.surpreender,
-          ),
+        if (falas.isNotEmpty)
           IconButton(
             tooltip: tr('Plan an itinerary', 'Montar roteiro'),
             style: IconButton.styleFrom(
@@ -146,7 +131,6 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
             icon: Icone(Icones.relogio, cor: CoresApp.of(context).acao),
             onPressed: pensando ? null : () => abrirEscolhasDoRoteiro(context),
           ),
-        ],
       ],
       child: Column(
         children: [
@@ -169,10 +153,41 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
               ),
             ),
           ),
+          if (!apertado)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Espacos.md,
+                Espacos.xs,
+                Espacos.md,
+                0,
+              ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Atalho(
+                  icone: (cor) => Icone(
+                    Icones.bolhas,
+                    cor: cor,
+                    tamanho: Tamanhos.iconePequeno,
+                  ),
+                  texto: tr('Surprise me', 'Me surpreenda'),
+                  aoTocar: pensando ? null : conversa.surpreender,
+                ),
+              ),
+            ),
           CampoPergunta(
             aoEnviar: conversa.perguntar,
             livre: !pensando,
-            baixo: poucaAltura,
+            baixo: baixo,
+            antes: apertado
+                ? IconButton(
+                    tooltip: tr('Surprise me', 'Me surpreenda'),
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size.square(alvoDeToque),
+                    ),
+                    icon: Icone(Icones.bolhas, cor: CoresApp.of(context).acao),
+                    onPressed: pensando ? null : conversa.surpreender,
+                  )
+                : null,
           ),
         ],
       ),

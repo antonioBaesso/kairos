@@ -15,6 +15,7 @@ class CampoPergunta extends ConsumerStatefulWidget {
     required this.aoEnviar,
     required this.livre,
     required this.baixo,
+    this.antes,
     super.key,
   });
 
@@ -23,6 +24,9 @@ class CampoPergunta extends ConsumerStatefulWidget {
 
   /// Uma linha só, sem folgas: há pouca altura acima do teclado.
   final bool baixo;
+
+  /// À esquerda do campo.
+  final Widget? antes;
 
   @override
   ConsumerState<CampoPergunta> createState() => _CampoPerguntaState();
@@ -88,6 +92,7 @@ class _CampoPerguntaState extends ConsumerState<CampoPergunta> {
         listenable: _campo,
         builder: (context, _) => Row(
           children: [
+            ?widget.antes,
             Expanded(
               child: Semantics(
                 label: tr('Your question', 'Sua pergunta'),
