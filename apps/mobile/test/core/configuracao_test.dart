@@ -88,4 +88,71 @@ void main() {
       );
     });
   }
+
+  group('contas', () {
+    const firebase = ContaNoFirebase(
+      projeto: 'kairos-teste',
+      chave: 'chave',
+      app: '1:456:android:abc123',
+    );
+    Result<Configuracao> ler(
+      String provedor, {
+      bool demo = false,
+      ContaNoFirebase? valores = firebase,
+    }) => Configuracao.validar(
+      demo: demo,
+      apiUrl: 'https://api.exemplo.com',
+      tileUrl: Configuracao.tileUrlPadrao,
+      provedorDaConta: provedor,
+      firebase: valores,
+    );
+
+    test('sem provedor, o app vale sem contas', () {
+      expect(_ok(ler('', valores: null)).conta, isNull);
+      expect(_ok(ler('')).conta, isNull);
+    });
+
+    test('com o Firebase inteiro, as contas ligam', () {
+      expect(_ok(ler('firebase')).conta, firebase);
+    });
+
+    test('a demonstração não exige nem usa o provedor', () {
+      for (final provedor in ['', 'firebase', 'outro']) {
+        expect(_ok(ler(provedor, demo: true, valores: null)).conta, isNull);
+      }
+    });
+
+    test('provedor desconhecido ou pela metade é recusado', () {
+      for (final (r, trecho) in [
+        (ler('outro'), 'AUTH_PROVEDOR'),
+        (ler('firebase', valores: null), 'FIREBASE_PROJECT_ID'),
+        for (final (projeto, chave, app) in [
+          ('', 'c', '1:2:ios:a'),
+          ('p', '', '1:2:ios:a'),
+          ('p', 'c', ''),
+          ('p', 'c', 'abc'),
+        ])
+          (
+            ler(
+              'firebase',
+              valores: ContaNoFirebase(
+                projeto: projeto,
+                chave: chave,
+                app: app,
+              ),
+            ),
+            'FIREBASE_APP_ID',
+          ),
+      ]) {
+        expect(
+          r,
+          isA<Erro<Configuracao>>().having(
+            (e) => e.falha.mensagem,
+            'mensagem',
+            contains(trecho),
+          ),
+        );
+      }
+    });
+  });
 }
