@@ -35,7 +35,7 @@ final class ComentariosDemonstracao implements RepositorioComentarios {
         total: comentarios.length,
         comentarios: comentarios,
         lidaEm: _relogio.agora(),
-        meu: meu,
+        meus: [?meu],
       ),
     );
   }
@@ -84,6 +84,13 @@ final class ComentariosDemonstracao implements RepositorioComentarios {
   @override
   Future<Result<void>> denunciar(String id, MotivoDaDenuncia motivo) async =>
       const Ok(null);
+
+  /// Os daqui são de mentira, como a conta.
+  @override
+  Future<Result<int>> noAparelho() async => const Ok(0);
+
+  @override
+  Future<Result<int>> levarParaConta() async => const Ok(0);
 
   static String _lugarDe(String id) => id.replaceFirst('demo:', '');
 

@@ -11,6 +11,7 @@ dependencies:
   crypto: ^3.0.8
   http: ^1.7.0
   lat_lng_to_timezone: ^0.2.0
+  pointycastle: ^4.0.0
   postgres: ^3.9.0
   shelf: ^1.4.3
   shelf_router: ^1.1.5

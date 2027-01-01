@@ -29,7 +29,7 @@ final class PaginaDeComentarios {
     required this.comentarios,
     required this.lidaEm,
     this.proximo,
-    this.meu,
+    this.meus = const [],
   });
 
   /// Todos os visíveis, não só os desta página.
@@ -40,8 +40,11 @@ final class PaginaDeComentarios {
   /// De onde continua. Nulo na última.
   final String? proximo;
 
-  /// O da pessoa, mesmo fora da página ou oculto.
-  final Comentario? meu;
+  /// Os da pessoa, mesmo fora da página ou ocultos. Costuma ser um; quem levou
+  /// comentários para a conta pode ter mais.
+  final List<Comentario> meus;
+
+  Comentario? get meu => meus.firstOrNull;
 }
 
 /// [ficticio] é de demonstração: fica só no aparelho.
@@ -61,6 +64,12 @@ enum MotivoSemComentario {
 
   /// O servidor não reconhece mais este aparelho como quem escreveu.
   semDireito,
+
+  /// Quem entrou numa conta só escreve depois de confirmar o e-mail dela.
+  emailNaoConfirmado,
+
+  /// O servidor não aceita mais a sessão de quem entrou numa conta.
+  sessaoTerminou,
 }
 
 final class FalhaComentarios extends Falha {
@@ -99,6 +108,16 @@ final class FalhaComentarios extends Falha {
       "This device can't change this comment anymore. It's still public.",
       'Este aparelho não pode mais mudar este comentário. Ele continua '
           'público.',
+    ),
+    MotivoSemComentario.sessaoTerminou => tr(
+      'Your session has expired. Sign in again in Settings, Account. What you wrote is still here.',
+      'Sua sessão terminou. Entre de novo em Configurações, Conta. O que você '
+          'escreveu continua aqui.',
+    ),
+    MotivoSemComentario.emailNaoConfirmado => tr(
+      'Verify your email to write with your account. We sent you a link.',
+      'Confirme o seu e-mail para escrever com a sua conta. Enviamos um link '
+          'para você.',
     ),
   };
 }

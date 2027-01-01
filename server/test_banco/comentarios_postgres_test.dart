@@ -10,6 +10,7 @@ import 'package:server/domain/comentario.dart';
 import 'package:test/test.dart';
 
 import '../test/apoio/contrato_comentarios.dart';
+import '../test/apoio/contrato_vinculos.dart';
 
 /// Precisa de um Postgres de verdade, só para testes, em `DATABASE_URL`:
 /// `DATABASE_URL=postgres://... dart test test_banco`. Fica fora de `test/`
@@ -28,6 +29,10 @@ void main() {
 
   group('no Postgres', () {
     contratoDosComentarios(() async => ComentariosPostgres(banco));
+    contratoDosVinculos(() {
+      final guardados = ComentariosPostgres(banco);
+      return (armazem: guardados, hashes: guardados, vinculos: guardados);
+    });
   });
 
   Comentar comentar(BancoPostgres banco) => Comentar(

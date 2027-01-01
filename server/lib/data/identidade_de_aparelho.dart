@@ -9,11 +9,12 @@ import '../domain/autor.dart';
 /// Guarda só o hash do segredo de cada aparelho.
 abstract interface class HashesDeAparelhos {
   Future<Result<void>> guardar(String id, String hash, DateTime agora);
-  Future<Result<String?>> ler(String id);
+
+  /// Com a conta que levou o aparelho, se alguma levou.
+  Future<Result<({String hash, String? conta})?>> ler(String id);
 }
 
-/// Identidade sem login: `id.segredo`, sorteados aqui. Um login futuro
-/// implementa [Autores] no lugar desta classe.
+/// Identidade sem login: `id.segredo`, sorteados aqui.
 final class IdentidadeDeAparelho implements Autores, RegistroDeAparelhos {
   const IdentidadeDeAparelho({
     required this._hashes,
@@ -39,17 +40,27 @@ final class IdentidadeDeAparelho implements Autores, RegistroDeAparelhos {
     };
   }
 
+  /// Depois de levado para uma conta, o aparelho sozinho não é mais ninguém.
   @override
-  Future<Result<Autor?>> reconhecer(String credencial) async {
+  Future<Result<Autor?>> reconhecer(String credencial) async =>
+      switch (await conferir(credencial)) {
+        Ok(valor: (:final id, conta: null)) => Ok(Autor(id)),
+        Ok() => const Ok(null),
+        Erro(:final falha) => Erro(falha),
+      };
+
+  @override
+  Future<Result<({String id, String? conta})?>> conferir(
+    String credencial,
+  ) async {
     final partes = _formato.firstMatch(credencial);
     if (partes == null) return const Ok(null);
     final id = partes[1]!;
     return switch (await _hashes.ler(id)) {
-      Ok(valor: final hash) => Ok(
-        hash != null && iguaisEmTempoFixo(hash, _hash(partes[2]!))
-            ? Autor(id)
-            : null,
-      ),
+      Ok(valor: (:final hash, :final conta))
+          when iguaisEmTempoFixo(hash, _hash(partes[2]!)) =>
+        Ok((id: id, conta: conta)),
+      Ok() => const Ok(null),
       Erro(:final falha) => Erro(falha),
     };
   }

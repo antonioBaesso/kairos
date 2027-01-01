@@ -53,6 +53,8 @@ flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080
 | `DEMO` | `true` | `false` usa o servidor; outro valor é recusado |
 | `API_URL` | vazio | endereço do servidor, sem `?` nem `#`; obrigatório com `DEMO=false` |
 | `TILE_URL` | OpenStreetMap | imagens do mapa, com `{z}`, `{x}` e `{y}`; `{s}`, `{r}` e `{d}` são opcionais |
+| `AUTH_PROVEDOR` | vazio | `firebase` liga as contas; vazio, o app funciona sem elas |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_APP_ID` | vazio | os do seu projeto; obrigatórios com `AUTH_PROVEDOR=firebase` |
 
 As imagens padrão são do servidor público do OpenStreetMap, que
 [não serve para um app publicado](https://operations.osmfoundation.org/policies/tiles). Antes de publicar, contrate um
@@ -61,7 +63,7 @@ fornecedor de mapas e informe `TILE_URL`.
 ## 3. Chaves (opcionais)
 
 As chaves ficam **só no servidor**, em variáveis de ambiente. Nunca passe uma chave por `--dart-define`: ela iria dentro
-do app.
+do app. Os valores do Firebase são a exceção: não são segredo, só dizem de qual projeto é o app.
 
 | Variável | Sem ela | Onde conseguir |
 |---|---|---|
@@ -73,6 +75,7 @@ do app.
 | `CONTATO` | a Wikimedia aceita 10 pedidos por minuto, e fotos e resumos podem faltar; com ele, 200 | um endereço web ou e-mail seu, que vai no `user-agent` dos pedidos às fontes públicas |
 | `DATABASE_URL` | não há comentários | um Postgres: `postgres://usuario:senha@host/banco`. A conexão é cifrada; sem isso no banco, acrescente `?sslmode=disable` |
 | `SEGREDO_DA_MODERACAO` | não dá para moderar comentários | um segredo seu de 32 caracteres ou mais: `openssl rand -hex 32` |
+| `FIREBASE_PROJECT_ID` e `SEGREDO_DE_CONTA` | quem entrou numa conta não comenta; sem conta, sim | o id do projeto do Firebase, o mesmo do app, e um segredo seu de 32 caracteres ou mais: `openssl rand -hex 32`. Guarde-o: trocá-lo separa as contas dos comentários delas |
 | `PORT` | 8080 | |
 | `CABECALHO_IP` | os limites usam o IP da conexão | só atrás de um intermediário: o cabeçalho em que ele informa o IP da pessoa |
 | `DEMO` | usa fontes reais; `true` troca por lugares fictícios | |
@@ -103,6 +106,26 @@ Três denúncias ocultam um comentário. Para revisar:
 ```bash
 curl -H "authorization: Bearer $SEGREDO_DA_MODERACAO" $SERVIDOR/v1/moderacao/comentarios
 curl -H "authorization: Bearer $SEGREDO_DA_MODERACAO" -d '{"acao":"restaurar"}' $SERVIDOR/v1/moderacao/comentarios/<id>
+```
+
+### Contas, de graça
+
+As contas são opcionais e ficam no Firebase Authentication, no plano **Spark**, que não pede meio de pagamento.
+
+1. No [console do Firebase](https://console.firebase.google.com/), crie um projeto. Recuse o Google Analytics.
+2. Confira no rodapé do menu que o plano é **Spark**. **Não toque em "Fazer upgrade"** nem associe uma conta de
+   faturamento: no Blaze, o uso passa a ser cobrado.
+3. Em **Authentication > Sign-in method**, ative só **E-mail/senha**. Deixe desligados "Link do e-mail" e telefone.
+4. Em **Authentication > Settings > Password policy**, exija ao menos 8 caracteres, como o app. Deixe ligada a
+   proteção contra enumeração de e-mails.
+5. Em **Configurações do projeto > Seus apps**, adicione um app Android com o pacote `br.com.baesso.kairos` (e um de
+   iOS, se for usar). Não baixe o `google-services.json`: o app não precisa dele.
+6. Copie o ID do projeto, a chave de API da Web e o ID do app, que é diferente no Android e no iOS:
+
+```bash
+flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080 \
+  --dart-define=AUTH_PROVEDOR=firebase --dart-define=FIREBASE_PROJECT_ID=meu-projeto \
+  --dart-define=FIREBASE_API_KEY=... --dart-define=FIREBASE_APP_ID=1:123:android:abc
 ```
 
 ## 4. APK do Android

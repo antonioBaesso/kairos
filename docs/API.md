@@ -203,6 +203,8 @@ demonstração são recusados com 400. O servidor confere o formato, não se o l
 | Pedido | Identidade | Resposta |
 |---|---|---|
 | `POST /v1/aparelhos` | não | 201 `{"credencial": "…"}` |
+| `GET /v1/aparelhos/eu` | sim, de aparelho | 200 `{"comentarios": 2}`, os não apagados |
+| `POST /v1/conta/aparelhos` | sim, de conta | 200 `{"comentarios": 2}`, os que foram para a conta; igual na repetição |
 | `GET /v1/lugares/<fonte>/<id>/comentarios` | opcional | 200, uma página |
 | `POST /v1/lugares/<fonte>/<id>/comentarios` | sim | 201, o comentário; 200 se o envio é repetido |
 | `PUT /v1/comentarios/<id>` | sim, de quem escreveu | 200, o comentário |
@@ -213,6 +215,24 @@ demonstração são recusados com 400. O servidor confere o formato, não se o l
 
 **Identidade.** Vai em `Authorization: Bearer <credencial>`. A credencial é sorteada para o aparelho, aparece só nessa
 resposta e não há como recuperá-la: o servidor guarda apenas o hash do segredo.
+
+**Conta.** No mesmo cabeçalho vai, no lugar da credencial, o token de quem entrou numa conta do Firebase. O servidor
+confere assinatura, projeto, emissor e validade com as chaves públicas do Google, guardadas na memória pelo prazo que
+elas trazem. Guarda só um pseudônimo da conta, feito com `SEGREDO_DE_CONTA`: nem e-mail, nem nome, nem o id do Firebase.
+As regras são as mesmas dos aparelhos, com estas respostas a mais:
+
+| Situação | Resposta |
+|---|---|
+| Token inválido, vencido ou de outro projeto, também ao ler | 401: renove o token e, se repetir, entre de novo |
+| E-mail por confirmar, ao escrever ou denunciar | 403 com `"codigo": "email_nao_confirmado"`; ler é livre |
+| Servidor sem `FIREBASE_PROJECT_ID` e `SEGREDO_DE_CONTA` | 503; aparelhos seguem normais |
+| Chaves do Google fora do ar e nenhuma guardada | 503 |
+
+**Levar os comentários do aparelho para a conta.** `POST /v1/conta/aparelhos` com `{"credencial": "…"}`, a do aparelho, e
+o token da conta no cabeçalho. Os comentários não mudam: texto, apelido, estado e datas ficam, e a conta passa a cuidar
+deles em qualquer celular. A credencial deixa de valer sozinha (401). Se a conta já tinha um comentário no mesmo lugar,
+os dois continuam. Não há como desfazer. Credencial desconhecida responde 404; de outra conta, 409; aparelho no lugar da
+conta, 403.
 
 **Ler.** `limite` de 1 a 50, padrão 20; `depois` recebe o `proximo` da página anterior.
 
@@ -226,26 +246,28 @@ resposta e não há como recuperá-la: o servidor guarda apenas o hash do segred
     }
   ],
   "proximo": null,
-  "meu": null
+  "meu": null,
+  "meus": []
 }
 ```
 
 - Do mais novo ao mais antigo. `total` e `comentarios` não contam os ocultos.
-- `meu` é o comentário de quem pede, mesmo fora da página ou oculto. Com uma credencial que não vale, é `null`.
+- `meus` são os comentários de quem pede, mesmo fora da página ou ocultos; `meu` é o mais novo deles ou `null`, para apps
+  antigos. Com uma credencial de aparelho que não vale, não há nenhum.
 
 **Publicar e editar.** `{"apelido": "Ana", "texto": "…"}`: apelido de 2 a 30 caracteres, texto de 1 a 500. HTML e endereços
 da internet são recusados; caracteres invisíveis são retirados. Publicar exige `Idempotency-Key`, de 16 a 64 letras,
 números, `_` ou `-`: repetir o envio com a mesma chave devolve o comentário já criado. Cada pessoa tem um comentário por
 lugar; apagado o anterior, pode publicar outro.
 
-**Denunciar.** `{"motivo": "spam"}`: `ofensivo`, `spam`, `falso`, `privacidade` ou `outro`. Conta uma por pessoa, e três
-pessoas diferentes ocultam o comentário.
+**Denunciar.** `{"motivo": "spam"}`: `ofensivo`, `spam`, `falso`, `privacidade` ou `outro`. Conta uma por pessoa, com a conta
+e os aparelhos dela sendo uma só, e três pessoas diferentes ocultam o comentário.
 
 **Moderar.** `{"acao": "ocultar"}`, `restaurar` ou `apagar`. Restaurar encerra as denúncias recebidas: só três novas
 pessoas o ocultam de novo, ou as mesmas, se o texto mudar. Sem `SEGREDO_DA_MODERACAO`, com ao menos 32 caracteres, estas rotas respondem 404.
 
-**Limites.** 20 escritas por minuto por IP, 30 por hora por pessoa e 20 identidades novas por dia por IP. Passou, 429. Em
-IPv6 conta a rede /64. A contagem fica na memória e recomeça com o servidor.
+**Limites.** 20 escritas por minuto por IP, 30 por hora por aparelho ou conta e 20 identidades novas por dia por IP. Passou, 429,
+com `Retry-After`. Em IPv6 conta a rede /64. A contagem fica na memória e recomeça com o servidor.
 
 O banco guarda apelido, texto, lugar, horas e denúncias; nunca coordenada nem IP. Apagar limpa o apelido e o texto.
 
@@ -253,7 +275,7 @@ O banco guarda apelido, texto, lugar, horas e denúncias; nunca coordenada nem I
 
 O log guarda rota, status e duração. A consulta, onde vai a coordenada, nunca é registrada; pedidos fora das rotas
 acima aparecem só como `(rota desconhecida)`. A pergunta ao assistente também não é registrada.
-Dos comentários, o log não traz o lugar, o texto, o apelido nem a identidade; de uma falha do banco, só o código.
+Dos comentários, o log não traz o lugar, o texto, o apelido, a identidade nem nada da conta; de uma falha do banco, só o código.
 
 O que vai para a IA está em `/v1/roteiro`.
 

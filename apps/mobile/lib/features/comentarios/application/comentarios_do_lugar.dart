@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:kairos/core/result.dart';
@@ -17,6 +18,12 @@ final repositorioComentariosProvider =
 final comentariosGuardadosProvider = Provider<ComentariosGuardados>(
   (ref) =>
       throw StateError('comentariosGuardadosProvider precisa ser injetado'),
+);
+
+/// Se quem entrou numa conta ainda não confirmou o e-mail. Ligado em `app/`.
+final faltaConfirmarEmailProvider = Provider<FutureOr<bool> Function()>(
+  (ref) =>
+      () => false,
 );
 
 /// Identifica um envio, para a repetição não duplicar.
@@ -154,7 +161,7 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
             ],
             lidaEm: resto.lidaEm,
             proximo: resto.proximo,
-            meu: resto.meu,
+            meus: resto.meus,
           ),
         );
       case Erro(:final falha):
@@ -163,7 +170,10 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
   }
 
   /// Nulo se deu certo. Repetir o mesmo texto não publica duas vezes.
-  Future<Falha?> publicar(TextoPublico publico) async {
+  Future<Falha?> publicar(TextoPublico publico) =>
+      _seConfirmou(() => _publicar(publico));
+
+  Future<Falha?> _publicar(TextoPublico publico) async {
     final anterior = _envio;
     final envio = _envio = anterior != null && anterior.publico == publico
         ? anterior
@@ -179,31 +189,34 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
     switch (r) {
       case Ok(:final valor):
         _envio = null;
-        final tinha = state.pagina?.meu != null;
-        await _trocarMeu(valor, somar: tinha ? 0 : 1);
+        final tinha = state.pagina?.meus.any((c) => c.id == valor.id) ?? false;
+        await _trocarMeu(valor.id, valor, somar: tinha ? 0 : 1);
         return null;
       case Erro(:final falha):
         if (_motivo(falha) != MotivoSemComentario.jaComentou) return falha;
         await carregar();
         if (!ref.mounted) return falha;
         // Um envio anterior chegou sem a resposta voltar
-        final meu = state.pagina?.meu;
-        if (meu == null ||
-            !_mesmo(meu.apelido, publico.apelido) ||
-            !_mesmo(meu.texto, publico.texto)) {
-          return falha;
-        }
+        final chegou = state.pagina?.meus.any(
+          (c) =>
+              _mesmo(c.apelido, publico.apelido) &&
+              _mesmo(c.texto, publico.texto),
+        );
+        if (chegou != true) return falha;
         _envio = null;
         return null;
     }
   }
 
-  Future<Falha?> editar(Comentario comentario, TextoPublico publico) async {
+  Future<Falha?> editar(Comentario comentario, TextoPublico publico) =>
+      _seConfirmou(() => _editar(comentario, publico));
+
+  Future<Falha?> _editar(Comentario comentario, TextoPublico publico) async {
     final r = await _repositorio.editar(comentario.id, publico);
     if (!ref.mounted) return _falhaDe(r);
     switch (r) {
       case Ok(:final valor):
-        await _trocarMeu(valor);
+        await _trocarMeu(valor.id, valor);
         return null;
       case Erro(:final falha):
         if (_motivo(falha) == MotivoSemComentario.naoExiste) await carregar();
@@ -211,7 +224,10 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
     }
   }
 
-  Future<Falha?> apagar(Comentario comentario) async {
+  Future<Falha?> apagar(Comentario comentario) =>
+      _seConfirmou(() => _apagar(comentario));
+
+  Future<Falha?> _apagar(Comentario comentario) async {
     final r = await _repositorio.apagar(comentario.id);
     if (!ref.mounted) return _falhaDe(r);
     if (r case Erro(:final falha)
@@ -219,11 +235,14 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
       return falha;
     }
     _envio = null;
-    await _trocarMeu(null, somar: comentario.oculto ? 0 : -1);
+    await _trocarMeu(comentario.id, null, somar: comentario.oculto ? 0 : -1);
     return null;
   }
 
-  Future<Falha?> denunciar(
+  Future<Falha?> denunciar(Comentario comentario, MotivoDaDenuncia motivo) =>
+      _seConfirmou(() => _denunciar(comentario, motivo));
+
+  Future<Falha?> _denunciar(
     Comentario comentario,
     MotivoDaDenuncia motivo,
   ) async {
@@ -237,7 +256,25 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
     return null;
   }
 
-  Future<void> _trocarMeu(Comentario? meu, {int somar = 0}) async {
+  /// O comentário de demonstração não sai do aparelho: não depende de conta.
+  Future<Falha?> _seConfirmou(Future<Falha?> Function() pedir) async {
+    // Fechar o painel no meio não pode interromper o envio
+    final vivo = ref.keepAlive();
+    try {
+      if (!lugar.ficticio) {
+        final falta = ref.read(faltaConfirmarEmailProvider)();
+        if (falta is Future<bool> ? await falta : falta) {
+          return const FalhaComentarios(MotivoSemComentario.emailNaoConfirmado);
+        }
+      }
+      return await pedir();
+    } finally {
+      vivo.close();
+    }
+  }
+
+  /// Com [agora] nulo, o comentário [id] sai.
+  Future<void> _trocarMeu(String id, Comentario? agora, {int somar = 0}) async {
     final antes = state.pagina;
     if (antes == null) return carregar();
     _vez++;
@@ -249,7 +286,11 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
         comentarios: [...antes.comentarios.where((c) => !c.meu)],
         lidaEm: antes.lidaEm,
         proximo: antes.proximo,
-        meu: meu,
+        meus: [
+          if (!antes.meus.any((c) => c.id == id)) ?agora,
+          for (final c in antes.meus)
+            if (c.id == id) ?agora else c,
+        ],
       ),
     );
     await _guardar();
@@ -260,8 +301,9 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
   /// O envio pode ter chegado sem a resposta voltar.
   void _esquecerRascunhoPublicado() {
     final rascunhos = ref.read(rascunhosProvider);
-    if ((state.pagina?.meu, rascunhos[lugar]) case (final meu?, final texto?)
-        when _mesmo(meu.texto, texto)) {
+    final texto = rascunhos[lugar];
+    if (texto != null &&
+        (state.pagina?.meus.any((c) => _mesmo(c.texto, texto)) ?? false)) {
       rascunhos.remove(lugar);
     }
   }

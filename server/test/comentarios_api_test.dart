@@ -1,132 +1,19 @@
-import 'dart:convert';
-
-import 'package:server/application/acompanhar_pontos.dart';
-import 'package:server/application/buscar_pontos.dart';
-import 'package:server/application/comentar.dart';
-import 'package:server/application/perguntar.dart';
-import 'package:server/core/relogio.dart';
-import 'package:server/core/result.dart';
+import 'package:http/testing.dart';
 import 'package:server/core/segredo.dart';
-import 'package:server/data/fonte_demonstracao.dart';
-import 'package:server/data/identidade_de_aparelho.dart';
-import 'package:server/domain/autor.dart';
-import 'package:server/http/api.dart';
 import 'package:server/http/comentarios.dart';
 import 'package:shelf/shelf.dart';
 import 'package:test/test.dart';
 
 import '../bin/comentarios.dart';
-import 'apoio/comentarios_na_memoria.dart';
-
-class _Relogio implements Relogio {
-  DateTime hora = DateTime.utc(2027, 1, 1, 12);
-  @override
-  DateTime agora() => hora;
-}
-
-/// Como seria um login: a credencial é o token de uma conta.
-class _Login implements Autores {
-  @override
-  Future<Result<Autor?>> reconhecer(String credencial) async =>
-      Ok(credencial.startsWith('conta-') ? Autor(credencial) : null);
-}
-
-const _segredo = 'segredo-da-moderacao-com-32-letras';
-const _bar = '/v1/lugares/osm/n123/comentarios';
+import 'apoio/api_de_comentarios.dart';
 
 void main() {
-  late ComentariosNaMemoria banco;
-  late _Relogio relogio;
-  late List<String> log;
-  late Handler api;
-  var chaves = 0;
-
-  Handler criar({Autores? autores, bool ligado = true, String? moderacao}) {
-    final buscar = BuscarPontos(
-      fonte: FonteDemonstracao(relogio),
-      relogio: relogio,
-    );
-    final aparelhos = IdentidadeDeAparelho(
-      hashes: banco,
-      sortear: sortearSegredo,
-      agora: relogio.agora,
-    );
-    return criarApi(
-      buscarPontos: buscar,
-      acompanharPontos: AcompanharPontos(buscar),
-      perguntar: Perguntar(buscarPontos: buscar, assistente: null),
-      relogio: relogio,
-      registrar: log.add,
-      pedidosPorMinuto: 1000,
-      cabecalhoIp: 'x-ip',
-      comentarios: !ligado
-          ? null
-          : (
-              comentar: Comentar(
-                armazem: banco,
-                relogio: relogio,
-                novoId: sortearSegredo,
-              ),
-              autores: autores ?? aparelhos,
-              aparelhos: aparelhos,
-              segredoDaModeracao: moderacao,
-            ),
-    );
-  }
-
-  setUp(() {
-    banco = ComentariosNaMemoria();
-    relogio = _Relogio();
-    log = [];
-    api = criar(moderacao: _segredo);
-  });
-
-  Future<(int, dynamic, Response)> pedir(
-    String metodo,
-    String caminho, {
-    String? quem,
-    Object? corpo,
-    String? chave,
-    String ip = '10.0.0.1',
-  }) async {
-    final r = await api(
-      Request(
-        metodo,
-        Uri.parse('http://localhost$caminho'),
-        headers: {
-          'x-ip': ip,
-          if (quem != null) 'authorization': 'Bearer $quem',
-          'idempotency-key': ?chave,
-        },
-        body: corpo == null ? null : jsonEncode(corpo),
-      ),
-    );
-    final texto = await r.readAsString();
-    return (r.statusCode, texto.isEmpty ? null : jsonDecode(texto), r);
-  }
-
-  Future<String> pessoa() async {
-    final (status, json, _) = await pedir('POST', '/v1/aparelhos');
-    expect(status, 201);
-    return (json as Map)['credencial'] as String;
-  }
-
-  Future<(int, dynamic, Response)> publicar(
-    String? quem, {
-    String texto = 'Bom lugar',
-    String? chave,
-    String onde = _bar,
-  }) => pedir(
-    'POST',
-    onde,
-    quem: quem,
-    chave: chave ?? 'chave-de-envio-${chaves++}',
-    corpo: {'apelido': 'Ana', 'texto': texto},
-  );
+  late ApiDeComentarios servidor;
+  setUp(() => servidor = ApiDeComentarios());
 
   test('publica, lê, edita e apaga', () async {
-    final ana = await pessoa();
-    final (status, criado, _) = await publicar(ana);
+    final ana = await servidor.pessoa();
+    final (status, criado, _) = await servidor.publicar(ana);
     expect(status, 201);
     final id = (criado as Map)['id'] as String;
     expect(criado, {
@@ -140,7 +27,7 @@ void main() {
     });
 
     // Ler não exige identidade, e ninguém vê de quem é
-    final (_, lido, _) = await pedir('GET', _bar);
+    final (_, lido, _) = await servidor.pedir('GET', bar);
     expect(lido, {
       'total': 1,
       'comentarios': [
@@ -148,12 +35,15 @@ void main() {
       ],
       'proximo': null,
       'meu': null,
+      'meus': <Object>[],
     });
-    final (_, meu, _) = await pedir('GET', _bar, quem: ana);
+    final (_, meu, _) = await servidor.pedir('GET', bar, quem: ana);
     expect((meu as Map)['meu'], criado);
 
-    relogio.hora = relogio.hora.add(const Duration(minutes: 1));
-    final (editou, editado, _) = await pedir(
+    servidor.relogio.hora = servidor.relogio.hora.add(
+      const Duration(minutes: 1),
+    );
+    final (editou, editado, _) = await servidor.pedir(
       'PUT',
       '/v1/comentarios/$id',
       quem: ana,
@@ -161,54 +51,66 @@ void main() {
     );
     expect(editou, 200);
     expect((editado as Map)['editadoEm'], '2027-01-01T12:01:00.000Z');
-    expect((await pedir('DELETE', '/v1/comentarios/$id', quem: ana)).$1, 204);
-    final (_, vazio, _) = await pedir('GET', _bar);
+    expect(
+      (await servidor.pedir('DELETE', '/v1/comentarios/$id', quem: ana)).$1,
+      204,
+    );
+    final (_, vazio, _) = await servidor.pedir('GET', bar);
     expect((vazio as Map)['total'], 0);
   });
 
   test('sem identidade não publica; com a de outra pessoa não edita', () async {
-    final ana = await pessoa();
-    final bia = await pessoa();
-    expect((await publicar(null)).$1, 401);
-    expect((await publicar('${'a' * 64}.${'b' * 64}')).$1, 401);
+    final ana = await servidor.pessoa();
+    final bia = await servidor.pessoa();
+    expect((await servidor.publicar(null)).$1, 401);
+    expect((await servidor.publicar('${'a' * 64}.${'b' * 64}')).$1, 401);
     // O id certo com o segredo de outra pessoa
     final trocada = '${ana.split('.')[0]}.${bia.split('.')[1]}';
-    expect((await publicar(trocada)).$1, 401);
+    expect((await servidor.publicar(trocada)).$1, 401);
 
-    final (_, criado, _) = await publicar(ana);
+    final (_, criado, _) = await servidor.publicar(ana);
     final caminho = '/v1/comentarios/${(criado as Map)['id']}';
     final corpo = {'apelido': 'Bia', 'texto': 'Oi'};
-    expect((await pedir('PUT', caminho, quem: bia, corpo: corpo)).$1, 403);
-    expect((await pedir('DELETE', caminho, quem: bia)).$1, 403);
-    expect((await pedir('DELETE', '/v1/comentarios/nada', quem: bia)).$1, 404);
+    expect(
+      (await servidor.pedir('PUT', caminho, quem: bia, corpo: corpo)).$1,
+      403,
+    );
+    expect((await servidor.pedir('DELETE', caminho, quem: bia)).$1, 403);
+    expect(
+      (await servidor.pedir('DELETE', '/v1/comentarios/nada', quem: bia)).$1,
+      404,
+    );
   });
 
   test('o servidor guarda só o hash do segredo', () async {
-    final ana = await pessoa();
+    final ana = await servidor.pessoa();
     final [id, segredo] = ana.split('.');
-    expect(banco.hashes.keys, [id]);
-    expect(banco.hashes[id], isNot(contains(segredo)));
+    expect(servidor.banco.hashes.keys, [id]);
+    expect(servidor.banco.hashes[id], isNot(contains(segredo)));
   });
 
   test('envio repetido devolve o mesmo; sem a chave, recusa', () async {
-    final ana = await pessoa();
-    final (_, um, _) = await publicar(ana, chave: 'a' * 16);
-    final (status, dois, _) = await publicar(ana, chave: 'a' * 16);
+    final ana = await servidor.pessoa();
+    final (_, um, _) = await servidor.publicar(ana, chave: 'a' * 16);
+    final (status, dois, _) = await servidor.publicar(ana, chave: 'a' * 16);
     expect(status, 200);
     expect(dois, um);
-    expect((await publicar(ana)).$1, 409);
-    expect((await publicar(ana, chave: 'curta')).$1, 400);
+    expect((await servidor.publicar(ana)).$1, 409);
+    expect((await servidor.publicar(ana, chave: 'curta')).$1, 400);
   });
 
   test('recusa pedido inválido com a razão', () async {
-    final ana = await pessoa();
+    final ana = await servidor.pessoa();
     for (final (r, trecho) in [
-      (await publicar(ana, texto: '<b>'), 'HTML'),
-      (await publicar(ana, texto: 'a.com'), 'endereços'),
-      (await publicar(ana, texto: ''), '500'),
-      (await publicar(ana, onde: '/v1/lugares/demo/x/comentarios'), 'lugar'),
-      (await pedir('GET', '$_bar?limite=51'), 'limite'),
-      (await pedir('GET', '$_bar?limite=a'), 'limite'),
+      (await servidor.publicar(ana, texto: '<b>'), 'HTML'),
+      (await servidor.publicar(ana, texto: 'a.com'), 'endereços'),
+      (await servidor.publicar(ana, texto: ''), '500'),
+      (
+        await servidor.publicar(ana, onde: '/v1/lugares/demo/x/comentarios'),
+        'lugar',
+      ),
+      (await servidor.pedir('GET', '$bar?limite=51'), 'limite'),
+      (await servidor.pedir('GET', '$bar?limite=a'), 'limite'),
     ]) {
       expect(r.$1, 400);
       expect((r.$2 as Map)['erro'], contains(trecho));
@@ -216,56 +118,60 @@ void main() {
   });
 
   test('três denúncias ocultam, e a moderação restaura', () async {
-    final ana = await pessoa();
-    final (_, criado, _) = await publicar(ana);
+    final ana = await servidor.pessoa();
+    final (_, criado, _) = await servidor.publicar(ana);
     final id = (criado as Map)['id'];
     final denuncias = '/v1/comentarios/$id/denuncias';
-    final (errado, motivos, _) = await pedir(
+    final (errado, motivos, _) = await servidor.pedir(
       'POST',
       denuncias,
-      quem: await pessoa(),
+      quem: await servidor.pessoa(),
       corpo: {'motivo': 'feio'},
     );
     expect(errado, 400);
     expect((motivos as Map)['erro'], contains('spam'));
     for (var i = 0; i < 3; i++) {
-      final r = await pedir(
+      final r = await servidor.pedir(
         'POST',
         denuncias,
-        quem: await pessoa(),
+        quem: await servidor.pessoa(),
         corpo: {'motivo': 'spam'},
       );
       expect(r.$1, 204);
     }
-    final (_, lido, _) = await pedir('GET', _bar, quem: ana);
+    final (_, lido, _) = await servidor.pedir('GET', bar, quem: ana);
     expect((lido as Map)['total'], 0);
     expect((lido['meu'] as Map)['oculto'], isTrue);
 
     const fila = '/v1/moderacao/comentarios';
-    expect((await pedir('GET', fila)).$1, 401);
-    expect((await pedir('GET', fila, quem: ana)).$1, 401);
-    final (_, ocultos, _) = await pedir('GET', fila, quem: _segredo);
+    expect((await servidor.pedir('GET', fila)).$1, 401);
+    expect((await servidor.pedir('GET', fila, quem: ana)).$1, 401);
+    final (_, ocultos, _) = await servidor.pedir(
+      'GET',
+      fila,
+      quem: segredoDeTeste,
+    );
     final oculto = ((ocultos as Map)['comentarios'] as List).single as Map;
     expect(oculto['lugar'], 'osm/n123');
     expect(oculto['denuncias'], {'spam': 3});
-    final r = await pedir(
+    final r = await servidor.pedir(
       'POST',
       '$fila/$id',
-      quem: _segredo,
+      quem: segredoDeTeste,
       corpo: {'acao': 'restaurar'},
     );
     expect(r.$1, 204);
-    expect(((await pedir('GET', _bar)).$2 as Map)['total'], 1);
+    expect(((await servidor.pedir('GET', bar)).$2 as Map)['total'], 1);
 
-    api = criar();
-    expect((await pedir('GET', fila, quem: _segredo)).$1, 404);
-    expect((await pedir('GET', fila, quem: '')).$1, 404);
+    servidor.api = servidor.criar();
+    expect((await servidor.pedir('GET', fila, quem: segredoDeTeste)).$1, 404);
+    expect((await servidor.pedir('GET', fila, quem: '')).$1, 404);
   });
 
   test('limites por autor, por IP e de novas identidades', () async {
-    final ana = await pessoa();
+    final ana = await servidor.pessoa();
     Future<(int, dynamic, Response)> tentar(String quem, String ip) =>
-        pedir('DELETE', '/v1/comentarios/nada', quem: quem, ip: ip);
+        servidor.pedir('DELETE', '/v1/comentarios/nada', quem: quem, ip: ip);
     for (var i = 0; i < 30; i++) {
       expect((await tentar(ana, '10.1.0.$i')).$1, 404);
     }
@@ -273,7 +179,7 @@ void main() {
     expect(status, 429);
     expect(r.headers['retry-after'], '3600');
     // Ler continua livre
-    expect((await pedir('GET', _bar, quem: ana)).$1, 200);
+    expect((await servidor.pedir('GET', bar, quem: ana)).$1, 200);
 
     for (var i = 0; i < 20; i++) {
       expect((await tentar('x', '10.2.0.1')).$1, 401);
@@ -282,18 +188,18 @@ void main() {
     expect((await tentar('x', '10.2.0.2')).$1, 401);
 
     for (var i = 1; i < 20; i++) {
-      await pessoa();
+      await servidor.pessoa();
     }
-    expect((await pedir('POST', '/v1/aparelhos')).$1, 429);
-    relogio.hora = relogio.hora.add(const Duration(days: 1));
-    await pessoa();
+    expect((await servidor.pedir('POST', '/v1/aparelhos')).$1, 429);
+    servidor.relogio.hora = servidor.relogio.hora.add(const Duration(days: 1));
+    await servidor.pessoa();
   });
 
   test(
     'trocar de endereço na mesma rede IPv6 não escapa dos limites',
     () async {
       Future<int> criarEm(String ip) async =>
-          (await pedir('POST', '/v1/aparelhos', ip: ip)).$1;
+          (await servidor.pedir('POST', '/v1/aparelhos', ip: ip)).$1;
       for (var i = 1; i <= 20; i++) {
         expect(await criarEm('2001:db8:1:1::$i'), 201);
       }
@@ -309,42 +215,32 @@ void main() {
   );
 
   test('sem banco ou com ele fora do ar, 503 em tudo', () async {
-    final ana = await pessoa();
+    final ana = await servidor.pessoa();
     for (final desligar in [
-      () => banco.foraDoAr = true,
-      () => api = criar(ligado: false),
+      () => servidor.banco.foraDoAr = true,
+      () => servidor.api = servidor.criar(ligado: false),
     ]) {
       desligar();
       for (final r in [
-        await pedir('GET', _bar),
-        await pedir('POST', '/v1/aparelhos'),
-        await publicar(ana),
-        await pedir('DELETE', '/v1/comentarios/x', quem: ana),
+        await servidor.pedir('GET', bar),
+        await servidor.pedir('POST', '/v1/aparelhos'),
+        await servidor.publicar(ana),
+        await servidor.pedir('DELETE', '/v1/comentarios/x', quem: ana),
       ]) {
         expect(r.$1, 503);
         expect((r.$2 as Map)['erro'], isNotEmpty);
       }
-      banco.foraDoAr = false;
+      servidor.banco.foraDoAr = false;
     }
   });
 
-  test('com outra identidade, as regras são as mesmas', () async {
-    api = criar(autores: _Login());
-    final (status, criado, _) = await publicar('conta-ana');
-    expect(status, 201);
-    final caminho = '/v1/comentarios/${(criado as Map)['id']}';
-    expect((await pedir('DELETE', caminho, quem: 'conta-bia')).$1, 403);
-    expect((await pedir('DELETE', caminho, quem: 'conta-ana')).$1, 204);
-    expect((await publicar('token-qualquer')).$1, 401);
-  });
-
   test('o log não traz texto, apelido, lugar, IP nem credencial', () async {
-    final ana = await pessoa();
-    final (_, criado, _) = await publicar(ana, texto: 'segredinho');
+    final ana = await servidor.pessoa();
+    final (_, criado, _) = await servidor.publicar(ana, texto: 'segredinho');
     final id = (criado as Map)['id'] as String;
-    await pedir('GET', '$_bar?depois=$id', quem: ana);
-    await pedir('DELETE', '/v1/comentarios/$id', quem: ana);
-    final tudo = log.join('\n');
+    await servidor.pedir('GET', '$bar?depois=$id', quem: ana);
+    await servidor.pedir('DELETE', '/v1/comentarios/$id', quem: ana);
+    final tudo = servidor.log.join('\n');
     expect(tudo, contains('POST /v1/lugares/<fonte>/<id>/comentarios 201'));
     expect(tudo, contains('DELETE /v1/comentarios/<id> 204'));
     for (final t in ['segredinho', 'Ana', 'n123', '10.0.0.1', id, ana]) {
@@ -354,11 +250,16 @@ void main() {
 
   test('a demonstração e a falta de banco desligam os comentários', () {
     ServicoDeComentarios? ligar(Map<String, String> ambiente) =>
-        criarComentarios(ambiente, relogio, log.add);
+        criarComentarios(
+          ambiente,
+          servidor.relogio,
+          servidor.log.add,
+          MockClient((_) async => throw StateError('sem rede')),
+        );
     const url = 'postgres://u:senha-secreta@localhost/k?sslmode=disable';
     expect(ligar({}), isNull);
     expect(ligar({'DATABASE_URL': url, 'DEMO': 'true'}), isNull);
-    expect(log, isEmpty);
+    expect(servidor.log, isEmpty);
     for (final errada in ['mysql://u:senha-secreta@h/k', '$url&x=1', '::']) {
       expect(ligar({'DATABASE_URL': errada}), isNull);
     }
@@ -370,12 +271,12 @@ void main() {
       })?.segredoDaModeracao,
       isNull,
     );
-    expect(log, hasLength(4));
-    expect(log.join(), isNot(contains('senha-secreta')));
+    expect(servidor.log, hasLength(4));
+    expect(servidor.log.join(), isNot(contains('senha-secreta')));
     expect(
-      ligar({'DATABASE_URL': url, 'SEGREDO_DA_MODERACAO': _segredo})
+      ligar({'DATABASE_URL': url, 'SEGREDO_DA_MODERACAO': segredoDeTeste})
           ?.segredoDaModeracao,
-      _segredo,
+      segredoDeTeste,
     );
   });
 

@@ -10,6 +10,9 @@ import 'package:material_ui/material_ui.dart';
 import '../application/comentarios_do_lugar.dart';
 import '../domain/comentario.dart';
 
+/// Para quem ainda não confirmou o e-mail da conta. Ligado em `app/`.
+final ajudaDoEmailProvider = Provider<Widget>((ref) => const SizedBox.shrink());
+
 /// Com [comentario], edita-o.
 Future<void> escreverComentario(
   BuildContext context,
@@ -207,6 +210,10 @@ class _EscreverState extends ConsumerState<_Escrever> {
                         ),
                         onChanged: (v) => setState(() => _aceitou = v ?? false),
                       ),
+                    if (_falha case FalhaComentarios(
+                      motivo: MotivoSemComentario.emailNaoConfirmado,
+                    ))
+                      ref.watch(ajudaDoEmailProvider),
                     FilledButton(
                       onPressed: _pode ? _enviar : null,
                       child: Text(

@@ -40,6 +40,19 @@ final class ComentariosFalsos implements RepositorioComentarios {
   /// Segura as respostas até completar.
   Completer<void>? espera;
 
+  /// Escritos sem conta. Nulo depois de levados.
+  int? semConta;
+
+  @override
+  Future<Result<int>> noAparelho() => _responder(() => Ok(semConta ?? 0));
+
+  @override
+  Future<Result<int>> levarParaConta() => _responder(() {
+    final quantos = semConta ?? 0;
+    semConta = null;
+    return Ok(quantos);
+  });
+
   final leituras = <(String, String?)>[];
   final chaves = <String>[];
   final denuncias = <(String, MotivoDaDenuncia)>[];
@@ -67,7 +80,7 @@ final class ComentariosFalsos implements RepositorioComentarios {
           comentarios: pagina,
           lidaEm: noiteDeDomingo,
           proximo: resto.length > porPagina ? pagina.last.id : null,
-          meu: todos.where((c) => c.meu).firstOrNull,
+          meus: todos.where((c) => c.meu).toList(),
         ),
       );
     });
@@ -139,6 +152,7 @@ final class GuardadosFalsos implements ComentariosGuardados {
   GuardadosFalsos({this.nome});
 
   String? nome;
+  bool depois = false;
   final paginas = <String, PaginaDeComentarios>{};
 
   @override
@@ -146,6 +160,19 @@ final class GuardadosFalsos implements ComentariosGuardados {
 
   @override
   Future<void> guardarApelido(String apelido) async => nome = apelido;
+
+  @override
+  Future<bool> deixouParaDepois() async => depois;
+
+  @override
+  Future<void> deixarParaDepois() async => depois = true;
+
+  @override
+  Future<void> esquecer() async {
+    nome = null;
+    depois = false;
+    paginas.clear();
+  }
 
   @override
   Future<PaginaDeComentarios?> ler(String lugar) async => paginas[lugar];

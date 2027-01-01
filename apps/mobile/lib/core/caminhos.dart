@@ -4,6 +4,10 @@ abstract final class Caminhos {
   static const explorar = '/explorar';
   static const assistente = '/assistente';
   static const configuracoes = '/configuracoes';
+  static const conta = '/conta';
+  static const entrar = '/conta/entrar';
+  static const criarConta = '/conta/criar';
+  static const recuperarSenha = '/conta/senha';
   static const memoria = '/memoria';
   static const favoritos = '/favoritos';
   static const roteiros = '/roteiros';

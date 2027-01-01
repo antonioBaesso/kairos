@@ -7,39 +7,59 @@ import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 
 import '../domain/comentario.dart';
+import '../domain/conta_de_quem_comenta.dart';
 import '../domain/repositorio_comentarios.dart';
 import 'credencial.dart';
 import 'json_comentarios.dart';
 
-/// Os comentários no servidor do Kairos. A identidade do aparelho nasce na
-/// primeira vez que a pessoa escreve ou denuncia; ler não cria nenhuma.
+/// Os comentários no servidor do Kairos. Quem entrou numa conta escreve por ela.
+/// Para os outros, a identidade do aparelho nasce na primeira vez que a pessoa
+/// escreve ou denuncia; ler não cria nenhuma.
 final class ComentariosServidor implements RepositorioComentarios {
-  ComentariosServidor(this._cliente, this._api, this._cofre, this._relogio);
+  ComentariosServidor(
+    this._cliente,
+    this._api,
+    this._cofre,
+    this._relogio, [
+    this._conta = const NinguemNaConta(),
+  ]);
 
   final http.Client _cliente;
   final Uri _api;
   final CofreDaCredencial _cofre;
   final Relogio _relogio;
+  final ContaDeQuemComenta _conta;
   Future<Result<String>>? _criando;
 
   static const _espera = Duration(seconds: 20);
 
   @override
-  Future<Result<PaginaDeComentarios>> ler(String lugar, {String? depoisDe}) =>
-      _comLugar(lugar, (caminho) async {
-        // Sem ela ainda dá para ler, só não se sabe qual é o da pessoa
-        final credencial = switch (await _cofre.ler()) {
+  Future<Result<PaginaDeComentarios>> ler(
+    String lugar, {
+    String? depoisDe,
+  }) => _comLugar(lugar, (caminho) async {
+    Future<Result<PaginaDeComentarios>> pedir(String? credencial) => _pedir(
+      'GET',
+      caminho,
+      credencial: credencial,
+      consulta: {'depois': ?depoisDe},
+      ler: (json) => lerPagina(json, _relogio.agora()),
+    );
+    // Sem provar quem é ainda dá para ler, só não se sabe qual é o da pessoa
+    switch (await _pelaConta(pedir)) {
+      case null:
+        return pedir(switch (await _cofre.ler()) {
           Ok(:final valor) => valor,
           Erro() => null,
-        };
-        return _pedir(
-          'GET',
-          caminho,
-          credencial: credencial,
-          consulta: {'depois': ?depoisDe},
-          ler: (json) => lerPagina(json, _relogio.agora()),
-        );
-      });
+        });
+      case Erro(falha: FalhaComentarios(:final motivo))
+          when motivo != MotivoSemComentario.semConexao &&
+              motivo != MotivoSemComentario.demais:
+        return pedir(null);
+      case final r:
+        return r;
+    }
+  });
 
   @override
   Future<Result<Comentario>> publicar(
@@ -94,6 +114,70 @@ final class ComentariosServidor implements RepositorioComentarios {
         ),
       );
 
+  @override
+  Future<Result<int>> noAparelho() async {
+    switch (await _cofre.ler()) {
+      case Erro(:final falha):
+        return Erro(falha);
+      case Ok(valor: null):
+        return const Ok(0);
+      case Ok(valor: final credencial?):
+        final r = await _pedir(
+          'GET',
+          'aparelhos/eu',
+          credencial: credencial,
+          ler: _lerQuantos,
+        );
+        // Já foi levado, e a resposta se perdeu
+        return r is Erro<int> && r.falha is _NaoReconhecida ? const Ok(0) : r;
+    }
+  }
+
+  /// A credencial só sai do cofre depois que o servidor confirma.
+  @override
+  Future<Result<int>> levarParaConta() async {
+    switch (await _cofre.ler()) {
+      case Erro(:final falha):
+        return Erro(falha);
+      case Ok(valor: null):
+        return const Ok(0);
+      case Ok(valor: final credencial?):
+        final r = await _pelaConta(
+          (token) => _pedir(
+            'POST',
+            'conta/aparelhos',
+            credencial: token,
+            json: {'credencial': credencial},
+            ler: _lerQuantos,
+          ),
+        );
+        switch (r) {
+          case null:
+            return const Erro(
+              FalhaComentarios(MotivoSemComentario.sessaoTerminou),
+            );
+          // Aqui estes dois falam do aparelho, e não de um comentário
+          case Erro(
+            falha: FalhaComentarios(
+              motivo: MotivoSemComentario.jaComentou ||
+                  MotivoSemComentario.naoExiste,
+            ),
+          ):
+            return const Erro(FalhaComentarios(MotivoSemComentario.foraDoAr));
+          case Ok():
+            await _cofre.apagar();
+            return r;
+          case Erro():
+            return r;
+        }
+    }
+  }
+
+  static int _lerQuantos(Object? json) => switch (json) {
+    {'comentarios': final int quantos} => quantos,
+    _ => throw const FormatException('comentarios'),
+  };
+
   static Map<String, String> _texto(TextoPublico p) => {
     'apelido': p.apelido,
     'texto': p.texto,
@@ -115,10 +199,34 @@ final class ComentariosServidor implements RepositorioComentarios {
           );
   }
 
+  /// Nulo para quem não entrou numa conta. Um token recusado é renovado uma vez
+  /// só; recusado de novo, a sessão acabou.
+  Future<Result<T>?> _pelaConta<T>(
+    Future<Result<T>> Function(String token) fazer,
+  ) async {
+    for (final novo in [false, true]) {
+      switch (await _conta.token(novo: novo)) {
+        case null:
+          return null;
+        case Erro(:final falha):
+          return Erro(falha);
+        case Ok(valor: final token):
+          final r = await fazer(token);
+          if (r case Erro(falha: _NaoReconhecida())) continue;
+          // O token de antes de confirmar ainda diz que falta
+          if (r case Erro(falha: _faltaConfirmar) when !novo) continue;
+          return r;
+      }
+    }
+    await _conta.recusada();
+    return const Erro(FalhaComentarios(MotivoSemComentario.sessaoTerminou));
+  }
+
   /// Uma identidade nova não seria a de quem escreveu: aqui não se cria outra.
   Future<Result<T>> _comoAutor<T>(
     Future<Result<T>> Function(String credencial) fazer,
   ) async {
+    if (await _pelaConta(fazer) case final r?) return r;
     const semDireito = FalhaComentarios(MotivoSemComentario.semDireito);
     switch (await _cofre.ler()) {
       case Erro(:final falha):
@@ -137,6 +245,7 @@ final class ComentariosServidor implements RepositorioComentarios {
   Future<Result<T>> _identificado<T>(
     Future<Result<T>> Function(String credencial) fazer,
   ) async {
+    if (await _pelaConta(fazer) case final r?) return r;
     for (var tentativa = 0; ; tentativa++) {
       switch (await _credencial()) {
         case Erro(:final falha):
@@ -211,6 +320,9 @@ final class ComentariosServidor implements RepositorioComentarios {
         204 => Ok(ler(null)),
         >= 200 && < 300 => Ok(ler(jsonDecode(utf8.decode(r.bodyBytes)))),
         401 => const Erro(_NaoReconhecida()),
+        403 when r.body.contains('"email_nao_confirmado"') => const Erro(
+          _faltaConfirmar,
+        ),
         final status => Erro(FalhaComentarios(_motivo(status))),
       };
       return lido;
@@ -220,6 +332,10 @@ final class ComentariosServidor implements RepositorioComentarios {
       return const Erro(FalhaComentarios(MotivoSemComentario.semConexao));
     }
   }
+
+  static const _faltaConfirmar = FalhaComentarios(
+    MotivoSemComentario.emailNaoConfirmado,
+  );
 
   static MotivoSemComentario _motivo(int status) => switch (status) {
     400 => MotivoSemComentario.recusado,

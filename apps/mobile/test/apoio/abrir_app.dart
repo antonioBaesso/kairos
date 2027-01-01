@@ -12,6 +12,9 @@ import 'package:kairos/features/assistente/domain/assistente.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
 import 'package:kairos/features/comentarios/application/comentarios_do_lugar.dart';
+import 'package:kairos/features/conta/application/minha_conta.dart';
+import 'package:kairos/features/conta/data/autenticacao_falsa.dart';
+import 'package:kairos/features/conta/domain/autenticacao.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/favoritos/application/meus_favoritos.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
@@ -61,6 +64,7 @@ Future<void> abrirApp(
   CalendarioFalso? calendario,
   VozFalsa? voz,
   TelaInicialFalsa? telaInicial,
+  Autenticacao? autenticacao,
   ComentariosFalsos? comentarios,
   GuardadosFalsos? comentariosGuardados,
   PreferenciasFalsas? preferencias,
@@ -115,6 +119,9 @@ Future<void> abrirApp(
         ),
         comentariosGuardadosProvider.overrideWithValue(
           comentariosGuardados ?? GuardadosFalsos(),
+        ),
+        autenticacaoProvider.overrideWithValue(
+          autenticacao ?? AutenticacaoFalsa(),
         ),
         telaInicialProvider.overrideWithValue(
           telaInicial ?? TelaInicialFalsa(),

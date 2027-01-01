@@ -257,3 +257,31 @@
 | 2027-01-01 | T24 | Lugar adulto guardado em viagem antes desta correção continua visível até ser guardado de novo | A marca não foi gravada na época, e adivinhar pelo nome ou pela categoria seria inventar |
 | 2027-01-01 | T24 | Recalcular um roteiro "sem favoritos" mantém uma parada que virou favorita depois | A resposta vale para a escolha das paradas; trocar uma que a pessoa já aceitou seria surpresa |
 | 2027-01-01 | README | A imagem dos comentários vem da demonstração, com o selo na tela; as outras usam lugares reais | Comentário de exemplo num lugar real pareceria opinião de alguém |
+| 2027-01-01 | T25 | Login opcional entra no escopo, embora `docs/SPEC.md` o liste como fora | O plano em `docs/autentificacao.md` pede; a spec só pode ser mudada à mão |
+| 2027-01-01 | T25 | Contas no Firebase Authentication, plano Spark, só com e-mail e senha | É gratuito, não pede meio de pagamento e cuida de senha, sessão e e-mails |
+| 2027-01-01 | T25 | Cotas do Spark lidas em 2027-01-01: 3.000 usuários ativos por dia, 100 contas novas por hora por IP, 1.000 e-mails de confirmação e 150 de recuperação de senha por dia | De firebase.google.com/docs/auth/limits, que não traz data e avisa que pode mudar; a de usuários por dia é citada para o Identity Platform |
+| 2027-01-01 | T25 | A configuração do Firebase vem por `--dart-define`, sem `google-services.json` | Nada do projeto de ninguém fica no repositório; o app compila sem ela |
+| 2027-01-01 | T25 | `AUTH_PROVEDOR=firebase` com valores faltando mostra erro de configuração; vazio, o app segue sem contas | Quem pediu contas precisa saber que errou; quem não pediu não perde nada |
+| 2027-01-01 | T25 | Na demonstração, as contas ficam na memória e somem ao fechar o app | Guardar uma senha, mesmo de mentira, não vale o risco |
+| 2027-01-01 | T26 | A senha nova precisa de 8 caracteres, sem exigir símbolos | Tamanho protege mais que regra de símbolo; o Firebase aceitaria 6 |
+| 2027-01-01 | T26 | Sair da tela no meio do envio não desfaz o cadastro ou o login, só não mexe na tela seguinte | O pedido já saiu do aparelho, e a tela Conta mostra como ficou |
+| 2027-01-01 | T26 | O rótulo dos campos da conta fica em cima, e não dentro | Com letra a 200%, dentro do campo ele era cortado |
+| 2027-01-01 | T27 | 60 s entre e-mails do mesmo tipo, contados só na memória do app | Protege a cota gratuita (150 de senha e 1.000 de confirmação por dia); o Firebase tem o próprio limite para quem reabre o app |
+| 2027-01-01 | T27 | Sem confirmar o e-mail, quem entrou lê, mas não publica, edita, apaga nem denuncia | Mesma regra para toda escrita; o app confere com o provedor antes de recusar |
+| 2027-01-01 | T27 | Recuperar a senha responde sempre a mesma frase | Não revela quem tem conta |
+| 2027-01-01 | T27 | O e-mail digitado passa para a recuperação fora do endereço da rota | Endereços podem ir para registros |
+| 2027-01-01 | T27 | Na demonstração, tocar em "Já abri o link" confirma o e-mail | Nenhum e-mail é enviado, e o aviso da tela diz isso |
+| 2027-01-01 | T28 | Quem está na conta escreve sempre por ela; sem token, o envio falha em vez de sair pelo aparelho | Publicar sob outra identidade sem avisar deixaria o comentário fora da conta |
+| 2027-01-01 | T28 | Um 401 renova o token uma vez; no segundo, o app sai da conta e avisa, sem apagar o rascunho | Evita laço de pedidos e perda de texto |
+| 2027-01-01 | T28 | Trocar de conta apaga do aparelho as leituras de comentários e o apelido, mas não a identidade anônima | O apelido repetido ligaria uma pessoa à outra; a identidade é a única prova dos comentários anônimos |
+| 2027-01-01 | T28 | As telas com senha usam `FLAG_SECURE` no Android; no iOS não há equivalente, e o campo escondido basta | Aceite pede a senha fora de capturas |
+| 2027-01-01 | T28 | Com a sessão recusada ou as contas desligadas no servidor, a leitura segue sem identificação | Ler não depende de conta |
+| 2027-01-01 | T29 | O token do Firebase é conferido com `pointycastle` e um leitor próprio de JWT, com RS256 fixo | Evita o SDK de administração, que pede chave de serviço; aceitar o algoritmo do token permitiria forjar um |
+| 2027-01-01 | T29 | A conta vira um HMAC do id do Firebase com `SEGREDO_DE_CONTA` | Quem ler o banco não descobre de quem é; trocar o segredo separa as contas dos comentários |
+| 2027-01-01 | T29 | Token de conta que não vale responde 401 também na leitura; credencial de aparelho que não vale segue como nenhuma | O app precisa saber que deve renovar o token |
+| 2027-01-01 | T29 | Com o Google fora do ar, chaves já guardadas continuam valendo depois do prazo | Uma queda do Google não derruba quem já usava; sem chave guardada, 503 |
+| 2027-01-01 | T29 | Chave desconhecida busca de novo no máximo uma vez por minuto | Ids inventados não fazem o servidor pedir sem parar |
+| 2027-01-01 | T30 | O vínculo é uma tabela de aparelho para conta; os comentários guardam quem os escreveu | Nada é reescrito: dois no mesmo lugar não brigam com a regra de um por pessoa, e repetir é inofensivo |
+| 2027-01-01 | T30 | Levar os comentários para a conta não tem volta | Devolver exigiria outra credencial; a tela avisa antes |
+| 2027-01-01 | T30 | A pergunta aparece na tela Conta, e não num aviso sobre o mapa; "Agora não" deixa só o botão | É onde a pessoa está ao entrar ou confirmar o e-mail, e não interrompe o uso |
+| 2027-01-01 | T30 | A conta e os aparelhos dela valem uma denúncia, mesmo as feitas antes do vínculo | Senão a mesma pessoa contaria duas ou três vezes para ocultar |

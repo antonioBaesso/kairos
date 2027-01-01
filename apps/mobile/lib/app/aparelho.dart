@@ -10,11 +10,17 @@ import 'package:kairos/features/assistente/data/memoria_no_aparelho.dart';
 import 'package:kairos/features/assistente/data/planejador_servidor.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
+import 'package:kairos/app/conta_nos_comentarios.dart';
 import 'package:kairos/features/comentarios/application/comentarios_do_lugar.dart';
 import 'package:kairos/features/comentarios/data/comentarios_demonstracao.dart';
 import 'package:kairos/features/comentarios/data/comentarios_no_aparelho.dart';
 import 'package:kairos/features/comentarios/data/comentarios_servidor.dart';
 import 'package:kairos/features/comentarios/data/credencial.dart';
+import 'package:kairos/features/conta/application/minha_conta.dart';
+import 'package:kairos/features/conta/data/autenticacao_desligada.dart';
+import 'package:kairos/features/conta/data/autenticacao_falsa.dart';
+import 'package:kairos/features/conta/data/autenticacao_firebase.dart';
+import 'package:kairos/features/conta/data/ligar_firebase.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/configuracoes/data/preferencias_no_aparelho.dart';
 import 'package:kairos/features/favoritos/application/meus_favoritos.dart';
@@ -71,11 +77,22 @@ List<Override> aparelhoReal(Configuracao configuracao) => [
         api,
         const CofreDoAparelho(),
         ref.watch(relogioProvider),
+        ContaNosComentarios(ref),
       ),
       _ => ComentariosDemonstracao(
         SharedPreferencesAsync(),
         ref.watch(relogioProvider),
       ),
+    },
+  ),
+  autenticacaoProvider.overrideWith(
+    (ref) => switch (configuracao) {
+      // Na demonstração o Firebase nem é ligado
+      Configuracao(demo: true) => AutenticacaoFalsa(confirmaSozinha: true),
+      Configuracao(:final conta?) => AutenticacaoFirebase(
+        () => ligarFirebase(conta),
+      ),
+      _ => const AutenticacaoDesligada(),
     },
   ),
   telaInicialProvider.overrideWith((ref) => TelaInicialDoSistema()),

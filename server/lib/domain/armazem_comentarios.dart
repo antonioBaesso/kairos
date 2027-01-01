@@ -22,9 +22,19 @@ abstract interface class ComentariosGuardados {
   /// Ninguém mais o muda até o fim da transação.
   Future<Comentario?> buscar(String id);
 
-  /// O que não foi apagado.
-  Future<Comentario?> doAutor(LugarComentado lugar, String autor);
-  Future<Comentario?> daChave(String autor, String chave);
+  /// Os não apagados, do mais novo ao mais antigo. Quem levou comentários de
+  /// aparelhos para a conta pode ter mais de um no lugar.
+  Future<List<Comentario>> dosAutores(
+    LugarComentado lugar,
+    Set<String> autores,
+  );
+  Future<Comentario?> daChave(Set<String> autores, String chave);
+
+  /// Os não apagados, em todos os lugares.
+  Future<int> contarDoAutor(String autor);
+
+  /// Põe o aparelho na conta, se ele não está em nenhuma. Devolve em qual ficou.
+  Future<String> vincular(String aparelho, String conta, DateTime agora);
 
   /// Falso se a chave já foi usada ou se já há um não apagado do autor no lugar.
   Future<bool> inserir(Comentario comentario);
@@ -38,7 +48,10 @@ abstract interface class ComentariosGuardados {
     DateTime agora,
   );
 
-  /// Só as que a moderação ainda não viu.
+  Future<bool> jaDenunciou(String id, Set<String> autores);
+
+  /// Quantas pessoas: a conta e os aparelhos dela são uma só. Só as que a
+  /// moderação ainda não viu.
   Future<int> contarDenuncias(String id);
   Future<void> encerrarDenuncias(String id);
 

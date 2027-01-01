@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:kairos/app/conta_nos_comentarios.dart';
 import 'package:kairos/core/configuracao.dart';
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
@@ -18,7 +19,13 @@ import 'package:kairos/features/assistente/presentation/botao_assistente.dart';
 import 'package:kairos/features/assistente/presentation/fala_surpresa.dart';
 import 'package:kairos/features/assistente/presentation/faixa_sugestao.dart';
 import 'package:kairos/features/assistente/presentation/falas.dart';
+import 'package:kairos/features/comentarios/application/comentarios_do_lugar.dart';
+import 'package:kairos/features/comentarios/presentation/escrever_comentario.dart';
+import 'package:kairos/features/comentarios/presentation/levar_comentarios.dart';
 import 'package:kairos/features/comentarios/presentation/secao_comentarios.dart';
+import 'package:kairos/features/conta/application/minha_conta.dart';
+import 'package:kairos/features/conta/presentation/confirmar_email.dart';
+import 'package:kairos/features/conta/presentation/tela_conta.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/favoritos/application/meus_favoritos.dart';
 import 'package:kairos/features/favoritos/presentation/atalho_favoritos.dart';
@@ -200,6 +207,11 @@ Widget raizDoApp(
             // Na demonstração, nem o que se diz de um lugar real é público
             SecaoComentarios(lugar, ficticio: ficticio || valor.demo),
       ),
+      faltaConfirmarEmailProvider.overrideWith(
+        (ref) => ref.watch(minhaContaProvider.notifier).faltaConfirmar,
+      ),
+      extrasDaContaProvider.overrideWithValue(const LevarOsComentarios()),
+      ajudaDoEmailProvider.overrideWithValue(const ReenviarConfirmacao()),
       filtroDosComentariosProvider.overrideWith(
         (ref) => ref.watch(preferenciasProvider),
       ),
@@ -324,6 +336,8 @@ class _KairosAppState extends ConsumerState<KairosApp>
       onShow: visivel.apareceu,
       onHide: visivel.sumiu,
     );
+    // Lê a sessão na abertura, e não só quando alguém precisar dela
+    ref.listenManual(trocaDeContaProvider, (_, _) {});
     final tela = ref.read(telaInicialProvider);
     _toques = tela.toques.listen(_abrirDoWidget);
     tela.abertura().then(_abrirDoWidget);
