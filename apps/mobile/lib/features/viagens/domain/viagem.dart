@@ -131,6 +131,7 @@ final class Viagem {
         foto: l.foto,
         creditoFoto: l.creditoFoto,
         site: l.site,
+        adulto: l.adulto,
       ),
       ficticio: lugar.ficticio,
     );

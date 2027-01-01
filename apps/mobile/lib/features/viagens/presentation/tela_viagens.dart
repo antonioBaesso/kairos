@@ -70,7 +70,8 @@ class TelaViagens extends ConsumerWidget {
   }
 }
 
-/// Mostra carregando ou erro até haver viagens para [construir].
+/// Mostra carregando ou erro até haver viagens para [construir]. Os lugares
+/// escondidos não chegam lá, mas continuam guardados.
 class ComViagens extends ConsumerWidget {
   const ComViagens({required this.construir, super.key});
 
@@ -84,7 +85,13 @@ class ComViagens extends ConsumerWidget {
             semanticsLabel: tr('Opening your trips', 'Abrindo suas viagens'),
           ),
         ),
-        ViagensProntas(:final viagens) => construir(viagens),
+        ViagensProntas(:final viagens) => construir([
+          for (final v in viagens)
+            v.comLugares([
+              for (final l in v.lugares)
+                if (ref.watch(filtroDasViagensProvider).permite(l.ponto)) l,
+            ]),
+        ]),
         ViagensIndisponiveis(:final falha) => Aviso(
           anunciar: true,
           icone: Icons.error_outline,

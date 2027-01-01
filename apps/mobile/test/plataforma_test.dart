@@ -172,7 +172,19 @@ void main() {
       hasLength(4),
       reason: 'internet, localização (duas) e microfone',
     );
+    for (final nome in ['WidgetKairos', 'Resumo']) {
+      final kotlin = File(
+        'android/app/src/main/kotlin/br/com/baesso/kairos/$nome.kt',
+      ).readAsStringSync();
+      for (final proibido in ['java.net', 'android.net', 'android.location']) {
+        expect(kotlin, isNot(contains(proibido)), reason: nome);
+      }
+    }
     const pasta = 'android/app/src/main/res';
+    expect(
+      File('$pasta/xml/widget_kairos.xml').readAsStringSync(),
+      contains('android:updatePeriodMillis="1800000"'),
+    );
     expect(
       File('$pasta/xml/widget_kairos.xml').readAsStringSync(),
       contains('android:widgetCategory="home_screen"'),

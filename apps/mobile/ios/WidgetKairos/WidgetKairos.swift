@@ -32,7 +32,8 @@ struct LinhaDoTempo: TimelineProvider {
   }
 
   func getSnapshot(in context: Context, completion: @escaping (Momento) -> Void) {
-    completion(momento(.guardado(), em: Date()))
+    // Na galeria de widgets, só os atalhos, como no Android
+    completion(momento(context.isPreview ? .vazio : .guardado(), em: Date()))
   }
 
   /// Um momento agora e outro no fim de cada roteiro, quando o próximo assume.
@@ -63,7 +64,12 @@ struct Conteudo: View {
         }
       }
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    .frame(
+      maxWidth: .infinity, maxHeight: .infinity,
+      alignment: momento.roteiro == nil ? .leading : .topLeading
+    )
+    // Maior que isto não cabe, e o widget não rola
+    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     .widgetURL(momento.roteiro.flatMap { Self.endereco("/roteiros/\($0.id)") })
     .modifier(Fundo(cor: cores.fundo))
   }
@@ -74,7 +80,7 @@ struct Conteudo: View {
       .foregroundColor(cores.sobreSelo)
       .padding(.horizontal, 10)
       .padding(.vertical, 2)
-      .background(Capsule().fill(cores.selo))
+      .background(Capsula(cor: cores.selo))
   }
 
   private func resumo(_ roteiro: Resumo.Roteiro) -> some View {
@@ -94,6 +100,8 @@ struct Conteudo: View {
         .lineLimit(1)
     }
     .accessibilityElement(children: .combine)
+    // A Visão Hoje abre com o aparelho bloqueado: ali o roteiro fica escondido
+    .privacySensitive()
   }
 
   @ViewBuilder
@@ -103,8 +111,10 @@ struct Conteudo: View {
         Text(LocalizedStringKey(nome))
           .font(.callout.bold())
           .foregroundColor(cores.sobreAcao)
+          .lineLimit(1)
+          .minimumScaleFactor(0.6)
           .frame(maxWidth: .infinity, minHeight: 48)
-          .background(Capsule().fill(cores.acao))
+          .background(Capsula(cor: cores.acao))
       }
     }
   }
@@ -112,6 +122,30 @@ struct Conteudo: View {
   /// O sistema entrega este endereço só ao app dono do widget.
   private static func endereco(_ caminho: String) -> URL? {
     URL(string: "kairos-widget://abrir\(caminho)")
+  }
+}
+
+/// Com a tela inicial tingida, tudo recebe a mesma cor: a cápsula fica clara
+/// para o texto aparecer.
+private struct Capsula: View {
+  let cor: Color
+
+  var body: some View {
+    if #available(iOS 16.0, *) {
+      CapsulaTingida(cor: cor)
+    } else {
+      Capsule().fill(cor)
+    }
+  }
+}
+
+@available(iOS 16.0, *)
+private struct CapsulaTingida: View {
+  let cor: Color
+  @Environment(\.widgetRenderingMode) private var modo
+
+  var body: some View {
+    Capsule().fill(cor.opacity(modo == .fullColor ? 1 : 0.2))
   }
 }
 

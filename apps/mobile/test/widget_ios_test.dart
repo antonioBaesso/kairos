@@ -37,12 +37,22 @@ void main() {
       ler('WidgetKairos.entitlements'),
       contains('<string>$grupo</string>'),
     );
-    expect(ler('PonteDoWidget.swift'), contains('"kairos/widget"'));
+    final ponte = ler('PonteDoWidget.swift');
+    for (final nome in ['kairos/widget', 'mostrar', 'abertura', 'abrir']) {
+      expect(ponte, contains('"$nome"'));
+    }
+    expect(ponte, contains('scheme == "kairos-widget"'));
+    final fonte = ler('WidgetKairos.swift');
+    expect(fonte, contains('"kairos-widget://abrir'));
+    for (final caminho in ['"/"', '"/favoritos"', r'"/roteiros/\($0.id)"']) {
+      expect(fonte, contains(caminho));
+    }
   });
 
   test('só na tela inicial, sem rede nem localização', () {
-    final fonte = ler('WidgetKairos.swift');
+    final fonte = ler('WidgetKairos.swift') + ler('Resumo.swift');
     expect(fonte, contains('.supportedFamilies([.systemMedium])'));
+    expect(fonte, contains('.privacySensitive()'));
     for (final proibido in ['URLSession', 'CoreLocation', 'CLLocation']) {
       expect(fonte, isNot(contains(proibido)));
     }

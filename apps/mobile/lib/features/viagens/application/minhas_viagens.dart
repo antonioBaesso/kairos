@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
+import 'package:kairos/features/mapa/domain/filtro_lugares.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:riverpod/riverpod.dart';
 
@@ -16,6 +17,10 @@ final repositorioViagensProvider = Provider<RepositorioViagens>(
 final aoGuardarProvider = Provider<void Function(PontoInteresse)>(
   (ref) => (_) {},
 );
+
+/// Esconde os lugares que a pessoa proibiu, sem tirá-los da viagem.
+/// Ligado em `app/`.
+final filtroDasViagensProvider = Provider((ref) => const FiltroLugares());
 
 final minhasViagensProvider = NotifierProvider<MinhasViagens, EstadoViagens>(
   MinhasViagens.new,

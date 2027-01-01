@@ -203,6 +203,9 @@ Widget raizDoApp(
       filtroDosComentariosProvider.overrideWith(
         (ref) => ref.watch(preferenciasProvider),
       ),
+      filtroDasViagensProvider.overrideWith(
+        (ref) => ref.watch(preferenciasProvider),
+      ),
       contextoFavoritosProvider.overrideWith(_contextoFavoritos),
       contextoRoteirosProvider.overrideWith(_contextoRoteiros),
       contextoDoWidgetProvider.overrideWith(_contextoDoWidget),
