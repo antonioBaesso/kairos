@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/dia.dart';
 import 'package:kairos/core/idioma.dart';
+import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
@@ -19,6 +20,7 @@ import '../application/meus_roteiros.dart';
 import '../domain/roteiro_agendado.dart';
 import 'agendar.dart';
 import 'com_roteiros.dart';
+import 'enviar.dart';
 import '../domain/textos_roteiro.dart';
 
 /// Mostra os detalhes do lugar.
@@ -97,10 +99,17 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
         scrollable: true,
         title: Text(tr('Delete this itinerary?', 'Apagar este roteiro?')),
         content: Text(
-          tr(
-            'It will be deleted from this device.',
-            'Ele será apagado deste aparelho.',
-          ),
+          [
+            tr(
+              'It will be deleted from this device.',
+              'Ele será apagado deste aparelho.',
+            ),
+            if (widget.roteiro.enviados.isNotEmpty)
+              tr(
+                'What you sent to your calendar stays there.',
+                'O que você enviou ao calendário continua lá.',
+              ),
+          ].join(' '),
         ),
         actions: [
           TextButton(
@@ -170,6 +179,14 @@ class _DetalhesState extends ConsumerState<_Detalhes> {
               : () => abrirReagendamento(context, ref, r),
           child: Text(tr('Reschedule', 'Reagendar')),
         ),
+        if (permitido && r.futuroEm(ref.watch(agoraProvider)))
+          TextButton(
+            onPressed: _calculando ? null : () => abrirEnvio(context, r),
+            child: Text(
+              tr('Send to calendar', 'Enviar ao calendário'),
+              textAlign: TextAlign.center,
+            ),
+          ),
         TextButton(
           onPressed: _calculando ? null : _replanejar,
           child: Text(

@@ -24,6 +24,7 @@ import 'package:kairos/features/mapa/presentation/pesquisa/painel_pesquisa.dart'
 import 'package:kairos/features/mapa/presentation/widgets/cabecalho_mapa.dart';
 import 'package:kairos/features/mapa/presentation/widgets/foto_lugar.dart';
 import 'package:kairos/features/mapa/presentation/widgets/mapa_base.dart';
+import 'package:kairos/features/roteiros/application/enviar_ao_calendario.dart';
 import 'package:kairos/features/roteiros/application/meus_roteiros.dart';
 import 'package:kairos/features/viagens/application/minhas_viagens.dart';
 import 'package:kairos/features/viagens/domain/viagem.dart';
@@ -51,6 +52,7 @@ Future<void> abrirApp(
   RepositorioViagens? viagens,
   FavoritosFalsos? favoritos,
   RoteirosFalsos? roteiros,
+  CalendarioFalso? calendario,
   PreferenciasFalsas? preferencias,
   Assistente assistente = const RegrasLocais(),
   Planejador planejador = const SemPlanejador(),
@@ -97,6 +99,9 @@ Future<void> abrirApp(
         ),
         repositorioFavoritosProvider.overrideWithValue(
           favoritos ?? FavoritosFalsos(),
+        ),
+        calendarioDoAparelhoProvider.overrideWithValue(
+          calendario ?? CalendarioFalso(),
         ),
         repositorioRoteirosProvider.overrideWithValue(
           roteiros ?? RoteirosFalsos(),

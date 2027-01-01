@@ -46,7 +46,9 @@ import 'package:kairos/features/mapa/presentation/painel/lista_lugares.dart';
 import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
 import 'package:kairos/features/mapa/presentation/pesquisa/atalho_extra.dart';
 import 'package:kairos/features/mapa/presentation/widgets/foto_lugar.dart';
+import 'package:kairos/features/roteiros/application/enviar_ao_calendario.dart';
 import 'package:kairos/features/roteiros/application/meus_roteiros.dart';
+import 'package:kairos/features/roteiros/data/calendario_do_sistema.dart';
 import 'package:kairos/features/roteiros/data/roteiros_no_aparelho.dart';
 import 'package:kairos/features/roteiros/presentation/agendar.dart';
 import 'package:kairos/features/viagens/application/busca_destinos.dart';
@@ -76,6 +78,7 @@ List<Override> _aparelhoReal(Configuracao configuracao) => [
   repositorioRoteirosProvider.overrideWith(
     (ref) => RoteirosNoAparelho(SharedPreferencesAsync()),
   ),
+  calendarioDoAparelhoProvider.overrideWith((ref) => CalendarioDoSistema()),
   repositorioPreferenciasProvider.overrideWith(
     (ref) => PreferenciasNoAparelho(SharedPreferencesAsync()),
   ),
