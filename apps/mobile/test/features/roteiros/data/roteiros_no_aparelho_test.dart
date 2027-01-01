@@ -48,6 +48,7 @@ void main() {
           [bar, enseada],
           partida: rio,
           retiradas: 1,
+          favoritos: false,
         );
         return r.comEnvio(r.paradas.first);
       }(),
@@ -89,6 +90,7 @@ void main() {
       (r) => r['paradas'] = <Object?>[],
       (r) => r['pedidas'] = <Object?>[],
       (r) => r['pedidas'] = [1],
+      (r) => r['favoritos'] = 1,
       (r) => r['enviados'] = 1,
       (r) => r['enviados'] = [1],
       (r) => r['transporte'] = 'foguete',
@@ -130,7 +132,8 @@ void main() {
     await abrir().gravar([antigo]);
     final texto = (await SharedPreferencesAsync().getString('roteiros'))!;
     final json = (jsonDecode(texto) as List).single as Map<String, Object?>
-      ..remove('enviados');
+      ..remove('enviados')
+      ..remove('favoritos');
     usar(
       InMemorySharedPreferencesAsync.withData({
         'roteiros': jsonEncode([json]),

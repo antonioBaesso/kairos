@@ -23,6 +23,8 @@ void main() {
     Cidade? partida,
     FiltroLugares filtro = const FiltroLugares(),
     double? Function(PontoInteresse)? gosto,
+    Set<String> favoritos = const {},
+    bool semFavorito = false,
   }) => calcularPara(
     inicio ?? _segunda,
     r,
@@ -31,7 +33,9 @@ void main() {
       lugares: lugares,
       filtro: filtro,
       gosto: gosto ?? (_) => 0,
+      favorito: (l) => favoritos.contains(l.id),
     ),
+    semFavorito: semFavorito,
   );
   Calculado ok(Result<Calculado> r) => (r as Ok<Calculado>).valor;
   List<String> ids(Result<Calculado> r) => [
@@ -50,6 +54,41 @@ void main() {
     expect(r.paradas.last.chegada, emSaoPaulo(2026, 12, 28, 20, 15));
     expect(r.paradas.every((p) => !p.trocada), isTrue);
     expect(r.retiradas, 0);
+  });
+
+  group('quem fecha no novo dia, com a resposta sobre favoritos', () {
+    final fechado = lugarAberto('fechado', Categoria.bar, dias: _semSegunda);
+    final perto = lugarAberto('perto', Categoria.bar, passo: 1);
+    final fav = lugarAberto('fav', Categoria.cinema, passo: 3);
+    const favoritos = {'fechado', 'fav'};
+    Result<Calculado> com(
+      bool? usar,
+      List<PontoInteresse> lugares, {
+      bool semFavorito = false,
+    }) => calcular(
+      sugerir([fechado], favoritos: usar),
+      lugares,
+      favoritos: favoritos,
+      semFavorito: semFavorito,
+    );
+
+    test('usar: outro favorito entra antes de um lugar comum', () {
+      expect(ids(com(true, [perto, fav])), ['fav']);
+      expect(ids(com(null, [perto, fav])), ['perto']);
+    });
+
+    test('usar: sem outro favorito, avisa em vez de trocar', () {
+      expect(
+        (com(true, [perto]) as Erro<Calculado>).falha,
+        isA<SemFavoritoNoDia>(),
+      );
+      expect(ids(com(true, [perto], semFavorito: true)), ['perto']);
+    });
+
+    test('não usar: um favorito não entra no lugar', () {
+      expect(ids(com(false, [fav, perto])), ['perto']);
+      expect(com(false, [fav]), isA<Erro<Calculado>>());
+    });
   });
 
   test('fechado no novo dia dá lugar a outro do mesmo tipo', () {

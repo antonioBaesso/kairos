@@ -30,6 +30,7 @@ typedef ContextoRoteiros = ({
 
   /// Nulo para o que a pessoa disse que não quer.
   double? Function(PontoInteresse) gosto,
+  bool Function(PontoInteresse) favorito,
 });
 
 /// Ligado em `app/`.
@@ -103,11 +104,13 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
   }
 
   /// Calcula [sugerido] para [quando] e guarda. Devolve o que ficou marcado.
-  /// Se [desistiu] antes de gravar, nada muda.
+  /// Se [desistiu] antes de gravar, nada muda. [semFavorito] aceita um dia em
+  /// que nenhum dos favoritos dele estará aberto.
   Future<Result<RoteiroAgendado>> agendar(
     RoteiroSugerido sugerido,
     DiaEHora quando, {
     bool Function()? desistiu,
+    bool semFavorito = false,
   }) {
     final contexto = ref.read(contextoRoteirosProvider);
     final agora = ref.read(relogioProvider).agora();
@@ -117,6 +120,7 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
         sugerido: sugerido,
         quando: quando,
         desistiu: desistiu,
+        semFavorito: semFavorito,
         partida: contexto.cidade,
         ficticio: contexto.demonstracao,
         // São os mesmos de que a conversa tirou o roteiro
@@ -130,6 +134,7 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
     String id,
     DiaEHora quando, {
     bool Function()? desistiu,
+    bool semFavorito = false,
   }) => _enfileirar(() async {
     final r = switch (state) {
       final RoteirosProntos s => s.comId(id),
@@ -166,9 +171,11 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
             transporte: r.transporte,
             tipos: r.tipos,
             km: r.km,
+            favoritos: r.favoritos,
           ),
           quando: quando,
           desistiu: desistiu,
+          semFavorito: semFavorito,
           partida: r.partida,
           ficticio: r.ficticio,
           enviados: r.enviados,
@@ -209,6 +216,7 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
     required RoteiroSugerido sugerido,
     required DiaEHora quando,
     required bool Function()? desistiu,
+    required bool semFavorito,
     required Cidade? partida,
     required bool ficticio,
     required List<PontoInteresse> lugares,
@@ -245,7 +253,9 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
         lugares: lugares,
         filtro: contexto.filtro,
         gosto: contexto.gosto,
+        favorito: contexto.favorito,
       ),
+      semFavorito: semFavorito,
     )) {
       case Erro(:final falha):
         return Erro(falha);
@@ -262,6 +272,7 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
       transporte: sugerido.transporte,
       tipos: sugerido.tipos,
       km: sugerido.km,
+      favoritos: sugerido.favoritos,
       calculadoEm: agora,
       ficticio: ficticio,
       enviados: enviados,

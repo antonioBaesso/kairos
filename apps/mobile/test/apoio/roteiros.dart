@@ -90,6 +90,7 @@ RoteiroSugerido sugerir(
   Set<Categoria> tipos = const {},
   Transporte transporte = Transporte.aPe,
   int km = 2,
+  bool? favoritos,
 }) => RoteiroSugerido(
   visitas: [
     for (final (i, l) in lugares.indexed)
@@ -102,6 +103,7 @@ RoteiroSugerido sugerir(
   transporte: transporte,
   tipos: tipos,
   km: km,
+  favoritos: favoritos,
 );
 
 /// Uma hora em cada um dos [lugares], a partir de [inicio].
@@ -113,6 +115,7 @@ RoteiroAgendado marcado(
   bool ficticio = true,
   int retiradas = 0,
   Set<Categoria> tipos = const {},
+  bool? favoritos,
 }) => RoteiroAgendado(
   id: id,
   inicio: inicio,
@@ -140,4 +143,5 @@ RoteiroAgendado marcado(
   calculadoEm: noiteDeDomingo,
   ficticio: ficticio,
   retiradas: retiradas,
+  favoritos: favoritos,
 );

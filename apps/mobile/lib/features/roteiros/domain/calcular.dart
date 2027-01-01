@@ -16,6 +16,7 @@ final class Arredores {
     required this.lugares,
     required this.filtro,
     this.gosto = _tantoFaz,
+    this.favorito = _nenhum,
   });
 
   /// Com o horário mais novo que se conhece.
@@ -25,7 +26,22 @@ final class Arredores {
   /// Nulo para o que a pessoa disse que não quer.
   final double? Function(PontoInteresse) gosto;
 
+  final bool Function(PontoInteresse) favorito;
+
   static double? _tantoFaz(PontoInteresse _) => 0;
+  static bool _nenhum(PontoInteresse _) => false;
+}
+
+/// A pessoa quis os favoritos, e nenhum cabe no novo dia.
+final class SemFavoritoNoDia extends Falha {
+  SemFavoritoNoDia()
+    : super(
+        tr(
+          'None of your favorites will be open at that day and time. Try another one, or go without favorites.',
+          'Nenhum dos seus favoritos estará aberto nesse dia e horário. Tente '
+              'outro, ou siga sem favoritos.',
+        ),
+      );
 }
 
 typedef Calculado = ({List<ParadaAgendada> paradas, int retiradas});
@@ -36,13 +52,16 @@ const _minutosPorGosto = 8.0;
 
 /// Refaz [r] para começar em [inicio]: fica quem estará aberto durante a
 /// visita, com o mesmo intervalo entre as paradas; quem não, dá lugar a outro
-/// do mesmo tipo ou, em último caso, de outro tipo aceito no roteiro.
+/// do mesmo tipo ou, em último caso, de outro tipo aceito no roteiro. Com
+/// [semFavorito], serve um roteiro que perdeu os favoritos que tinha.
 Result<Calculado> calcularPara(
   DateTime inicio,
   RoteiroSugerido r, {
   required Cidade? partida,
   required Arredores arredores,
+  bool semFavorito = false,
 }) {
+  final usar = r.favoritos ?? false;
   final novos = {for (final l in arredores.lugares) l.id: l};
   final visitas = [
     for (final v in r.visitas)
@@ -58,6 +77,7 @@ Result<Calculado> calcularPara(
     for (final l in arredores.lugares)
       if (!doRoteiro.contains(l.id) &&
           arredores.filtro.sugere(l) &&
+          (r.favoritos != false || !arredores.favorito(l)) &&
           (r.tipos.isEmpty || r.tipos.contains(l.categoria)) &&
           centro.distanciaAte(l.local) <= r.km * 1000)
         if (arredores.gosto(l) case final gosto?) (lugar: l, gosto: gosto),
@@ -101,11 +121,12 @@ Result<Calculado> calcularPara(
       return null;
     }
 
-    Parada? outra({required bool mesmoTipo}) {
+    Parada? outra({required bool mesmoTipo, bool soFavoritos = false}) {
       for (final espera in _esperas) {
         (Parada, double)? melhor;
         for (final (:lugar, :gosto) in outros) {
           if ((lugar.categoria == v.lugar.categoria) != mesmoTipo ||
+              soFavoritos && !arredores.favorito(lugar) ||
               // O mesmo lugar pode estar no mapa duas vezes
               feitas.any(
                 (f) => f.lugar.id == lugar.id || f.lugar.nome == lugar.nome,
@@ -124,7 +145,14 @@ Result<Calculado> calcularPara(
     }
 
     final fica = mesma();
-    final p = fica ?? outra(mesmoTipo: true) ?? outra(mesmoTipo: false);
+    final p =
+        fica ??
+        (usar
+            ? outra(mesmoTipo: true, soFavoritos: true) ??
+                  outra(mesmoTipo: false, soFavoritos: true)
+            : null) ??
+        outra(mesmoTipo: true) ??
+        outra(mesmoTipo: false);
     if (p == null) continue;
     if (feitas.isEmpty) daPrimeira = v.depois;
     feitas.add(p);
@@ -149,6 +177,13 @@ Result<Calculado> calcularPara(
         ),
       ),
     );
+  }
+  if (usar &&
+      !semFavorito &&
+      // Quem tirou o lugar dos favoritos não fica sem poder reagendar
+      visitas.any((v) => arredores.favorito(v.lugar)) &&
+      !paradas.any((p) => arredores.favorito(p.lugar))) {
+    return Erro(SemFavoritoNoDia());
   }
   return Ok((paradas: paradas, retiradas: visitas.length - paradas.length));
 }

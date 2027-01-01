@@ -73,6 +73,34 @@ void main() {
     expect(find.textContaining('Lugar fav'), findsNothing);
   });
 
+  testWidgets('no dia em que o favorito fecha, pergunta antes de trocar', (
+    tester,
+  ) async {
+    // Amanhã é segunda
+    final semSegunda = lugarAberto(
+      'fav',
+      Categoria.bar,
+      dias: const [2, 3, 4, 5, 6, 7],
+    );
+    final aparelho = RoteirosFalsos();
+    await pedir(
+      tester,
+      favorito: semSegunda,
+      lugares: [semSegunda, lugarAberto('bar', Categoria.bar, passo: 12)],
+      roteiros: aparelho,
+    );
+    await tocar(tester, find.text('Usar favoritos'));
+    await tocar(tester, find.text('Agendar para outro dia'));
+    await tocar(tester, find.text('Dia'));
+    await tocar(tester, find.text('OK'));
+    await tocar(tester, find.text('Agendar roteiro').last);
+    expect(find.textContaining('Nenhum dos seus favoritos'), findsOneWidget);
+    expect(aparelho.guardados, isEmpty);
+    await tocar(tester, find.text('Seguir sem favoritos'));
+    expect(aparelho.guardados.single.paradas.first.lugar.id, 'bar');
+    expect(aparelho.guardados.single.favoritos, isTrue);
+  });
+
   testWidgets('a pergunta cabe inteira em tela pequena a 200%', (tester) async {
     usarTela(tester, const Size(320, 568), texto: 2);
     await pedir(tester);

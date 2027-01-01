@@ -142,6 +142,9 @@ ContextoRoteiros _contextoRoteiros(Ref ref) => (
   },
   noMapa: ref.watch(lugaresSugeridosProvider)?.lugares ?? const [],
   gosto: (lugar) => Perfil.de(ref.read(memoriaProvider)).com(lugar)?.nota,
+  favorito: (lugar) =>
+      ref.read(favoritosVisiveisProvider)?.any((f) => f.ponto.id == lugar.id) ??
+      false,
 );
 
 /// O que os favoritos precisam saber do resto do app.

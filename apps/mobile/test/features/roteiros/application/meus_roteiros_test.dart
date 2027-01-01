@@ -28,6 +28,7 @@ void main() {
   late List<Coordenada> procurou;
   late FiltroLugares filtro;
   late List<PontoInteresse> noMapa;
+  var favoritos = const <String>{};
   var demonstracao = true;
   Cidade? cidade;
 
@@ -67,6 +68,7 @@ void main() {
             cidade: cidade,
             noMapa: noMapa,
             gosto: (_) => 0,
+            favorito: (l) => favoritos.contains(l.id),
           ),
         ),
         lugaresPertoProvider.overrideWithValue((centro) async {
@@ -338,5 +340,22 @@ void main() {
     demonstracao = false;
     container.invalidate(contextoRoteirosProvider);
     expect(visiveis(), [real]);
+  });
+
+  test('reagendar mantém a resposta sobre os favoritos', () async {
+    final fav = lugarAberto('fav', Categoria.bar, passo: 1);
+    favoritos = {'fav'};
+    perto = achou([semSegunda, fav, outro]);
+    for (final (usar, esperado) in [(false, 'outro'), (true, 'fav')]) {
+      aparelho = RoteirosFalsos([
+        marcado('1', emSaoPaulo(2026, 12, 29, 19), [bar], favoritos: usar),
+      ]);
+      abrir();
+      final r = await roteiros().reagendar('1', as(19));
+      final novo = (r as Ok<RoteiroAgendado>).valor;
+      expect(novo.paradas.single.lugar.id, esperado);
+      expect(novo.favoritos, usar);
+    }
+    favoritos = const {};
   });
 }

@@ -74,6 +74,7 @@ Map<String, Object?> _escrever(RoteiroAgendado r) => {
   'km': r.km,
   'ficticio': r.ficticio,
   'retiradas': r.retiradas,
+  'favoritos': r.favoritos,
   'enviados': [
     for (final e in r.enviados)
       {
@@ -142,6 +143,11 @@ RoteiroAgendado _ler(Object? json) {
       km: km,
       ficticio: ficticio,
       retiradas: retiradas,
+      favoritos: switch (json['favoritos']) {
+        // Nulo também no que foi guardado antes de existir a pergunta
+        final bool? usar => usar,
+        _ => throw const FormatException('favoritos'),
+      },
       partida: partida == null ? null : _lerPartida(partida),
       enviados: switch (json['enviados']) {
         // Guardado antes de existir o envio
