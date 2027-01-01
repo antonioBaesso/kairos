@@ -11,6 +11,7 @@ import 'package:kairos/core/result.dart';
 import 'package:kairos/features/comentarios/data/comentarios_servidor.dart';
 import 'package:kairos/features/comentarios/data/credencial.dart';
 import 'package:kairos/features/comentarios/domain/comentario.dart';
+import 'package:kairos/features/comentarios/domain/conta_de_quem_comenta.dart';
 
 import '../../../apoio/falsos.dart';
 
@@ -33,6 +34,24 @@ final class _Cofre implements CofreDaCredencial {
 
   @override
   Future<void> apagar() async => dentro = null;
+}
+
+/// Cada pedido de token renovado traz outro.
+final class _Conta implements ContaDeQuemComenta {
+  MotivoSemComentario? motivo;
+  bool dentro = true;
+  int renovados = 0;
+
+  @override
+  Future<Result<String>?> token({bool novo = false}) async {
+    if (!dentro) return null;
+    if (motivo case final motivo?) return Erro(FalhaComentarios(motivo));
+    if (novo) renovados++;
+    return Ok('conta$renovados');
+  }
+
+  @override
+  Future<void> recusada() async => dentro = false;
 }
 
 final _json = {
@@ -60,6 +79,7 @@ void main() {
   ComentariosServidor abrir(
     http.Response Function(http.Request) responder, {
     String api = 'https://api.exemplo.com/kairos',
+    ContaDeQuemComenta conta = const NinguemNaConta(),
   }) => ComentariosServidor(
     MockClient((p) async {
       pedidos.add(p);
@@ -70,6 +90,7 @@ void main() {
     Uri.parse(api),
     cofre,
     RelogioParado(noiteDeDomingo),
+    conta,
   );
 
   http.Response resposta(Object? corpo, [int status = 200]) =>
@@ -253,6 +274,103 @@ void main() {
     expect(await aparelho.ler(), isA<Erro<String?>>());
     expect(await aparelho.guardar('segredo'), isFalse);
     await expectLater(aparelho.apagar(), completes);
+  });
+
+  group('com conta', () {
+    late _Conta conta;
+    setUp(() {
+      conta = _Conta();
+      cofre.dentro = 'do-aparelho';
+    });
+    List<String?> provas() => [
+      for (final p in pedidos) p.headers['authorization'],
+    ];
+    final pagina = {
+      'total': 0,
+      'comentarios': <Object>[],
+      'proximo': null,
+      'meu': null,
+    };
+
+    test('tudo vai pela conta, e o segredo do aparelho fica', () async {
+      final s = abrir(
+        (p) => p.method == 'GET' ? resposta(pagina) : resposta(_json),
+        conta: conta,
+      );
+      await s.ler('osm-n1');
+      await s.publicar('osm-n1', _publico, chave: 'k');
+      await s.editar('c1', _publico);
+      await s.apagar('c1');
+      await s.denunciar('c1', MotivoDaDenuncia.spam);
+      expect(provas(), List.filled(5, 'Bearer conta0'));
+      expect(cofre.dentro, 'do-aparelho');
+      expect(
+        pedidos
+            .map((p) => '${p.url}${p.body}')
+            .where((t) => t.contains('conta')),
+        isEmpty,
+      );
+    });
+
+    test('token recusado é renovado uma vez, e o pedido segue', () async {
+      final s = abrir(
+        (p) => p.headers['authorization'] == 'Bearer conta1'
+            ? resposta(_json)
+            : resposta({}, 401),
+        conta: conta,
+      );
+      expect(await s.publicar('osm-n1', _publico, chave: 'k'), isA<Ok>());
+      expect(provas(), ['Bearer conta0', 'Bearer conta1']);
+      expect({for (final p in pedidos) p.headers['idempotency-key']}, {'k'});
+      expect(conta.dentro, isTrue);
+    });
+
+    test('recusado de novo, sai da conta e para', () async {
+      final s = abrir((_) => resposta({}, 401), conta: conta);
+      expect(
+        motivo(await s.publicar('osm-n1', _publico, chave: 'k')),
+        MotivoSemComentario.sessaoTerminou,
+      );
+      expect(pedidos, hasLength(2));
+      expect(conta.dentro, isFalse);
+      // Não escreve pelo aparelho sem a pessoa saber
+      expect(cofre.dentro, 'do-aparelho');
+    });
+
+    test('ao ler, a sessão vencida não esconde os comentários', () async {
+      final s = abrir(
+        (p) => p.headers['authorization'] == null
+            ? resposta(pagina)
+            : resposta({}, 401),
+        conta: conta,
+      );
+      expect(await s.ler('osm-n1'), isA<Ok>());
+      expect(provas(), ['Bearer conta0', 'Bearer conta1', null]);
+    });
+
+    test('contas desligadas no servidor: lê, mas não escreve', () async {
+      final s = abrir(
+        (p) => p.headers['authorization'] == null
+            ? resposta(pagina)
+            : resposta({}, 503),
+        conta: conta,
+      );
+      expect(await s.ler('osm-n1'), isA<Ok>());
+      expect(motivo(await s.apagar('c1')), MotivoSemComentario.foraDoAr);
+      expect(conta.dentro, isTrue);
+    });
+
+    test('sem conexão para o token, nada sai em nome do aparelho', () async {
+      conta.motivo = MotivoSemComentario.semConexao;
+      final s = abrir((_) => resposta(_json), conta: conta);
+      expect(
+        motivo(await s.publicar('osm-n1', _publico, chave: 'k')),
+        MotivoSemComentario.semConexao,
+      );
+      expect(motivo(await s.ler('osm-n1')), MotivoSemComentario.semConexao);
+      expect(pedidos, isEmpty);
+      expect(conta.dentro, isTrue);
+    });
   });
 }
 

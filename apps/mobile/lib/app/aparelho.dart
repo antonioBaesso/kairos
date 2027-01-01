@@ -10,6 +10,7 @@ import 'package:kairos/features/assistente/data/memoria_no_aparelho.dart';
 import 'package:kairos/features/assistente/data/planejador_servidor.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
+import 'package:kairos/app/conta_nos_comentarios.dart';
 import 'package:kairos/features/comentarios/application/comentarios_do_lugar.dart';
 import 'package:kairos/features/comentarios/data/comentarios_demonstracao.dart';
 import 'package:kairos/features/comentarios/data/comentarios_no_aparelho.dart';
@@ -76,6 +77,7 @@ List<Override> aparelhoReal(Configuracao configuracao) => [
         api,
         const CofreDoAparelho(),
         ref.watch(relogioProvider),
+        ContaNosComentarios(ref),
       ),
       _ => ComentariosDemonstracao(
         SharedPreferencesAsync(),

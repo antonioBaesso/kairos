@@ -74,6 +74,15 @@ final class ComentariosNoAparelho implements ComentariosGuardados {
     }
   }
 
+  @override
+  Future<void> esquecer() => _fila = _fila.then((_) async {
+    try {
+      await _preferencias.clear(allowList: {_leituras, _apelido});
+    } on PlatformException {
+      // A próxima leitura com conexão substitui o que ficou
+    }
+  });
+
   Future<Map<String, Object?>> _lerTudo() async {
     try {
       final texto = await _preferencias.getString(_leituras);

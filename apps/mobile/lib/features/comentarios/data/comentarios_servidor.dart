@@ -7,39 +7,59 @@ import 'package:kairos/core/relogio.dart';
 import 'package:kairos/core/result.dart';
 
 import '../domain/comentario.dart';
+import '../domain/conta_de_quem_comenta.dart';
 import '../domain/repositorio_comentarios.dart';
 import 'credencial.dart';
 import 'json_comentarios.dart';
 
-/// Os comentários no servidor do Kairos. A identidade do aparelho nasce na
-/// primeira vez que a pessoa escreve ou denuncia; ler não cria nenhuma.
+/// Os comentários no servidor do Kairos. Quem entrou numa conta escreve por ela.
+/// Para os outros, a identidade do aparelho nasce na primeira vez que a pessoa
+/// escreve ou denuncia; ler não cria nenhuma.
 final class ComentariosServidor implements RepositorioComentarios {
-  ComentariosServidor(this._cliente, this._api, this._cofre, this._relogio);
+  ComentariosServidor(
+    this._cliente,
+    this._api,
+    this._cofre,
+    this._relogio, [
+    this._conta = const NinguemNaConta(),
+  ]);
 
   final http.Client _cliente;
   final Uri _api;
   final CofreDaCredencial _cofre;
   final Relogio _relogio;
+  final ContaDeQuemComenta _conta;
   Future<Result<String>>? _criando;
 
   static const _espera = Duration(seconds: 20);
 
   @override
-  Future<Result<PaginaDeComentarios>> ler(String lugar, {String? depoisDe}) =>
-      _comLugar(lugar, (caminho) async {
-        // Sem ela ainda dá para ler, só não se sabe qual é o da pessoa
-        final credencial = switch (await _cofre.ler()) {
+  Future<Result<PaginaDeComentarios>> ler(
+    String lugar, {
+    String? depoisDe,
+  }) => _comLugar(lugar, (caminho) async {
+    Future<Result<PaginaDeComentarios>> pedir(String? credencial) => _pedir(
+      'GET',
+      caminho,
+      credencial: credencial,
+      consulta: {'depois': ?depoisDe},
+      ler: (json) => lerPagina(json, _relogio.agora()),
+    );
+    // Sem provar quem é ainda dá para ler, só não se sabe qual é o da pessoa
+    switch (await _pelaConta(pedir)) {
+      case null:
+        return pedir(switch (await _cofre.ler()) {
           Ok(:final valor) => valor,
           Erro() => null,
-        };
-        return _pedir(
-          'GET',
-          caminho,
-          credencial: credencial,
-          consulta: {'depois': ?depoisDe},
-          ler: (json) => lerPagina(json, _relogio.agora()),
-        );
-      });
+        });
+      case Erro(falha: FalhaComentarios(:final motivo))
+          when motivo != MotivoSemComentario.semConexao &&
+              motivo != MotivoSemComentario.demais:
+        return pedir(null);
+      case final r:
+        return r;
+    }
+  });
 
   @override
   Future<Result<Comentario>> publicar(
@@ -115,10 +135,32 @@ final class ComentariosServidor implements RepositorioComentarios {
           );
   }
 
+  /// Nulo para quem não entrou numa conta. Um token recusado é renovado uma vez
+  /// só; recusado de novo, a sessão acabou.
+  Future<Result<T>?> _pelaConta<T>(
+    Future<Result<T>> Function(String token) fazer,
+  ) async {
+    for (final novo in [false, true]) {
+      switch (await _conta.token(novo: novo)) {
+        case null:
+          return null;
+        case Erro(:final falha):
+          return Erro(falha);
+        case Ok(valor: final token):
+          final r = await fazer(token);
+          if (r case Erro(falha: _NaoReconhecida())) continue;
+          return r;
+      }
+    }
+    await _conta.recusada();
+    return const Erro(FalhaComentarios(MotivoSemComentario.sessaoTerminou));
+  }
+
   /// Uma identidade nova não seria a de quem escreveu: aqui não se cria outra.
   Future<Result<T>> _comoAutor<T>(
     Future<Result<T>> Function(String credencial) fazer,
   ) async {
+    if (await _pelaConta(fazer) case final r?) return r;
     const semDireito = FalhaComentarios(MotivoSemComentario.semDireito);
     switch (await _cofre.ler()) {
       case Erro(:final falha):
@@ -137,6 +179,7 @@ final class ComentariosServidor implements RepositorioComentarios {
   Future<Result<T>> _identificado<T>(
     Future<Result<T>> Function(String credencial) fazer,
   ) async {
+    if (await _pelaConta(fazer) case final r?) return r;
     for (var tentativa = 0; ; tentativa++) {
       switch (await _credencial()) {
         case Erro(:final falha):

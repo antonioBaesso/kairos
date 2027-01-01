@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:kairos/app/conta_nos_comentarios.dart';
 import 'package:kairos/core/configuracao.dart';
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
@@ -332,8 +333,8 @@ class _KairosAppState extends ConsumerState<KairosApp>
       onShow: visivel.apareceu,
       onHide: visivel.sumiu,
     );
-    // A sessão é lida na abertura, e não só quando alguém precisar dela
-    ref.listenManual(minhaContaProvider, (_, _) {});
+    // Lê a sessão na abertura, e não só quando alguém precisar dela
+    ref.listenManual(trocaDeContaProvider, (_, _) {});
     final tela = ref.read(telaInicialProvider);
     _toques = tela.toques.listen(_abrirDoWidget);
     tela.abertura().then(_abrirDoWidget);
