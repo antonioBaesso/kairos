@@ -41,14 +41,13 @@ final class VozDoAparelho implements ServicoDeVoz {
         // Senão o sistema pediria também a permissão do Bluetooth
         options: [SpeechToText.androidNoBluetooth],
       );
-      if (pronto) return const Ok(null);
-      return Erro(
-        FalhaVoz(
-          await temPermissao()
-              ? MotivoSemVoz.indisponivel
-              : MotivoSemVoz.semPermissao,
-        ),
-      );
+      // O iOS se diz pronto com a fala liberada e o microfone negado
+      if (!await temPermissao()) {
+        return Erro(FalhaVoz(MotivoSemVoz.semPermissao));
+      }
+      return pronto
+          ? const Ok(null)
+          : Erro(FalhaVoz(MotivoSemVoz.indisponivel));
     } on PlatformException {
       return Erro(FalhaVoz(MotivoSemVoz.indisponivel));
     } on MissingPluginException {
@@ -114,10 +113,7 @@ final class _Captura {
   }) {
     _saida
       ..onListen = () {
-        _limite = Timer(
-          _paraComecar,
-          () => falharCom(MotivoSemVoz.indisponivel),
-        );
+        _limite = Timer(_paraComecar, () => falharCom(MotivoSemVoz.erro));
         unawaited(aoEscutar());
       }
       ..onCancel = () {
@@ -133,9 +129,14 @@ final class _Captura {
   /// Depois do fim da gravação, quanto esperar o texto final.
   static const _paraTerminar = Duration(milliseconds: 2500);
 
+  /// Sem nada ouvido ainda. Desistir cedo perderia a frase, e ela poderia
+  /// chegar na captura seguinte.
+  static const _paraTerminarSemTexto = Duration(seconds: 4);
+
   final _saida = StreamController<Result<String>>();
   Timer? _limite;
   bool _terminando = false;
+  bool _temTexto = false;
   bool cancelada = false;
 
   Stream<Result<String>> get stream => _saida.stream;
@@ -143,6 +144,7 @@ final class _Captura {
   void ouviu(String texto, {required bool fim}) {
     if (_saida.isClosed) return;
     if (!_terminando) _limite?.cancel();
+    _temTexto = _temTexto || texto.trim().isNotEmpty;
     _saida.add(Ok(texto));
     if (fim) fechar();
   }
@@ -157,7 +159,7 @@ final class _Captura {
     if (_terminando || _saida.isClosed) return;
     _terminando = true;
     _limite?.cancel();
-    _limite = Timer(_paraTerminar, fechar);
+    _limite = Timer(_temTexto ? _paraTerminar : _paraTerminarSemTexto, fechar);
   }
 
   void falhou(SpeechRecognitionError e) => falharCom(switch (e.errorMsg) {

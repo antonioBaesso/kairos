@@ -83,17 +83,25 @@ void main() {
 
   test('prepara sem registro no log e sem pedir Bluetooth', () async {
     expect(await voz.preparar(), isA<Ok<void>>());
-    final args = chamadas.single.arguments as Map;
+    final args = chamadas.first.arguments as Map;
     expect(args['debugLogging'], isFalse);
     expect(args['noBluetooth'], isTrue);
   });
 
   test('separa falta de permissão de aparelho sem voz', () async {
-    Future<MotivoSemVoz> motivo() async =>
-        ((await voz.preparar() as Erro<void>).falha as FalhaVoz).motivo;
+    // O pacote guarda a primeira preparação que deu certo
+    Future<MotivoSemVoz> motivo() async {
+      final novo = VozDoAparelho(SpeechToText.withMethodChannel());
+      return ((await novo.preparar() as Erro<void>).falha as FalhaVoz).motivo;
+    }
+
     pronto = false;
     permitida = false;
     expect(await motivo(), MotivoSemVoz.semPermissao);
+    // O iOS diz que está pronto com a fala liberada e o microfone negado
+    pronto = true;
+    expect(await motivo(), MotivoSemVoz.semPermissao);
+    pronto = false;
     permitida = true;
     expect(await motivo(), MotivoSemVoz.indisponivel);
     pronto = PlatformException(code: 'recognizerNotAvailable');
@@ -148,16 +156,25 @@ void main() {
     ligada((async) {
       unawaited(voz.parar());
       async.elapse(const Duration(seconds: 3));
+      expect(acabou, isFalse, reason: 'nada ouvido ainda: vale esperar mais');
+      async.elapse(const Duration(seconds: 2));
       expect(recebidos, isEmpty);
       expect(acabou, isTrue);
     });
+    ligada((async) {
+      unawaited(texto('bar'));
+      unawaited(voz.parar());
+      async.elapse(const Duration(seconds: 3));
+      expect(acabou, isTrue);
+    });
+    recebidos = [];
     fakeAsync((async) {
       unawaited(voz.preparar());
       ouvir();
       async.elapse(const Duration(seconds: 7));
       expect(
         ((recebidos.single as Erro<String>).falha as FalhaVoz).motivo,
-        MotivoSemVoz.indisponivel,
+        MotivoSemVoz.erro,
       );
     });
   });
