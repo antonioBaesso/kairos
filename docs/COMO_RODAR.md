@@ -128,6 +128,35 @@ flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080 
   --dart-define=FIREBASE_API_KEY=... --dart-define=FIREBASE_APP_ID=1:123:android:abc
 ```
 
+7. No servidor, defina `FIREBASE_PROJECT_ID`, o mesmo do app, e `SEGREDO_DE_CONTA`, além da `DATABASE_URL`.
+
+Sem esses valores no app, a tela Conta avisa que as contas não estão disponíveis, e o resto funciona.
+
+**Cotas do plano Spark**, conferidas em 01/01/2027 nas páginas de
+[limites](https://firebase.google.com/docs/auth/limits) e [preços](https://firebase.google.com/pricing). Valem para o
+projeto inteiro e podem mudar:
+
+| O quê | Limite |
+|---|---|
+| Contas criadas por endereço IP | 100 por hora |
+| E-mails de confirmação | 1.000 por dia |
+| E-mails de recuperação de senha | 150 por dia |
+| Meio de pagamento | nenhum |
+
+**Esgotar uma cota gera erro, não cobrança**, porque o Spark não tem meio de pagamento. O app pede para tentar mais
+tarde, e dá para continuar usando-o sem conta. Para não gastar os e-mails à toa, o app espera 60 segundos entre um e
+outro. O servidor não gasta cota: confere o token com as chaves públicas do Google, que guarda em memória pelo prazo que
+o próprio Google informa.
+
+**Antes de publicar, confira:**
+
+- [ ] **Sem Blaze:** o console mostra o plano Spark, sem conta de faturamento associada.
+- [ ] **Sem SMS:** o login por telefone está desligado.
+- [ ] **Sem SMTP nem domínio pago:** os e-mails saem do remetente padrão do Firebase (`noreply@…firebaseapp.com`).
+- [ ] **Sem outros provedores:** só E-mail/senha está ligado.
+- [ ] O projeto não usa Firestore, Storage, Functions nem Analytics.
+- [ ] `SEGREDO_DE_CONTA` está guardado em lugar seguro, fora do repositório.
+
 ## 4. APK do Android
 
 ```bash

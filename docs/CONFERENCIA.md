@@ -131,6 +131,21 @@ agendamento, calendário, widget, surpresa com +18 proibido, ditado, busca por v
 Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`, e o mesmo vale para `viagens`,
 `assistente`, `favoritos` e `roteiros`.
 
+## Conta opcional
+
+Critérios de [autentificacao.md](autentificacao.md). O que falta ver de verdade está no fim desta página.
+
+| Tarefa | Item | Teste |
+|---|---|---|
+| T25 | Provedor atrás de um contrato; sem configuração, o app funciona | `conta/data/`, `conta/presentation/tela_conta_test.dart` |
+| T26 | Criar e entrar, com erros claros e a 200% | `conta/presentation/entrar_test.dart` |
+| T27 | Recuperar a senha e confirmar o e-mail, com espera entre envios | `conta/presentation/emails_test.dart` |
+| T28 | Sessão lembrada, sair, trocar de conta, sessão vencida | `conta/presentation/sessao_test.dart` |
+| T29 | Servidor confere o token; conta e aparelho comentam | `servidor: contas_test.dart`, `servidor: comentarios_com_conta_api_test.dart`; `comentarios/data/comentarios_com_conta_test.dart` |
+| T30 | Levar os comentários do aparelho, uma vez só | `servidor: vincular_test.dart` |
+| T31 | Excluir apaga tudo no servidor e depois o login | `servidor: excluir_conta_test.dart`; `conta/presentation/excluir_test.dart` |
+| T32 | Conta pelo teclado; cotas viram aviso | `conta/presentation/entrar_test.dart`: "dá para criar a conta só pelo teclado" |
+
 ## Feito com ressalva
 
 - **Item 2.** Os lugares reais só têm foto quando o OpenStreetMap aponta uma no Wikimedia Commons ou o Wikidata
@@ -168,6 +183,14 @@ Os testes de tela ficam em `features/`: `mapa/…` acima é `features/mapa/…`,
 - **Percurso do Plano v2 (T24):** em 01/01/2027, o `./scripts/verify.sh full` passou, com os dois percursos no emulador
   Android. Neles, calendário, voz, servidor de comentários e tela inicial são falsos; o que foi visto com os de verdade está
   nos itens acima.
+- **Contas (T25 a T32): nunca usadas com um projeto real do Firebase.** Criar um exige uma conta Google. Os testes usam
+  uma imitação do provedor e tokens assinados por uma chave de teste. Em 01/01/2027, no emulador Android e em
+  demonstração, funcionaram criar conta pelo teclado, confirmar, errar a senha e excluir; as telas com senha saem pretas
+  na captura. Com a biblioteca real do Firebase e uma chave inválida, entrar mostrou um aviso claro, com e sem internet.
+  O servidor compilado, com Postgres local, baixou as chaves públicas do Google e recusou tokens forjados.
+  Falta, num Android de verdade com projeto Spark: criar, confirmar pelo e-mail recebido, entrar, matar e reabrir,
+  publicar, levar os comentários anônimos, ver em outro aparelho, sair, recuperar a senha e excluir. Falta tudo no iOS,
+  onde as telas com senha não são protegidas contra captura.
 - **Docker:** a imagem não foi construída, porque a máquina de desenvolvimento não tem Docker. Os comandos do
   `Dockerfile` foram executados fora dele, e o servidor compilou.
 - **Uso por muita gente:** não houve teste de carga.

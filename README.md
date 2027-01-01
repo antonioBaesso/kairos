@@ -8,7 +8,7 @@ A living map of the places around you, and an assistant that turns a few words i
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-2D6B98?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-app_and_server-2D6B98?logo=dart&logoColor=white)
-![Tests](https://img.shields.io/badge/automated_tests-998-2D6B98)
+![Tests](https://img.shields.io/badge/automated_tests-1145-2D6B98)
 ![Architecture](https://img.shields.io/badge/Clean_Architecture-enforced_by_script-262C37)
 
 Groq powers the AI inside the app. Claude Code was the development tool used to build it, under my direction — it is not a runtime dependency. [See my part in it](#how-it-was-built-and-my-part-in-it).
@@ -37,6 +37,7 @@ I was travelling in São Paulo and wanted a simpler way to find out what to do a
 - **Scheduled itineraries.** Pick another day for an itinerary: Kairos checks that day's opening hours, swaps what will be closed and keeps it in the app's calendar. Before planning, it asks whether to use your favorites. Each stop can also go to the phone's calendar.
 - **Surprise me.** Two places outside your usual: no favorites, no places saved in trips and none of the kinds you choose most. It says why in plain facts.
 - **Comments.** Read what others say about a place and leave yours, with just a nickname. Edit or delete it whenever you like, report someone else's, and reread the last ones offline.
+- **Optional account.** Everything works without one. With an email and password, your comments follow you to any phone, and you can bring the ones you wrote before. Deleting the account deletes them too.
 - **Home screen widget (Android).** Your next itinerary at a glance, or shortcuts to the map and favorites. It uses no network and asks for no permission. The iOS version is written but not built or tested yet.
 - **Search by voice.** Tap the microphone and say what you want. The phone's own voice service turns it into text; Kairos never keeps the audio. In the assistant, the same microphone fills in the message, and you check it before sending.
 - **Trips.** Explore another city and save places. Everything stays on the phone.
@@ -114,12 +115,14 @@ flowchart TB
 - Text from outside sources is treated as data, never as instructions to the model.
 - The microphone is on only while you speak and stops if you leave the app. The phone's voice service may send the audio to its provider, and the app says so before asking for permission.
 - Comments need no account: the server keeps only a hash of each device's secret, and never an IP address or location.
+- With an account, the email and password go straight from the phone to Firebase, by Google. The Kairos server never receives the password or stores the email: it keeps a pseudonym. Favorites, trips, itineraries and memory are never sent because you signed in.
+- On Android, password screens are hidden from screenshots and recordings.
 - Coordinates never go to the logs and are not stored on the server.
 - Photo fetching from websites is protected against access to internal networks.
 
 ## Quality
 
-- **998 automated tests:** 745 in the app and 253 in the server.
+- **1,145 automated tests:** 854 in the app and 291 in the server.
 - At least 80% coverage of business rules, required by the build.
 - Each business rule of the new features is [linked to the test that proves it](docs/CONFERENCIA.md).
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.
@@ -172,6 +175,8 @@ flutter run --dart-define=DEMO=false --dart-define=API_URL=http://10.0.2.2:8080
 
 **With comments:** set `DATABASE_URL` to a Postgres database on the server. Without it, the app says comments are unavailable and everything else works. `SEGREDO_DA_MODERACAO` turns on moderation.
 
+**With accounts:** create a free Firebase project (Spark plan, no payment method) and pass its four public values to the app, plus `FIREBASE_PROJECT_ID` and `SEGREDO_DE_CONTA` to the server. The [step by step](docs/COMO_RODAR.md#contas-de-graça) is in Portuguese.
+
 **Online:** [`render.yaml`](render.yaml) describes a free deployment on Render.
 
 The detailed guides are in Portuguese: [how to run](docs/COMO_RODAR.md), [API](docs/API.md), [architecture](docs/ARQUITETURA.md), [specification](docs/SPEC.md), [requirements and their tests](docs/CONFERENCIA.md).
@@ -181,6 +186,7 @@ The detailed guides are in Portuguese: [how to run](docs/COMO_RODAR.md), [API](d
 - iOS shares the same code but hasn't been run on an iPhone yet: development was on Linux.
 - Voice search was tested on the emulator only up to the start of the recording, not with real speech. Sending a stop to Google Calendar still needs a check on a phone with an account.
 - Comments were tested with a local Postgres, not yet with a hosted one or between two phones.
+- Accounts were tested with a stand-in for Firebase, not yet with a real project.
 - Opening hours and photos depend on what volunteers added to OpenStreetMap, so many places have neither.
 - It relies on free services with quotas. It is a proof of concept, not ready for a large audience.
 - Code identifiers and internal docs are in Portuguese, the language the project started in.
