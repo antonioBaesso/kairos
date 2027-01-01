@@ -121,6 +121,10 @@ final class ComentariosNaMemoria
   );
 
   @override
+  Future<void> esquecerEncerradas(String id) async =>
+      denuncias.removeWhere((chave, d) => chave.$1 == id && d.encerrada);
+
+  @override
   Future<List<ComentarioDenunciado>> ocultos({required int limite}) async {
     final todos =
         comentarios.values

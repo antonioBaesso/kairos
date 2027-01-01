@@ -94,6 +94,8 @@ final class Comentar {
       _relogio.agora(),
     );
     await g.salvar(depois);
+    // A moderação viu outro texto
+    await g.esquecerEncerradas(id);
     return Ok(depois);
   });
 

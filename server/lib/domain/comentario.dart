@@ -8,7 +8,7 @@ final class LugarComentado {
   final String id;
 
   static final _ids = {
-    'osm': RegExp(r'^[nwr]\d{1,19}$'),
+    'osm': RegExp(r'^[nwr][1-9]\d{0,18}$'),
     'tm': RegExp(r'^[A-Za-z0-9_-]{1,40}$'),
   };
 

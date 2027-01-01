@@ -22,6 +22,7 @@ void main() {
     for (final (fonte, id) in [
       ('demo', 'bar-do-patio'),
       ('osm', 'bar'),
+      ('osm', 'n0123'),
       ('osm', "n1' OR 1=1"),
       ('tm', 'a b'),
       ('', ''),
@@ -43,6 +44,17 @@ void main() {
         'de 10 < 20 e > 5',
         'R\$ 30,00 p/ 2 pessoas',
         'Abre às 19.00',
+        'Recomendo.Com certeza volto',
+        'Fui ao bar.Net deu errado',
+        'bom.sim/não',
+        'Great place.Online booking works',
+        'Good.Site inspection',
+        'gostei.me atenderam bem',
+        'adorei o lugar.de noite é melhor',
+        'preço < cinquenta reais, ambiente > esperado',
+        'Nota <dez e> pronto',
+        'x<y e y>z',
+        'um <b sem fechar',
         '👨‍👩‍👧 ótimo',
         'a' * 500,
         '🎉' * 500,
@@ -66,14 +78,29 @@ void main() {
         'a' * 501,
         '<b>oi</b>',
         '<script>alert(1)',
-        '< img src=x onerror=y>',
+        '<img src=x onerror=alert(1) alt="<">',
+        '<IMG src=x',
+        '</a>',
+        '\u3164\u3164',
+        '\u2800\u2800',
+        '\u{e0041}\u{e0042}',
+        '\u034f\u034f',
+        '\u180e\u180e',
+        '\u115f\u115f',
         '<!-- a -->',
         'veja https://exemplo.com',
         'veja www.exemplo',
         'veja EXEMPLO.COM.BR',
         'exemplo\u200b.com',
         'bit.ly/abc',
-        'abre em x.zz/abc',
+        'veja exemplo.pt',
+        'golpe.me',
+        'meusite.de/a',
+        'promo.top\nvejam',
+        'café.com',
+        'chama no wa.me 11999999999',
+        'exemplo.c\u200dom',
+        'exemplo\uff0ecom',
         'javascript://a',
       ]) {
         expect(falha(ler(t)), isA<PedidoInvalido>(), reason: '$t');
@@ -83,7 +110,9 @@ void main() {
       }
     });
 
-    test('tira o que não se vê', () {
+    test('tira o que não se vê, sem colar as palavras', () {
+      expect(valor(ler('a\tb')).texto, 'a b');
+      expect(valor(ler('oi \ud800 fim')).texto, 'oi  fim');
       expect(valor(ler('o\u202ei\u0007')).texto, 'oi');
     });
   });

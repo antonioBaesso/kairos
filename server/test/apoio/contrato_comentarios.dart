@@ -14,6 +14,11 @@ class RelogioQueAnda implements Relogio {
   DateTime agora() => hora = hora.add(const Duration(seconds: 1));
 }
 
+class _RelogioParado implements Relogio {
+  @override
+  DateTime agora() => DateTime.utc(2027, 1, 1, 12);
+}
+
 T valor<T>(Result<T> r) => switch (r) {
   Ok(:final valor) => valor,
   Erro(:final falha) => fail('${falha.runtimeType}: ${falha.mensagem}'),
@@ -29,14 +34,16 @@ LugarComentado lugar(String id) => valor(LugarComentado.ler('osm', id));
 /// As mesmas regras, seja qual for o armazém. Ids sorteados para valer também
 /// num banco que já tem dados.
 void contratoDosComentarios(Future<ArmazemDeComentarios> Function() abrir) {
+  late ArmazemDeComentarios armazem;
   late Comentar comentar;
   late Autor ana, bia, caio, davi;
   late LugarComentado bar;
   var n = DateTime.now().microsecondsSinceEpoch;
 
   setUp(() async {
+    armazem = await abrir();
     comentar = Comentar(
-      armazem: await abrir(),
+      armazem: armazem,
       relogio: RelogioQueAnda(),
       novoId: sortearSegredo,
     );
@@ -89,6 +96,29 @@ void contratoDosComentarios(Future<ArmazemDeComentarios> Function() abrir) {
     expect([for (final c in segunda.comentarios) c.id], [ids[1], ids[0]]);
     expect(segunda.proximo, isNull);
     expect((await ler(depoisDe: 'nenhum')).comentarios, isEmpty);
+    expect((await ler(depoisDe: '\u0000')).comentarios, isEmpty);
+  });
+
+  test('com a mesma hora, a lista também não repete nem pula', () async {
+    final parado = Comentar(
+      armazem: armazem,
+      relogio: _RelogioParado(),
+      novoId: sortearSegredo,
+    );
+    final ids = {
+      for (final a in [ana, bia, caio, davi])
+        valor(
+          await parado.publicar(a, bar, (
+            apelido: 'Oi',
+            texto: 'Oi',
+          ), chave: 'k'),
+        ).comentario.id,
+    };
+    final primeira = await ler();
+    final segunda = await ler(depoisDe: primeira.proximo);
+    expect({
+      for (final c in [...primeira.comentarios, ...segunda.comentarios]) c.id,
+    }, ids);
   });
 
   test('um por pessoa e lugar; apagado, dá para publicar outro', () async {
@@ -188,6 +218,14 @@ void contratoDosComentarios(Future<ArmazemDeComentarios> Function() abrir) {
     );
     valor(await comentar.denunciar(bia, c.id, MotivoDaDenuncia.outro));
     expect((await ler()).total, 1);
+
+    // Com outro texto, quem já denunciou pode denunciar de novo
+    valor(await comentar.editar(ana, c.id, (apelido: 'Ana', texto: 'Pior')));
+    for (final a in [bia, caio]) {
+      valor(await comentar.denunciar(a, c.id, MotivoDaDenuncia.outro));
+    }
+    expect((await ler()).total, 0);
+    valor(await comentar.moderar(c.id, Moderacao.restaurar));
 
     valor(await comentar.moderar(c.id, Moderacao.ocultar));
     expect((await ler()).total, 0);

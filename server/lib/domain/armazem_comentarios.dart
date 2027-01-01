@@ -41,5 +41,8 @@ abstract interface class ComentariosGuardados {
   /// Só as que a moderação ainda não viu.
   Future<int> contarDenuncias(String id);
   Future<void> encerrarDenuncias(String id);
+
+  /// Quem fez uma já encerrada pode denunciar de novo.
+  Future<void> esquecerEncerradas(String id);
   Future<List<ComentarioDenunciado>> ocultos({required int limite});
 }

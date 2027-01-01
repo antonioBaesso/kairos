@@ -60,6 +60,7 @@ final class _Guardados implements ComentariosGuardados {
     required int limite,
     String? depoisDe,
   }) async {
+    if (depoisDe != null && _temNulo(depoisDe)) return [];
     final linhas = await _sql(
       '''
 SELECT * FROM comentarios
@@ -88,8 +89,11 @@ ORDER BY criado_em DESC, id DESC LIMIT @limite''',
           as int;
 
   @override
-  Future<Comentario?> buscar(String id) =>
-      _um('id = @id FOR UPDATE', {'id': id});
+  Future<Comentario?> buscar(String id) async =>
+      _temNulo(id) ? null : _um('id = @id FOR UPDATE', {'id': id});
+
+  /// O Postgres recusa esse caractere, e a falha pareceria do banco.
+  static bool _temNulo(String id) => id.contains('\u0000');
 
   @override
   Future<Comentario?> doAutor(LugarComentado lugar, String autor) => _um(
@@ -166,6 +170,12 @@ ON CONFLICT DO NOTHING''',
   @override
   Future<void> encerrarDenuncias(String id) => _sql(
     'UPDATE denuncias SET encerrada = true WHERE comentario = @id',
+    {'id': id},
+  );
+
+  @override
+  Future<void> esquecerEncerradas(String id) => _sql(
+    'DELETE FROM denuncias WHERE comentario = @id AND encerrada',
     {'id': id},
   );
 
