@@ -163,7 +163,7 @@ sequenceDiagram
 
 ## Qualidade
 
-- **1.225 testes automatizados:** 923 no app e 302 no servidor.
+- **1.228 testes automatizados:** 926 no app e 302 no servidor.
 - Cobertura mínima de 80% nas regras de negócio, exigida pelo build.
 - Cada regra de negócio das funções novas está [ligada ao teste que a comprova](docs/CONFERENCIA.md).
 - Acessibilidade testada: texto a 200% em tela pequena, leitor de tela, contraste e menos movimento.

@@ -322,3 +322,5 @@
 | 2027-01-01 | surprise | Common typos, such as "supreenda", also count as the request | They went to the AI, which doesn't know the rules of the surprise |
 | 2027-01-01 | visited | The history only has what the person marks with "I've been here", with the date of the mark | Deducing visits would require recording the location, which the spec forbids |
 | 2027-01-01 | visited | One entry per place; marking doesn't count as a taste in the assistant's memory | Having been somewhere doesn't mean having liked it |
+| 2027-01-01 | surprise | Refusals are read by rules, from a list of common ways to say them in both languages; an unusual sentence may not be understood | The surprise doesn't use the AI, so it works without a key, a quota or the demo's server |
+| 2027-01-01 | visited | When every visited place is hidden or belongs to the demo, the list appears empty and doesn't offer to clear the history | Same as the favorites: saying that something is hidden would reveal it |
