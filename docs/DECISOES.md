@@ -263,3 +263,6 @@
 | 2027-01-01 | T25 | A configuração do Firebase vem por `--dart-define`, sem `google-services.json` | Nada do projeto de ninguém fica no repositório; o app compila sem ela |
 | 2027-01-01 | T25 | `AUTH_PROVEDOR=firebase` com valores faltando mostra erro de configuração; vazio, o app segue sem contas | Quem pediu contas precisa saber que errou; quem não pediu não perde nada |
 | 2027-01-01 | T25 | Na demonstração, as contas ficam na memória e somem ao fechar o app | Guardar uma senha, mesmo de mentira, não vale o risco |
+| 2027-01-01 | T26 | A senha nova precisa de 8 caracteres, sem exigir símbolos | Tamanho protege mais que regra de símbolo; o Firebase aceitaria 6 |
+| 2027-01-01 | T26 | Sair da tela no meio do envio não desfaz o cadastro ou o login, só não mexe na tela seguinte | O pedido já saiu do aparelho, e a tela Conta mostra como ficou |
+| 2027-01-01 | T26 | O rótulo dos campos da conta fica em cima, e não dentro | Com letra a 200%, dentro do campo ele era cortado |
