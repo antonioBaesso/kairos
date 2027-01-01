@@ -1,36 +1,39 @@
-# API do servidor
+# Server API
 
-Respostas em JSON (UTF-8). Erros têm o formato `{"erro": "mensagem"}`.
-A exceção é o pedido HTTP malformado, recusado antes de chegar à API com 400 em texto puro.
+Responses in JSON (UTF-8). Errors have the format `{"erro": "message"}`.
+The exception is a malformed HTTP request, refused before reaching the API with a 400 in plain text.
 
-| Status | Quando |
+Paths, field names and codes are in Portuguese, the language the project started in. They are part of the contract between
+app and server, so they are kept as they are here.
+
+| Status | When |
 |---|---|
-| 400 | parâmetro ausente ou inválido; a mensagem diz qual |
-| 401 | a identidade ou o segredo da moderação não vale |
-| 403 | o comentário é de outra pessoa |
-| 404 | endereço ou comentário não existe |
-| 409 | a pessoa já comentou no lugar, ou a `Idempotency-Key` já foi usada com outro conteúdo |
-| 429 | mais de 60 pedidos por minuto do mesmo IP em `/v1`, ou de 10 em `/v1/assistente` e `/v1/roteiro` somados; os comentários têm limites próprios, adiante; `Retry-After` diz quantos segundos esperar |
-| 500 | defeito no servidor, sem detalhes na resposta |
-| 503 | a fonte de lugares está fora do ar, há transmissões demais abertas, o assistente não respondeu, ou os comentários estão desligados ou sem banco |
+| 400 | missing or invalid parameter; the message says which |
+| 401 | the identity or the moderation secret isn't valid |
+| 403 | the comment belongs to someone else |
+| 404 | address or comment doesn't exist |
+| 409 | the person has already commented on the place, or the `Idempotency-Key` was already used with other content |
+| 429 | more than 60 requests per minute from the same IP on `/v1`, or 10 on `/v1/assistente` and `/v1/roteiro` combined; comments have their own limits, below; `Retry-After` says how many seconds to wait |
+| 500 | defect on the server, with no details in the response |
+| 503 | the place source is down, there are too many open streams, the assistant didn't answer, or comments are off or have no database |
 
-**Língua.** Os textos feitos para a pessoa (perguntas, motivos, créditos, linhas de ônibus) seguem o cabeçalho
-`Accept-Language`: português para `pt`, inglês para todo o resto e quando ele falta. Os nomes dos campos, os códigos e as
-mensagens de erro não mudam.
+**Language.** Texts meant for the person (questions, reasons, credits, bus lines) follow the
+`Accept-Language` header: Portuguese for `pt`, English for everything else and when it is missing. Field names, codes and
+error messages don't change.
 
 ## `GET /health`
 
-`200 {"status":"ok"}`. Não conta no limite de pedidos.
+`200 {"status":"ok"}`. Doesn't count towards the request limit.
 
 ## `GET /v1/pontos`
 
-| Parâmetro | Obrigatório | Valor |
+| Parameter | Required | Value |
 |---|---|---|
-| `lat` | sim | -90 a 90 |
-| `lng` | sim | -180 a 180 |
-| `raio` | não | metros, inteiro de 100 a 20000; padrão 3000 |
-| `alemDe` | não | metros, inteiro de 0 até menos que o `raio`; padrão 0. Só traz lugares mais longe que isso. Não vale em `/v1/pontos/stream` |
-| `categorias` | não | lista separada por vírgula: `balada`, `bar`, `restaurante`, `cinema`, `turismo`; padrão: todas |
+| `lat` | yes | -90 to 90 |
+| `lng` | yes | -180 to 180 |
+| `raio` | no | radius in metres, integer from 100 to 20000; default 3000 |
+| `alemDe` | no | metres, integer from 0 to less than `raio`; default 0. Only returns places farther than this. Not valid on `/v1/pontos/stream` |
+| `categorias` | no | comma-separated list: `balada` (nightclub), `bar`, `restaurante`, `cinema`, `turismo` (attraction); default: all |
 
 ```json
 {
@@ -70,55 +73,57 @@ mensagens de erro não mudam.
 }
 ```
 
-- Os lugares vêm do mais perto ao mais longe, até 40 de cada categoria.
-- `aberto` é a situação em `atualizadoEm`; `null` se a fonte não informa o horário. O app recalcula com `horario`
-  enquanto está sem conexão.
-- `programacao` só traz o que ainda não terminou. `fim` é `null` se a fonte não informa; nesse caso, a programação sai
-  da lista quando começa. `descricao` pode ser vazia.
-- `fusoMinutos` é a diferença do lugar para UTC; `null` se não for conhecida.
-- `endereco`, `foto` e `horario` podem ser `null`: a fonte não informou. O app não deve deduzir o valor.
-- `foto` é um endereço web ou `demo:<nome>`, uma imagem de exemplo que já vem no app.
-- `creditoFoto` traz `autor`, `licenca` e `pagina` (endereço web) quando a licença da foto pede crédito; o app precisa
-  mostrá-los junto da foto. `autor` só é `null` em foto de domínio público.
-- `horario.dia` vai de 1 (segunda) a 7 (domingo), na hora local do lugar. Se `fecha` não for maior que `abre`, o
-  período termina no dia seguinte.
-- `temas` diz do que o lugar trata, com mais detalhe que a categoria: `teatro`, `museu`, `arte`, `mirante`, `atracao` ou a
-  cozinha no vocabulário do OpenStreetMap, como `japanese`. Até 6; vazio se a fonte não informa.
-- `fama` vai de 0 a 5: 1 se o lugar tem artigo na Wikipédia e mais 1 por língua em que o OpenStreetMap traz o nome.
-  Não é avaliação.
-- `detalhes` ajuda a decidir a visita; o que nenhuma fonte informa vem `null` ou vazio:
-  - `telefone` como a fonte o escreve, e `instagram`, só o nome do perfil;
-  - `comodidades`, com os códigos `gratis`, `acessivel`, `ar_livre`, `wifi`, `vegetariano`, `vegano`, `reserva`,
-    `para_viagem` e `entrega`. A falta de um código não quer dizer que o lugar não a tem;
-  - `resumo`, com o `texto` do começo do artigo da Wikipédia na língua do pedido e a `pagina` dele. O texto é CC BY-SA
-    4.0: o app precisa mostrar a origem com o link.
-- Telefone, Instagram e site vêm do OpenStreetMap e, no que faltar, do Wikidata, para os 100 lugares mais próximos com
-  item lá. O resumo é procurado para até 40 deles por língua. Se o Wikimedia falhar, os lugares vêm sem isso.
-- `adulto` verdadeiro indica lugar de conteúdo sexual, que vem sem foto: o app só o mostra a quem ligar essa opção.
-- `demonstracao` verdadeiro indica lugares fictícios: o app precisa mostrar o selo "Demonstração".
-- `atribuicoes` traz os créditos que o app precisa mostrar, um por fonte ligada.
-- `site` é o endereço web do próprio lugar (`http` ou `https`), ou `null`.
-- As fotos vêm do Wikimedia Commons: a que o OpenStreetMap aponta ou, sem ela, a do lugar de mesmo nome a menos de
-  200 m no Wikidata. São procuradas para até 200
-  lugares por região. Se o Wikimedia falhar, os lugares vêm sem foto.
-- Lugar sem foto livre e com site recebe a imagem que o próprio site publica para compartilhamento, com `licenca`
-  "Site oficial", o domínio em `autor` e o site em `pagina`. Ela é procurada depois da resposta: vem na consulta seguinte
-  ou no evento `mudanca`. Só vale se a página citar o nome do lugar e a imagem tiver formato, tamanho e proporção de
-  foto. Só com `FOTOS_DOS_SITES=true`.
-- Os lugares vêm do OpenStreetMap e ficam até 1 hora em memória (24 horas, se ele sair do ar). Com
-  `TICKETMASTER_API_KEY`, os eventos das próximas 24 horas entram no lugar em que acontecem. A falha de uma fonte não
-  esconde a outra. A situação de cada lugar é sempre calculada na hora da resposta.
-- `atualizadoEm`, `inicio` e `fim` estão em UTC.
+- Places come from the closest to the farthest, up to 40 of each category.
+- `aberto` (open) is the status at `atualizadoEm` (updated at); `null` if the source doesn't give opening hours. The app
+  recalculates it with `horario` while offline.
+- `programacao` (events) only has what hasn't ended yet. `fim` (end) is `null` if the source doesn't say; in that case, the
+  event leaves the list when it starts. `descricao` may be empty.
+- `fusoMinutos` is the place's offset from UTC; `null` if unknown.
+- `endereco` (address), `foto` (photo) and `horario` (opening hours) may be `null`: the source didn't say. The app must not
+  guess the value.
+- `foto` is a web address or `demo:<name>`, a sample image that ships with the app.
+- `creditoFoto` has `autor`, `licenca` and `pagina` (web address) when the photo's licence asks for credit; the app must
+  show them next to the photo. `autor` is only `null` for public domain photos.
+- `horario.dia` goes from 1 (Monday) to 7 (Sunday), in the place's local time. If `fecha` (closes) isn't later than `abre`
+  (opens), the period ends on the next day.
+- `temas` says what the place is about, in more detail than the category: `teatro`, `museu`, `arte`, `mirante`, `atracao` or
+  the cuisine in OpenStreetMap's vocabulary, such as `japanese`. Up to 6; empty if the source doesn't say.
+- `fama` (fame) goes from 0 to 5: 1 if the place has a Wikipedia article and 1 more per language in which OpenStreetMap has
+  its name. It isn't a rating.
+- `detalhes` helps decide on the visit; what no source provides comes as `null` or empty:
+  - `telefone` as the source writes it, and `instagram`, only the profile name;
+  - `comodidades` (amenities), with the codes `gratis`, `acessivel`, `ar_livre`, `wifi`, `vegetariano`, `vegano`, `reserva`,
+    `para_viagem` and `entrega`. A missing code doesn't mean the place lacks it;
+  - `resumo` (summary), with the `texto` from the start of the Wikipedia article in the request's language and its `pagina`.
+    The text is CC BY-SA 4.0: the app must show the source with the link.
+- Phone, Instagram and website come from OpenStreetMap and, for what is missing, from Wikidata, for the 100 closest places
+  with an item there. The summary is looked up for up to 40 of them per language. If Wikimedia fails, places come without it.
+- `adulto` true marks a place with sexual content, which comes without a photo: the app only shows it to those who turn this
+  option on.
+- `demonstracao` true marks fictional places: the app must show the "Demo" badge.
+- `atribuicoes` has the credits the app must show, one per connected source.
+- `site` is the web address of the place itself (`http` or `https`), or `null`.
+- Photos come from Wikimedia Commons: the one OpenStreetMap points to or, without it, the one of the place with the same name
+  within 200 m on Wikidata. They are looked up for up to 200
+  places per region. If Wikimedia fails, places come without a photo.
+- A place without a free photo but with a website gets the image the website itself publishes for sharing, with `licenca`
+  "Site oficial" (official website), the domain in `autor` and the website in `pagina`. It is looked up after the response: it
+  comes in the next query or in the `mudanca` event. It only counts if the page mentions the place's name and the image has the
+  format, size and proportions of a photo. Only with `FOTOS_DOS_SITES=true`.
+- Places come from OpenStreetMap and stay in memory for up to 1 hour (24 hours, if it goes down). With
+  `TICKETMASTER_API_KEY`, the events of the next 24 hours are added to the place where they happen. One source failing doesn't
+  hide the other. Each place's status is always calculated at response time.
+- `atualizadoEm`, `inicio` (start) and `fim` are in UTC.
 
 ## `GET /v1/pontos/stream`
 
-Os mesmos parâmetros e erros de `/v1/pontos`. Responde em `text/event-stream` e fica aberta:
+Same parameters and errors as `/v1/pontos`. Responds in `text/event-stream` and stays open:
 
-- `event: completo`, uma vez, ao conectar: o mesmo corpo de `/v1/pontos`.
-- `event: mudanca`, só quando algo muda: um lugar abre ou fecha, uma programação entra ou termina, um campo é
-  alterado, um lugar aparece ou some.
-- `: sem mudanças`, um comentário a cada 15 segundos em que nada mudou. Mostra que a conexão está viva e que a lista
-  continua em dia. Depois de 45 segundos em silêncio, o app considera a conexão perdida.
+- `event: completo` (full), once, on connecting: the same body as `/v1/pontos`.
+- `event: mudanca` (change), only when something changes: a place opens or closes, an event comes in or ends, a field is
+  changed, a place appears or disappears.
+- `: sem mudanças`, a comment every 15 seconds in which nothing changed. It shows that the connection is alive and that the
+  list is still up to date. After 45 seconds of silence, the app considers the connection lost.
 
 ```json
 {
@@ -150,12 +155,12 @@ Os mesmos parâmetros e erros de `/v1/pontos`. Responde em `text/event-stream` e
 }
 ```
 
-`alterados` traz os lugares inteiros, novos ou modificados. Se a fonte sair do ar, o servidor encerra a transmissão;
-quem escuta reconecta, com espera crescente.
+`alterados` (changed) has the whole places, new or modified; `removidos` has the removed ids. If the source goes down, the
+server ends the stream; listeners reconnect, waiting longer each time.
 
 ## `POST /v1/assistente`
 
-Sugere o que fazer. O pedido:
+Suggests what to do. The request:
 
 ```json
 {
@@ -167,13 +172,13 @@ Sugere o que fazer. O pedido:
 }
 ```
 
-- `mensagem`: de 1 a 500 caracteres. Cada pergunta é independente das anteriores.
-- `lat` e `lng`: o centro do mapa.
-- `hora`: a do aparelho, com o fuso.
-- `ids`: até 200 lugares carregados no app. O servidor busca os dados deles na própria fonte e ignora os que não
-  conhece; nome ou descrição mandados pelo app não são aceitos.
+- `mensagem` (message): 1 to 500 characters. Each question is independent of the previous ones.
+- `lat` and `lng`: the centre of the map.
+- `hora`: the device's time, with its offset.
+- `ids`: up to 200 places loaded in the app. The server gets their data from the source itself and ignores those it doesn't
+  know; names or descriptions sent by the app aren't accepted.
 
-Uma resposta com IA teria este formato:
+A response with AI would have this format:
 
 ```json
 {
@@ -185,65 +190,65 @@ Uma resposta com IA teria este formato:
 }
 ```
 
-`sugestoes` só traz ids do pedido, sem repetir, no máximo 4. Pode vir vazia.
+`sugestoes` (suggestions) only has ids from the request, without repeats, 4 at most. It may be empty.
 
-Hoje nenhuma IA responde aqui, e a resposta é sempre `{"modo": "basico"}`: o app usa as regras locais dele e se
-identifica como modo básico. A IA, da Groq, responde em `/v1/roteiro`; o app só chega aqui quando ela está sem chave ou
-sem cota.
+Today no AI answers here, and the response is always `{"modo": "basico"}`: the app uses its own local rules and
+identifies itself as basic mode. The AI, from Groq, answers on `/v1/roteiro`; the app only gets here when it has no key or
+no quota.
 
-## Comentários
+## Comments
 
-Textos públicos sobre um lugar, sem nota, curtida, resposta ou foto. Exigem `DATABASE_URL`; sem ela, com o banco fora do
-ar ou com `DEMO=true`, tudo aqui responde 503. A exceção é a moderação, que responde 404 quando os comentários estão
-desligados.
+Public texts about a place, with no rating, likes, replies or photos. They require `DATABASE_URL`; without it, with the
+database down or with `DEMO=true`, everything here answers 503. The exception is moderation, which answers 404 when comments
+are off.
 
-O lugar é `<fonte>/<id>`: o id de `/v1/pontos`, `osm-n123`, vira `osm/n123`, e `tm-abc` vira `tm/abc`. Lugares de
-demonstração são recusados com 400. O servidor confere o formato, não se o lugar existe.
+The place is `<source>/<id>`: the id from `/v1/pontos`, `osm-n123`, becomes `osm/n123`, and `tm-abc` becomes `tm/abc`. Demo
+places are refused with 400. The server checks the format, not whether the place exists.
 
-| Pedido | Identidade | Resposta |
+| Request | Identity | Response |
 |---|---|---|
-| `POST /v1/aparelhos` | não | 201 `{"credencial": "…"}` |
-| `GET /v1/aparelhos/eu` | sim, de aparelho | 200 `{"comentarios": 2}`, os não apagados |
-| `POST /v1/conta/aparelhos` | sim, de conta | 200 `{"comentarios": 2}`, os que foram para a conta; igual na repetição |
-| `DELETE /v1/conta` | sim, de conta | 204, também na repetição |
-| `GET /v1/lugares/<fonte>/<id>/comentarios` | opcional | 200, uma página |
-| `POST /v1/lugares/<fonte>/<id>/comentarios` | sim | 201, o comentário; 200 se o envio é repetido |
-| `PUT /v1/comentarios/<id>` | sim, de quem escreveu | 200, o comentário |
-| `DELETE /v1/comentarios/<id>` | sim, de quem escreveu | 204, também na repetição |
-| `POST /v1/comentarios/<id>/denuncias` | sim, de outra pessoa | 204, também na repetição |
-| `GET /v1/moderacao/comentarios` | segredo da moderação | 200, os ocultos mais novos, até 50 |
-| `POST /v1/moderacao/comentarios/<id>` | segredo da moderação | 204 |
+| `POST /v1/aparelhos` | no | 201 `{"credencial": "…"}` |
+| `GET /v1/aparelhos/eu` | yes, device | 200 `{"comentarios": 2}`, those not deleted |
+| `POST /v1/conta/aparelhos` | yes, account | 200 `{"comentarios": 2}`, those moved to the account; the same when repeated |
+| `DELETE /v1/conta` | yes, account | 204, also when repeated |
+| `GET /v1/lugares/<source>/<id>/comentarios` | optional | 200, one page |
+| `POST /v1/lugares/<source>/<id>/comentarios` | yes | 201, the comment; 200 if the submission is a repeat |
+| `PUT /v1/comentarios/<id>` | yes, the author's | 200, the comment |
+| `DELETE /v1/comentarios/<id>` | yes, the author's | 204, also when repeated |
+| `POST /v1/comentarios/<id>/denuncias` | yes, someone else's | 204, also when repeated |
+| `GET /v1/moderacao/comentarios` | moderation secret | 200, the newest hidden ones, up to 50 |
+| `POST /v1/moderacao/comentarios/<id>` | moderation secret | 204 |
 
-**Identidade.** Vai em `Authorization: Bearer <credencial>`. A credencial é sorteada para o aparelho, aparece só nessa
-resposta e não há como recuperá-la: o servidor guarda apenas o hash do segredo.
+**Identity.** Goes in `Authorization: Bearer <credential>`. The credential is drawn at random for the device, appears only in
+that response and can't be recovered: the server keeps only the hash of the secret.
 
-**Conta.** No mesmo cabeçalho vai, no lugar da credencial, o token de quem entrou numa conta do Firebase. O servidor
-confere assinatura, projeto, emissor e validade com as chaves públicas do Google, guardadas na memória pelo prazo que
-elas trazem. Guarda só um pseudônimo da conta, feito com `SEGREDO_DE_CONTA`: nem e-mail, nem nome, nem o id do Firebase.
-As regras são as mesmas dos aparelhos, com estas respostas a mais:
+**Account.** The same header carries, instead of the credential, the token of whoever signed in to a Firebase account. The
+server checks signature, project, issuer and validity with Google's public keys, kept in memory for the period they
+state. It stores only a pseudonym of the account, made with `SEGREDO_DE_CONTA`: no email, no name, no Firebase id.
+The rules are the same as for devices, with these extra responses:
 
-| Situação | Resposta |
+| Situation | Response |
 |---|---|
-| Conta com a credencial do aparelho em `x-aparelho` | vale como a mesma pessoa, se o aparelho não está em conta nenhuma |
-| Token inválido, vencido ou de outro projeto, também ao ler | 401: renove o token e, se repetir, entre de novo |
-| E-mail por confirmar, ao escrever ou denunciar | 403 com `"codigo": "email_nao_confirmado"`; ler é livre |
-| Servidor sem `FIREBASE_PROJECT_ID` e `SEGREDO_DE_CONTA` | 503; aparelhos seguem normais |
-| Chaves do Google fora do ar e nenhuma guardada | 503 |
+| Account with the device's credential in `x-aparelho` | counts as the same person, if the device isn't linked to any account |
+| Token invalid, expired or from another project, also when reading | 401: renew the token and, if it happens again, sign in again |
+| Email not confirmed, when writing or reporting | 403 with `"codigo": "email_nao_confirmado"`; reading is free |
+| Server without `FIREBASE_PROJECT_ID` and `SEGREDO_DE_CONTA` | 503; devices work as usual |
+| Google's keys unavailable and none stored | 503 |
 
-**Levar os comentários do aparelho para a conta.** `POST /v1/conta/aparelhos` com `{"credencial": "…"}`, a do aparelho, e
-o token da conta no cabeçalho. Os comentários não mudam: texto, apelido, estado e datas ficam, e a conta passa a cuidar
-deles em qualquer celular. A credencial deixa de valer sozinha (401). Se a conta já tinha um comentário no mesmo lugar,
-os dois continuam. Não há como desfazer. Credencial desconhecida responde 404; de outra conta, 409; aparelho no lugar da
-conta, 403.
+**Bringing the device's comments to the account.** `POST /v1/conta/aparelhos` with `{"credencial": "…"}`, the device's, and
+the account token in the header. The comments don't change: text, nickname, state and dates stay, and the account now manages
+them on any phone. The credential stops working on its own (401). If the account already had a comment on the same place,
+both remain. It can't be undone. An unknown credential answers 404; one from another account, 409; a device in place of the
+account, 403.
 
-**Excluir a conta.** `DELETE /v1/conta` apaga, como em "apagar comentário", tudo o que a conta e os aparelhos dela
-escreveram, com os aparelhos e os vínculos. As denúncias dela continuam valendo, sem dizer de quem são. O token que ainda
-não venceu passa a responder 401, com `"codigo": "conta_excluida"`, em tudo, menos na repetição deste pedido, que não conta
-no limite por hora. Exige a senha digitada há menos de 5 minutos:
-senão, 403 com `"codigo": "senha_necessaria"`. Não exige e-mail confirmado. O login, no Firebase, é o app que apaga em
-seguida. O servidor lembra por 30 dias, só pelo pseudônimo, que a conta foi excluída.
+**Deleting the account.** `DELETE /v1/conta` deletes, as in "delete comment", everything the account and its devices
+wrote, along with the devices and the links. Its reports remain valid, without saying whose they are. A token that hasn't
+expired yet starts answering 401, with `"codigo": "conta_excluida"`, everywhere except when repeating this request, which
+doesn't count towards the hourly limit. It requires the password to have been typed less than 5 minutes ago:
+otherwise, 403 with `"codigo": "senha_necessaria"`. It doesn't require a confirmed email. The login, in Firebase, is then
+deleted by the app. The server remembers for 30 days, only by the pseudonym, that the account was deleted.
 
-**Ler.** `limite` de 1 a 50, padrão 20; `depois` recebe o `proximo` da página anterior.
+**Reading.** `limite` from 1 to 50, default 20; `depois` (after) takes the `proximo` (next) of the previous page.
 
 ```json
 {
@@ -260,37 +265,40 @@ seguida. O servidor lembra por 30 dias, só pelo pseudônimo, que a conta foi ex
 }
 ```
 
-- Do mais novo ao mais antigo. `total` e `comentarios` não contam os ocultos.
-- `meus` são os comentários de quem pede, mesmo fora da página ou ocultos; `meu` é o mais novo deles ou `null`, para apps
-  antigos. Com uma credencial de aparelho que não vale, não há nenhum.
+- From newest to oldest. `total` and `comentarios` don't count the hidden ones.
+- `meus` (mine) are the requester's comments, even outside the page or hidden; `meu` is the newest of them or `null`, for old
+  apps. With a device credential that isn't valid, there are none.
 
-**Publicar e editar.** `{"apelido": "Ana", "texto": "…"}`: apelido de 2 a 30 caracteres, texto de 1 a 500. HTML e endereços
-da internet são recusados; caracteres invisíveis são retirados. Publicar exige `Idempotency-Key`, de 16 a 64 letras,
-números, `_` ou `-`: repetir o envio com a mesma chave devolve o comentário já criado. Cada pessoa tem um comentário por
-lugar; apagado o anterior, pode publicar outro.
+**Publishing and editing.** `{"apelido": "Ana", "texto": "…"}`: nickname of 2 to 30 characters, text of 1 to 500. HTML and
+internet addresses are refused; invisible characters are removed. Publishing requires an `Idempotency-Key`, of 16 to 64
+letters, numbers, `_` or `-`: repeating the submission with the same key returns the comment already created. Each person has
+one comment per place; once it is deleted, they can publish another.
 
-**Denunciar.** `{"motivo": "spam"}`: `ofensivo`, `spam`, `falso`, `privacidade` ou `outro`. Conta uma por pessoa, com a conta
-e os aparelhos dela sendo uma só, e três pessoas diferentes ocultam o comentário.
+**Reporting.** `{"motivo": "spam"}`: `ofensivo` (offensive), `spam`, `falso` (false), `privacidade` (privacy) or `outro`
+(other). One counts per person, with the account and its devices being a single one, and three different people hide the
+comment.
 
-**Moderar.** `{"acao": "ocultar"}`, `restaurar` ou `apagar`. Restaurar encerra as denúncias recebidas: só três novas
-pessoas o ocultam de novo, ou as mesmas, se o texto mudar. Sem `SEGREDO_DA_MODERACAO`, com ao menos 32 caracteres, estas rotas respondem 404.
+**Moderating.** `{"acao": "ocultar"}` (hide), `restaurar` (restore) or `apagar` (delete). Restoring closes the reports
+received: only three new people hide it again, or the same ones, if the text changes. Without `SEGREDO_DA_MODERACAO`, of at
+least 32 characters, these routes answer 404.
 
-**Limites.** 20 escritas por minuto por IP, 30 por hora por aparelho ou conta e 20 identidades novas por dia por IP. Passou, 429,
-com `Retry-After`. Em IPv6 conta a rede /64. A contagem fica na memória e recomeça com o servidor.
+**Limits.** 20 writes per minute per IP, 30 per hour per device or account and 20 new identities per day per IP. Beyond that,
+429, with `Retry-After`. On IPv6, the /64 network counts. The count is kept in memory and restarts with the server.
 
-O banco guarda apelido, texto, lugar, horas e denúncias; nunca coordenada nem IP. Apagar limpa o apelido e o texto.
+The database keeps nickname, text, place, times and reports; never coordinates or IP. Deleting clears the nickname and text.
 
-## Privacidade
+## Privacy
 
-O log guarda rota, status e duração. A consulta, onde vai a coordenada, nunca é registrada; pedidos fora das rotas
-acima aparecem só como `(rota desconhecida)`. A pergunta ao assistente também não é registrada.
-Dos comentários, o log não traz o lugar, o texto, o apelido, a identidade nem nada da conta; de uma falha do banco, só o código.
+The log keeps route, status and duration. The query string, where the coordinate goes, is never logged; requests outside the
+routes above appear only as `(rota desconhecida)` (unknown route). The question to the assistant isn't logged either.
+For comments, the log doesn't include the place, the text, the nickname, the identity or anything from the account; for a
+database failure, only the code.
 
-O que vai para a IA está em `/v1/roteiro`.
+What goes to the AI is described under `/v1/roteiro`.
 
 ## `POST /v1/roteiro`
 
-Conversa que monta um roteiro para a pessoa. O pedido:
+A conversation that builds an itinerary for the person. The request:
 
 ```json
 {
@@ -307,18 +315,19 @@ Conversa que monta um roteiro para a pessoa. O pedido:
 }
 ```
 
-- `mensagem`, `lat`, `lng` e `hora`: como em `/v1/assistente`.
-- `gostos`: até 30 textos de 80 caracteres, do mais antigo ao mais novo, com o que a pessoa gosta ou não. O último
-  pode dizer o que ela costuma escolher no app. O servidor não guarda nada: a memória fica no aparelho.
-- `transporte`: `publico`, `carro`, `a_pe` ou `null`. Sem ele, e se a pessoa não disser, a resposta é uma pergunta.
-- `conversa`: até 8 falas anteriores, de até 600 caracteres.
-- `temRoteiro`: há um roteiro em `conversa` que o pedido pode ajustar.
-- `adultos`: a pessoa ligou os lugares adultos nas configurações.
-- `favoritos`: opcional. `ids` tem até 200 lugares, sem os que a pessoa escondeu. `usar` é o que ela respondeu para este
-  roteiro, ou `null`; `antes`, o que valeu para o roteiro que `conversa` traz. O servidor não os guarda nem diz à IA
-  quais lugares são favoritos.
+- `mensagem`, `lat`, `lng` and `hora`: as in `/v1/assistente`.
+- `gostos` (tastes): up to 30 texts of 80 characters, from oldest to newest, with what the person likes or doesn't. The last
+  one may say what they usually choose in the app. The server stores nothing: the memory stays on the device.
+- `transporte`: `publico` (public), `carro` (car), `a_pe` (on foot) or `null`. Without it, and if the person doesn't say, the
+  response is a question.
+- `conversa`: up to 8 previous messages, of up to 600 characters.
+- `temRoteiro`: there is an itinerary in `conversa` that the request may adjust.
+- `adultos`: the person turned adult places on in the settings.
+- `favoritos`: optional. `ids` has up to 200 places, without those the person hid. `usar` (use) is what they answered for this
+  itinerary, or `null`; `antes` (before), what applied to the itinerary in `conversa`. The server doesn't store them or tell
+  the AI which places are favorites.
 
-A resposta:
+The response:
 
 ```json
 {
@@ -349,16 +358,18 @@ A resposta:
 }
 ```
 
-- `modo`: `roteiro`; `pergunta`, com `opcoes` para tocar; `conversa`, só com `texto`; ou `basico`, sem mais nada,
-  quando o servidor não tem a chave, a cota gratuita acabou ou o mesmo IP já fez 20 pedidos em 24 h.
-- `lugar` segue o formato de `/v1/pontos`. Só há lugares que existem na fonte.
-- `trajeto`: como chegar da parada anterior. `estimado` indica conta pela distância, sem horários nem trânsito.
-- `volta`: o trajeto até o ponto de partida; `null` quando não foi encontrado.
-- `aprendido`: gostos novos. O app só guarda os de `sensivel` verdadeiro depois do sim da pessoa.
-- `transporte`: o que a pessoa disse agora, para o app guardar.
-- `favoritos`: num roteiro, `usados` (há pelo menos um) ou `fora` (a pessoa não quis). Sem paradas, `perguntar`: há um
-  que cabe, e o app pergunta e repete o pedido com `usar`; ou `nenhum`: ela quis usá-los, e `texto` diz por que nenhum
-  coube. `null` quando não fizeram diferença.
+- `modo` (mode): `roteiro` (itinerary); `pergunta` (question), with `opcoes` (options) to tap; `conversa` (chat), with only
+  `texto`; or `basico` (basic), with nothing else, when the server has no key, the free quota has run out or the same IP has
+  already made 20 requests in 24 h.
+- `paradas` (stops): `lugar` (place) follows the format of `/v1/pontos`. There are only places that exist in the source.
+- `trajeto` (travel): how to get there from the previous stop. `estimado` means calculated from the distance, without
+  timetables or traffic.
+- `volta` (way back): the travel to the starting point; `null` when it wasn't found.
+- `aprendido` (learned): new tastes. The app only saves those with `sensivel` (sensitive) true after the person says yes.
+- `transporte`: what the person said now, for the app to save.
+- `favoritos`: in an itinerary, `usados` (used: there is at least one) or `fora` (left out: the person didn't want them).
+  Without stops, `perguntar` (ask): there is one that fits, and the app asks and repeats the request with `usar`; or `nenhum`
+  (none): they wanted to use them, and `texto` says why none fit. `null` when they made no difference.
 
-Para a Groq vão a mensagem, a conversa, os gostos, a hora e os lugares possíveis com a distância. A coordenada não vai.
-Para o Transitous e o TomTom vai a coordenada com 3 casas decimais, cerca de 100 metros. Nada disso é registrado.
+Groq receives the message, the conversation, the tastes, the time and the possible places with their distance. The coordinate
+isn't sent. Transitous and TomTom receive the coordinate with 3 decimal places, about 100 metres. None of this is logged.
