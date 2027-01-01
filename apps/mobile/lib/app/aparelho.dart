@@ -37,6 +37,8 @@ import 'package:kairos/features/roteiros/data/calendario_do_sistema.dart';
 import 'package:kairos/features/roteiros/data/roteiros_no_aparelho.dart';
 import 'package:kairos/features/viagens/application/minhas_viagens.dart';
 import 'package:kairos/features/viagens/data/viagens_no_aparelho.dart';
+import 'package:kairos/features/widget_inicial/application/manter_widget.dart';
+import 'package:kairos/features/widget_inicial/data/tela_inicial_do_sistema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kairos/features/voz/application/ditado.dart';
 import 'package:kairos/features/voz/data/voz_do_aparelho.dart';
@@ -76,6 +78,7 @@ List<Override> aparelhoReal(Configuracao configuracao) => [
       ),
     },
   ),
+  telaInicialProvider.overrideWith((ref) => TelaInicialDoSistema()),
   servicoDeVozProvider.overrideWith((ref) => VozDoAparelho()),
   calendarioDoAparelhoProvider.overrideWith((ref) => CalendarioDoSistema()),
   repositorioPreferenciasProvider.overrideWith(

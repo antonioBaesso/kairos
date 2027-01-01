@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:kairos/core/configuracao.dart';
@@ -42,6 +44,8 @@ import 'package:kairos/features/viagens/application/minhas_viagens.dart';
 import 'package:kairos/features/viagens/presentation/guardar_em_viagem.dart';
 import 'package:kairos/features/voz/domain/servico_de_voz.dart';
 import 'package:kairos/features/voz/presentation/botao_falar.dart';
+import 'package:kairos/features/widget_inicial/application/manter_widget.dart';
+import 'package:kairos/features/widget_inicial/domain/resumo.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'aparelho.dart';
@@ -81,6 +85,17 @@ ContextoRoteiros _contextoRoteiros(Ref ref) => (
   },
   noMapa: ref.watch(lugaresSugeridosProvider)?.lugares ?? const [],
   gosto: (lugar) => Perfil.de(ref.read(memoriaProvider)).com(lugar)?.nota,
+);
+
+/// O que o widget da tela inicial precisa saber do resto do app.
+ContextoDoWidget _contextoDoWidget(Ref ref) => (
+  roteiros: switch (ref.watch(meusRoteirosProvider)) {
+    RoteirosCarregando() => null,
+    RoteirosIndisponiveis() => const [],
+    RoteirosProntos() => ref.watch(roteirosVisiveisProvider),
+  },
+  filtro: ref.watch(filtroLugaresProvider),
+  demonstracao: _demonstracao(ref),
 );
 
 /// O que os favoritos precisam saber do resto do app.
@@ -190,6 +205,7 @@ Widget raizDoApp(
       ),
       contextoFavoritosProvider.overrideWith(_contextoFavoritos),
       contextoRoteirosProvider.overrideWith(_contextoRoteiros),
+      contextoDoWidgetProvider.overrideWith(_contextoDoWidget),
       lugaresPertoProvider.overrideWith(
         (ref) => ref.watch(repositorioLugaresProvider).buscar,
       ),
@@ -293,6 +309,7 @@ class KairosApp extends ConsumerStatefulWidget {
 class _KairosAppState extends ConsumerState<KairosApp>
     with WidgetsBindingObserver {
   late final AppLifecycleListener _ciclo;
+  late final StreamSubscription<String> _toques;
   Locale _lingua = adotarIdiomaDoAparelho();
 
   @override
@@ -304,6 +321,16 @@ class _KairosAppState extends ConsumerState<KairosApp>
       onShow: visivel.apareceu,
       onHide: visivel.sumiu,
     );
+    final tela = ref.read(telaInicialProvider);
+    _toques = tela.toques.listen(_abrirDoWidget);
+    tela.abertura().then(_abrirDoWidget);
+  }
+
+  void _abrirDoWidget(String? caminho) {
+    final destino = destinoDoWidget(caminho);
+    if (destino != null && mounted) {
+      abrirDeFora(ref.read(rotasProvider), destino);
+    }
   }
 
   @override
@@ -312,17 +339,20 @@ class _KairosAppState extends ConsumerState<KairosApp>
     if (nova == _lingua) return;
     _lingua = nova;
     refazerTextos(context as Element);
+    ref.read(manterWidgetProvider.notifier).atualizar();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _ciclo.dispose();
+    _toques.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(manterWidgetProvider);
     return MaterialApp.router(
       title: 'Kairos',
       debugShowCheckedModeBanner: false,
