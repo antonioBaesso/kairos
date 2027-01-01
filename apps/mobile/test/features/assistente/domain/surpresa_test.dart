@@ -117,6 +117,11 @@ void main() {
       'quero uma surpresa',
       'Surprise me',
       'another surprise, please',
+      'me faça uma surpresa',
+      'surpreende-me',
+      'não sei o que fazer, me surpreenda',
+      'não sei o que fazer hoje me surpreenda',
+      'I want you to surprise me',
     ]) {
       expect(pedeSurpresa(sim), isTrue, reason: sim);
     }
@@ -127,6 +132,15 @@ void main() {
       'quero fazer uma surpresa para a Ana',
       'quero uma surpresa para a Ana',
       'um bar aberto',
+      'não quero outra surpresa',
+      'sem outra surpresa desagradável',
+      'esse bar sempre me surpreende',
+      'nada me surpreende',
+      'quero uma surpresa de aniversário para minha mãe',
+      "that doesn't surprise me",
+      'that doesn’t surprise me',
+      "it didn't surprise me",
+      'nothing would surprise me',
     ]) {
       expect(pedeSurpresa(nao), isFalse, reason: nao);
     }

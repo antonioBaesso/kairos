@@ -17,6 +17,7 @@ import 'package:kairos/features/assistente/data/planejador_servidor.dart';
 import 'package:kairos/features/assistente/domain/perfil.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/regras_locais.dart';
+import 'package:kairos/features/assistente/domain/surpresa.dart';
 import 'package:kairos/features/assistente/presentation/botao_assistente.dart';
 import 'package:kairos/features/assistente/presentation/fala_surpresa.dart';
 import 'package:kairos/features/assistente/presentation/faixa_sugestao.dart';
@@ -189,10 +190,15 @@ Future<Result<List<PontoInteresse>>> _maisLonge(
   Ref ref,
   Coordenada centro,
   int km,
+  int alemDe,
 ) async {
   final achou = await ref
       .read(repositorioLugaresProvider)
-      .buscar(centro, metros: km * 1000);
+      .buscar(
+        centro,
+        metros: km * 1000,
+        alemDe: alemDe == 0 ? null : alemDe * 1000,
+      );
   return switch (achou) {
     Erro(:final falha) => Erro(falha),
     // Fictício e real não se misturam
@@ -286,7 +292,18 @@ Widget raizDoApp(
       ),
       buscaMaisLongeProvider.overrideWith(
         (ref) =>
-            (centro, km) => _maisLonge(ref, centro, km),
+            (centro, km, {alemDe = 0}) => _maisLonge(ref, centro, km, alemDe),
+      ),
+      novidadeNosRoteirosProvider.overrideWith(
+        (ref) => () async {
+          final guardados = await _guardados(ref);
+          if (guardados == null) return null;
+          return Conhecidos(
+            guardados: guardados,
+            jaSugeridos: const {},
+            memoria: await ref.read(memoriaProvider.notifier).pronta(),
+          ).surpreende;
+        },
       ),
       aoAgendarSurpresaProvider.overrideWith(
         (ref) => (lugares) {

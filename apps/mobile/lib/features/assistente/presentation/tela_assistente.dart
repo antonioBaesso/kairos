@@ -57,6 +57,7 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
   @override
   Widget build(BuildContext context) {
     ref.listen(conversaProvider, (_, _) => _mostrarUltima());
+    final adultos = ref.watch(adultosLigadosProvider);
     final (:falas, :pensando) = ref.watch(
       conversaProvider.select((e) => (falas: e.falas, pensando: e.pensando)),
     );
@@ -87,6 +88,9 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
       for (final (i, fala) in falas.indexed)
         switch (fala) {
           FalaDaPessoa(:final texto) => BalaoDaPessoa(texto),
+          // A pessoa pode ter desligado os adultos depois da resposta
+          _ when !adultos && lugaresDe(fala).any((l) => l.adulto) =>
+            const BalaoEscondido(),
           FalaDoAssistente(:final resposta, :final lembrados) =>
             BalaoDaResposta(resposta, lembrados: lembrados),
           FalaDoRoteiro(:final paradas, :final pedido, :final favoritos) =>

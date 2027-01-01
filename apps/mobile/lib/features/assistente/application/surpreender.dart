@@ -23,10 +23,12 @@ final lugaresGuardadosProvider =
 
 typedef BuscaMaisLonge = Future<Result<List<PontoInteresse>>> Function(
   Coordenada centro,
-  int km,
-);
+  int km, {
+  int alemDe,
+});
 
-/// Lugares além dos que o mapa carrega. Ligado em `app/`.
+/// Lugares até `km`, e só os que passam de `alemDe`, também em km: os de perto
+/// já estão no mapa. Ligado em `app/`.
 final buscaMaisLongeProvider = Provider<BuscaMaisLonge>(
   (ref) => throw StateError('buscaMaisLongeProvider precisa ser injetado'),
 );
@@ -65,14 +67,14 @@ final class Surpreender {
     final memoria = await _ref.read(memoriaProvider.notifier).pronta();
     final conhecidos = Conhecidos(
       guardados: guardados,
-      jaSugeridos: {..._anteriores, for (final f in antes) ...lugaresDe(f)},
+      jaSugeridos: {
+        ..._anteriores,
+        for (final f in antes) ...lugaresDe(f).map((l) => l.id),
+      },
       memoria: memoria,
     );
     final agora = _ref.read(relogioProvider).agora();
-    final inicio = switch (pedido.inicio) {
-      final i? when i.isAfter(agora) => i,
-      _ => agora,
-    };
+    final inicio = pedido.inicio ?? agora;
     final transporte = memoria.transporte ?? Transporte.publico;
 
     Surpresa? sortear(List<PontoInteresse> lugares, int km, int quantas) {
@@ -113,10 +115,21 @@ final class Surpreender {
       }
     }
     final km = pedido.km <= _kmDoMapa ? PedidoDeSurpresa.kmAmpliado : pedido.km;
-    switch (await _ref.read(buscaMaisLongeProvider)(centro, km)) {
-      case Ok(valor: final lugares):
-        // Com um lugar só, a distância dita é a que ele pede
+    switch (await _ref.read(buscaMaisLongeProvider)(
+      centro,
+      km,
+      // O mapa pode ainda não ter carregado
+      alemDe: mapa.lugares.isEmpty ? 0 : _kmDoMapa,
+    )) {
+      case Ok(valor: final achados):
+        final lugares = [
+          ...{
+            for (final l in [...mapa.lugares, ...achados]) l.id: l,
+          }.values,
+        ];
+        // Só diz que foi mais longe quando precisou ir
         final s =
+            sortear(lugares, pedido.km, duas) ??
             sortear(lugares, km, duas) ??
             sortear(lugares, pedido.km, 1) ??
             sortear(lugares, km, 1);

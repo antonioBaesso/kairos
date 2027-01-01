@@ -1,9 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/core/widgets/selo_demonstracao.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/assistente/domain/tema.dart';
 import 'package:kairos/features/mapa/domain/filtro_lugares.dart';
+import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/favoritos/domain/favorito.dart';
 import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
@@ -65,11 +67,13 @@ void main() {
   ) async {
     final memoria = MemoriaFalsa(const Memoria(escolhas: {Tema.bar: 3}));
     final roteiros = RoteirosFalsos();
+    final mapas = AppDeMapasFalso();
     await abrirApp(
       tester,
       demo: false,
       lugares: LugaresFalsos([bar, comida]),
       memoria: memoria,
+      mapas: mapas,
       roteiros: roteiros,
     );
     await conversar(tester);
@@ -81,6 +85,7 @@ void main() {
       findsOneWidget,
     );
     await tocar(tester, item('comida'));
+    await tocar(tester, find.text('Como chegar'));
     await tocar(tester, find.byTooltip('Fechar'));
     expect(memoria.guardada.escolhas, {Tema.bar: 3});
 
@@ -147,6 +152,49 @@ void main() {
     await abrir(liberado: true);
     expect(item('adulto'), findsOneWidget);
     expect(find.textContaining('Lugar adulto.'), findsOneWidget);
+
+    // Desligar depois também esconde o que já estava na conversa
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ItemLugar).first),
+    );
+    await container.read(preferenciasProvider.notifier).mudar(adultos: false);
+    await tester.pumpAndSettle();
+    expect(item('adulto'), findsNothing);
+    expect(find.textContaining('Lugar adulto.'), findsNothing);
+    expect(find.textContaining('você escolheu esconder'), findsOneWidget);
+    expect(find.text('Agendar para outro dia'), findsNothing);
+  });
+
+  testWidgets('agendar não troca uma parada por um lugar conhecido', (
+    tester,
+  ) async {
+    // Amanhã é segunda
+    final semSegunda = lugarAberto(
+      'novo',
+      Categoria.restaurante,
+      dias: const [2, 3, 4, 5, 6, 7],
+    );
+    final roteiros = RoteirosFalsos();
+    await abrirApp(
+      tester,
+      demo: false,
+      lugares: LugaresFalsos([semSegunda, comida, bar]),
+      viagens: ViagensFalsas([
+        criarViagem('v', lugares: [(ponto: comida, ficticio: false)]),
+      ]),
+      roteiros: roteiros,
+    );
+    await conversar(tester);
+    await tocar(tester, pedir);
+    expect(item('novo'), findsOneWidget);
+    await tocar(tester, find.text('Agendar para outro dia'));
+    await tocar(tester, find.text('Dia'));
+    await tocar(tester, find.text('OK'));
+    await tocar(tester, find.text('Agendar roteiro').last);
+    final marcado = roteiros.guardados.single;
+    expect(marcado.surpresa, isTrue);
+    expect(marcado.retiradas, 1);
+    expect(marcado.paradas.single.lugar.id, 'bar');
   });
 
   testWidgets('sem rede para ir mais longe, mostra a falha', (tester) async {

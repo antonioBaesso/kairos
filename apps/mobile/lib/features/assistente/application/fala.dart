@@ -1,4 +1,5 @@
 import 'package:kairos/core/result.dart';
+import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/domain/quando.dart';
 
 import '../domain/assistente.dart';
@@ -79,14 +80,12 @@ final class FalaSemSurpresa extends Fala {
   final PedidoDeSurpresa pedido;
 }
 
-/// Os ids dos lugares que uma fala sugeriu.
-Iterable<String> lugaresDe(Fala fala) => switch (fala) {
-  FalaDoAssistente(:final resposta) => resposta.sugestoes.map(
-    (s) => s.lugar.id,
-  ),
-  FalaDoRoteiro(:final paradas) => paradas.map((p) => p.lugar.id),
-  FalaDoPlano(:final plano) => plano.paradas.map((p) => p.lugar.id),
-  FalaDaSurpresa(:final surpresa) => surpresa.paradas.map((p) => p.lugar.id),
+/// Os lugares que uma fala sugeriu.
+Iterable<PontoInteresse> lugaresDe(Fala fala) => switch (fala) {
+  FalaDoAssistente(:final resposta) => resposta.sugestoes.map((s) => s.lugar),
+  FalaDoRoteiro(:final paradas) => paradas.map((p) => p.lugar),
+  FalaDoPlano(:final plano) => plano.paradas.map((p) => p.lugar),
+  FalaDaSurpresa(:final surpresa) => surpresa.paradas.map((p) => p.lugar),
   _ => const [],
 };
 

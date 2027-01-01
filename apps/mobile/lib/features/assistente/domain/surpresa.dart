@@ -58,12 +58,18 @@ final class PedidoDeSurpresa {
 /// "Me surpreenda" e "outra surpresa", nas duas línguas.
 bool pedeSurpresa(String mensagem) => _pede.hasMatch(simplificar(mensagem));
 
+/// "Esse bar me surpreendeu", "não quero outra surpresa" e "uma surpresa para a
+/// Ana" não são pedidos. A negação só vale perto: "não sei o que fazer, me
+/// surpreenda" é um.
 final _pede = RegExp(
-  // "Esse bar me surpreendeu" e "uma surpresa para a Ana" não são pedidos
-  r"(?<!\b(?:nao|not|don.?t) )\b(?:me surpreend(?:a|e|er)|surpreenda[ -]me|"
-  r'(?:outra|quero uma) surpresa(?! (?:para|pra|pro)\b)|'
-  r'roteiro[ -]surpresa|surprise me|another surprise(?! for\b)|'
-  r'surprise itinerary)\b',
+  r"(?<!\b(?:nao|nada|nunca|nem|sem|not|nothing|never|"
+  r"(?:do|does|did|would|wo|will|ca|could)n['’]?t)(?: \w+){0,2} )"
+  r'(?<!\b(?:would|will|could|might|may) )'
+  r'(?:\bme surpreend(?:a|er)\b|^(?:entao |vai |por favor,? )?me surpreende\b|'
+  r'\bsurpreend[ae][ -]me\b|\bme fa(?:ca|z) uma surpresa\b|'
+  r'\b(?:outra|quero uma) surpresa\b(?!.*\b(?:para|pra|pro)\b)|'
+  r'\broteiro[ -]surpresa\b|\bsurprise me\b|'
+  r'\banother surprise\b(?!.* for\b)|\bsurprise itinerary\b)',
 );
 
 /// Duas paradas fora do costume da pessoa.
@@ -136,7 +142,7 @@ final class Conhecidos {
   bool surpreende(PontoInteresse l) =>
       !_ids.contains(l.id) &&
       !jaSugeridos.contains(l.id) &&
-      !Tema.doLugar(l).any(_costumes.contains) &&
+      !_deCostume(l) &&
       !_perfil.recusa(l) &&
       // O mesmo lugar pode estar no mapa duas vezes, com outro id
       !_guardados.any(
@@ -144,6 +150,16 @@ final class Conhecidos {
             g.local.distanciaAte(l.local) < 100 &&
             simplificar(g.nome) == simplificar(l.nome),
       );
+
+  /// A fonte só marca alguns como atração, e a tela chama todos de ponto
+  /// turístico.
+  bool _deCostume(PontoInteresse l) {
+    final temas = Tema.doLugar(l);
+    return temas.any(_costumes.contains) ||
+        _costumes.contains(Tema.atracao) &&
+            l.categoria == Categoria.turismo &&
+            !temas.contains(Tema.teatro);
+  }
 }
 
 /// Sorteia [quantas] paradas entre [opcoes], todas abertas durante a visita e

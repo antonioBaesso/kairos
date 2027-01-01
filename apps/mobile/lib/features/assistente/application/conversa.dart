@@ -98,7 +98,12 @@ final class Conversa extends Notifier<EstadoConversa> {
     PedidoDeSurpresa pedido = const PedidoDeSurpresa(),
   ]) async {
     if (state.pensando) return;
-    final texto = pedido.porEscrito(ref.read(relogioProvider).agora());
+    final agora = ref.read(relogioProvider).agora();
+    // O botão pode ficar na tela até o horário dele passar
+    if (pedido.inicio case final i? when !i.isAfter(agora)) {
+      pedido = PedidoDeSurpresa(km: pedido.km);
+    }
+    final texto = pedido.porEscrito(agora);
     await _responder([
       ...state.falas,
       FalaDaPessoa(texto, surpresa: pedido),

@@ -30,6 +30,8 @@ void main() {
   late List<PontoInteresse> noMapa;
   late Result<List<PontoInteresse>> longe;
   late List<int> procurou;
+  late List<int> pulou;
+  late RelogioParado relogio;
   late ProviderContainer container;
   Coordenada? centro;
 
@@ -46,8 +48,9 @@ void main() {
         repositorioMemoriaProvider.overrideWithValue(memoria),
         aleatorioProvider.overrideWithValue(const AcasoFixo(0)),
         lugaresGuardadosProvider.overrideWithValue(() async => guardados),
-        buscaMaisLongeProvider.overrideWithValue((_, km) async {
+        buscaMaisLongeProvider.overrideWithValue((_, km, {alemDe = 0}) async {
           procurou.add(km);
+          pulou.add(alemDe);
           return longe;
         }),
         noMapaProvider.overrideWithValue((
@@ -56,7 +59,7 @@ void main() {
           lugares: noMapa,
           demonstracao: false,
         )),
-        relogioProvider.overrideWithValue(RelogioParado(noiteDeDomingo)),
+        relogioProvider.overrideWithValue(relogio),
       ],
     );
     addTearDown(container.dispose);
@@ -71,7 +74,9 @@ void main() {
     noMapa = [bar, bar2, vista, vista2, comida];
     longe = const Ok([]);
     procurou = [];
+    pulou = [];
     centro = ondeEstou;
+    relogio = RelogioParado(noiteDeDomingo);
   });
 
   test('sem histórico, deixa de fora favoritos e lugares de viagens', () async {
@@ -147,6 +152,69 @@ void main() {
     expect(procurou, [5]);
     expect(surpresa().km, 5);
     expect(ids(), {'l1', 'l2'});
+  });
+
+  test('quem costuma ir a pontos turísticos não vê nenhum', () async {
+    memoria = MemoriaFalsa(const Memoria(escolhas: {Tema.atracao: 3}));
+    noMapa = [vista, vista2, bar];
+    abrir();
+    await conversa().surpreender();
+    expect(ids(), {'bar'});
+  });
+
+  test('ampliar pede só o que o mapa não tem, e junta os dois', () async {
+    noMapa = [vista];
+    longe = Ok([lugarAberto('l1', Categoria.bar, passo: 30)]);
+    abrir();
+    await conversa().surpreender();
+    expect(pulou, [3]);
+    expect(ids(), {'vista', 'l1'});
+    expect(surpresa().km, 5);
+  });
+
+  test('com o mapa vazio, achar perto não conta como ir mais longe', () async {
+    noMapa = [];
+    longe = Ok([bar, vista]);
+    abrir();
+    await conversa().surpreender();
+    expect(pulou, [0]);
+    expect(surpresa().km, 3);
+  });
+
+  test('o botão com horário que já passou vale para agora', () async {
+    abrir();
+    await conversa().surpreender(
+      PedidoDeSurpresa(
+        inicio: noiteDeDomingo.subtract(const Duration(minutes: 1)),
+      ),
+    );
+    final falas = container.read(conversaProvider).falas;
+    expect((falas.first as FalaDaPessoa).texto, 'Me surpreenda');
+    expect(ids(), hasLength(2));
+  });
+
+  test('em outra cidade ou depois de recomeçar, não repete', () async {
+    noMapa = [bar, vista, bar2, vista2];
+    abrir();
+    await conversa().surpreender();
+    final primeira = ids();
+    container.invalidate(conversaProvider);
+    expect(container.read(conversaProvider).falas, isEmpty);
+    await conversa().surpreender();
+    expect(ids().intersection(primeira), isEmpty);
+  });
+
+  test('com 600 lugares, responde sem travar a tela', () async {
+    noMapa = [
+      for (var i = 0; i < 600; i++)
+        lugarAberto('$i', Categoria.cinema, passo: i % 24),
+    ];
+    longe = Ok(noMapa);
+    abrir();
+    final tempo = Stopwatch()..start();
+    await conversa().surpreender();
+    expect(surpresa().paradas, hasLength(1));
+    expect(tempo.elapsed, lessThan(const Duration(seconds: 3)));
   });
 
   test('se só cabe um e ele está perto, não diz que foi longe', () async {
