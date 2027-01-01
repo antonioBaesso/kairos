@@ -3,6 +3,7 @@ import 'package:kairos/core/dia.dart';
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
+import 'package:kairos/features/assistente/domain/roteiro_sugerido.dart';
 import 'package:kairos/features/mapa/domain/cidade.dart';
 import 'package:kairos/features/mapa/domain/filtro_lugares.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
@@ -68,6 +69,7 @@ final class RoteiroAgendado {
     required this.id,
     required this.inicio,
     required List<ParadaAgendada> paradas,
+    required List<Visita> pedidas,
     required this.partida,
     required this.transporte,
     required this.tipos,
@@ -75,7 +77,15 @@ final class RoteiroAgendado {
     required this.calculadoEm,
     required this.ficticio,
     this.retiradas = 0,
-  }) : assert(paradas.isNotEmpty),
+  }) : assert(paradas.isNotEmpty && pedidas.isNotEmpty),
+       pedidas = List.unmodifiable([
+         for (final (:lugar, :chegada, :saida) in pedidas)
+           (
+             lugar: ParadaAgendada._copia(lugar),
+             chegada: chegada,
+             saida: saida,
+           ),
+       ]),
        paradas = List.unmodifiable(paradas);
 
   static const maximoDeDias = 90;
@@ -83,6 +93,10 @@ final class RoteiroAgendado {
   final String id;
   final DateTime inicio;
   final List<ParadaAgendada> paradas;
+
+  /// As do roteiro original, de onde parte todo cálculo: a que não serviu num
+  /// dia pode voltar em outro.
+  final List<Visita> pedidas;
 
   /// A cidade que a pessoa explorava. Nula quando ela montou o roteiro de onde
   /// estava: ninguém garante que ela estará lá no dia, e o app promete não
@@ -119,6 +133,7 @@ final class RoteiroAgendado {
       other.id == id &&
       other.inicio == inicio &&
       const ListEquality<ParadaAgendada>().equals(other.paradas, paradas) &&
+      const ListEquality<Visita>().equals(other.pedidas, pedidas) &&
       other.partida == partida &&
       other.transporte == transporte &&
       const SetEquality<Categoria>().equals(other.tipos, tipos) &&
@@ -132,6 +147,7 @@ final class RoteiroAgendado {
     id,
     inicio,
     Object.hashAll(paradas),
+    Object.hashAll(pedidas),
     partida,
     transporte,
     const SetEquality<Categoria>().hash(tipos),

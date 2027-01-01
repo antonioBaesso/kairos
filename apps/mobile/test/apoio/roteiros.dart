@@ -108,6 +108,14 @@ RoteiroAgendado marcado(
         minutos: i == 0 ? 0 : 15,
       ),
   ],
+  pedidas: [
+    for (final (i, l) in lugares.indexed)
+      (
+        lugar: l,
+        chegada: inicio.add(Duration(minutes: i * 75)),
+        saida: inicio.add(Duration(minutes: i * 75 + 60)),
+      ),
+  ],
   partida: partida,
   transporte: Transporte.aPe,
   tipos: tipos,

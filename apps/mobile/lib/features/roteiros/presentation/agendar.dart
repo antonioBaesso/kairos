@@ -34,8 +34,9 @@ class BotaoAgendar extends ConsumerWidget {
           titulo: tr('Schedule itinerary', 'Agendar roteiro'),
           inicio: roteiro.visitas.first.chegada,
           fusoMinutos: fusoDe(roteiro.visitas.map((v) => v.lugar)),
-          marcar: (quando) =>
-              ref.read(meusRoteirosProvider.notifier).agendar(roteiro, quando),
+          marcar: (quando, desistiu) => ref
+              .read(meusRoteirosProvider.notifier)
+              .agendar(roteiro, quando, desistiu: desistiu),
         );
         if (id != null && context.mounted) {
           await context.push(Caminhos.roteiro(id));
@@ -59,8 +60,14 @@ Future<void> abrirReagendamento(
   inicio: roteiro.inicio,
   fusoMinutos: roteiro.fusoMinutos,
   dia: roteiro.dia,
-  marcar: (quando) =>
-      ref.read(meusRoteirosProvider.notifier).reagendar(roteiro.id, quando),
+  marcar: (quando, desistiu) => ref
+      .read(meusRoteirosProvider.notifier)
+      .reagendar(roteiro.id, quando, desistiu: desistiu),
+);
+
+typedef _Marcar = Future<Result<RoteiroAgendado>> Function(
+  DiaEHora quando,
+  bool Function() desistiu,
 );
 
 /// Devolve o id do roteiro marcado. Nulo se a pessoa desistir.
@@ -69,7 +76,7 @@ Future<String?> _abrir(
   required String titulo,
   required DateTime inicio,
   required int? fusoMinutos,
-  required Future<Result<RoteiroAgendado>> Function(DiaEHora) marcar,
+  required _Marcar marcar,
   Dia? dia,
 }) async {
   String? id;
@@ -104,7 +111,7 @@ class _Quando extends ConsumerStatefulWidget {
   final DateTime inicio;
   final int? fusoMinutos;
   final Dia? dia;
-  final Future<Result<RoteiroAgendado>> Function(DiaEHora) marcar;
+  final _Marcar marcar;
   final ValueChanged<RoteiroAgendado> aoMarcar;
 
   @override
@@ -168,7 +175,8 @@ class _QuandoState extends ConsumerState<_Quando> {
       dia: dia,
       hora: _hora.hour,
       minuto: _hora.minute,
-    ));
+      // Fechar a folha no meio do cálculo é desistir
+    ), () => !mounted);
     if (!mounted) return;
     switch (marcou) {
       case Ok(:final valor):

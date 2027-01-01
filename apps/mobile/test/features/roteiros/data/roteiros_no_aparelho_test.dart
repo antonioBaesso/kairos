@@ -78,6 +78,8 @@ void main() {
       (r) => r.remove('inicio'),
       (r) => r['inicio'] = 'ontem',
       (r) => r['paradas'] = <Object?>[],
+      (r) => r['pedidas'] = <Object?>[],
+      (r) => r['pedidas'] = [1],
       (r) => r['transporte'] = 'foguete',
       (r) => r['tipos'] = ['padaria'],
       (r) => r['partida'] = {'nome': 'x'},

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:kairos/core/idioma.dart';
 import 'package:kairos/core/result.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
+import 'package:kairos/features/assistente/domain/roteiro_sugerido.dart';
 import 'package:kairos/features/mapa/domain/cidade.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/lugar_guardado.dart';
@@ -82,6 +83,14 @@ Map<String, Object?> _escrever(RoteiroAgendado r) => {
       'lng': c.centro.lng,
     },
   },
+  'pedidas': [
+    for (final p in r.pedidas)
+      {
+        'lugar': escreverLugar(p.lugar),
+        'chegada': _instante(p.chegada),
+        'saida': _instante(p.saida),
+      },
+  ],
   'paradas': [
     for (final p in r.paradas)
       {
@@ -107,6 +116,7 @@ RoteiroAgendado _ler(Object? json) {
     'ficticio': final bool ficticio,
     'retiradas': final int retiradas,
     'partida': final Object? partida,
+    'pedidas': [_, ...] && final List<Object?> pedidas,
     'paradas': [_, ...] && final List<Object?> paradas,
   }) {
     return RoteiroAgendado(
@@ -125,6 +135,7 @@ RoteiroAgendado _ler(Object? json) {
       ficticio: ficticio,
       retiradas: retiradas,
       partida: partida == null ? null : _lerPartida(partida),
+      pedidas: pedidas.map(_lerPedida).toList(),
       paradas: paradas.map(_lerParada).toList(),
     );
   }
@@ -140,6 +151,20 @@ Cidade _lerPartida(Object json) => switch (json) {
   } =>
     Cidade(nome, regiao, Coordenada(lat.toDouble(), lng.toDouble())),
   _ => throw const FormatException('partida'),
+};
+
+Visita _lerPedida(Object? json) => switch (json) {
+  {
+    'lugar': final Object? lugar,
+    'chegada': final String chegada,
+    'saida': final String saida,
+  } =>
+    (
+      lugar: lerLugarGuardado(lugar),
+      chegada: DateTime.parse(chegada),
+      saida: DateTime.parse(saida),
+    ),
+  _ => throw const FormatException('pedida'),
 };
 
 ParadaAgendada _lerParada(Object? json) => switch (json) {

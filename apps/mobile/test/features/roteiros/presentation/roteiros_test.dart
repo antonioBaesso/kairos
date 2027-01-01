@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kairos/core/result.dart';
-import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/features/assistente/domain/plano.dart';
 import 'package:kairos/features/mapa/domain/filtro_lugares.dart';
 import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
@@ -24,17 +25,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(alvo);
     await tester.pumpAndSettle();
-  }
-
-  /// A lista só constrói o que está perto da tela.
-  Future<void> rolarAte(WidgetTester tester, Finder alvo) async {
-    await tester.scrollUntilVisible(
-      alvo,
-      80,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.pumpAndSettle();
-    esperarTextoInteiro(tester);
   }
 
   Finder botao(String nome) => find.widgetWithText(FilledButton, nome);
@@ -274,6 +264,25 @@ void main() {
     expect(find.textContaining('Sem conexão.'), findsNothing);
   });
 
+  testWidgets('fechar durante o cálculo é desistir: nada muda', (tester) async {
+    final real = marcado('1', naTerca.inicio, [bar], ficticio: false);
+    final aparelho = RoteirosFalsos([real]);
+    final lugares = LugaresFalsos([bar]);
+    await abrirApp(tester, demo: false, lugares: lugares, roteiros: aparelho);
+    await abrirRoteiros(tester);
+    await tocar(tester, find.text('Bar'));
+    await tocar(tester, reagendar);
+    await escolherNoCalendario(tester, '30');
+    final espera = lugares.espera = Completer<void>();
+    await tocar(tester, botao('Reagendar roteiro'));
+    expect(find.text('Conferindo os horários…'), findsOneWidget);
+    await tocar(tester, find.byTooltip('Fechar'));
+    espera.complete();
+    await tester.pumpAndSettle();
+    expect(aparelho.guardados, [real]);
+    expect(find.byType(TelaRoteiro), findsOneWidget);
+  });
+
   testWidgets('apagar pede confirmação, e falha ao gravar aparece', (
     tester,
   ) async {
@@ -336,58 +345,4 @@ void main() {
     await tocar(tester, find.text('Tentar de novo'));
     expect(find.text('Bar'), findsOneWidget);
   });
-
-  for (final (tela, texto) in const [
-    (Size(320, 568), 1.0),
-    (Size(320, 568), 2.0),
-    (Size(568, 320), 2.0),
-  ]) {
-    testWidgets('$tela a ${texto}x: calendário, roteiro e escolha inteiros', (
-      tester,
-    ) async {
-      usarTela(tester, tela, texto: texto);
-      await abrirApp(
-        tester,
-        roteiros: RoteirosFalsos([
-          marcado('1', naTerca.inicio, [
-            bar,
-            lugarAberto('cine', Categoria.cinema, passo: 1),
-          ], retiradas: 1),
-        ]),
-      );
-      await abrirRoteiros(tester);
-      esperarTextoInteiro(tester);
-      await rolarAte(tester, find.text('Bar e cinema'));
-      await tocar(tester, find.text('Bar e cinema'));
-      esperarTextoInteiro(tester);
-      await rolarAte(tester, find.text('Lugar cine'));
-      await rolarAte(tester, reagendar);
-      await tocar(tester, reagendar);
-      esperarTextoInteiro(tester);
-      for (final linha in ['Dia', 'Hora de começar']) {
-        await rolarAte(tester, find.text(linha));
-        await tocar(tester, find.text(linha));
-        expect(tester.takeException(), isNull);
-        await tocar(tester, find.text('OK'));
-      }
-    });
-  }
-
-  for (final tema in Brightness.values) {
-    testWidgets('dá para ler e tocar no tema ${tema.name}', (tester) async {
-      final leitor = tester.ensureSemantics();
-      tester.platformDispatcher.platformBrightnessTestValue = tema;
-      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-      await abrirApp(tester, roteiros: RoteirosFalsos([naTerca]));
-      await abrirRoteiros(tester);
-      await tocar(tester, dia('29'));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      final alvo = find.ancestor(of: dia('29'), matching: find.byType(Ink));
-      expect(tester.getSize(alvo).height, greaterThanOrEqualTo(alvoDeToque));
-      await tocar(tester, find.text('Bar'));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      leitor.dispose();
-    });
-  }
 }

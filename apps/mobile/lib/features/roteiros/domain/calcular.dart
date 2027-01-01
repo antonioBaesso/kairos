@@ -64,6 +64,8 @@ Result<Calculado> calcularPara(
   ];
 
   final feitas = <Parada>[];
+  // O intervalo conta da primeira que ficou: a que saiu não atrasa as outras
+  var daPrimeira = Duration.zero;
   final paradas = <ParadaAgendada>[];
   var (hora, onde) = (inicio, centro);
   for (final v in visitas) {
@@ -72,7 +74,10 @@ Result<Calculado> calcularPara(
           ? 0
           : _trajeto(onde, l.local, r.transporte);
       final assimQueDer = hora.add(Duration(minutes: minutos));
-      final combinado = (feitas.firstOrNull?.chegada ?? inicio).add(v.depois);
+      final combinado = switch (feitas.firstOrNull) {
+        null => inicio,
+        final primeira => primeira.chegada.add(v.depois - daPrimeira),
+      };
       final chegada = emCincoMinutos(
         (assimQueDer.isAfter(combinado) ? assimQueDer : combinado).add(
           Duration(minutes: espera),
@@ -121,6 +126,7 @@ Result<Calculado> calcularPara(
     final fica = mesma();
     final p = fica ?? outra(mesmoTipo: true) ?? outra(mesmoTipo: false);
     if (p == null) continue;
+    if (feitas.isEmpty) daPrimeira = v.depois;
     feitas.add(p);
     paradas.add(
       ParadaAgendada(

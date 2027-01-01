@@ -24,7 +24,7 @@ void main() {
   late RoteirosFalsos aparelho;
   late RelogioParado relogio;
   late ProviderContainer container;
-  late Result<List<PontoInteresse>> perto;
+  late Result<LugaresProximos> perto;
   late List<Coordenada> procurou;
   late FiltroLugares filtro;
   late List<PontoInteresse> noMapa;
@@ -39,6 +39,16 @@ void main() {
   );
   final outro = lugarAberto('outro', Categoria.bar, passo: 2);
 
+  Result<LugaresProximos> achou(
+    List<PontoInteresse> lugares, {
+    bool ficticios = true,
+  }) => Ok(
+    LugaresProximos(
+      lugares: lugares,
+      atualizadoEm: noiteDeDomingo,
+      demonstracao: ficticios,
+    ),
+  );
   MeusRoteiros roteiros() => container.read(meusRoteirosProvider.notifier);
   List<RoteiroAgendado>? visiveis() => container.read(roteirosVisiveisProvider);
   DiaEHora as(int hora, [Dia dia = _segunda]) =>
@@ -72,7 +82,7 @@ void main() {
   setUp(() {
     aparelho = RoteirosFalsos();
     relogio = RelogioParado(noiteDeDomingo);
-    perto = Ok([bar, outro]);
+    perto = achou([bar, outro]);
     procurou = [];
     filtro = const FiltroLugares();
     noMapa = [bar, outro];
@@ -148,7 +158,7 @@ void main() {
   test('reagendar confere de novo, em volta da primeira parada', () async {
     final antes = marcado('1', emSaoPaulo(2026, 12, 29, 19), [bar]);
     aparelho.guardados = [antes];
-    perto = Ok([semSegunda, outro]);
+    perto = achou([semSegunda, outro]);
     abrir();
     relogio.hora = emSaoPaulo(2026, 12, 28, 10);
     // Passa por cima do próprio horário sem acusar choque
@@ -179,7 +189,7 @@ void main() {
       ),
       contains('já tem um roteiro'),
     );
-    perto = Ok([semSegunda]);
+    perto = achou([semSegunda]);
     expect(motivo(await roteiros().reagendar('1', as(19))), contains('aberto'));
     perto = const Erro(FalhaLugares('Sem conexão.'));
     expect(
@@ -196,7 +206,7 @@ void main() {
       marcado('1', emSaoPaulo(2026, 12, 29, 19), [bar]),
     ];
     // Entrou o horário de verão
-    perto = Ok([lugarAberto('bar', Categoria.bar, fuso: -120)]);
+    perto = achou([lugarAberto('bar', Categoria.bar, fuso: -120)]);
     abrir();
     final r = await roteiros().reagendar('1', as(19));
     final novo = (r as Ok<RoteiroAgendado>).valor;
@@ -210,7 +220,7 @@ void main() {
     abrir();
     await pumpEventQueue();
     noMapa = [semSegunda];
-    perto = Ok([semSegunda]);
+    perto = achou([semSegunda]);
     container.invalidate(contextoRoteirosProvider);
     await pumpEventQueue();
     expect(visiveis(), [antes]);
@@ -222,10 +232,48 @@ void main() {
     aparelho.guardados = [
       marcado('1', emSaoPaulo(2026, 12, 29, 19), [adulto]),
     ];
-    perto = Ok([adulto, outro]);
+    perto = achou([adulto, outro]);
     abrir();
     final r = await roteiros().reagendar('1', as(19));
     expect((r as Ok<RoteiroAgendado>).valor.paradas.single.lugar, outro);
+  });
+
+  test(
+    'voltar ao dia de antes traz de volta a parada que tinha saído',
+    () async {
+      final cinema = lugarAberto('cinema', Categoria.cinema, passo: 3);
+      perto = achou([semSegunda, cinema]);
+      final terca = emSaoPaulo(2026, 12, 29, 19);
+      aparelho.guardados = [
+        marcado('1', terca, [cinema, semSegunda]),
+      ];
+      abrir();
+      final menor = await roteiros().reagendar('1', as(19));
+      expect((menor as Ok<RoteiroAgendado>).valor.paradas, hasLength(1));
+      expect(menor.valor.retiradas, 1);
+      final inteiro = await roteiros().reagendar(
+        '1',
+        as(19, (ano: 2026, mes: 12, dia: 29)),
+      );
+      final r = (inteiro as Ok<RoteiroAgendado>).valor;
+      expect([for (final p in r.paradas) p.lugar.id], ['cinema', 'bar']);
+      expect(r.retiradas, 0);
+    },
+  );
+
+  test('lugar de demonstração não entra num roteiro real', () async {
+    demonstracao = false;
+    final real = marcado('1', emSaoPaulo(2026, 12, 29, 19), [
+      bar,
+    ], ficticio: false);
+    aparelho.guardados = [real];
+    perto = achou([semSegunda, outro]);
+    abrir();
+    final r = await roteiros().reagendar('1', as(19));
+    expect(motivo(r), contains('continua como estava'));
+    expect(aparelho.guardados, [real]);
+    perto = achou([semSegunda, outro], ficticios: false);
+    expect(await roteiros().reagendar('1', as(19)), isA<Ok<RoteiroAgendado>>());
   });
 
   test('apagar tira só aquele; se não gravar, nada muda', () async {

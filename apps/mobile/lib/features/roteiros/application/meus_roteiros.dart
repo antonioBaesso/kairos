@@ -7,6 +7,7 @@ import 'package:kairos/features/assistente/domain/roteiro_sugerido.dart';
 import 'package:kairos/features/mapa/domain/cidade.dart';
 import 'package:kairos/features/mapa/domain/coordenada.dart';
 import 'package:kairos/features/mapa/domain/filtro_lugares.dart';
+import 'package:kairos/features/mapa/domain/lugares_proximos.dart';
 import 'package:kairos/features/mapa/domain/ponto_interesse.dart';
 import 'package:kairos/features/mapa/domain/quando.dart';
 import 'package:riverpod/riverpod.dart';
@@ -38,7 +39,7 @@ final contextoRoteirosProvider = Provider<ContextoRoteiros>(
 
 /// Os lugares em volta de um ponto, com o horário de agora. Ligado em `app/`.
 final lugaresPertoProvider =
-    Provider<Future<Result<List<PontoInteresse>>> Function(Coordenada)>(
+    Provider<Future<Result<LugaresProximos>> Function(Coordenada)>(
       (ref) => throw StateError('lugaresPertoProvider precisa ser injetado'),
     );
 
@@ -102,10 +103,12 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
   }
 
   /// Calcula [sugerido] para [quando] e guarda. Devolve o que ficou marcado.
+  /// Se [desistiu] antes de gravar, nada muda.
   Future<Result<RoteiroAgendado>> agendar(
     RoteiroSugerido sugerido,
-    DiaEHora quando,
-  ) {
+    DiaEHora quando, {
+    bool Function()? desistiu,
+  }) {
     final contexto = ref.read(contextoRoteirosProvider);
     final agora = ref.read(relogioProvider).agora();
     return _enfileirar(
@@ -113,6 +116,7 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
         id: _idNovo(agora),
         sugerido: sugerido,
         quando: quando,
+        desistiu: desistiu,
         partida: contexto.cidade,
         ficticio: contexto.demonstracao,
         // São os mesmos de que a conversa tirou o roteiro
@@ -122,44 +126,55 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
   }
 
   /// Calcula de novo, com os horários de agora. Se não der, nada muda.
-  Future<Result<RoteiroAgendado>> reagendar(String id, DiaEHora quando) =>
-      _enfileirar(() async {
-        final r = switch (state) {
-          final RoteirosProntos s => s.comId(id),
-          _ => null,
-        };
-        if (r == null) return Erro(_indisponivel);
-        final centro = r.partida?.centro ?? r.paradas.first.lugar.local;
-        switch (await ref.read(lugaresPertoProvider)(centro)) {
-          case Erro(:final falha):
-            // Com horário velho, poderia marcar um lugar fechado
-            return Erro(
-              FalhaRoteiro(
-                tr(
-                  '${falha.mensagem} The itinerary stays as it was.',
-                  '${falha.mensagem} O roteiro continua como estava.',
-                ),
-              ),
-            );
-          case Ok(:final valor):
-            return _marcar(
-              id: id,
-              sugerido: RoteiroSugerido(
-                visitas: [
-                  for (final p in r.paradas)
-                    (lugar: p.lugar, chegada: p.chegada, saida: p.saida),
-                ],
-                transporte: r.transporte,
-                tipos: r.tipos,
-                km: r.km,
-              ),
-              quando: quando,
-              partida: r.partida,
-              ficticio: r.ficticio,
-              lugares: valor,
-            );
-        }
-      });
+  Future<Result<RoteiroAgendado>> reagendar(
+    String id,
+    DiaEHora quando, {
+    bool Function()? desistiu,
+  }) => _enfileirar(() async {
+    final r = switch (state) {
+      final RoteirosProntos s => s.comId(id),
+      _ => null,
+    };
+    if (r == null) return Erro(_indisponivel);
+    final centro = r.partida?.centro ?? r.pedidas.first.lugar.local;
+    switch (await ref.read(lugaresPertoProvider)(centro)) {
+      case Erro(:final falha):
+        // Com horário velho, poderia marcar um lugar fechado
+        return Erro(
+          FalhaRoteiro(
+            tr(
+              '${falha.mensagem} The itinerary stays as it was.',
+              '${falha.mensagem} O roteiro continua como estava.',
+            ),
+          ),
+        );
+      case Ok(:final valor) when valor.demonstracao != r.ficticio:
+        return Erro(
+          FalhaRoteiro(
+            tr(
+              "Opening hours aren't available right now. The itinerary stays as it was.",
+              'Os horários não estão disponíveis agora. O roteiro continua '
+                  'como estava.',
+            ),
+          ),
+        );
+      case Ok(:final valor):
+        return _marcar(
+          id: id,
+          sugerido: RoteiroSugerido(
+            visitas: r.pedidas,
+            transporte: r.transporte,
+            tipos: r.tipos,
+            km: r.km,
+          ),
+          quando: quando,
+          desistiu: desistiu,
+          partida: r.partida,
+          ficticio: r.ficticio,
+          lugares: valor.lugares,
+        );
+    }
+  });
 
   Future<Result<void>> apagar(String id) => _enfileirar(() async {
     final antes = state;
@@ -182,6 +197,7 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
     required String id,
     required RoteiroSugerido sugerido,
     required DiaEHora quando,
+    required bool Function()? desistiu,
     required Cidade? partida,
     required bool ficticio,
     required List<PontoInteresse> lugares,
@@ -228,6 +244,7 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
       id: id,
       inicio: inicio,
       paradas: calculado.paradas,
+      pedidas: sugerido.visitas,
       retiradas: calculado.retiradas,
       partida: partida,
       transporte: sugerido.transporte,
@@ -241,6 +258,11 @@ final class MeusRoteiros extends Notifier<EstadoRoteiros> {
       (r) => r.ficticio == ficticio && r.sobrepoe(novo),
     );
     if (choque != null) return Erro(_ocupado(choque));
+    if (desistiu?.call() ?? false) {
+      return Erro(
+        FalhaRoteiro(tr('Nothing was changed.', 'Nada foi alterado.')),
+      );
+    }
     return switch (await _gravar([...outros, novo])) {
       Ok() => Ok(novo),
       Erro(:final falha) => Erro(falha),

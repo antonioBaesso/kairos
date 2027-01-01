@@ -85,6 +85,25 @@ void main() {
     expect(ok(r).retiradas, 1);
   });
 
+  test('se a primeira sai, as outras começam na hora, sem atraso', () {
+    final museu = lugarAberto('museu', Categoria.turismo, dias: _semSegunda);
+    final cinema = lugarAberto('cinema', Categoria.cinema, passo: 1);
+    final r = ok(
+      calcular(
+        sugerir([museu, bar, cinema], tipos: {Categoria.bar, Categoria.cinema}),
+        [museu, bar, cinema],
+      ),
+    );
+    expect(
+      [for (final p in r.paradas) (p.lugar.id, p.chegada)],
+      [
+        ('bar', _segunda),
+        ('cinema', _segunda.add(const Duration(minutes: 75))),
+      ],
+    );
+    expect(r.retiradas, 1);
+  });
+
   test('sem nada aberto, recusa e diz o motivo', () {
     final fechado = lugarAberto('fechado', Categoria.bar, dias: _semSegunda);
     final r = calcular(sugerir([fechado]), [fechado]);

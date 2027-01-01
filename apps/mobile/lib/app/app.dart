@@ -177,10 +177,7 @@ Widget raizDoApp(
       contextoFavoritosProvider.overrideWith(_contextoFavoritos),
       contextoRoteirosProvider.overrideWith(_contextoRoteiros),
       lugaresPertoProvider.overrideWith(
-        (ref) =>
-            (centro) async =>
-                (await ref.read(repositorioLugaresProvider).buscar(centro))
-                    .mapear((dados) => dados.lugares),
+        (ref) => ref.watch(repositorioLugaresProvider).buscar,
       ),
       acaoDoRoteiroProvider.overrideWithValue(BotaoAgendar.new),
       botaoFlutuanteProvider.overrideWithValue(const BotaoAssistente()),
