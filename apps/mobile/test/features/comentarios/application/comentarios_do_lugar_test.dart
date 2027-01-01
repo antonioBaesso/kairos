@@ -161,6 +161,56 @@ void main() {
     expect(estado().pagina!.meu, isNull);
   });
 
+  test('sem direito de apagar, o comentário continua na tela', () async {
+    final c = await abrir([comentario('meu', meu: true)]);
+    servidor.motivo = MotivoSemComentario.semDireito;
+    expect(await c.apagar(estado().pagina!.meu!), isNotNull);
+    expect(estado().pagina!.meu, isNotNull);
+    expect(estado().pagina!.total, 1);
+  });
+
+  test('o que já foi publicado não volta como rascunho', () async {
+    final c = await abrir();
+    container.read(rascunhosProvider)[_bar] = 'Ótimo\n\n\n\nlugar ';
+    servidor.todos = [comentario('meu', texto: 'Ótimo\n\nlugar', meu: true)];
+    await c.carregar();
+    expect(container.read(rascunhosProvider), isEmpty);
+    container.read(rascunhosProvider)[_bar] = 'Outro';
+    await c.carregar();
+    expect(container.read(rascunhosProvider)[_bar], 'Outro');
+  });
+
+  test('a repetição conta como feita se só os espaços mudaram', () async {
+    final c = await abrir();
+    servidor.todos = [
+      comentario('meu', apelido: 'Ana', texto: 'a\n\nb', meu: true),
+    ];
+    expect(await c.publicar((apelido: 'Ana', texto: 'a\n\n\n\nb')), isNull);
+  });
+
+  test('publicar quando a conexão volta atualiza a lista inteira', () async {
+    final c = await abrir([comentario('a')]);
+    servidor.motivo = MotivoSemComentario.semConexao;
+    await c.carregar();
+    servidor
+      ..motivo = null
+      ..todos.add(comentario('b'));
+    expect(await c.publicar(_texto), isNull);
+    expect(estado().falha, isNull);
+    expect(estado().pagina!.total, 3);
+  });
+
+  test('denunciar o que já sumiu tira da lista', () async {
+    final c = await abrir([comentario('a')]);
+    servidor
+      ..todos.clear()
+      ..motivo = MotivoSemComentario.naoExiste;
+    final falha = c.denunciar(comentario('a'), MotivoDaDenuncia.spam);
+    servidor.motivo = null;
+    expect(await falha, isNotNull);
+    expect(ids(), isEmpty);
+  });
+
   test('a falha acompanha o estado, sem mudar a lista', () async {
     final c = await abrir([comentario('meu', meu: true), comentario('a')]);
     final antes = estado().pagina;
@@ -172,6 +222,19 @@ void main() {
     );
     expect(estado().pagina, same(antes));
     expect(estado().denunciados, isEmpty);
+  });
+
+  test('fechar o painel durante o envio não esconde a falha', () async {
+    final c = await abrir();
+    final rascunhos = container.read(rascunhosProvider)..[_bar] = 'Ótimo';
+    servidor
+      ..motivo = MotivoSemComentario.semConexao
+      ..espera = Completer();
+    final envio = c.publicar(_texto);
+    container.dispose();
+    servidor.espera!.complete();
+    expect(await envio, isNotNull);
+    expect(rascunhos[_bar], 'Ótimo');
   });
 
   test('a chave serve ao servidor e não se repete', () {

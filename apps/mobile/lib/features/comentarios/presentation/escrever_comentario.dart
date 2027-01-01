@@ -153,6 +153,7 @@ class _EscreverState extends ConsumerState<_Escrever> {
                     if (!(_conhecido ?? true) || widget.antes != null)
                       TextField(
                         controller: _apelido,
+                        readOnly: _enviando,
                         textCapitalization: TextCapitalization.words,
                         decoration: campo(
                           tr('Nickname', 'Apelido'),
@@ -172,6 +173,7 @@ class _EscreverState extends ConsumerState<_Escrever> {
                       ),
                     TextField(
                       controller: _texto,
+                      readOnly: _enviando,
                       minLines: 3,
                       maxLines: 8,
                       textCapitalization: TextCapitalization.sentences,

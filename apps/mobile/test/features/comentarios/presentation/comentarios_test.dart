@@ -166,6 +166,8 @@ void main() {
     await tester.tap(find.text('Publicar'));
     await tester.pump();
     await tester.tap(find.text('Enviando…'));
+    // O que fosse digitado agora se perderia
+    expect(tester.widget<TextField>(campo('Comentário')).readOnly, isTrue);
     servidor.espera!.complete();
     await tester.pumpAndSettle();
     expect(servidor.chaves, hasLength(1));

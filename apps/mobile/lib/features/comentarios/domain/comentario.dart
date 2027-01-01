@@ -58,6 +58,9 @@ enum MotivoSemComentario {
   jaComentou,
   recusado,
   naoExiste,
+
+  /// O servidor não reconhece mais este aparelho como quem escreveu.
+  semDireito,
 }
 
 final class FalhaComentarios extends Falha {
@@ -91,6 +94,11 @@ final class FalhaComentarios extends Falha {
     MotivoSemComentario.naoExiste => tr(
       'This comment no longer exists.',
       'Este comentário não existe mais.',
+    ),
+    MotivoSemComentario.semDireito => tr(
+      "This device can't change this comment anymore. It's still public.",
+      'Este aparelho não pode mais mudar este comentário. Ele continua '
+          'público.',
     ),
   };
 }

@@ -19,6 +19,9 @@ abstract interface class CofreDaCredencial {
 final class CofreDoAparelho implements CofreDaCredencial {
   const CofreDoAparelho([
     this._cofre = const FlutterSecureStorage(
+      // O padrão apaga tudo quando não consegue ler, e a pessoa perderia os
+      // comentários dela
+      aOptions: AndroidOptions(resetOnError: false),
       iOptions: IOSOptions(
         accessibility: KeychainAccessibility.first_unlock_this_device,
       ),

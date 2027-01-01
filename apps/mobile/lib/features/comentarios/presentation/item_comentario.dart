@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/dia.dart';
 import 'package:kairos/core/idioma.dart';
+import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,7 +28,7 @@ class ItemComentario extends ConsumerStatefulWidget {
 }
 
 class _ItemComentarioState extends ConsumerState<ItemComentario> {
-  String? _falha;
+  Falha? _falha;
   bool _apagando = false;
 
   Comentario get _c => widget.comentario;
@@ -66,7 +67,7 @@ class _ItemComentarioState extends ConsumerState<ItemComentario> {
     if (!mounted) return;
     setState(() {
       _apagando = false;
-      _falha = falha?.mensagem;
+      _falha = falha;
     });
   }
 
@@ -129,7 +130,7 @@ class _ItemComentarioState extends ConsumerState<ItemComentario> {
               Semantics(
                 container: true,
                 liveRegion: true,
-                child: Text(falha, style: textos.bodyMedium),
+                child: Text(falha.mensagem, style: textos.bodyMedium),
               ),
             Wrap(
               alignment: WrapAlignment.end,

@@ -62,7 +62,7 @@ final class ComentariosServidor implements RepositorioComentarios {
 
   @override
   Future<Result<Comentario>> editar(String id, TextoPublico publico) =>
-      _identificado(
+      _comoAutor(
         (credencial) => _pedir(
           'PUT',
           'comentarios/$id',
@@ -73,7 +73,7 @@ final class ComentariosServidor implements RepositorioComentarios {
       );
 
   @override
-  Future<Result<void>> apagar(String id) => _identificado(
+  Future<Result<void>> apagar(String id) => _comoAutor(
     (credencial) => _pedir(
       'DELETE',
       'comentarios/$id',
@@ -113,6 +113,25 @@ final class ComentariosServidor implements RepositorioComentarios {
             'lugares/${Uri.encodeComponent(lugar.substring(0, corte))}/'
             '${Uri.encodeComponent(lugar.substring(corte + 1))}/comentarios',
           );
+  }
+
+  /// Uma identidade nova não seria a de quem escreveu: aqui não se cria outra.
+  Future<Result<T>> _comoAutor<T>(
+    Future<Result<T>> Function(String credencial) fazer,
+  ) async {
+    const semDireito = FalhaComentarios(MotivoSemComentario.semDireito);
+    switch (await _cofre.ler()) {
+      case Erro(:final falha):
+        return Erro(falha);
+      case Ok(valor: null):
+        return const Erro(semDireito);
+      case Ok(valor: final credencial?):
+        final r = await fazer(credencial);
+        return switch (r) {
+          Erro(falha: _NaoReconhecida()) => const Erro(semDireito),
+          _ => r,
+        };
+    }
   }
 
   Future<Result<T>> _identificado<T>(
@@ -204,7 +223,8 @@ final class ComentariosServidor implements RepositorioComentarios {
 
   static MotivoSemComentario _motivo(int status) => switch (status) {
     400 => MotivoSemComentario.recusado,
-    403 || 404 => MotivoSemComentario.naoExiste,
+    403 => MotivoSemComentario.semDireito,
+    404 => MotivoSemComentario.naoExiste,
     409 => MotivoSemComentario.jaComentou,
     429 => MotivoSemComentario.demais,
     _ => MotivoSemComentario.foraDoAr,

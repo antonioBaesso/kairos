@@ -114,6 +114,7 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
           pagina: pagina,
           denunciados: state.denunciados,
         );
+        _esquecerRascunhoPublicado();
         await _guardar();
       case Erro(:final falha):
         final pagina =
@@ -174,7 +175,7 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
       chave: envio.chave,
     );
     if (r is Ok) rascunhos.remove(lugar);
-    if (!ref.mounted) return null;
+    if (!ref.mounted) return _falhaDe(r);
     switch (r) {
       case Ok(:final valor):
         _envio = null;
@@ -184,21 +185,22 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
       case Erro(:final falha):
         if (_motivo(falha) != MotivoSemComentario.jaComentou) return falha;
         await carregar();
-        if (!ref.mounted) return null;
+        if (!ref.mounted) return falha;
         // Um envio anterior chegou sem a resposta voltar
         final meu = state.pagina?.meu;
         if (meu == null ||
-            (apelido: meu.apelido, texto: meu.texto) != publico) {
+            !_mesmo(meu.apelido, publico.apelido) ||
+            !_mesmo(meu.texto, publico.texto)) {
           return falha;
         }
-        rascunhos.remove(lugar);
+        _envio = null;
         return null;
     }
   }
 
   Future<Falha?> editar(Comentario comentario, TextoPublico publico) async {
     final r = await _repositorio.editar(comentario.id, publico);
-    if (!ref.mounted) return null;
+    if (!ref.mounted) return _falhaDe(r);
     switch (r) {
       case Ok(:final valor):
         await _trocarMeu(valor);
@@ -211,11 +213,12 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
 
   Future<Falha?> apagar(Comentario comentario) async {
     final r = await _repositorio.apagar(comentario.id);
-    if (!ref.mounted) return null;
+    if (!ref.mounted) return _falhaDe(r);
     if (r case Erro(:final falha)
         when _motivo(falha) != MotivoSemComentario.naoExiste) {
       return falha;
     }
+    _envio = null;
     await _trocarMeu(null, somar: comentario.oculto ? 0 : -1);
     return null;
   }
@@ -225,8 +228,11 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
     MotivoDaDenuncia motivo,
   ) async {
     final r = await _repositorio.denunciar(comentario.id, motivo);
-    if (!ref.mounted) return null;
-    if (r case Erro(:final falha)) return falha;
+    if (!ref.mounted) return _falhaDe(r);
+    if (r case Erro(:final falha)) {
+      if (_motivo(falha) == MotivoSemComentario.naoExiste) await carregar();
+      return falha;
+    }
     state = state.com(denunciados: {...state.denunciados, comentario.id});
     return null;
   }
@@ -247,7 +253,23 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
       ),
     );
     await _guardar();
+    // A conexão voltou: o resto ainda é o guardado
+    if (ref.mounted && state.falha != null) await carregar();
   }
+
+  /// O envio pode ter chegado sem a resposta voltar.
+  void _esquecerRascunhoPublicado() {
+    final rascunhos = ref.read(rascunhosProvider);
+    if ((state.pagina?.meu, rascunhos[lugar]) case (final meu?, final texto?)
+        when _mesmo(meu.texto, texto)) {
+      rascunhos.remove(lugar);
+    }
+  }
+
+  /// O servidor arruma espaços e quebras de linha.
+  static bool _mesmo(String a, String b) => _semEspacos(a) == _semEspacos(b);
+
+  static String _semEspacos(String t) => t.replaceAll(RegExp(r'\s+'), '');
 
   Future<void> _guardar() async {
     if (state.pagina case final pagina? when !lugar.ficticio) {
@@ -256,6 +278,11 @@ final class ComentariosDoLugar extends Notifier<EstadoComentarios> {
   }
 
   bool _vale(int vez) => ref.mounted && vez == _vez;
+
+  static Falha? _falhaDe(Result<Object?> r) => switch (r) {
+    Ok() => null,
+    Erro(:final falha) => falha,
+  };
 
   static MotivoSemComentario? _motivo(Falha f) =>
       f is FalhaComentarios ? f.motivo : null;

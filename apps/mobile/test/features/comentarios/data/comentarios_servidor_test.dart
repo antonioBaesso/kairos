@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -163,6 +165,20 @@ void main() {
     expect(novas, 2);
   });
 
+  test('sem a identidade de quem escreveu, não edita nem apaga', () async {
+    for (final guardada in [null, 'velho']) {
+      cofre.dentro = guardada;
+      final s = abrir((_) => http.Response('', 401));
+      expect(motivo(await s.apagar('c1')), MotivoSemComentario.semDireito);
+      expect(
+        motivo(await s.editar('c1', _publico)),
+        MotivoSemComentario.semDireito,
+      );
+      expect(cofre.dentro, guardada);
+      expect(novas, 0);
+    }
+  });
+
   test('cofre que não abre ou não guarda não troca a identidade', () async {
     cofre
       ..dentro = 'segredo'
@@ -186,7 +202,8 @@ void main() {
     cofre.dentro = 'segredo';
     for (final (status, esperado) in const [
       (400, MotivoSemComentario.recusado),
-      (403, MotivoSemComentario.naoExiste),
+      (401, MotivoSemComentario.semDireito),
+      (403, MotivoSemComentario.semDireito),
       (404, MotivoSemComentario.naoExiste),
       (409, MotivoSemComentario.jaComentou),
       (429, MotivoSemComentario.demais),
@@ -211,6 +228,24 @@ void main() {
     expect(await aparelho.ler(), const Ok<String?>('segredo'));
     await aparelho.apagar();
     expect(await aparelho.ler(), const Ok<String?>(null));
+  });
+
+  test('uma falha do cofre no Android não apaga o segredo', () async {
+    final chamadas = <MethodCall>[];
+    const canal = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+    final mensageiro =
+        TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    FlutterSecureStoragePlatform.instance = MethodChannelFlutterSecureStorage();
+    mensageiro.setMockMethodCallHandler(canal, (c) async {
+      chamadas.add(c);
+      return null;
+    });
+    addTearDown(() => mensageiro.setMockMethodCallHandler(canal, null));
+    await const CofreDoAparelho().ler();
+    final opcoes = (chamadas.single.arguments as Map)['options'] as Map;
+    expect(opcoes['resetOnError'], 'false');
   });
 
   test('cofre com defeito não derruba o app', () async {
