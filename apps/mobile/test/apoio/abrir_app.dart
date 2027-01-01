@@ -18,6 +18,7 @@ import 'package:kairos/features/conta/data/autenticacao_falsa.dart';
 import 'package:kairos/features/conta/domain/autenticacao.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
 import 'package:kairos/features/favoritos/application/meus_favoritos.dart';
+import 'package:kairos/features/lembretes/application/lembretes.dart';
 import 'package:kairos/features/mapa/application/como_chegar.dart';
 import 'package:kairos/features/mapa/application/pagina_externa.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
@@ -43,6 +44,7 @@ import 'comentarios.dart';
 import 'convite.dart';
 import 'falsos.dart';
 import 'favoritos.dart';
+import 'lembretes.dart';
 import 'preferencias.dart';
 import 'roteiros.dart';
 import 'tela_inicial.dart';
@@ -66,6 +68,8 @@ Future<void> abrirApp(
   CalendarioFalso? calendario,
   VozFalsa? voz,
   TelaInicialFalsa? telaInicial,
+  NotificadorFalso? notificador,
+  LembretesFalsos? lembretes,
   Autenticacao? autenticacao,
   ConviteFalso? convite,
   ComentariosFalsos? comentarios,
@@ -132,6 +136,12 @@ Future<void> abrirApp(
         ),
         telaInicialProvider.overrideWithValue(
           telaInicial ?? TelaInicialFalsa(),
+        ),
+        notificadorProvider.overrideWithValue(
+          notificador ?? NotificadorFalso(),
+        ),
+        repositorioLembretesProvider.overrideWithValue(
+          lembretes ?? LembretesFalsos(),
         ),
         servicoDeVozProvider.overrideWithValue(voz ?? VozFalsa()),
         calendarioDoAparelhoProvider.overrideWithValue(

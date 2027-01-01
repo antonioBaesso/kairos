@@ -164,14 +164,44 @@ void main() {
       {'appearance': 'luminosity', 'value': 'dark'},
     ]);
   });
+  test('os lembretes sobrevivem ao reinício, e a versão final tem o ícone', () {
+    const pasta = 'android/app/src/main';
+    final manifesto = File('$pasta/AndroidManifest.xml').readAsStringSync();
+    for (final trecho in [
+      'flutterlocalnotifications.ScheduledNotificationReceiver',
+      'flutterlocalnotifications.ScheduledNotificationBootReceiver',
+      'android.intent.action.BOOT_COMPLETED',
+    ]) {
+      expect(manifesto, contains(trecho));
+    }
+    expect(File('$pasta/res/drawable/ic_notificacao.xml').existsSync(), isTrue);
+    expect(
+      File('$pasta/res/raw/keep.xml').readAsStringSync(),
+      contains('@drawable/ic_notificacao'),
+    );
+  });
+
   test('o widget não pede permissão, não aparece bloqueado e usa o tema', () {
     final manifesto = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();
+    // As duas últimas são dos lembretes; nenhuma é do widget nem de hora exata
     expect(
-      RegExp('<uses-permission').allMatches(manifesto),
-      hasLength(4),
-      reason: 'internet, localização (duas) e microfone',
+      [
+        for (final p in RegExp(
+          r'<uses-permission[^>]*android:name="android\.permission\.(\w+)"',
+        ).allMatches(manifesto))
+          p[1],
+      ],
+      unorderedEquals([
+        'INTERNET',
+        'ACCESS_COARSE_LOCATION',
+        'ACCESS_FINE_LOCATION',
+        'RECORD_AUDIO',
+        'POST_NOTIFICATIONS',
+        'RECEIVE_BOOT_COMPLETED',
+      ]),
     );
+    expect('<uses-permission'.allMatches(manifesto), hasLength(6));
     for (final nome in ['WidgetKairos', 'Resumo']) {
       final kotlin = File(
         'android/app/src/main/kotlin/br/com/baesso/kairos/$nome.kt',

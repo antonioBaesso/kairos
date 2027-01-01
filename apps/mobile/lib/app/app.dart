@@ -13,7 +13,6 @@ import 'package:kairos/features/assistente/application/conversa.dart';
 import 'package:kairos/features/assistente/application/lugares_do_perfil.dart';
 import 'package:kairos/features/assistente/application/memoria.dart';
 import 'package:kairos/features/assistente/application/surpreender.dart';
-import 'package:kairos/features/assistente/domain/perfil.dart';
 import 'package:kairos/features/assistente/domain/surpresa.dart';
 import 'package:kairos/features/assistente/presentation/botao_assistente.dart';
 import 'package:kairos/features/assistente/presentation/fala_surpresa.dart';
@@ -29,9 +28,13 @@ import 'package:kairos/features/conta/application/minha_conta.dart';
 import 'package:kairos/features/conta/presentation/confirmar_email.dart';
 import 'package:kairos/features/conta/presentation/tela_conta.dart';
 import 'package:kairos/features/configuracoes/application/preferencias.dart';
+import 'package:kairos/features/configuracoes/presentation/tela_configuracoes.dart';
 import 'package:kairos/features/favoritos/application/meus_favoritos.dart';
 import 'package:kairos/features/favoritos/presentation/atalho_favoritos.dart';
 import 'package:kairos/features/favoritos/presentation/botao_favorito.dart';
+import 'package:kairos/features/lembretes/application/lembretes.dart';
+import 'package:kairos/features/lembretes/presentation/aviso_do_roteiro.dart';
+import 'package:kairos/features/lembretes/presentation/escolha_lembretes.dart';
 import 'package:kairos/features/mapa/application/busca_cidades.dart';
 import 'package:kairos/features/mapa/application/escolhas.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
@@ -48,6 +51,7 @@ import 'package:kairos/features/mapa/presentation/painel/painel_lugar.dart';
 import 'package:kairos/features/mapa/presentation/pesquisa/atalho_extra.dart';
 import 'package:kairos/features/roteiros/application/meus_roteiros.dart';
 import 'package:kairos/features/roteiros/presentation/agendar.dart';
+import 'package:kairos/features/roteiros/presentation/tela_roteiro.dart';
 import 'package:kairos/features/viagens/application/busca_destinos.dart';
 import 'package:kairos/features/viagens/application/minhas_viagens.dart';
 import 'package:kairos/features/viagens/presentation/guardar_em_viagem.dart';
@@ -58,64 +62,10 @@ import 'package:kairos/features/widget_inicial/domain/resumo.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'aparelho.dart';
+import 'contextos.dart';
 import 'idioma_do_aparelho.dart';
 import 'rotas.dart';
 import 'tema/tema.dart';
-
-/// O que o assistente precisa saber do mapa.
-NoMapa _noMapa(Ref ref) {
-  final (centro, cidade) = switch (ref.watch(localAtualProvider)) {
-    LocalPronto(:final centro, :final cidade) => (centro, cidade?.nome),
-    _ => (null, null),
-  };
-  final dados = ref.watch(lugaresSugeridosProvider);
-  return (
-    centro: centro,
-    cidade: cidade,
-    lugares: dados?.lugares ?? const [],
-    demonstracao: dados?.demonstracao ?? false,
-  );
-}
-
-bool _demonstracao(Ref ref) =>
-    ref.watch(configuracaoProvider).demo ||
-    switch (ref.watch(lugaresNoMapaProvider)) {
-      LugaresProntos(:final dados) => dados.demonstracao,
-      _ => false,
-    };
-
-/// O que os roteiros marcados precisam saber do resto do app.
-ContextoRoteiros _contextoRoteiros(Ref ref) => (
-  filtro: ref.watch(filtroLugaresProvider),
-  demonstracao: _demonstracao(ref),
-  cidade: switch (ref.watch(localAtualProvider)) {
-    LocalPronto(:final cidade) => cidade,
-    _ => null,
-  },
-  noMapa: ref.watch(lugaresSugeridosProvider)?.lugares ?? const [],
-  gosto: (lugar) => Perfil.de(ref.read(memoriaProvider)).com(lugar)?.nota,
-);
-
-/// O que o widget da tela inicial precisa saber do resto do app.
-ContextoDoWidget _contextoDoWidget(Ref ref) => (
-  roteiros: switch (ref.watch(meusRoteirosProvider)) {
-    RoteirosCarregando() => null,
-    RoteirosIndisponiveis() => const [],
-    RoteirosProntos() => ref.watch(roteirosVisiveisProvider),
-  },
-  filtro: ref.watch(filtroLugaresProvider),
-  demonstracao: _demonstracao(ref),
-);
-
-/// O que os favoritos precisam saber do resto do app.
-ContextoFavoritos _contextoFavoritos(Ref ref) => (
-  filtro: ref.watch(filtroLugaresProvider),
-  demonstracao: _demonstracao(ref),
-  centro: switch (ref.watch(localAtualProvider)) {
-    LocalPronto(:final centro) => centro,
-    _ => null,
-  },
-);
 
 /// Espera a leitura: logo que o app abre, ainda não se sabe quais são.
 Future<List<String>?> _favoritos(Ref ref) async {
@@ -230,9 +180,15 @@ Widget raizDoApp(
       filtroDasViagensProvider.overrideWith(
         (ref) => ref.watch(preferenciasProvider),
       ),
-      contextoFavoritosProvider.overrideWith(_contextoFavoritos),
-      contextoRoteirosProvider.overrideWith(_contextoRoteiros),
-      contextoDoWidgetProvider.overrideWith(_contextoDoWidget),
+      contextoFavoritosProvider.overrideWith(contextoFavoritos),
+      contextoRoteirosProvider.overrideWith(contextoRoteiros),
+      contextoDoWidgetProvider.overrideWith(contextoDoWidget),
+      contextoDosLembretesProvider.overrideWith(contextoDosLembretes),
+      escolhaExtraProvider.overrideWithValue(const EscolhaLembretes()),
+      avisoNoRoteiroProvider.overrideWithValue(AvisoDoRoteiro.new),
+      aoAgendarProvider.overrideWith(
+        (ref) => ref.watch(lembretesProvider.notifier).agendouRoteiro,
+      ),
       lugaresPertoProvider.overrideWith(
         (ref) => ref.watch(repositorioLugaresProvider).buscar,
       ),
@@ -254,7 +210,7 @@ Widget raizDoApp(
             (lugar) =>
                 ref.read(memoriaProvider.notifier).escolheuLugar(lugar, 3),
       ),
-      noMapaProvider.overrideWith(_noMapa),
+      noMapaProvider.overrideWith(noMapa),
       lugaresDoGostoProvider.overrideWith(
         (ref) => ref.watch(lugaresDoPerfilProvider),
       ),
@@ -339,7 +295,7 @@ class KairosApp extends ConsumerStatefulWidget {
 class _KairosAppState extends ConsumerState<KairosApp>
     with WidgetsBindingObserver {
   late final AppLifecycleListener _ciclo;
-  late final StreamSubscription<String> _toques;
+  late final List<StreamSubscription<String>> _toques;
   Locale _lingua = adotarIdiomaDoAparelho();
 
   @override
@@ -354,11 +310,17 @@ class _KairosAppState extends ConsumerState<KairosApp>
     // Lê a sessão na abertura, e não só quando alguém precisar dela
     ref.listenManual(trocaDeContaProvider, (_, _) {});
     final tela = ref.read(telaInicialProvider);
-    _toques = tela.toques.listen(_abrirDoWidget);
-    tela.abertura().then(_abrirDoWidget);
+    final avisos = ref.read(notificadorProvider);
+    _toques = [
+      tela.toques.listen(_abrirDeFora),
+      avisos.toques.listen(_abrirDeFora),
+    ];
+    tela.abertura().then(_abrirDeFora);
+    avisos.abertura().then(_abrirDeFora);
   }
 
-  void _abrirDoWidget(String? caminho) {
+  /// Um toque no widget ou numa notificação.
+  void _abrirDeFora(String? caminho) {
     final destino = destinoDoWidget(caminho);
     if (destino != null && mounted) {
       abrirDeFora(ref.read(rotasProvider), destino);
@@ -372,19 +334,23 @@ class _KairosAppState extends ConsumerState<KairosApp>
     _lingua = nova;
     refazerTextos(context as Element);
     ref.read(manterWidgetProvider.notifier).atualizar();
+    ref.read(manterLembretesProvider.notifier).atualizar();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _ciclo.dispose();
-    _toques.cancel();
+    for (final t in _toques) {
+      t.cancel();
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     ref.watch(manterWidgetProvider);
+    ref.watch(manterLembretesProvider);
     return MaterialApp.router(
       title: 'Kairos',
       debugShowCheckedModeBanner: false,
