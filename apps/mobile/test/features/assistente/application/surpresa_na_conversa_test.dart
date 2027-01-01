@@ -273,6 +273,35 @@ void main() {
     expect(ultima(), isA<FalaDaSurpresa>());
   });
 
+  test('sem restaurante é sem restaurante, e continua valendo', () async {
+    noMapa = [bar, vista, comida];
+    abrir();
+    await conversa().perguntar('me supreenda mas sem restaurante');
+    expect(planejador.pedidos, isEmpty);
+    expect(ids(), {'bar', 'vista'});
+
+    // O botão e "outra surpresa" não esquecem o que ela disse
+    await conversa().surpreender();
+    expect(ultima(), isA<FalaSemSurpresa>());
+    await conversa().perguntar('outra surpresa');
+    expect(ultima(), isA<FalaSemSurpresa>());
+
+    // Até ela pedir um
+    await conversa().perguntar('me surpreenda com um restaurante');
+    expect(ids(), {'comida'});
+  });
+
+  test('"sem restaurante" depois da surpresa a refaz', () async {
+    noMapa = [comida, vista, bar2, bar];
+    abrir();
+    await conversa().surpreender();
+    expect(ids(), contains('comida'));
+    noMapa = [comida, vista, bar2, bar, vista2];
+    await conversa().perguntar('eu pedi sem restaurante');
+    expect(planejador.pedidos, isEmpty);
+    expect(ids(), isNot(contains('comida')));
+  });
+
   test('sem abrir os guardados, avisa; tentar de novo refaz', () async {
     guardados = null;
     abrir();

@@ -9,14 +9,28 @@ import 'package:kairos/features/mapa/domain/quando.dart';
 
 import 'perfil.dart';
 import 'plano.dart';
+import 'recusas.dart';
 import 'roteiro.dart';
 import 'tema.dart';
 
 final class PedidoDeSurpresa {
-  const PedidoDeSurpresa({this.inicio, this.km = 3});
+  const PedidoDeSurpresa({this.inicio, this.km = 3, this.sem = const {}});
+
+  /// O que a pessoa escreveu. [antes] são os tipos que ela já tinha recusado:
+  /// continuam valendo até ela pedir um deles.
+  factory PedidoDeSurpresa.ler(
+    String mensagem,
+    DateTime agora, {
+    Set<Tema> antes = const {},
+  }) => PedidoDeSurpresa(
+    inicio: _lerInicio(mensagem, agora),
+    sem: antes
+        .difference(Tema.citadosEm(semOsRecusados(mensagem)))
+        .union(recusados(mensagem)),
+  );
 
   /// O dia e o turno que a pessoa disse. Sem nenhum, ou se já passou, é agora.
-  factory PedidoDeSurpresa.ler(String mensagem, DateTime agora) {
+  static DateTime? _lerInicio(String mensagem, DateTime agora) {
     final texto = simplificar(mensagem);
     bool diz(String partes) => RegExp('\\b(?:$partes)\\b').hasMatch(texto);
     final dias = diz('depois de amanha|day after tomorrow')
@@ -30,12 +44,12 @@ final class PedidoDeSurpresa {
         ? 10
         : 14;
     if (dias == 0 && diz('mais tarde|later')) {
-      return const PedidoDeSurpresa().outrasTentativas(agora).first;
+      return const PedidoDeSurpresa().outrasTentativas(agora).first.inicio;
     }
-    if (dias == 0 && hora != 19) return const PedidoDeSurpresa();
+    if (dias == 0 && hora != 19) return null;
     final local = agora.toLocal();
     final inicio = DateTime(local.year, local.month, local.day + dias, hora);
-    return PedidoDeSurpresa(inicio: inicio.isAfter(agora) ? inicio : null);
+    return inicio.isAfter(agora) ? inicio : null;
   }
 
   static const horas = 3;
@@ -51,10 +65,40 @@ final class PedidoDeSurpresa {
   final DateTime? inicio;
   final int km;
 
+  /// Tipos de lugar que a pessoa não quer.
+  final Set<Tema> sem;
+
+  /// O mesmo pedido, também sem [outros]. Se a hora dele já passou, é agora.
+  PedidoDeSurpresa semTambem(Set<Tema> outros, DateTime agora) =>
+      PedidoDeSurpresa(
+        inicio: (inicio?.isAfter(agora) ?? false) ? inicio : null,
+        km: km,
+        sem: sem.union(outros),
+      );
+
+  /// O nome também conta: há restaurante que a fonte marca como bar.
+  bool recusa(PontoInteresse lugar) {
+    if (sem.isEmpty) return false;
+    final temas = Tema.doLugar(lugar);
+    final nome = simplificar(lugar.nome);
+    return sem.any(
+      (t) =>
+          temas.contains(t) ||
+          t.palavras.hasMatch(nome) ||
+          // A tela chama todos de ponto turístico, menos os teatros
+          t == Tema.atracao &&
+              lugar.categoria == Categoria.turismo &&
+              !temas.contains(Tema.teatro),
+    );
+  }
+
   String porEscrito(DateTime agora) => [
     tr('Surprise me', 'Me surpreenda'),
     if (inicio case final i?) quandoComeca(i, agora, null),
     if (km == kmMaximo) tr('up to $km km', 'até $km km'),
+    for (final t in sem)
+      tr('no ', 'sem ') +
+          (t == Tema.restaurante ? tr('restaurants', 'restaurantes') : t.nome),
   ].join(', ');
 
   /// O que mudar quando nada foi encontrado: o horário ou a distância.
@@ -72,31 +116,34 @@ final class PedidoDeSurpresa {
           as(1, 19),
         ].firstWhere((h) => h.isAfter(depoisDe), orElse: () => as(2, 14)),
         km: km,
+        sem: sem,
       ),
-      if (km < kmMaximo) PedidoDeSurpresa(inicio: inicio, km: kmMaximo),
+      if (km < kmMaximo)
+        PedidoDeSurpresa(inicio: inicio, km: kmMaximo, sem: sem),
     ];
   }
 }
 
 /// "Me surpreenda" e "outra surpresa", nas duas línguas.
-bool pedeSurpresa(String mensagem) => _pede.hasMatch(simplificar(mensagem));
+/// Uma recusa, como em "sem restaurante me surpreenda", não nega o pedido.
+bool pedeSurpresa(String mensagem) => _pede.hasMatch(semOsRecusados(mensagem));
 
 /// "Esse bar me surpreendeu", "não quero outra surpresa" e "uma surpresa para a
 /// Ana" não são pedidos. A negação só vale perto: "não sei o que fazer, me
-/// surpreenda" é um.
+/// surpreenda" é um. Aceita os erros comuns: "supreenda", "supresa".
 final _pede = RegExp(
   r"(?<!\b(?:nao|nada|nunca|nem|sem|not|nothing|never|"
   r"(?:do|does|did|would|wo|will|ca|could)n['’]?t)(?: \w+){0,2} )"
   r'(?<!\b(?:would|will|could|might|may) )'
-  r'(?:\bme surpreend(?:a|er)\b|^(?:entao |vai |por favor,? )?me surpreende\b|'
-  r'\bsurpreend[ae][ -]me\b|\bme fa(?:ca|z) uma surpresa\b|'
-  r'\b(?:outra|quero uma) surpresa\b'
+  r'(?:\bme sur?pre+nd(?:a|er)\b|^(?:entao |vai |por favor,? )?me sur?pre+nde\b|'
+  r'\bsur?pre+nd[ae][ -]me\b|\bme fa(?:ca|z) uma sur?presa\b|'
+  r'\b(?:outra|quero uma) sur?presa\b'
   r'(?!.*\b(?:para|pra|pro)\b(?! '
   r'(?:mim|hoje|amanha|depois de amanha|a noite|mais tarde|agora)\b))|'
-  r'\broteiro[ -]surpresa\b|\bsurprise me\b|'
-  r'\banother surprise\b(?!.* for\b'
+  r'\broteiro[ -]sur?presa\b|\bsur?prise me\b|'
+  r'\banother sur?prise\b(?!.* for\b'
   r'(?! (?:me|today|tonight|tomorrow|the day after tomorrow|later|now)\b))|'
-  r'\bsurprise itinerary\b)',
+  r'\bsur?prise itinerary\b)',
 );
 
 /// Duas paradas fora do costume da pessoa.

@@ -10,6 +10,7 @@ import '../domain/assistente.dart';
 import '../domain/favoritos_no_roteiro.dart';
 import '../domain/perfil.dart';
 import '../domain/plano.dart';
+import '../domain/recusas.dart';
 import '../domain/regras_locais.dart';
 import '../domain/roteiro.dart';
 import '../domain/surpresa.dart';
@@ -94,15 +95,17 @@ final class Conversa extends Notifier<EstadoConversa> {
     await _responder([...state.falas, FalaDaPessoa(mensagem)], mensagem);
   }
 
-  Future<void> surpreender([
-    PedidoDeSurpresa pedido = const PedidoDeSurpresa(),
-  ]) async {
+  /// Sem [pedido], é uma surpresa para agora, sem o que a pessoa já recusou.
+  Future<void> surpreender([PedidoDeSurpresa? pedido]) async {
     if (state.pensando) return;
     final agora = ref.read(relogioProvider).agora();
     // O botão pode ficar na tela até o horário dele passar
-    if (pedido.inicio case final i? when !i.isAfter(agora)) {
-      pedido = PedidoDeSurpresa(km: pedido.km);
-    }
+    pedido =
+        (pedido ??
+                PedidoDeSurpresa(
+                  sem: _ultimoPedido(state.falas)?.sem ?? const {},
+                ))
+            .semTambem(const {}, agora);
     final texto = pedido.porEscrito(agora);
     await _responder([
       ...state.falas,
@@ -151,12 +154,11 @@ final class Conversa extends Notifier<EstadoConversa> {
     final quer = usar ?? _disseSobreFavoritos(mensagem, antes);
     final surpresa = switch (falas.last) {
       FalaDaPessoa(surpresa: final pedido?) => pedido,
-      _ when pedeSurpresa(mensagem) => PedidoDeSurpresa.ler(
-        mensagem,
-        ref.read(relogioProvider).agora(),
-      ),
-      _ => null,
+      _ => _surpresaPedida(mensagem, antes),
     };
+    if (surpresa != null) {
+      falas = [...antes, FalaDaPessoa(mensagem, surpresa: surpresa)];
+    }
     var resposta = surpresa == null
         ? await _respostaPara(mensagem, antes, quer)
         : await ref.read(surpreenderProvider)(surpresa, antes);
@@ -178,6 +180,30 @@ final class Conversa extends Notifier<EstadoConversa> {
     if (!ref.mounted || vez != _vez) return;
     state = EstadoConversa(falas: [...falas, resposta]);
   }
+
+  PedidoDeSurpresa? _surpresaPedida(String mensagem, List<Fala> antes) {
+    final agora = ref.read(relogioProvider).agora();
+    final anterior = _ultimoPedido(antes);
+    if (pedeSurpresa(mensagem)) {
+      return PedidoDeSurpresa.ler(
+        mensagem,
+        agora,
+        antes: anterior?.sem ?? const {},
+      );
+    }
+    // "Sem restaurante", logo depois de uma surpresa, corrige a surpresa
+    return switch (antes.lastOrNull) {
+      FalaDaSurpresa() || FalaSemSurpresa() when soRecusa(mensagem) =>
+        anterior?.semTambem(recusados(mensagem), agora),
+      _ => null,
+    };
+  }
+
+  static PedidoDeSurpresa? _ultimoPedido(List<Fala> falas) => falas.reversed
+      .whereType<FalaDaPessoa>()
+      .map((f) => f.surpresa)
+      .nonNulls
+      .firstOrNull;
 
   static const _pontosDaPergunta = 2;
 
