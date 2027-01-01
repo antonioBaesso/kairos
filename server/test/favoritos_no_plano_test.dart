@@ -157,6 +157,40 @@ void main() {
     expect(plano.favoritos, SobreFavoritos.fora);
   });
 
+  test('usar: larga a parada que atrasaria a chegada ao favorito', () async {
+    busca.devolve = [
+      [lugar('longe', norte: 0.5)],
+      [lugar('fav', horario: aberto(9, 16))],
+    ];
+    final plano = await planejar(
+      const Favoritos(ids: {'fav'}, usar: true),
+      etapas: [etapa(14), etapa(15)],
+    );
+    expect(ids(plano), ['fav']);
+  });
+
+  test('no ajuste, a pessoa pode trocar o favorito por outro', () async {
+    modelo.montagem = (
+      texto: '',
+      escolhas: [(etapa: 1, id: 'b', motivo: 'Outro, como pediu.')],
+    );
+    busca.devolve = [
+      [lugar('a')],
+      [lugar('fav'), lugar('b')],
+    ];
+    final plano = await planejar(
+      const Favoritos(ids: {'fav'}, antes: true),
+      etapas: [
+        etapa(15, manter: 'a'),
+        etapa(20),
+      ],
+      temRoteiro: true,
+    );
+    expect(modelo.vistos![1].map((c) => c.ponto.id), ['fav', 'b']);
+    expect(ids(plano), ['a', 'b']);
+    expect(plano.favoritos, isNull);
+  });
+
   test('no ajuste vale a resposta do roteiro anterior', () async {
     busca.devolve = [
       [lugar('a')],

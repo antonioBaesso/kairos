@@ -81,6 +81,8 @@ final class Planejar {
     // Quem ajusta um roteiro já respondeu quando ele foi montado
     final ajuste = pedido.temRoteiro && etapas.any((e) => e.manter != null);
     final usar = favoritos.usar ?? (ajuste ? favoritos.antes : null);
+    // No ajuste, a pessoa pode estar trocando justo o favorito
+    final exige = favoritos.usar ?? false;
     final soLgbt = pedido.pediuLgbt;
     final bool escondidos;
     final List<List<Candidato>> achados;
@@ -130,7 +132,7 @@ final class Planejar {
         ).isNotEmpty,
       ),
     );
-    if ((usar ?? false) &&
+    if (exige &&
         !temFavorito(candidatos.expand((l) => l).map((c) => c.ponto))) {
       return Ok(semFavorito());
     }
@@ -162,7 +164,7 @@ final class Planejar {
     switch (await planejador.montar(pedido, etapas, [
       for (final l in candidatos)
         // Entre favoritos, o modelo escolhe só favoritos
-        switch ((usar ?? false)
+        switch (exige
             ? favoritosEntre(l, favoritos.ids)
             : const <Candidato>[]) {
           [] => l,
@@ -177,15 +179,24 @@ final class Planejar {
         montagem = valor;
     }
     final agenda = Agenda(busca: busca, trajetos: trajetos);
-    final paradas = await agenda(
+    Future<List<ParadaPlanejada>> agendar(List<List<Candidato>> l) => agenda(
       pedido,
       etapas,
-      candidatos,
+      l,
       montagem.escolhas,
       transporte,
       usarFavoritos: usar,
     );
-    if ((usar ?? false) && !temFavorito(paradas.map((p) => p.ponto))) {
+    var paradas = await agendar(candidatos);
+    bool serve() => temFavorito(paradas.map((p) => p.ponto));
+    // As paradas de antes podem atrasar a chegada ao favorito: começa por ele
+    for (var i = 1; exige && !serve() && i < etapas.length; i++) {
+      if (favoritosEntre(candidatos[i], favoritos.ids).isEmpty) continue;
+      paradas = await agendar([
+        for (final (j, l) in candidatos.indexed) j < i ? const [] : l,
+      ]);
+    }
+    if (exige && !serve()) {
       return Ok(semFavorito());
     }
     if (paradas.isEmpty) return Ok(falar(Acao.conversa, nada));
@@ -226,7 +237,7 @@ final class Planejar {
         transporte: aprendeuTransporte,
         favoritos: switch (usar) {
           null => null,
-          true => SobreFavoritos.usados,
+          true => serve() ? SobreFavoritos.usados : null,
           false => SobreFavoritos.fora,
         },
       ),
