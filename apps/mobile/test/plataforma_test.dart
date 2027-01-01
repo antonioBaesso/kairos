@@ -49,6 +49,31 @@ void main() {
     );
   });
 
+  test('o microfone é opcional e explicado nos dois', () {
+    final manifesto = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(manifesto, contains('android.permission.RECORD_AUDIO'));
+    expect(
+      manifesto,
+      matches(r'android.hardware.microphone" android:required="false"'),
+    );
+    expect(manifesto, contains('android.speech.RecognitionService'));
+    expect(manifesto, isNot(contains('BLUETOOTH')));
+    final info = File('ios/Runner/Info.plist').readAsStringSync();
+    final portugues = File('ios/Runner/pt-BR.lproj/InfoPlist.strings')
+        .readAsStringSync();
+    for (final chave in [
+      'NSMicrophoneUsageDescription',
+      'NSSpeechRecognitionUsageDescription',
+    ]) {
+      expect(
+        info,
+        matches(RegExp('<key>$chave</key>\\s*<string>[^<]{20,}</string>')),
+      );
+      expect(portugues, matches('$chave = "[^"]{20,}";'));
+    }
+  });
+
   test('nome próprio nos dois sistemas', () {
     expect(
       File('android/app/src/main/AndroidManifest.xml').readAsStringSync(),

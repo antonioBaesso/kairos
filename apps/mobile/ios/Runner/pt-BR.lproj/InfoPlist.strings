@@ -1,1 +1,3 @@
 NSLocationWhenInUseUsageDescription = "O Kairos usa sua localização, só com o app aberto, para mostrar os lugares ao seu redor.";
+NSMicrophoneUsageDescription = "O Kairos usa o microfone só enquanto você fala, para transformar sua voz em texto.";
+NSSpeechRecognitionUsageDescription = "Sua fala vira texto no serviço de voz do sistema, que pode enviar o áudio à Apple. O Kairos não guarda o áudio.";

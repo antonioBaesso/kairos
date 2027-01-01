@@ -21,6 +21,10 @@
 	<string>6.0</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Kairos uses your location, only while the app is open, to show the places around you.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Kairos uses the microphone only while you speak, to turn your voice into text.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Your speech is turned into text by the system's voice service, which may send the audio to Apple. Kairos doesn't keep it.</string>
 	<key>CFBundleName</key>
 	<string>kairos</string>
 	<key>CFBundlePackageType</key>
