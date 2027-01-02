@@ -16,6 +16,9 @@ import '../application/preferencias.dart';
 /// Uma opção de outra parte do app. Ligado em `app/`.
 final escolhaExtraProvider = Provider<Widget?>((ref) => null);
 
+/// Uma opção do assistente. Ligado em `app/`.
+final escolhaDoAssistenteProvider = Provider<Widget?>((ref) => null);
+
 /// Quais lugares aparecem no mapa e nas sugestões.
 class TelaConfiguracoes extends ConsumerStatefulWidget {
   const TelaConfiguracoes({super.key});
@@ -120,6 +123,10 @@ class _TelaConfiguracoesState extends ConsumerState<TelaConfiguracoes> {
           const SizedBox(height: Espacos.md),
           _titulo(tr('About you', 'Sobre você')),
           const SizedBox(height: Espacos.sm),
+          if (ref.watch(escolhaDoAssistenteProvider) case final escolha?) ...[
+            escolha,
+            const SizedBox(height: Espacos.xs),
+          ],
           LinhaToque(
             icone: Icones.bolhas,
             titulo: tr('Assistant memory', 'Memória do assistente'),

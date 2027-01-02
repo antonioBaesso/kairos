@@ -74,6 +74,22 @@ class _TelaMemoriaState extends ConsumerState<TelaMemoria> {
               ],
             ),
           ),
+          if (memoria.transportePorCidade)
+            for (final MapEntry(key: cidade, value: t)
+                in memoria.transportes.entries)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text('$cidade: ${t.nome}', style: textos.bodyMedium),
+                trailing: IconButton(
+                  tooltip: tr(
+                    'Delete: transport in $cidade',
+                    'Apagar: transporte em $cidade',
+                  ),
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () =>
+                      _fazer((m) => m.preferir(null, cidade: cidade)),
+                ),
+              ),
           const SizedBox(height: Espacos.md),
           titulo(tr('What you told me', 'O que você contou')),
           if (memoria.gostos.isEmpty)

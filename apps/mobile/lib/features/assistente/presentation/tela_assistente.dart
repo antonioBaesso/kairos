@@ -2,12 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/idioma.dart';
+import 'package:kairos/core/result.dart';
 import 'package:kairos/core/tema/cores_app.dart';
 import 'package:kairos/core/tema/medidas.dart';
 import 'package:kairos/core/widgets/atalho.dart';
 import 'package:kairos/core/widgets/icone.dart';
 import 'package:kairos/core/widgets/linha_toque.dart';
 import 'package:kairos/core/widgets/pagina.dart';
+import 'package:kairos/core/widgets/recado_erro.dart';
 import 'package:kairos/core/widgets/selo_demonstracao.dart';
 import 'package:kairos/core/widgets/teclado.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +22,7 @@ import 'fala_plano.dart';
 import 'fala_roteiro.dart';
 import 'fala_surpresa.dart';
 import 'falas.dart';
+import 'transporte_na_cidade.dart';
 
 /// Conversa que sugere o que fazer por perto.
 class TelaAssistente extends ConsumerStatefulWidget {
@@ -33,6 +36,44 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
   final _ultima = GlobalKey();
   double _teclado = 0;
   Size? _tela;
+  String? _erro;
+
+  Future<void> _limpar() async {
+    final confirmou = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(tr('Clear this chat?', 'Limpar esta conversa?')),
+        content: Text(
+          tr(
+            'This deletes the messages and what you said in this chat: tastes, refusals and itinerary choices. What was already in the memory stays, and so does how you get around.',
+            'Isto apaga as mensagens e o que você disse nesta conversa: '
+                'gostos, recusas e escolhas do roteiro. O que já estava na '
+                'memória fica, e o meio de transporte também.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(tr('Cancel', 'Cancelar')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(tr('Clear', 'Limpar')),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || !(confirmou ?? false)) return;
+    final limpou = await ref.read(conversaProvider.notifier).limpar();
+    if (!mounted) return;
+    setState(
+      () => _erro = switch (limpou) {
+        Ok() => null,
+        Erro(:final falha) => falha.mensagem,
+      },
+    );
+  }
 
   @override
   void didChangeDependencies() {
@@ -68,6 +109,8 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
     final conversa = ref.read(conversaProvider.notifier);
     final itens = <Widget>[
       if (falas.isEmpty) ...[
+        if (cidadeSemTransporte(ref) case final cidade?)
+          PerguntaDoTransporte(cidade, key: ValueKey(cidade)),
         const _Apresentacao(),
         LinhaToque(
           icone: Icones.relogio,
@@ -125,7 +168,16 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
       titulo: tr('Assistant', 'Assistente'),
       acoes: [
         // No começo, a linha grande já faz isso
-        if (falas.isNotEmpty)
+        if (falas.isNotEmpty) ...[
+          IconButton(
+            tooltip: tr('Clear chat', 'Limpar conversa'),
+            style: IconButton.styleFrom(
+              foregroundColor: CoresApp.of(context).acao,
+              minimumSize: const Size.square(alvoDeToque),
+            ),
+            icon: const Icon(Icons.delete_sweep_outlined),
+            onPressed: pensando ? null : _limpar,
+          ),
           IconButton(
             tooltip: tr('Plan an itinerary', 'Montar roteiro'),
             style: IconButton.styleFrom(
@@ -134,6 +186,7 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
             icon: Icone(Icones.relogio, cor: CoresApp.of(context).acao),
             onPressed: pensando ? null : () => abrirEscolhasDoRoteiro(context),
           ),
+        ],
       ],
       child: Column(
         children: [
@@ -156,6 +209,7 @@ class _TelaAssistenteState extends ConsumerState<TelaAssistente> {
               ),
             ),
           ),
+          RecadoErro(_erro),
           if (!apertado)
             Padding(
               padding: const EdgeInsets.fromLTRB(

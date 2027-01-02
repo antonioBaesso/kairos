@@ -76,7 +76,10 @@ final class Surpreender {
     );
     final agora = _ref.read(relogioProvider).agora();
     final inicio = pedido.inicio ?? agora;
-    final transporte = memoria.transporte ?? Transporte.publico;
+    final transporte =
+        memoria.naCidade(_ref.read(cidadeDoTransporteProvider)).transporte ??
+        memoria.transporte ??
+        Transporte.publico;
 
     Surpresa? sortear(List<PontoInteresse> lugares, int km, int quantas) {
       final paradas = sortearParadas(

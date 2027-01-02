@@ -38,6 +38,8 @@ I was travelling in São Paulo and wanted a simpler way to find out what to do a
 - **Reminders.** A notification a day and two hours before each scheduled itinerary; tapping it opens the itinerary. The phone makes them itself, with no server involved, and a switch in the settings turns them off.
 - **Surprise me.** Two places outside your usual: no favorites, no places saved in trips or already visited, and none of the kinds you choose most. Add "no restaurants" and it keeps them out for the rest of the conversation. It says why in plain facts.
 - **Visited places.** Tap "I've been here" on a place and it goes to your history, in Explore. The app never guesses it from your location, and the history stays on the phone.
+- **Transport by city.** Choose another city and the assistant asks how you get around there, then remembers it. A switch in the settings turns this off.
+- **Clear the chat.** One tap starts over, and also forgets the tastes, refusals and itinerary choices from that conversation.
 - **Comments.** Read what others say about a place and leave yours, with just a nickname. Edit or delete it whenever you like, report someone else's, and reread the last ones offline.
 - **Optional account.** Everything works without one: the app invites you to sign in when it opens, and you can turn that off. With an email and password, your comments follow you to any phone, and you can bring the ones you wrote before. Deleting the account deletes them too.
 - **Home screen widget (Android).** Your next itinerary at a glance, or shortcuts to the map and favorites. It uses no network and needs no permission. The iOS version is written but not built or tested yet.
@@ -163,7 +165,7 @@ sequenceDiagram
 
 ## Quality
 
-- **1,228 automated tests:** 926 in the app and 302 in the server.
+- **1,242 automated tests:** 940 in the app and 302 in the server.
 - At least 80% coverage of business rules, required by the build.
 - Each business rule of the new features is [linked to the test that proves it](docs/CONFERENCIA.md).
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.

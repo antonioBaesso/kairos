@@ -201,8 +201,9 @@ class _PedirParaLembrar extends ConsumerWidget {
           ),
           if (!guardado)
             TextButton(
-              onPressed: () =>
-                  ref.read(memoriaProvider.notifier).aprender([gosto]),
+              onPressed: () => ref.read(memoriaProvider.notifier).aprender([
+                gosto,
+              ], daConversa: true),
               child: Text(tr('Remember', 'Lembrar')),
             ),
         ],

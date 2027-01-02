@@ -174,6 +174,26 @@ itinerary with the app closed, and the reminders remained scheduled after a rest
 | A hidden adult place doesn't appear; demo and real aren't mixed | `visitados/visitados_test.dart`: "do marcado por último ao primeiro, sem adulto nem demonstração" |
 | A visited place is never a surprise | `visitados/visitados_test.dart`: "lugar visitado não é surpresa" |
 
+## Clearing the chat, and transport by city
+
+Tests in `assistente/presentation/limpar_e_transporte_test.dart`.
+
+| Rule | Test |
+|---|---|
+| Clearing deletes the messages, refusals, suggestions and tastes from that chat, and keeps the earlier memory | "limpar apaga a conversa e o que foi dito nela" |
+| Older tastes and habits that the chat pushed out come back | "limpar devolve o antigo que a conversa descartou" |
+| Personal data kept with "Lembrar" in that chat is deleted too | "limpar apaga também o dado pessoal lembrado na conversa" |
+| What was changed in the Memory screen during the chat stays | "o que muda na Memória no meio da conversa sobrevive" |
+| With nothing learned, clearing works even if saving fails | "sem nada aprendido, limpar não depende de gravar" |
+| It also undoes the itinerary choices | "limpar desfaz as escolhas do roteiro" |
+| If the memory can't be saved, it says so and keeps the chat | "sem conseguir apagar da memória, avisa e mantém a conversa" |
+| Each chosen city is asked about once | "ao trocar de cidade pergunta o transporte, uma vez em cada" |
+| With the option off, the same transport applies everywhere | "a opção desligada usa o mesmo em toda parte" |
+| A favorite seen on the map counts as its city | "favorito visto no mapa pergunta pela cidade, não pelo lugar" |
+| A place far from every city does not change the transport used at home | "lugar longe de toda cidade não muda o transporte de casa" |
+| With the option off, nothing is asked about the city | "desligada e sem transporte, não pergunta pela cidade" |
+| The memory shows and deletes each city's transport | "a memória mostra e apaga o de cada cidade" |
+
 ## Done with caveats
 
 - **Item 2.** Real places only have a photo when OpenStreetMap points to one on Wikimedia Commons or Wikidata

@@ -1,10 +1,13 @@
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kairos/core/configuracao.dart';
+import 'package:kairos/core/idioma.dart';
 import 'package:kairos/features/assistente/application/conversa.dart';
 import 'package:kairos/features/assistente/application/memoria.dart';
 import 'package:kairos/features/assistente/domain/perfil.dart';
 import 'package:kairos/features/favoritos/application/meus_favoritos.dart';
 import 'package:kairos/features/lembretes/application/lembretes.dart';
+import 'package:kairos/features/mapa/application/busca_cidades.dart';
 import 'package:kairos/features/mapa/application/local_atual.dart';
 import 'package:kairos/features/mapa/application/lugares_no_mapa.dart';
 import 'package:kairos/features/mapa/application/lugares_visiveis.dart';
@@ -26,6 +29,27 @@ NoMapa noMapa(Ref ref) {
     demonstracao: dados?.demonstracao ?? false,
   );
 }
+
+/// A cidade da lista mais perto da escolhida. Ver um favorito ou um lugar de
+/// viagem no mapa também é "escolher", mas com o nome do lugar. Longe de todas,
+/// esse nome não é guardado: ele pode ser íntimo.
+String? cidadeDoTransporte(Ref ref) {
+  final escolhida = switch (ref.watch(localAtualProvider)) {
+    LocalPronto(:final cidade) => cidade,
+    _ => null,
+  };
+  if (escolhida == null) return null;
+  final perto = minBy(
+    ref.read(repositorioCidadesProvider).buscar(''),
+    (c) => c.centro.distanciaAte(escolhida.centro),
+  );
+  return perto != null &&
+          perto.centro.distanciaAte(escolhida.centro) <= _raioDaCidade
+      ? perto.nome
+      : tr('other places', 'outros lugares');
+}
+
+const _raioDaCidade = 30000;
 
 bool demonstracaoNoMapa(Ref ref) =>
     ref.watch(configuracaoProvider).demo ||

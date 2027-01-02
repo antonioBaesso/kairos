@@ -38,6 +38,8 @@ Eu estava viajando em São Paulo e queria um jeito mais simples de descobrir o q
 - **Lembretes.** Uma notificação um dia e duas horas antes de cada roteiro agendado; tocar nela abre o roteiro. Quem avisa é o próprio aparelho, sem servidor, e dá para desligar nas configurações.
 - **Me surpreenda.** Dois lugares fora do seu costume: sem favoritos, sem lugares guardados em viagens ou já visitados e sem os tipos que você mais escolhe. Diga "sem restaurante" e eles ficam de fora pelo resto da conversa. O motivo é dito em fatos.
 - **Lugares visitados.** Toque em "Já fui aqui" num lugar e ele entra no seu histórico, em Explorar. O app nunca deduz isso da sua localização, e o histórico fica só no celular.
+- **Transporte por cidade.** Escolha outra cidade e o assistente pergunta como você se desloca nela, e depois lembra. Uma opção nas configurações desliga isso.
+- **Limpar a conversa.** Um toque recomeça, e também esquece os gostos, as recusas e as escolhas do roteiro daquela conversa.
 - **Comentários.** Leia o que dizem de um lugar e deixe o seu, só com um apelido. Edite ou apague quando quiser, denuncie o de outra pessoa e releia os últimos sem conexão.
 - **Conta opcional.** Tudo funciona sem ela: o app convida a entrar ao abrir, e dá para desligar o convite. Com e-mail e senha, os seus comentários valem em qualquer celular, e dá para levar os que você já tinha escrito. Excluir a conta apaga todos eles.
 - **Widget na tela inicial (Android).** O próximo roteiro à vista, ou atalhos para o mapa e os favoritos. Não usa rede nem precisa de permissão. A versão de iOS está escrita, mas ainda não foi compilada nem testada.
@@ -163,7 +165,7 @@ sequenceDiagram
 
 ## Qualidade
 
-- **1.228 testes automatizados:** 926 no app e 302 no servidor.
+- **1.242 testes automatizados:** 940 no app e 302 no servidor.
 - Cobertura mínima de 80% nas regras de negócio, exigida pelo build.
 - Cada regra de negócio das funções novas está [ligada ao teste que a comprova](docs/CONFERENCIA.md).
 - Acessibilidade testada: texto a 200% em tela pequena, leitor de tela, contraste e menos movimento.
