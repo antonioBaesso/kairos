@@ -165,7 +165,7 @@ sequenceDiagram
 
 ## Quality
 
-- **1,240 automated tests:** 938 in the app and 302 in the server.
+- **1,242 automated tests:** 940 in the app and 302 in the server.
 - At least 80% coverage of business rules, required by the build.
 - Each business rule of the new features is [linked to the test that proves it](docs/CONFERENCIA.md).
 - Accessibility tested: text at 200% on a small screen, screen reader labels, contrast and reduced motion.

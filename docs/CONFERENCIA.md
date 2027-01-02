@@ -183,6 +183,8 @@ Tests in `assistente/presentation/limpar_e_transporte_test.dart`.
 | Clearing deletes the messages, refusals, suggestions and tastes from that chat, and keeps the earlier memory | "limpar apaga a conversa e o que foi dito nela" |
 | Older tastes and habits that the chat pushed out come back | "limpar devolve o antigo que a conversa descartou" |
 | Personal data kept with "Lembrar" in that chat is deleted too | "limpar apaga também o dado pessoal lembrado na conversa" |
+| What was changed in the Memory screen during the chat stays | "o que muda na Memória no meio da conversa sobrevive" |
+| With nothing learned, clearing works even if saving fails | "sem nada aprendido, limpar não depende de gravar" |
 | It also undoes the itinerary choices | "limpar desfaz as escolhas do roteiro" |
 | If the memory can't be saved, it says so and keeps the chat | "sem conseguir apagar da memória, avisa e mantém a conversa" |
 | Each chosen city is asked about once | "ao trocar de cidade pergunta o transporte, uma vez em cada" |
