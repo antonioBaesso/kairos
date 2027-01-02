@@ -305,7 +305,8 @@ void main() {
     expect(pergunta, findsOneWidget);
     await tocar(tester, find.text('A pé'));
     expect(memoria.guardada.transporte, Transporte.carro);
-    expect(memoria.guardada.transportes.values, [Transporte.aPe]);
+    // O nome do lugar não fica guardado
+    expect(memoria.guardada.transportes, {'outros lugares': Transporte.aPe});
   });
 
   testWidgets('desligada e sem transporte, não pergunta pela cidade', (
@@ -318,5 +319,41 @@ void main() {
     await irPara(tester, 'Curitiba');
     await conversar(tester);
     expect(pergunta, findsNothing);
+  });
+
+  testWidgets('sem nada aprendido, limpar não depende de gravar', (
+    tester,
+  ) async {
+    final memoria = MemoriaFalsa()..falhar = true;
+    await abrirApp(tester, memoria: memoria);
+    await conversar(tester);
+    await dizer(tester, 'oi');
+    await tocar(tester, limpar);
+    await tocar(tester, find.text('Limpar'));
+    expect(find.text('oi'), findsNothing);
+    expect(find.text(FalhaMemoria().mensagem), findsNothing);
+  });
+
+  testWidgets('o que muda na Memória no meio da conversa sobrevive', (
+    tester,
+  ) async {
+    final memoria = MemoriaFalsa(
+      const Memoria(gostos: ['gosta de teatro', 'gosta de sushi']),
+    );
+    await abrirApp(tester, memoria: memoria);
+    await conversar(tester);
+    await dizer(tester, 'adoro museu');
+    await tocar(tester, find.byTooltip('Voltar'));
+    await tocar(tester, find.byTooltip('Configurações'));
+    await tocar(tester, find.text('Memória do assistente'));
+    await tocar(tester, find.byTooltip('Apagar: gosta de teatro'));
+    await tocar(tester, find.text('Carro'));
+    await tocar(tester, find.byTooltip('Voltar'));
+    await tocar(tester, find.byTooltip('Voltar'));
+    await conversar(tester);
+    await tocar(tester, limpar);
+    await tocar(tester, find.text('Limpar'));
+    expect(memoria.guardada.gostos, ['gosta de sushi']);
+    expect(memoria.guardada.transporte, Transporte.carro);
   });
 }

@@ -60,7 +60,12 @@ final class MemoriaDaPessoa extends Notifier<Memoria> {
   void comecarConversa() => _semConversa = null;
 
   /// Volta ao que seria sem o que a conversa ensinou.
-  Future<Result<void>> esquecerConversa() => _mudar((m) => _semConversa ?? m);
+  Future<Result<void>> esquecerConversa() async {
+    await _fila;
+    return _semConversa == null
+        ? const Ok(null)
+        : await _mudar((m) => _semConversa ?? m);
+  }
 
   /// Quanto mais a escolha custa à pessoa, mais [pontos] ela vale.
   Future<Result<void>> escolheu(
